@@ -1,9 +1,9 @@
 {
- "updated": "2026-11-28",
+ "updated": "2026-11-29",
  "N": 20,
  "chapters": 258,
- "score": 1.8,
- "share": 1.04,
+ "score": 2.3,
+ "share": 1.17,
  "platforms": [
   {
    "key": "gsc",
@@ -22,9 +22,9 @@
   {
    "key": "yt",
    "name": "YouTube",
-   "score": 4.3,
-   "share": 1.04,
-   "measured": 183,
+   "score": 5.9,
+   "share": 1.17,
+   "measured": 225,
    "partial": true
   }
  ],
@@ -46,8 +46,8 @@
   },
   {
    "week": "2026-11-23",
-   "score": 1.8,
-   "share": 1.04
+   "score": 2.3,
+   "share": 1.17
   }
  ],
  "books": [
@@ -55,13 +55,13 @@
    "key": "lunyu",
    "name": "论语",
    "chapters": 257,
-   "score": 1.8,
+   "score": 2.3,
    "platforms": [
     {
      "key": "yt",
      "name": "YouTube",
-     "score": 4.3,
-     "measured": 183,
+     "score": 5.9,
+     "measured": 225,
      "partial": true
     },
     {
@@ -292,6 +292,74 @@
     {
      "ch": "7.35",
      "yt": 16
+    },
+    {
+     "ch": "8.2",
+     "yt": 18
+    },
+    {
+     "ch": "8.9",
+     "yt": 6
+    },
+    {
+     "ch": "8.10",
+     "yt": 10
+    },
+    {
+     "ch": "8.12",
+     "yt": 9
+    },
+    {
+     "ch": "8.13",
+     "yt": 10
+    },
+    {
+     "ch": "8.14",
+     "yt": 6
+    },
+    {
+     "ch": "8.15",
+     "yt": 16
+    },
+    {
+     "ch": "8.19",
+     "yt": 15
+    },
+    {
+     "ch": "9.4",
+     "yt": 7
+    },
+    {
+     "ch": "9.9",
+     "yt": 20
+    },
+    {
+     "ch": "9.10",
+     "yt": 1
+    },
+    {
+     "ch": "9.11",
+     "yt": 10
+    },
+    {
+     "ch": "9.14",
+     "yt": 14
+    },
+    {
+     "ch": "9.15",
+     "yt": 16
+    },
+    {
+     "ch": "9.16",
+     "yt": 7
+    },
+    {
+     "ch": "9.19",
+     "yt": 10
+    },
+    {
+     "ch": "9.20",
+     "yt": 9
     }
    ]
   },
@@ -336,9 +404,9 @@
  ],
  "index": {
   "bing": {
-   "indexed": 24,
+   "indexed": 28,
    "total": 10,
-   "date": "/Date(1795651200000)/"
+   "date": "/Date(1795737600000)/"
   },
   "google": {
    "indexed": 0,
@@ -350,6 +418,6 @@
   "ratio": 16.3,
   "episodes": 70,
   "segments": 2094,
-  "updated": "2026-11-27"
+  "updated": "2026-11-28"
  }
 }
