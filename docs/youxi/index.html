@@ -477,6 +477,12 @@ p{margin:0}
   .side{transition:none}
 }
 @keyframes flr{0%{opacity:1}90%{opacity:1}100%{opacity:0}}
+/* 请行卡在左上时，顶上的语录和提示往右让开 */
+@media (min-width:900px){
+  .mapbox:has(.reqs:not([hidden])) .quote{left:calc(50% + 160px);max-width:min(600px,calc(100% - 352px))}
+  .mapbox:has(.reqs:not([hidden])) .toasts{left:calc(50% + 160px);max-width:calc(100% - 352px)}
+}
+.chip[title]{cursor:help}
 </style>
 <div class="app" id="app">
   <header class="top" id="top">
@@ -504,9 +510,9 @@ p{margin:0}
         </div>
         <div class="pv fa" id="pF">怕罚 <b>0%</b></div>
         <div class="chips">
-          <span class="chip" id="chJu">局势 稳</span>
+          <span class="chip" id="chJu" title="看怕罚的人占多少：到四成吃紧，过一半危急，到三分之二就过了输线">局势 稳</span>
           <span class="chip" id="chFame" title="名气到 3，朝廷就下狠手">名气 0</span>
-          <span class="chip xue" id="chXue">学问 2</span>
+          <span class="chip xue" id="chXue" title="点图上金色的“问”挣学问，到学问栏里学一项">学问 2</span>
           <span class="ban" id="ban" hidden>禁令 <span class="bar"><i id="banBar"></i></span> <b id="banEta"></b></span>
           <button class="tbtn" id="bSnd">声音开</button>
           <button class="tbtn" id="bHelp">怎么玩</button>
@@ -758,15 +764,16 @@ function postReq(k,force){const r=force||pickReq(k);if(!r)return false;G.reqs.pu
 // 请行的字：谁、去哪、走几个月、为什么、到了怎样
 function reqInfo(r){const k=r.d,i=r.to,x=G.c[i],nm=P[i][0],tm=tripMonths(k,i),mo=v=>Math.max(1,Math.ceil(v-1e-6));let m=null;for(const q of G.marches)if(!q.back&&q.to===i&&(!m||etaM(q)<etaM(m)))m=q;
   const L=Math.round(liAt()*100),pc=v=>Math.round(v*100)+'%';let why='',eff='';
-  if(r.why==='li'){why='秦吏 '+mo(etaM(m))+' 个月后到'+nm+'。那里心服 '+pc(x.r)+'，我去讲一讲，能到 '+L+'%，立住了秦吏就进不来。';eff='到了以后多 '+pc(gainY())+' 的人心服'}
-  else if(r.why==='rise'){why=nm+'被法令压着，心服的人已有 '+pc(x.r)+'。我去添一把，满 '+L+'% 当场起事。';eff='到了以后多 '+pc(gainY())+' 的人心服'}
-  else if(r.why==='add'){why=nm+'心服 '+pc(x.r)+'，'+(x.ling?'法令压着，':'')+'我去讲学。';eff='到了以后多 '+pc(gainY())+' 的人心服'}
-  else if(r.why==='seed'){why=nm+'还没人听说过我们'+(P[i][4]?'（'+TAGN[P[i][4]]+'）':'')+'，我去开个头。';eff='到了以后那里有 5% 的人心服'}
-  else if(r.why==='boost'){why=nm+'心服 '+pc(x.r)+'，正在涨。日子好起来，传得更快。';eff='到了以后两年里，那里传得快一倍'}
-  else if(r.why==='block'){const e=m?etaM(m):0,v=e-tm;why='秦吏 '+mo(e)+' 个月后到'+nm+'，我 '+mo(tm)+' 个月到：'+(v>.3?'赶得上':v>0?'刚刚赶得上':'赶不上')+'。';eff='到了以后两年内法令进不来，路上的秦吏折回'}
-  else if(r.why==='guard'){why=nm+'被法令压着，心服 '+pc(x.r)+' 的人正被压回去。';eff='到了以后三年里压不动，禁令也伤不到'}
-  else{why='禁令快下来了，'+nm+'心服 '+pc(x.r)+'，还没立住。';eff='到了以后三年里压不动，禁令也伤不到'}
-  return{who:DZ[k].n,c:DZ[k].c,nm,tm,go:tm>0?'去'+nm+'，要走 '+(Math.abs(tm-Math.round(tm))<.05?Math.round(tm):tm.toFixed(1))+' 个月':'就在'+nm,why,eff:eff+(G.dzPow[k]?'（攒了劲，见效翻倍）':''),pow:!!G.dzPow[k],stay:'不去：'+stayTxt(k),race:r.why==='block'||r.why==='li'?(m?[etaM(m),tm]:null):null}}
+  const mu=1+(G.dzPow[k]||0),YR=['','一年','两年','三年','四年','五年','六年'];
+  if(r.why==='li'){why='秦吏 '+mo(etaM(m))+' 个月后到'+nm+'。那里心服 '+pc(x.r)+'，我去讲一讲，能到 '+L+'%，立住了秦吏就进不来。';eff='到了以后多 '+pc(gainY()*mu)+' 的人心服'}
+  else if(r.why==='rise'){why=nm+'被法令压着，心服的人已有 '+pc(x.r)+'。我去添一把，满 '+L+'% 当场起事。';eff='到了以后多 '+pc(gainY()*mu)+' 的人心服'}
+  else if(r.why==='add'){why=nm+'心服 '+pc(x.r)+'，'+(x.ling?'法令压着，':'')+'我去讲学。';eff='到了以后多 '+pc(gainY()*mu)+' 的人心服'}
+  else if(r.why==='seed'){why=nm+'还没人听说过我们'+(P[i][4]?'（'+TAGN[P[i][4]]+'）':'')+'，我去开个头。';eff='到了以后那里有 '+5*mu+'% 的人心服'}
+  else if(r.why==='boost'){why=nm+'心服 '+pc(x.r)+'，正在涨。日子好起来，传得更快。';eff='到了以后'+YR[2*mu]+'里，那里传得快一倍'}
+  else if(r.why==='block'){const e=m?etaM(m):0,v=e-tm;why='秦吏 '+mo(e)+' 个月后到'+nm+'，我 '+mo(tm)+' 个月到：'+(v>.3?'赶得上':v>0?'刚刚赶得上':'赶不上')+'。';eff='到了以后'+YR[2*mu]+'内法令进不来，路上的秦吏折回'}
+  else if(r.why==='guard'){why=nm+'被法令压着，心服 '+pc(x.r)+' 的人正被压回去。';eff='到了以后'+YR[3*mu]+'里压不动，禁令也伤不到'}
+  else{why='禁令快下来了，'+nm+'心服 '+pc(x.r)+'，还没立住。';eff='到了以后'+YR[3*mu]+'里压不动，禁令也伤不到'}
+  return{who:DZ[k].n,c:DZ[k].c,nm,tm,go:tm>0?'去'+nm+'，要走 '+(Math.abs(tm-Math.round(tm))<.05?Math.round(tm):tm.toFixed(1))+' 个月':'就在'+nm,why,eff:eff+(G.dzPow[k]?'（攒了劲，这是翻倍后的数）':''),pow:!!G.dzPow[k],stay:'不去：'+stayTxt(k),race:r.why==='block'||r.why==='li'?(m?[etaM(m),tm]:null):null}}
 function approve(id){const q=G.reqs.findIndex(r=>r.id===id);if(q<0||G.over)return false;const r=G.reqs[q];G.reqs.splice(q,1);G.st.reqOk++;act('req');
   const k=r.d,i=r.to;if(!okT(k,i)){G.dz[k]=.25;news(DZ[k].n+'没去成：'+whyNot(k,i),'fa');return true}
   G.st.cast[k]++;if(G.dzAt[k]===i){doCast(k,i);return true}
@@ -1014,7 +1021,7 @@ function modalInfo(m){m=m||G.mq[0];if(!m)return null;
   return null}
 function choose(n){const m=G.mq[0];if(!m)return;const info=modalInfo(m);if(!info.opts[n]||info.opts[n].dis)return;G.mq.shift();
   if(m.k==='ev'){EV[m.id].pick(m,n);G.st.ev++;if(info.opts.length>1)act('ev');news('时局·'+info.title+'：'+info.opts[n].t+'。')}
-  else if(m.k==='an'){ANI[m.id].opts[n].f();G.st.an++;act('an');news(info.who+'·'+info.title+'：'+info.opts[n].t+'。','ru')}
+  else if(m.k==='an'){ANI[m.id].opts[n].f();G.reqs=G.reqs.filter(r=>!(G.dz[r.d]>0)&&!G.dzGone[r.d]);G.st.an++;act('an');news(info.who+'·'+info.title+'：'+info.opts[n].t+'。','ru')}
   else if(m.k==='ban'){const loss=(n===0?K.banA:K.banB)*banCut(),line=liAt();G.bans++;G.B=0;G.banSt=0;act('ban');
     const mvs=[];
     for(let i=0;i<N;i++){const x=G.c[i];if(x.ling&&n===0&&i!==QIN)x.yu+=K.banYu*x.yth;if(x.r<.005)continue;
@@ -1184,7 +1191,7 @@ function renderMeters(){const pv=UI.pv&&UP[UI.pv]&&!G.up[UI.pv]?UP[UI.pv].dv:nul
     $('mv'+i).innerHTML=d?v+'<em class="'+(d>0?'up':'dn')+'"> → '+nv+'</em>':String(v);
     const a=vx(Math.min(0,v)),b=vx(Math.max(0,v));const f=$('mf'+i);f.style.left=a+'%';f.style.width=(b-a)+'%';f.className='f'+(v<0?' neg':'');
     const g=$('mg'+i);if(d){const p=vx(Math.min(v,nv)),q=vx(Math.max(v,nv));g.style.left=p+'%';g.style.width=(q-p)+'%';g.className='g '+(d>0?'up':'dn');g.hidden=false}else g.hidden=true;
-    $('ml'+i).textContent=d?'学了以后：'+statLine(i,nv):statLine(i);$('mt'+i).classList.toggle('neg',v<0)}}
+    {const mt=d?'学了以后：'+statLine(i,nv):statLine(i),me=$('ml'+i);me.textContent=mt;me.title=mt}$('mt'+i).classList.toggle('neg',v<0)}}
 // ===== 弟子请行：浮在图上的小卡，答应就上路 =====
 const RQE=new Map();
 function renderReqs(){const box=$('reqs'),seen={};
@@ -1491,7 +1498,7 @@ function showOpen(){UI.open=true;$('mchip').hidden=true;UI.chipWas=false;const s
    +(Q?'<p class="epi">'+esc(Q.text)+'<br>——《论语·'+Q.pian+'》'+Q.ch+'</p>':'')+'<p class="lk">游戏里的话都出自《论语》，原文和朱熹的注见 '+LINK+'。</p>';
   $('openVeil').hidden=false;hideCoach()}
 function resetView(){for(const[,t]of TOK)t.e.remove();TOK.clear();for(const[,e]of RQE)e.remove();RQE.clear();for(const[,e]of WEN)e.remove();WEN.clear();FIGS.length=0;MAIN.length=0;figPlanT=-1;
-  Object.assign(UI,{sel:-1,hov:-1,watch:null,endShown:false,mshown:null,peek:false,evp:null,upSig:null,upDSig:null,pvOn:undefined,ncSeen:-1,nq:[],nbT:0,nlSig:'',newsOpen:false,acc:0,near:new Map(),saveMo:-1,flash:null,rtS:null,coKey:null,coScroll:null,pv:null,hiT:-1,rqN:0});
+  Object.assign(UI,{sel:-1,hov:-1,watch:null,endShown:false,mshown:null,peek:false,evp:null,upSig:null,upDSig:null,pvOn:undefined,ncSeen:-1,nq:[],nbT:0,nlSig:'',newsOpen:false,acc:0,near:new Map(),saveMo:-1,flash:null,rtS:null,coKey:null,coScroll:null,pv:null,hiT:-1,rqN:0,slow:0,noSlow:false});
   for(const id of['endVeil','veil','mchip','quote','newsLog'])$(id).hidden=true;$('newsBar').setAttribute('aria-expanded','false');$('toasts').innerHTML='';LAY.querySelectorAll('.fl,.rg').forEach(e=>e.remove());
   for(const e of PL){e.th=null;if(e.tag)e.tag.hidden=true}for(const k of Object.keys(TXT))delete TXT[k]}
 function startNew(){const r=document.querySelector('input[name=dif]:checked'),ck=$('ckGuide');UI.diff=r?+r.value:0;UI.guide=ck?ck.checked:false;audio();
@@ -1524,6 +1531,7 @@ function showHelp(){UI.help=true;hideCoach();UI.chipWas=!$('mchip').hidden;$('mc
    +'<li>学问够了，就在“学问”里学一项'+(UI.phone?'（右下角那个钮）':'（右边一栏）')+'。三棵树：<span class="t0c">信得深</span>、<span class="t1c">传得开</span>、<span class="t2c">用得上</span>。每棵两枝，每枝三项，按次序学。</li>'
    +'<li>学一项，三样有涨有掉。信和传互相克：讲得深，传不快；传得广，信得浅。用克信：讲实利，人心不稳。信生用：“成风”一枝带着“用得上”涨。用生传：日子好了，来问学的人多。指着一项，底下三条就先显示学了以后的样子。</li>'
    +'<li>时势：每过两三年来一件大事，提前一年半告诉你到时哪一样要到多少。图上左下角有倒数，牵涉的地方套着虚线圈，底下那一样上标着要到哪一格。够了有好处，不够要吃亏。九件时势，信、传、用各管三件，轮着来，所以三样都得顾，又不能平着顾。</li>'
+   +'<li>弟子请行的卡等回话时，快进会先放回一倍，答完自动回到原来的倍数。</li>'
    +'<li>弟子会自己请行。卡上写着谁、去哪、走几个月、为什么、到了怎样。点“去”，他就一站一站走过去，到了才见效。点“不去”，他留下用功，攒一回劲：下回出门见效翻倍（只攒一回，攒足了再不去就没有更多好处）。图上字牌镶金边的弟子，就是攒了劲的。卡底下那道线走完，这回就作罢，不攒劲。</li>'
    +'<li>弟子身上也会出事，事都出自《论语》。两个选项各有得失，看清三样怎么变再选。</li>'
    +'<li>各地性情不同，地名旁的小字就是：<b>礼</b>地看重“信得深”，<b>商</b>地看重“用得上”，<b>要</b>道看重“传得开”；<b>边</b>地地远人稀，传得慢；<b>秦</b>地只认“信得深”。鼠标停在底下哪一条上，图上看重它的地方就亮起来。</li>'
@@ -1571,11 +1579,14 @@ function coachTick(){const c=UI.coach;if(c<1||!G||G.over||UI.open||UI.help){hide
   const r=rectOf(el);if(!r||!r.width){hideCoach();return}
   const b=$('coach'),sp=$('spot'),key=c+txt;
   if(UI.coKey!==key){UI.coKey=key;b.innerHTML='<span class="st">引路　第 '+ST[c]+' 步，共 5 步</span>'+esc(txt)+'<div class="row">'+(o.btn?'<button id="coOk">'+o.btn+'</button>':'')+'<button class="sk" id="coSkip">不用引路了</button></div>'}
-  b.hidden=false;sp.hidden=false;const pad=5;sp.style.left=(r.left-pad)+'px';sp.style.top=(r.top-pad)+'px';sp.style.width=(r.width+pad*2)+'px';sp.style.height=(r.height+pad*2)+'px';
+  b.hidden=false;sp.hidden=false;const pad=5;
+  // 页面外头若套了会改“固定定位”原点的壳，量一下偏了多少，补回来
+  sp.style.left='0px';sp.style.top='0px';const o0=sp.getBoundingClientRect(),ox=o0.left,oy=o0.top;
+  sp.style.left=(r.left-pad-ox)+'px';sp.style.top=(r.top-pad-oy)+'px';sp.style.width=(r.width+pad*2)+'px';sp.style.height=(r.height+pad*2)+'px';
   const bw=b.offsetWidth,bh=b.offsetHeight,vw=window.innerWidth,vh=window.innerHeight,inSide=!UI.phone&&el.closest&&el.closest('.side');let x=cl(r.left+r.width/2-bw/2,8,vw-bw-8),y=r.top-bh-14;
   if(inSide){const sr=$('side').getBoundingClientRect();x=sr.left-bw-14;y=cl(r.top+r.height/2-bh/2,8,vh-bh-8)}
   else{if(y<8)y=r.top+r.height+14;if(y+bh>vh-8){y=cl(r.top+r.height/2-bh/2,8,vh-bh-8);x=r.left-bw-14;if(x<8)x=r.left+r.width+14}}
-  b.style.left=x+'px';b.style.top=y+'px'}
+  b.style.left=(x-ox)+'px';b.style.top=(y-oy)+'px'}
 
 // ----- 操作 -----
 function onPlace(i){if(!G||G.over||UI.open)return;audio();UI.watch=null;UI.flash=null;UI.sel=UI.sel===i?-1:i;play('sel');dirty()}
@@ -1584,7 +1595,7 @@ function onWen(id){if(!G||G.over)return;audio();if(tapWen(id,QUOTES.length)>=0){
 function onReq(id,yes){if(!G||G.over||G.mq.length)return;audio();const r=G.reqs.find(q=>q.id===id);if(!r)return;
   if(yes){if(approve(id)){UI.rqN++;UI.sel=r.to;UI.antDirty=1}}else{const had=G.dzPow[r.d];if(decline(id)){UI.rqN++;play('sel');infoFlash('<b>'+DZ[r.d].n+'</b>　'+(had?'这回不去。他已经攒足了劲，再不去也不会更多。':'这回不去，'+STAY[r.d]+'：下回出门，见效翻倍。'))}}
   save();dirty()}
-function setSpeed(v){if(!G||G.over)return;audio();if(v>0)UI.prev=v;UI.speed=v;UI.acc=0;play('sel');dirty()}
+function setSpeed(v){if(!G||G.over)return;audio();UI.slow=0;UI.noSlow=G.reqs.length>0&&v>1;if(v>0)UI.prev=v;UI.speed=v;UI.acc=0;play('sel');dirty()}
 function togglePause(){setSpeed(UI.speed?0:(UI.prev||1))}
 function meterInfo(i){const v=G.v[i],sh=G.shi&&G.shi.q===i?G.shi:null;infoFlash('<b>'+SN[i]+'</b>　现在是 '+sv(v)+'：'+statLine(i)+'。'+['学这一路会压低“传得开”；“成风”一枝还带起“用得上”。','学这一路会压低“信得深”。','学这一路会压低“信得深”，带起“传得开”。'][i]+(i===0?'礼地、秦地看重它。':i===1?'要道看重它。':'商地看重它。')+(sh?'时势要它到 '+sh.T+(v<sh.T?'，还差 '+(sh.T-v)+'。':'，够了。'):''))}
 // 拖着看、两指捏：只动视角，不碰规则
@@ -1659,7 +1670,9 @@ const running=()=>!!G&&!G.over&&!G.mq.length&&UI.speed>0&&!UI.open&&!UI.help&&!U
 function stepHook(){for(const m of G.marches){if(m.back)continue;const e=Math.ceil(etaM(m)),p=UI.near.get(m);if(p!==e){UI.near.set(m,e);if(p!=null&&e>=1&&e<=3&&G.c[m.to].shield<=0&&!wuxin(m.to))play('near',m.to,.25+.12*(3-e))}}
   if(UI.near.size>6)for(const k of[...UI.near.keys()])if(!G.marches.includes(k))UI.near.delete(k);
   if(G.mo.n!==UI.saveMo){UI.saveMo=G.mo.n;save()}}
-function pump(){if(!G)return;if(G.fx.length){const q=G.fx;G.fx=[];q.forEach(doFx);UI.dirty=1}
+function pump(){if(!G)return;
+  // 请行卡在等回话时，快进先放回一倍；答完回到原来的倍数。玩家这时自己再调快，就听玩家的
+  if(!G.over&&!UI.open){if(G.reqs.length){if(UI.speed>1&&!UI.noSlow){UI.slow=UI.speed;UI.speed=1;UI.acc=0;UI.dirty=1;toast('弟子请行，时间先放回一倍；答完自动回到 '+UI.slow+' 倍。','hi')}}else{if(UI.slow&&UI.speed===1){UI.speed=UI.slow;UI.dirty=1}UI.slow=0;UI.noSlow=false}}if(G.fx.length){const q=G.fx;G.fx=[];q.forEach(doFx);UI.dirty=1}
   if(G.over){if(!UI.endShown&&!UI.open)showEnd()}else if(G.mq.length&&!UI.open){if(UI.mshown!==G.mq[0])showModal()}else if(UI.mshown)hideModal();
   if(UI.flash&&performance.now()>UI.flash.until){UI.flash=null;UI.dirty=1}
   if(UI.dirty){UI.dirty=0;renderAll()}}
