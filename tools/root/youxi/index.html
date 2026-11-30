@@ -1,0 +1,1211 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>孔门与秦吏（试玩版）｜一孔录</title><meta name="description" content="一孔录的小游戏试玩版：派孔门弟子一站一站走遍天下，赶在秦吏的法令之前，让各地的人心服。这是游戏，不是史实。"><meta name="robots" content="noindex"><link rel="canonical" href="https://yikonglu.com/youxi/"><link rel="icon" href="/assets/seal-180.png"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap">
+<style>
+/* 版面：一屏不滚。顶上是时钟和“天下人心”的带子，中间是地图，右边本事与消息，底下五位弟子的牌。 */
+:root{
+  --bg:#F2F1EA;--panel:#FBFAF5;--fg:#1F2A25;--mute:#5F6B64;--line:#CFCDBF;
+  --ru:#23503F;--ru-soft:#DCE8E0;--fa:#D7261E;--fa-soft:#F7DAD6;--wei:#CFCDBF;--hi:#B87A0A;--hi-soft:#F3E6C4;--on:#FFFFFF;
+  --sea:#DCE6E6;--river:#9DB7BC;--road:#B9B6A6;--shade:rgba(20,26,23,.5);--halo:rgba(242,241,234,.92);
+  --serif:"Noto Serif SC","Songti SC","STSong","SimSun","宋体",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB","WenQuanYi Zen Hei",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141A17;--panel:#1C2420;--fg:#E8E6DB;--mute:#A3ADA6;--line:#37423C;--ru:#7FC2A4;--ru-soft:#22352D;--fa:#FF5A4D;--fa-soft:#40211E;--wei:#4A554F;--hi:#F2C14E;--hi-soft:#3B3220;--on:#10201A;--sea:#1B2A2C;--river:#3F6369;--road:#4A554F;--shade:rgba(0,0,0,.62);--halo:rgba(20,26,23,.9);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141A17;--panel:#1C2420;--fg:#E8E6DB;--mute:#A3ADA6;--line:#37423C;--ru:#7FC2A4;--ru-soft:#22352D;--fa:#FF5A4D;--fa-soft:#40211E;--wei:#4A554F;--hi:#F2C14E;--hi-soft:#3B3220;--on:#10201A;--sea:#1B2A2C;--river:#3F6369;--road:#4A554F;--shade:rgba(0,0,0,.62);--halo:rgba(20,26,23,.9);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5;overflow:hidden;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+p{margin:0}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+
+/* ===== 顶栏 ===== */
+.top{background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:5}
+.top-in{padding-block:8px 6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.r1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.brand{font-family:var(--serif);font-weight:900;font-size:18px;letter-spacing:.08em;white-space:nowrap}
+.spd{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)}
+.spd button{border:0;background:transparent;padding:5px 10px;min-width:46px;border-right:1px solid var(--line);white-space:nowrap}
+.spd button:last-child{border-right:0}
+.spd button[aria-pressed="true"]{background:var(--fg);color:var(--bg);font-weight:700}
+.date{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.date b{font-family:var(--serif);font-size:16px}
+.date span{color:var(--mute);font-size:12px}
+.nums{display:flex;gap:18px;margin-left:auto;font-variant-numeric:tabular-nums}
+.num{display:grid;grid-template-columns:auto auto;column-gap:6px;align-items:baseline;justify-content:start}
+.num .k{font-size:12px;color:var(--mute)}
+.num b{font-size:18px;font-weight:700;line-height:1.2}
+.num i{grid-column:1/-1;font-style:normal;font-size:11px;color:var(--mute);line-height:1.2}
+.num.ru b{color:var(--ru)}.num.fa b{color:var(--fa)}
+.chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;white-space:nowrap;background:var(--bg);font-variant-numeric:tabular-nums}
+.chip b{font-weight:700}
+.chip.lv1{border-color:var(--hi);color:var(--hi)}
+.chip.lv2,.chip.lv3{border-color:var(--fa);background:var(--fa);color:var(--on)}
+.chip.xue{border-color:var(--hi);background:var(--hi-soft)}
+.chip.xue.bump{animation:bump .5s}
+@keyframes bump{30%{transform:scale(1.25)}}
+.tbtn{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 10px;font-size:12px;white-space:nowrap}
+.r2{display:grid;grid-template-columns:auto minmax(120px,1fr) auto auto;gap:10px;align-items:start}
+.r2 .chips{flex-wrap:nowrap;margin-top:-4px}
+.pv{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:16px}
+.pv.ru{color:var(--ru)}.pv.fa{color:var(--fa)}
+.pv b{font-size:14px}
+.band{position:relative;height:16px;background:var(--wei);border-radius:3px;margin-bottom:15px}
+.band .g{position:absolute;left:0;top:0;bottom:0;background:var(--ru);border-radius:3px 0 0 3px}
+.band .r{position:absolute;right:0;top:0;bottom:0;background:var(--fa);border-radius:0 3px 3px 0}
+.band .tk{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--fg)}
+.band .tk span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:10px;line-height:13px;white-space:nowrap;color:var(--mute)}
+.ban{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;line-height:16px}
+.ban .bar{width:90px;height:10px;border:1px solid var(--fa);border-radius:2px;display:block;position:relative;background:var(--bg)}
+.ban .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--fa)}
+.ban b{color:var(--fa)}
+.alarm{padding:3px 12px;border-radius:4px;font-size:13px;border:1.5px solid var(--hi);color:var(--hi);font-weight:700}
+.alarm.a2{border-color:var(--fa);color:var(--fa)}
+.alarm.a3{border-color:var(--fa);background:var(--fa);color:var(--on);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.72}}
+
+/* ===== 中间：地图和右栏 ===== */
+.mid{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:0}
+.mapbox{position:relative;min-width:0;min-height:0;overflow:hidden;background:var(--bg)}
+.mapwrap{position:absolute;inset:0;overflow:auto;display:flex;overscroll-behavior:contain}
+.mapin{position:relative;margin:auto;flex:none;--z:1}
+.mapin svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.mapin canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sea{fill:var(--sea)}
+.rv{fill:none;stroke:var(--river);stroke-width:3;stroke-linejoin:round;opacity:.7}
+.rd{stroke:var(--road);stroke-width:1.5}
+.wt{stroke:var(--river);stroke-width:2;stroke-dasharray:6 5}
+.geo{font-family:var(--serif);font-size:15px;fill:var(--river);opacity:.9}
+.rgn{font-family:var(--serif);font-size:34px;font-weight:900;fill:var(--fg);opacity:.07}
+.pl{cursor:pointer}
+.pl .hit{fill:transparent}
+.pl .bg{fill:var(--wei)}
+.pl .ru{fill:none;stroke:var(--ru)}
+.pl .fa{fill:none;stroke:var(--fa)}
+.pl .hole{fill:var(--panel)}
+.pl .law{fill:none;stroke:var(--fa);stroke-width:2.2;display:none}
+.pl.law .law{display:block}
+.pl .li{fill:none;stroke:var(--hi);stroke-width:2.6;display:none}
+.pl.li .li{display:block}
+.pl .yu{fill:none;stroke:var(--hi);stroke-width:2.4;display:none}
+.pl.yu .yu{display:block}
+.pl.hot .yu{animation:blink .7s infinite}
+.pl .selr{fill:none;stroke:var(--fg);stroke-width:1.6;stroke-dasharray:3 3;display:none}
+.pl.sel .selr{display:block}
+.pl .tg{fill:none;stroke:var(--ru);stroke-width:2.4;display:none}
+.pl.tg .tg{display:block;animation:tg 1.1s infinite}
+.pl.tg.pick .tg{stroke-width:4;animation:none}
+@keyframes tg{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+.pl .thr{fill:none;stroke:var(--fa);stroke-width:2;stroke-dasharray:4 4;display:none}
+.pl.thr .thr{display:block;animation:spin 6s linear infinite;transform-origin:center;transform-box:fill-box}
+.pl.thr.near .thr{animation-duration:1.6s;stroke-width:3.2}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pl .evr{fill:none;stroke:var(--hi);stroke-width:3;display:none}
+.pl.ev .evr{display:block;animation:tg .9s infinite}
+.pl.dim{opacity:.38}
+.rt{fill:none;stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}
+.rt.dz{stroke:var(--ru)}.rt.car{stroke:var(--hi);opacity:.8}.rt.li{stroke:var(--fa)}
+/* 图上的字和牌（按屏幕像素定大小，不跟着图缩） */
+.an{position:absolute;left:0;top:0;width:0;height:0;display:flex;justify-content:center;align-items:flex-start}
+.an.up{align-items:flex-end}
+.nm span{font-family:var(--serif);font-weight:700;font-size:calc(12px*var(--z));line-height:1.25;white-space:nowrap;color:var(--fg);text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 2px var(--halo)}
+.nm.home span{color:var(--ru)}.nm.qin span{color:var(--fa)}
+.bx{position:absolute;left:0;top:0;display:flex;gap:2px;align-items:center;white-space:nowrap}
+.bd{font-size:10px;line-height:15px;padding:0 4px;border-radius:3px;background:var(--panel);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.bd.sh{border-color:var(--hi);color:var(--hi)}.bd.gd,.bd.bs{border-color:var(--ru);color:var(--ru)}
+.rs{font-style:normal;width:17px;height:17px;border-radius:50%;background:var(--panel);border:1.5px solid var(--ru);color:var(--ru);font-family:var(--serif);font-weight:700;font-size:10px;line-height:14px;text-align:center;pointer-events:auto;cursor:pointer}
+.rs.rest{opacity:.55}
+.mo span{font-size:11px;line-height:15px;padding:0 5px;border-radius:8px;background:var(--ru);color:var(--on);white-space:nowrap;font-variant-numeric:tabular-nums;margin-bottom:5px}
+.tag.dn>div{margin:0}
+.tag>div{margin-bottom:8px;background:var(--panel);border:1.5px solid var(--fa);border-radius:5px;padding:3px 7px;font-size:11px;line-height:1.45;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);font-variant-numeric:tabular-nums}
+.tag .t1{color:var(--fa);font-weight:700}
+.tag .bar{display:block;height:4px;background:var(--wei);border-radius:2px;position:relative;margin:2px 0}
+.tag .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--ru);border-radius:2px}
+.tag .bar u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--hi)}
+.v-ok{color:var(--ru);font-weight:700}.v-mid{color:var(--hi);font-weight:700}.v-bad{color:var(--fa);font-weight:700}
+.tok{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;will-change:transform}
+.tok b{display:block;font-family:var(--serif);font-weight:700;text-align:center}
+.tok .tl{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:4px;font-size:11px;line-height:16px;padding:0 6px;border-radius:8px;background:var(--panel);border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tok.flip .tl{left:auto;right:100%;margin:0 4px 0 0}
+.tok .tl:empty{display:none}
+.tok.dz{margin:-13px 0 0 -13px}
+.tok.dz b{width:26px;height:26px;border-radius:50%;background:var(--ru);color:var(--on);font-size:14px;line-height:26px;box-shadow:0 0 0 2px var(--panel),0 2px 6px rgba(0,0,0,.3)}
+.tok.dz .tl{border-color:var(--ru);color:var(--ru)}
+.tok.li{margin:-12px 0 0 -12px}
+.tok.li b{width:24px;height:24px;border-radius:3px;background:var(--fa);color:var(--on);font-size:14px;line-height:24px;box-shadow:0 0 0 2px var(--panel),0 2px 6px rgba(0,0,0,.3)}
+.tok.li .tl{border-color:var(--fa);color:var(--fa);font-weight:700}
+.tok.li.back{opacity:.55}
+.tok.car{margin:-9px 0 0 -9px}
+.tok.car b{width:18px;height:18px;border-radius:50%;background:var(--hi);color:var(--on);font-size:11px;line-height:18px;box-shadow:0 0 0 1.5px var(--panel)}
+.tok.car .tl{border-color:var(--hi);color:var(--hi)}
+.lay.aim .tok{pointer-events:none}
+.tok.watch b{outline:2px solid var(--fg);outline-offset:3px}
+.wen{position:absolute;left:0;top:0;margin:-19px 0 0 -19px;width:38px;height:38px;border-radius:50%;border:0;padding:0;pointer-events:auto;background:conic-gradient(var(--hi) calc(var(--p,1)*360deg),var(--hi-soft) 0);box-shadow:0 2px 8px rgba(0,0,0,.3);animation:pop .35s}
+.wen b{position:absolute;inset:4px;border-radius:50%;background:var(--panel);color:var(--hi);font-family:var(--serif);font-weight:900;font-size:17px;line-height:30px;text-align:center}
+.wen:hover b{background:var(--hi-soft)}
+.wen.low{animation:blink .6s infinite}
+@keyframes pop{from{scale:.3;opacity:0}}
+.fl{position:absolute;left:0;top:0;width:0;display:flex;justify-content:center;pointer-events:none}
+.fl span{font-weight:700;font-size:13px;white-space:nowrap;padding:1px 7px;border-radius:9px;background:var(--panel);border:1px solid currentColor;animation:fl 2.4s ease-out forwards}
+.fl.ru{color:var(--ru)}.fl.fa{color:var(--fa)}.fl.hi{color:var(--hi)}
+@keyframes fl{0%{transform:translateY(0);opacity:0}10%{opacity:1}70%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+.rg{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.rg i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:3px solid currentColor;animation:rg .9s ease-out forwards}
+.rg.ru{color:var(--ru)}.rg.fa{color:var(--fa)}.rg.hi{color:var(--hi)}
+@keyframes rg{from{transform:scale(.4);opacity:1}to{transform:scale(2.3);opacity:0}}
+/* 图上方的条 */
+.quote{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(600px,calc(100% - 32px));background:var(--panel);border-top:3px double var(--hi);border-bottom:3px double var(--hi);padding:8px 16px;font-family:var(--serif);font-size:16px;line-height:1.6;box-shadow:0 4px 18px rgba(0,0,0,.2);z-index:4;pointer-events:none;animation:pop .3s}
+.quote small{display:block;text-align:right;color:var(--mute);font-size:12px}
+.toasts{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:3;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
+.quote:not([hidden])~.toasts{top:86px}
+.toast{background:var(--fg);color:var(--bg);padding:5px 14px;border-radius:4px;font-size:13px;animation:pop .25s;max-width:100%}
+.toast.fa{background:var(--fa);color:var(--on)}.toast.ru{background:var(--ru);color:var(--on)}.toast.hi{background:var(--hi);color:var(--on)}
+.mods{display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:100%}
+.pausedtag{position:absolute;left:10px;top:10px;z-index:2;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;line-height:22px;padding:0 9px;border-radius:3px;max-width:calc(100% - 20px)}
+.mods span{font-size:11px;line-height:17px;padding:0 8px;border-radius:3px;background:var(--panel);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mods .fa{border-color:var(--fa);color:var(--fa)}.mods .ru{border-color:var(--ru);color:var(--ru)}.mods .hi{border-color:var(--hi);color:var(--hi)}
+.under{position:absolute;left:10px;right:10px;bottom:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;z-index:2;pointer-events:none}
+.endgame{border:1.5px solid var(--hi);border-radius:4px;padding:3px 10px;font-size:12px;line-height:1.7;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;min-width:0}
+.endgame>span{min-width:0;max-width:100%}
+.endgame b{color:var(--hi)}
+.endgame .eg2{display:flex;gap:4px;align-items:center;min-width:0;overflow-x:auto;white-space:nowrap}
+.endgame button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 9px;font-size:12px;white-space:nowrap}
+.see{border:1px solid currentColor;background:none;border-radius:999px;padding:0 9px;font-size:12px;line-height:20px;margin:0 5px 3px 0;white-space:nowrap}
+.see.ru{color:var(--ru)}.see.fa{color:var(--fa)}.see.hi{color:var(--hi)}
+.ticker{font-size:12px;line-height:18px;padding:1px 9px;border-radius:3px;background:var(--halo);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.ticker.ru{color:var(--ru)}.ticker.fa{color:var(--fa)}.ticker.hi{color:var(--hi)}
+.edge{position:absolute;top:50%;transform:translateY(-50%);z-index:3;border:0;padding:10px 7px;font-size:12px;font-weight:700;line-height:1.3;color:var(--on);background:var(--hi);box-shadow:0 2px 8px rgba(0,0,0,.3);width:30px;text-align:center}
+.edge.l{left:0;border-radius:0 8px 8px 0}.edge.r{right:0;border-radius:8px 0 0 8px}
+.edge.fa{background:var(--fa)}
+.drawerbtn{display:none;position:absolute;right:10px;bottom:36px;z-index:3;border:1.5px solid var(--hi);background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.drawerbtn.can{background:var(--hi);color:var(--on);animation:blink 1.4s infinite}
+
+/* 右栏 */
+.side{background:var(--panel);border-left:1px solid var(--line);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:transparent;padding:8px 4px;border-bottom:3px solid transparent;font-weight:700}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--fg)}
+.tabs button i{font-style:normal;font-size:11px;font-weight:400;margin-left:4px;padding:0 6px;border-radius:9px;background:var(--hi);color:var(--on)}
+.tabs .x{flex:none;display:none;padding:8px 14px;font-weight:400}
+.pane{overflow:auto;padding:10px 12px 16px;min-height:0}
+.xl{font-size:12px;color:var(--mute);margin-bottom:8px}
+.xl b{color:var(--hi);font-size:16px}
+.trk{margin-bottom:12px}
+.trk h3{margin:0 0 4px;font-family:var(--serif);font-size:15px;display:flex;align-items:baseline;gap:8px}
+.trk h3 span{font-family:var(--sans);font-weight:400;font-size:11px;color:var(--mute)}
+.up{border-bottom:1px solid var(--line);padding:4px 0;font-size:13px}
+.up summary,.up.got,.uh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.up summary{cursor:pointer;list-style:none}
+.up summary::-webkit-details-marker{display:none}
+.up summary span,.uh span,.up.got span{font-size:12px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.up.got b{color:var(--ru)}.up.got span{color:var(--ru)}
+.up.fut b{font-weight:400;color:var(--mute)}
+.up p{font-size:13px;margin:2px 0}
+.up small{display:block;font-size:11px;color:var(--mute);font-family:var(--serif)}
+.up.nxt{border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;margin:4px 0;background:var(--bg)}
+.up.nxt.ok{border-color:var(--hi)}
+.up.nxt button{margin-top:6px;width:100%;border:0;border-radius:5px;padding:6px;background:var(--hi);color:var(--on);font-weight:700}
+.up.nxt button:disabled{background:var(--wei);color:var(--mute);font-weight:400}
+.nw{font-size:12px;line-height:1.5;padding:4px 0;border-bottom:1px solid var(--line)}
+.nw time{color:var(--mute);font-size:11px;display:block;font-variant-numeric:tabular-nums}
+.nw.ru{color:var(--ru)}.nw.fa{color:var(--fa)}.nw.hi{color:var(--hi)}
+
+/* ===== 底栏 ===== */
+.bot{background:var(--panel);border-top:1px solid var(--line);position:relative;z-index:5}
+.bot-in{padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center}
+.cards{display:grid;grid-template-columns:repeat(5,150px);gap:6px}
+.card{position:relative;border:1.5px solid var(--line);border-radius:7px;background:var(--bg);padding:6px 8px 8px;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center;min-height:58px;overflow:hidden}
+.card .c{width:28px;height:28px;border-radius:50%;background:var(--wei);color:var(--fg);font-family:var(--serif);font-weight:700;font-size:15px;line-height:28px;text-align:center;grid-row:1/3}
+.card .n{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .n small{font-weight:400;color:var(--mute);font-size:12px;margin-left:5px}
+.card .s{font-size:11px;color:var(--mute);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .k{position:absolute;right:5px;top:2px;font-size:10px;color:var(--mute)}
+.card .pg{position:absolute;left:0;bottom:0;height:3px;background:var(--ru);opacity:.7}
+.card.ready{border-color:var(--ru);background:var(--ru-soft)}
+.card.ready .c{background:var(--ru);color:var(--on)}
+.card.ready .s{color:var(--ru);font-weight:700}
+.card.call{border-color:var(--hi);box-shadow:0 0 0 2px var(--hi)}
+.card.call .s{color:var(--hi)}
+.card.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--fg)}
+.card.off{opacity:.5}
+.card.pulse{animation:bump .6s 2}
+.info{font-size:13px;line-height:1.55;min-height:40px;max-height:62px;overflow:hidden}
+.info b{font-family:var(--serif);font-size:15px}
+.info .ru{color:var(--ru)}.info .fa{color:var(--fa)}.info .hi{color:var(--hi)}
+.info .hint{color:var(--mute)}
+
+/* ===== 弹窗、开局、结束、帮助 ===== */
+.veil{position:fixed;inset:0;background:var(--shade);display:grid;place-items:center;z-index:50;padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.modal{background:var(--panel);width:100%;max-width:520px;max-height:100%;overflow:auto;border-radius:8px;border-top:6px solid var(--hi);padding:18px 20px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.modal.fa{border-top-color:var(--fa)}.modal.ru{border-top-color:var(--ru)}
+.modal h2{margin:0 0 8px;font-family:var(--serif);font-size:21px;text-wrap:balance}
+.modal .kd{font-size:12px;color:var(--mute);margin-bottom:2px}
+.modal .bd0 p{margin:0 0 6px;font-size:15px}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:7px;padding:9px 12px}
+.opt:hover:not(:disabled){border-color:var(--fg)}
+.opt kbd{grid-row:1/3;align-self:center;font:inherit;font-size:12px;width:22px;height:22px;line-height:20px;text-align:center;border:1px solid var(--line);border-radius:4px;color:var(--mute)}
+.opt b{font-size:15px}
+.opt span{font-size:13px;color:var(--mute);grid-column:2}
+.opt:disabled{opacity:.5}
+.peek{margin-top:10px;border:0;background:none;color:var(--mute);font-size:12px;text-decoration:underline;padding:4px 0}
+.mchip{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translateX(-50%);z-index:55;border:0;border-radius:999px;background:var(--hi);color:var(--on);font-weight:700;padding:8px 18px;box-shadow:0 4px 16px rgba(0,0,0,.35);animation:blink 1.2s infinite}
+.open h1{margin:0;font-family:var(--serif);font-weight:900;font-size:34px;letter-spacing:.12em;text-wrap:balance}
+.open .sub{font-family:var(--serif);font-size:16px;color:var(--mute);margin:2px 0 14px}
+.open dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;font-size:14px}
+.open dt{font-weight:700;white-space:nowrap}
+.open dd{margin:0}
+.open .gr{color:var(--ru);font-weight:700}.open .rd0{color:var(--fa);font-weight:700}
+.dif{display:grid;gap:6px;margin:14px 0 10px}
+.dif label{display:flex;gap:8px;align-items:baseline;border:1.5px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
+.dif label:has(input:checked){border-color:var(--fg);background:var(--bg)}
+.dif small{color:var(--mute)}
+.ck{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px}
+.go{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:6px;padding:9px 22px;background:var(--fg);color:var(--bg);font-weight:700;font-size:15px}
+.btn.alt{background:var(--bg);color:var(--fg);border:1.5px solid var(--line);font-weight:400}
+.epi{margin-top:14px;font-family:var(--serif);font-size:12px;color:var(--mute);line-height:1.7}
+.endbox{max-width:680px}
+.endbox h2{font-size:28px;letter-spacing:.08em}
+.endbox h3,.help h3{margin:14px 0 4px;font-family:var(--serif);font-size:15px}
+.endbox ol,.endbox ul,.help ul{margin:0;padding-left:20px;font-size:14px}
+.endbox li,.help li{margin:2px 0}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}
+.stats b{font-size:16px}
+.chart{width:100%;height:auto;display:block;margin-top:8px;background:var(--bg);border-radius:4px}
+.heard li{font-family:var(--serif)}
+.heard small{color:var(--mute);font-family:var(--sans)}
+.heard a{color:var(--mute)}
+.help{max-width:640px}
+.help h2{position:sticky;top:-18px;z-index:1;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 6px;margin:-18px 0 6px}
+.help h2 button{font-family:var(--sans);font-size:13px;font-weight:400;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:4px;padding:3px 14px}
+.lg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font-size:14px}
+.lg i{display:block;width:20px;height:20px;justify-self:center}
+.sw-ru{background:var(--ru);border-radius:50%}.sw-fa{background:var(--fa);border-radius:50%}.sw-un{background:var(--wei);border-radius:50%}
+.sw-law{border:2.5px solid var(--fa)}.sw-li{border:3px solid var(--hi);border-radius:50%}
+.sw-wen{border:3px solid var(--hi);border-radius:50%;background:var(--hi-soft)}
+.sw-dz{background:var(--ru);border-radius:50%}.sw-qli{background:var(--fa);border-radius:3px}.sw-car{background:var(--hi);border-radius:50%;width:14px!important;height:14px!important}
+.sw-ant{width:6px!important;height:6px!important;border-radius:50%;background:var(--ru);box-shadow:9px 0 0 var(--fa)}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;align-items:center;font-size:14px}
+.sl button{border:1px solid var(--line);background:var(--bg);border-radius:5px;padding:2px 10px;font-size:12px;white-space:nowrap}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+/* 引路 */
+.coach{position:fixed;z-index:60;max-width:290px;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:14px;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.coach .st{font-size:11px;opacity:.7;display:block}
+.coach .row{display:flex;gap:10px;align-items:center;margin-top:8px}
+.coach .row button{border:0;border-radius:5px;padding:5px 14px;background:var(--hi);color:var(--on);font-weight:700}
+.coach .row .sk{background:none;color:inherit;opacity:.7;font-weight:400;text-decoration:underline;padding:5px 0;font-size:12px}
+.spot{position:fixed;z-index:59;border:3px solid var(--hi);border-radius:10px;pointer-events:none;box-shadow:0 0 0 4px rgba(184,122,10,.25);animation:blink 1s infinite}
+
+/* ===== 窄屏：右栏收成底部抽屉 ===== */
+@media (max-width:1180px){
+  .bot-in{grid-template-columns:minmax(0,1fr)}
+  .cards{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .info{order:-1;min-height:38px;max-height:42px}
+}
+@media (max-width:899px){
+  .mid{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;right:0;bottom:0;height:min(74%,580px);z-index:40;transform:translateY(105%);transition:transform .22s;border-left:0;border-top:1px solid var(--line);border-radius:12px 12px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.3);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .side.open{transform:none}
+  .tabs .x{display:block}
+  .drawerbtn{display:block}
+  .brand{display:none}
+  .top-in{padding-block:6px 4px;gap:4px}
+  .r1{gap:4px 8px}
+  .spd button{padding:5px 6px;min-width:40px;font-size:13px}
+  .date{gap:5px}.date b{font-size:14px}.date span{font-size:11px}
+  .nums{order:5;width:100%;margin:0;gap:8px;justify-content:space-between}
+  .num b{font-size:15px}.num i{font-size:10px}
+  .chip{padding:1px 7px;font-size:11px}
+  .tbtn{padding:2px 7px;font-size:11px}
+  .r2{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 6px}
+  .r2 .chips{grid-column:1/-1;flex-wrap:wrap;margin-top:0;gap:4px}
+  .ban .bar{width:54px}
+  .band{margin-bottom:13px}
+  .card{grid-template-columns:minmax(0,1fr);padding:4px 4px 6px;min-height:52px;text-align:center}
+  .card .c{grid-row:auto;margin:0 auto;width:24px;height:24px;line-height:24px;font-size:13px}
+  .card .n{font-size:12px}.card .n small{display:none}
+  .card .s{font-size:10px}
+  .card .k{display:none}
+  .cards{gap:4px}
+  .info{font-size:12px;min-height:38px;max-height:58px}
+  .endgame{font-size:11px;padding:2px 8px;display:block;line-height:1.55}
+  .endgame .eg2{margin:2px 0 1px}
+  .mods{flex-direction:row;flex-wrap:wrap;gap:3px 4px;max-width:calc(100% - 112px)}
+  .mods span{font-size:10px;line-height:15px;padding:0 6px}
+  .wen{width:42px;height:42px;margin:-21px 0 0 -21px}.wen b{line-height:34px}
+  .modal{padding:14px 14px 12px}
+  .help h2{top:-14px;padding-top:14px;margin-top:-14px}
+  .open h1{font-size:28px}
+  .quote{font-size:14px;padding:6px 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pl.tg .tg,.pl.thr .thr,.pl.ev .evr,.pl.hot .yu,.alarm,.wen.low,.drawerbtn.can,.mchip,.spot,.card.pulse,.chip.xue.bump{animation:none}
+  .fl span{animation:flr 1.6s forwards}
+  .rg i{animation:flr .9s forwards}
+  .wen,.quote,.toast{animation:none}
+  .side{transition:none}
+}
+@keyframes flr{0%{opacity:1}90%{opacity:1}100%{opacity:0}}
+</style>
+<div class="app" id="app">
+  <header class="top" id="top">
+    <div class="top-in">
+      <div class="r1">
+        <div class="brand">孔门与秦吏</div>
+        <div class="spd" role="group" aria-label="时间快慢" id="spd">
+          <button id="sp0" title="空格键">暂停</button><button id="sp1">1倍</button><button id="sp2">2倍</button><button id="sp4">4倍</button>
+        </div>
+        <div class="date"><b id="date">第 1 年 1 月</b><span id="left">还剩 30 年</span></div>
+        <div class="nums" id="nums">
+          <div class="num ru"><span class="k">心服</span><b id="nR">0</b><i id="dR"></i></div>
+          <div class="num un"><span class="k">观望</span><b id="nU">0</b><i id="dU"></i></div>
+          <div class="num fa"><span class="k">怕罚</span><b id="nF">0</b><i id="dF"></i></div>
+        </div>
+      </div>
+      <div class="r2">
+        <div class="pv ru" id="pR">心服 <b>0%</b></div>
+        <div class="band" id="band" role="img" aria-label="天下人心：绿色是心服的人，红色是怕罚的人">
+          <i class="g" id="bandG"></i><i class="r" id="bandR"></i>
+          <i class="tk" style="left:33.33%"><span>输线</span></i>
+          <i class="tk" style="left:66.67%"><span>大势</span></i>
+          <i class="tk" style="left:90%"><span>赢线</span></i>
+        </div>
+        <div class="pv fa" id="pF">怕罚 <b>0%</b></div>
+        <div class="chips">
+          <span class="chip" id="chJu">局势 稳</span>
+          <span class="chip" id="chFame" title="名气到 3，朝廷就下狠手">名气 0</span>
+          <span class="chip xue" id="chXue">学问 2</span>
+          <span class="ban" id="ban" hidden>禁令 <span class="bar"><i id="banBar"></i></span> <b id="banEta"></b></span>
+          <button class="tbtn" id="bSnd">声音开</button>
+          <button class="tbtn" id="bHelp">怎么玩</button>
+        </div>
+      </div>
+      <div class="alarm" id="alarm" hidden></div>
+      <div class="endgame" id="endgame" hidden></div>
+    </div>
+  </header>
+  <main class="mid">
+    <section class="mapbox" id="mapbox">
+      <div class="mapwrap" id="mapwrap">
+        <div class="mapin" id="mapin">
+          <svg id="map" viewBox="0 0 1000 640" role="img" aria-label="天下示意图"></svg>
+          <canvas id="ants"></canvas>
+          <div class="lay" id="lay"></div>
+        </div>
+      </div>
+      <div class="pausedtag" id="pausedTag" hidden></div>
+      <div class="quote" id="quote" hidden></div>
+      <div class="toasts" id="toasts"></div>
+      <div class="under"><div class="mods" id="mods"></div><div class="ticker" id="ticker"></div></div>
+      <button class="edge l" id="edgeL" hidden></button>
+      <button class="edge r" id="edgeR" hidden></button>
+      <button class="drawerbtn" id="drawerBtn">本事</button>
+    </section>
+    <aside class="side" id="side">
+      <div class="tabs" role="tablist">
+        <button id="tabUp" role="tab" aria-selected="true">本事<i id="tabUpN" hidden></i></button>
+        <button id="tabNews" role="tab" aria-selected="false">消息<i id="tabNewsN" hidden></i></button>
+        <button class="x" id="sideX">收起</button>
+      </div>
+      <div class="pane" id="paneUp"></div>
+      <div class="pane" id="paneNews" hidden></div>
+    </aside>
+  </main>
+  <footer class="bot">
+    <div class="bot-in">
+      <div class="cards" id="cards"></div>
+      <div class="info" id="info" aria-live="polite"></div>
+    </div>
+  </footer>
+</div>
+<div class="veil" id="veil" hidden><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<button class="mchip" id="mchip" hidden></button>
+<div class="veil" id="openVeil" hidden><div class="modal open ru" id="openBox" role="dialog" aria-modal="true"></div></div>
+<div class="veil" id="endVeil" hidden><div class="modal endbox" id="endBox" role="dialog" aria-modal="true"></div></div>
+<div class="veil" id="helpVeil" hidden><div class="modal help ru" id="helpBox" role="dialog" aria-modal="true"></div></div>
+<div class="spot" id="spot" hidden></div>
+<div class="coach" id="coach" hidden></div>
+<script>
+// ===== 儒法风行实时版 第五版 规则内核。不碰页面，node 里也能跑（见 sim.js）=====
+// 地名、位置、人口（万人，编的）、是否秦地
+const P=[['咸阳',301,324,90,1],['雍',235,305,40,1],['陇西',85,275,20,1],['南郑',225,378,35,1],['成都',94,486,60,1],['江州',202,535,35,1],['上郡',346,180,25,1],
+['安邑',414,288,60],['洛邑',470,330,70],['新郑',530,355,65],['大梁',580,310,90],['上党',500,238,40],['邯郸',562,220,85],['晋阳',472,166,50],['灵寿',558,144,40],['代',567,76,25],['云中',420,70,20],
+['濮阳',625,255,60],['陶',655,305,70],['睢阳',640,355,60],['彭城',715,345,50],['临淄',733,211,110],['即墨',828,230,55],['莒',762,270,40],['曲阜',705,275,50],['蓟',648,72,55],['襄平',940,40,25],
+['郢',455,488,90],['宛',470,400,60],['陈',600,400,60],['寿春',690,425,55],['长沙',495,598,35],['吴',837,459,60],['会稽',837,518,40],['黔中',378,585,20]];
+const LAND='咸阳-雍,雍-陇西,雍-南郑,咸阳-南郑,南郑-成都,成都-江州,咸阳-上郡,上郡-云中,上郡-晋阳,咸阳-安邑,咸阳-洛邑,安邑-洛邑,安邑-晋阳,安邑-上党,洛邑-上党,洛邑-新郑,洛邑-宛,新郑-大梁,新郑-宛,新郑-陈,大梁-濮阳,大梁-陶,大梁-睢阳,大梁-陈,上党-邯郸,上党-晋阳,邯郸-濮阳,邯郸-灵寿,晋阳-灵寿,灵寿-代,代-云中,代-蓟,灵寿-蓟,蓟-襄平,濮阳-陶,濮阳-临淄,陶-曲阜,陶-睢阳,睢阳-彭城,睢阳-陈,曲阜-临淄,曲阜-彭城,曲阜-莒,临淄-即墨,临淄-莒,即墨-莒,彭城-寿春,陈-寿春,宛-郢,郢-长沙,郢-黔中,长沙-黔中,江州-黔中,寿春-吴,吴-会稽';
+const WATER='江州-郢,郢-吴,即墨-吴,襄平-即墨';
+const N=P.length,IDX={};P.forEach((p,i)=>IDX[p[0]]=i);
+const EDGES=[];LAND.split(',').forEach(s=>{const[a,b]=s.split('-');EDGES.push([IDX[a],IDX[b],0])});WATER.split(',').forEach(s=>{const[a,b]=s.split('-');EDGES.push([IDX[a],IDX[b],1])});
+const NB=P.map(()=>[]);EDGES.forEach(([a,b,w])=>{NB[a].push([b,w]);NB[b].push([a,w])});
+const TOT=P.reduce((s,p)=>s+p[3],0),LU=IDX['曲阜'],QIN=IDX['咸阳'];
+// 离曲阜几站路
+const HOP=(()=>{const d=P.map(()=>99);d[LU]=0;const q=[LU];while(q.length){const a=q.shift();for(const[b]of NB[a])if(d[b]>d[a]+1){d[b]=d[a]+1;q.push(b)}}return d})();
+const VER='shishi-5';
+// 全部数目。时间单位是年，一步 1/300 年
+const K={dt:1/300,years:30,win:.9,lose:2/3,hold:3,
+ kr:.265,kc:.02,a:.28,lingMul:.5,qinMul:.5,
+ cv:.7,press:.04,pressKu:.12,yu0:.01,yuR:.2,yuKu:1.2,ythA:1.5,ythB:.8,yuNb:.05,yuShare:4,tipAt:2/3,tipYu:3,tipAll:1.3,li0:.85,li1:.65,riseCool:3,
+ marchStart:.75,march0:.55,marchN:.012,marchGap:.08,marchFame:.1,marchRnd:25,backSp:1.5,
+ kuAt:3,kuMin:5,kuYear:12,jin:.1,jinVis:.3,jinF0:.5,jinF1:.4,banYu:.1,banA:.44,banB:.2,
+ hopL:1.5,hopW:1,lateRest:.5,carA:9,carB:6,carSeed:.02,carHop:2,wenA:4.5,wenB:3.5,wenLife:8/12,wenMax:3,xue0:2,xueYr:3,
+ evFirst:2.6,evA:18,evB:12};
+const isW=(a,b)=>NB[a].some(e=>e[0]===b&&e[1])&&!NB[a].some(e=>e[0]===b&&!e[1]);
+const DM=P.map(()=>new Array(N).fill(1e9)),NX=P.map(()=>new Array(N).fill(-1));
+for(let i=0;i<N;i++){DM[i][i]=0;NX[i][i]=i;for(const[j,w]of NB[i]){const d=w?K.hopW:K.hopL;if(d<DM[i][j]){DM[i][j]=d;NX[i][j]=j}}}
+for(let k=0;k<N;k++)for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(DM[i][k]+DM[k][j]<DM[i][j]){DM[i][j]=DM[i][k]+DM[k][j];NX[i][j]=NX[i][k]}
+const route=(a,b)=>{const p=[a];while(a!==b){a=NX[a][b];p.push(a)}return p};
+const DIFF=[{n:'初学',march:1.25,press:.8,jin:.75,two:13,kr:1.08},{n:'寻常',march:1,press:1,jin:1,two:10,kr:1},{n:'艰难',march:.9,press:1.25,jin:1.25,two:8,kr:.95}];
+// 五位弟子：名字、招、冷却（年）、一句话、出处小字
+const DZ=[
+ {n:'颜回',m:'讲学',cd:2.5,d:'走到一处已有人心服的地方讲学，一到，那里多 10% 的人心服。',src:'《论语·公冶长》5.8：回也闻一以知十'},
+ {n:'子夏',m:'去远处开讲',cd:3.5,d:'走到任意一处开讲，一到，那里有 5% 的人心服。',src:''},
+ {n:'冉有',m:'富民',cd:3.5,d:'走到一处帮百姓致富，到了以后两年内，那里传得快一倍。',src:'《论语·子路》13.9：既富矣，又何加焉？曰：教之'},
+ {n:'子贡',m:'游说',cd:4.5,d:'走到一处法令没到的地方游说，到了以后两年内法令进不来，正往那里去的秦吏折回。要赶在秦吏前头到。',src:''},
+ {n:'子路',m:'护着',cd:5.5,d:'走到一处守着，到了以后三年内，那里心服的人压不回去，禁令也伤不到。',src:'《论语·公冶长》5.6：由也好勇过我'}];
+// 本事三路 13 项：id、名、价、一句带数的效果、名气、出处小字
+const UPS=[
+ {t:'传得开',h:'传得快，名气也大',it:[
+  ['a1','口耳相传',3,'各地自己传得快 30%。',0,'《论语·里仁》4.25：德不孤，必有邻'],
+  ['a2','来者不拒',6,'不挑学生，各地自己传得再快 50%。名气加 2。',2,'《论语·卫灵公》15.38：有教无类'],
+  ['a3','周游列国',9,'顺着陆路往邻地传，快一倍。名气加 1。',1,''],
+  ['a4','顺水行舟',6,'顺着水路（图上虚线）往邻地传，快到三倍。',0,''],
+  ['a5','四海兄弟',13,'法令之地里也照常传，不再打对折。名气加 2。',2,'《论语·颜渊》12.5：四海之内，皆兄弟也']]},
+ {t:'立得住',h:'法令压过来，守得住',it:[
+  ['b1','压不服',5,'法令之地里，心服的人被压回去的少 40%。',0,'《论语·子罕》9.25：匹夫不可夺志也'],
+  ['b2','邻里成风',8,'一处心服的人过了一半，就再也压不动。',0,'《论语·里仁》4.1：里仁为美'],
+  ['b3','民心所向',8,'哪里起事，哪里心服的人多出 50%（原来 30%）；怨气涨得快 20%。',0,'《论语·为政》2.3：道之以德，齐之以礼，有耻且格'],
+  ['b4','无信不立',12,'一处心服的人满 65%，法令就进不来（原来要满 85%）。',0,'《论语·颜渊》12.7：民无信不立']]},
+ {t:'藏得深',h:'名气小，挨禁也伤得轻',it:[
+  ['c1','悄悄地教',5,'名气减半：朝廷晚些下狠手，秦吏和禁令都来得慢。',0,''],
+  ['c2','把书藏进墙',7,'挨禁的时候，少损失一半。',0,''],
+  ['c3','背下来',8,'书烧了人还记得：挨禁之后两年，法令之地里传得快一倍。',0,''],
+  ['c4','以退为进',10,'每挨一次禁，下一道禁令要多走 50% 才满。',0,'《论语·子路》13.17：欲速，则不达']]}];
+const UP={};UPS.forEach((tr,ti)=>tr.it.forEach((u,k)=>UP[u[0]]={id:u[0],n:u[1],cost:u[2],d:u[3],fame:u[4],src:u[5],tr:ti,k}));
+const GOOD=['盗贼少了，夜里敢出门。','修了水渠，田里有水。','斗和尺统一了，买卖省事。','赏罚分明，官吏不敢乱来。','路修平了，车走得快。'];
+let G=null;
+function rnd(){let a=G.rs|0;a=a+0x6D2B79F5|0;G.rs=a;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const ri=n=>Math.floor(rnd()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=ri(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const share=k=>{let s=0;for(let i=0;i<N;i++)s+=G.c[i][k]*P[i][3];return s/TOT};
+const nLaw=()=>G.c.reduce((s,x)=>s+(x.ling?1:0),0);
+const mul=k=>{let v=1;for(const m of G.mods)if(m.k===k)v*=m.v;return v};
+const add=k=>{let v=0;for(const m of G.mods)if(m.k===k)v+=m.v;return v};
+const addMod=(k,v,yrs)=>G.mods.push({k,v,u:G.t+yrs});
+const dateStr=t=>{t=t==null?G.t:t;const m=Math.min(K.years*12-1,Math.floor(t*12+1e-6));return'第 '+(Math.floor(m/12)+1)+' 年 '+(m%12+1)+' 月'};
+function news(s,c){G.news.unshift([dateStr(),s,c||'']);if(G.news.length>60)G.news.pop()}
+function fx(o){if(!G.quiet)G.fx.push(o)}
+function ask(m){G.mq.push(m)}
+function gain(n){G.xue+=n;G.st.xueGot+=n}
+function take(x,amt){const u=Math.max(0,1-x.r-x.f),tu=Math.min(amt,u),tf=Math.min(amt-tu,x.f);x.r+=tu+tf;x.f-=tf;return tu+tf}
+function fameRaw(){const up=G.up;let v=G.fameP+add('fame');for(const id in up)v+=UP[id].fame;return v}
+const fame=()=>G.up.c1?fameRaw()/2:fameRaw();
+const marchSp=()=>mul('march')*(1+K.marchFame*fame());
+// 秦吏还要几个月到（折回的：还要几个月回到出发地）
+const monthsLeft=m=>Math.max(1,Math.ceil((m.back?m.p/K.backSp:1-m.p)*m.T/marchSp()*12));
+// 禁令条每年走多少；照现在的走法还要几个月满
+const banRate=rs=>K.jin*DIFF[G.diff].jin*Math.min(1,.3+(rs==null?share('r'):rs)/K.jinVis)*(K.jinF0+K.jinF1*fame())/G.banMul;
+const banEta=()=>G.ku?Math.ceil((1-G.B)/banRate()*12):-1;
+const liAt=()=>G.up.b4?K.li1:K.li0,wuxin=i=>G.c[i].r>=liAt();
+
+function newGame(seed,diff){
+  G={v:VER,seed:seed==null?Math.floor(Math.random()*1e9):seed,diff:diff==null?0:diff,t:0,xue:K.xue0,xueT:K.xueYr,up:{},
+   dzAt:[LU,LU,LU,LU,LU],trips:[],cars:[],carT:0,banSt:0,dz:[0,0,0,0,0],dzOn:[true,true,false,false,false],dzQin:[false,false,false,false,false],
+   fameP:0,mods:[],ku:false,B:0,bans:0,banMul:1,marches:[],marchCd:K.marchStart,
+   wens:[],wenT:.5,wenId:0,qDeck:[],heard:[],evT:K.evFirst,evDeck:[],good:0,
+   warn:0,holdF:0,hist:[],mo:{n:0,r:0,f:0,dr:0,df:0},
+   st:{xueGot:0,wenN:0,wenHit:0,cast:[0,0,0,0,0],on:[0,0,-1,-1,-1],buys:[],jg:0,ev:0,ch:0,blk:0,lawMax:1,maxF:0,t40:-1},
+   news:[],mq:[],fx:[],over:null,quiet:false};
+  G.rs=G.seed;
+  G.c=P.map(()=>({r:0,f:0,ling:false,yu:0,yth:1,cool:0,boost:0,shield:0,guard:0,half:false}));
+  G.c[LU].r=.3;G.c[QIN].ling=true;G.c[QIN].f=.6;G.c[QIN].yth=1e9;
+  G.mo.r=share('r');G.mo.f=share('f');G.hist.push([G.mo.r,G.mo.f]);
+  news('孔门在曲阜讲学，秦在咸阳变法。');G.wens.push({id:++G.wenId,i:LU,t:K.wenLife});G.st.wenN++;G.wenT=.5;spawnCar();G.carT=.6;
+  return G}
+
+function arrive(k){if(G.dzOn[k])return;G.dzOn[k]=true;G.st.on[k]=G.t;news(DZ[k].n+'来了，他的招是“'+DZ[k].m+'”。','ru');if(!G.ku||k<4)ask({k:'dz',d:k})}
+function rise(i,why){const x=G.c[i];x.ling=false;x.f=0;x.yu=0;x.cool=K.riseCool;x.n=(x.n||0)+1;x.r=Math.min(1,x.r*(G.up.b3?1.5:1.3));G.st.jg++;
+  fx({k:'ring',i,c:'hi'});fx({k:'float',i,s:'起事！法令废了',c:'hi'});news(P[i][0]+(why||'怨气满了')+'，百姓起事，法令废了。怕罚的人散了，心服的人当场多出 '+(G.up.b3?50:30)+'%。','hi');
+  for(const[j]of NB[i]){const y=G.c[j];if(y.ling&&j!==QIN)y.yu+=K.yuNb*y.yth}}
+function lawArrive(m){const x=G.c[m.to];
+  if(x.shield>0||wuxin(m.to)||x.ling){if(!x.ling){m.back=true;m.p=1;G.marches.push(m);G.st.blk++;fx({k:'float',i:m.to,s:'进不来，秦吏折回',c:'hi'});news('秦吏到了'+P[m.to][0]+'城下，进不去，折回。','hi')}return}
+  x.ling=true;x.yu=0;x.yth=(K.ythA+K.ythB*rnd())*(1+.5*(x.n||0));G.marchCd=K.marchGap;
+  fx({k:'ring',i:m.to,c:'fa'});fx({k:'float',i:m.to,s:'法令到',c:'fa'});news('法令到'+P[m.to][0]+'。'+GOOD[G.good++%GOOD.length]+'观望的人开始怕罚。','fa');
+  if(nLaw()>=4)arrive(3)}
+function startMarch(nl){const c=G.c,tg={};for(const m of G.marches)tg[m.to]=1;let best=-1,bs=1e9,from=-1,atk=G.ku&&(G.atkN||0)%2===0,ab=-1,av=0,af=-1;
+  for(let i=0;i<N;i++){const x=c[i];if(x.ling||i===LU||x.cool>0||x.shield>0||tg[i]||wuxin(i))continue;
+    let f=-1,fp=-1;for(const[j,w]of NB[i])if(!w&&c[j].ling&&P[j][3]>fp){f=j;fp=P[j][3]}
+    if(f<0)continue;const s=Math.round(x.r*20)*1000-P[i][3]+rnd()*K.marchRnd;if(s<bs){bs=s;best=i;from=f}
+    if(atk&&x.r>=.1){const v=x.r*P[i][3];if(v>av){av=v;ab=i;af=f}}}
+  if(G.ku)G.atkN=(G.atkN||0)+1;
+  if(ab>=0){best=ab;from=af}else atk=false;
+  if(best<0){G.marchCd=.25;return}
+  G.marches.push({from,to:best,p:0,T:(K.march0+K.marchN*nl)*DIFF[G.diff].march,back:false,atk});
+  fx({k:'march',i:best});news('秦吏带着法令出了'+P[from][0]+'，往'+P[best][0]+'去。','fa')}
+// 商队：从心服的人多的地方出发，走两到四站，把书带到远处
+function spawnCar(){const c=G.c,cs=[];let tot=0;for(let i=0;i<N;i++)if(c[i].r>=.2){const w=c[i].r*P[i][3];cs.push([i,w]);tot+=w}
+  if(!cs.length)return;let v=rnd()*tot,a=cs[0][0];for(const[i,w]of cs){v-=w;if(v<=0){a=i;break}}
+  const ds=[];for(let i=0;i<N;i++){const p=route(a,i).length-1;if(p>=2&&p<=4&&c[i].r<.5)ds.push(i)}
+  if(!ds.length)return;const b=ds[ri(ds.length)];G.cars.push({path:route(a,b),k:0,p:0,to:b,from:a});fx({k:'car',i:a,to:b})}
+function carArrive(tr){const x=G.c[tr.to],first=x.r<.01,amt=K.carSeed*(x.ling&&!G.up.a5?.5:1),got=take(x,amt);G.st.car=(G.st.car||0)+1;
+  fx({k:'float',i:tr.to,s:'商队到了，心服 +'+Math.round(got*100)+'%',c:'ru'});if(first)news(P[tr.from][0]+'的商队把书带到了'+P[tr.to][0]+'，那里头一回有人听说你们。','ru')}
+function spawnWen(){const c=G.c,has={};for(const w of G.wens)has[w.i]=1;let tot=0;const cs=[];
+  for(let i=0;i<N;i++)if(c[i].r>=.05&&!has[i]){const w=c[i].r*P[i][3];cs.push([i,w]);tot+=w}
+  if(!cs.length)return;let v=rnd()*tot,pick=cs[0][0];for(const[i,w]of cs){v-=w;if(v<=0){pick=i;break}}
+  G.wens.push({id:++G.wenId,i:pick,t:K.wenLife});G.st.wenN++;fx({k:'wen',i:pick})}
+
+// 走一步。有弹窗等着回答，或已经结束，就不走
+function step(dt){
+  if(G.over||G.mq.length)return;
+  const c=G.c,up=G.up,D=DIFF[G.diff];G.t+=dt;const t=G.t;
+  for(let k=0;k<5;k++)if(G.dz[k]>0){G.dz[k]-=dt;if(G.dz[k]<=0){G.dz[k]=0;G.dzQin[k]=false;if(G.dzOn[k])fx({k:'ready',d:k})}}
+  if(G.mods.length)G.mods=G.mods.filter(m=>m.u>t);
+  if(!G.dzOn[2]&&t>=2)arrive(2);if(!G.dzOn[4]&&t>=8)arrive(4);
+  // 儒家自己传：本地自传加邻地流入，乘上还能转的人
+  const all=mul('all')*(G.tip?K.tipAll:1),kr=K.kr*D.kr*(up.a1?1.3:1)*(up.a2?1.5:1),lm=(up.a3?2:1)*mul('land'),wm=up.a4?3:1,noLaw=add('nolaw')>0,rec=mul('recite');
+  const infl=new Array(N);for(let i=0;i<N;i++){let s=0;for(const[j,w]of NB[i])s+=c[j].r*(w?wm:lm);infl[i]=s}
+  const yuM=(G.ku?K.yuKu:1)*(up.b3?1.2:1)*(1+K.yuShare*Math.max(0,G.mo.r-.5))*(G.tip?K.tipYu:1);let nl=0;const line=liAt(),pr0=(G.ku?K.pressKu:K.press)*D.press*(up.b1?.6:1);
+  for(let i=0;i<N;i++){const x=c[i];let u=Math.max(0,1-x.r-x.f);const base=u+K.a*x.f;
+    if(base>1e-9){let m=all*(P[i][4]?K.qinMul:1)*(x.boost>0?2:1);if(x.ling)m*=noLaw?0:(up.a5?1:K.lingMul)*rec;
+      const dr=(kr*x.r+K.kc*infl[i])*base*m*dt,du=Math.min(u,dr*u/base),df=Math.min(x.f,dr-du);x.r+=du+df;x.f-=df}
+    if(x.boost>0)x.boost-=dt;if(x.shield>0)x.shield-=dt;if(x.guard>0)x.guard-=dt;
+    if(x.ling){nl++;u=Math.max(0,1-x.r-x.f);x.f+=Math.min(u,K.cv*u*dt);
+      if(!(x.guard>0)&&!(up.b2&&x.r>=.5)){const pr=Math.min(x.r,pr0*x.r*dt);x.r-=pr;x.f+=pr}
+      x.yu+=(K.yu0+K.yuR*x.r)*yuM*dt;if(x.yu>=x.yth){rise(i);nl--}else if(i!==QIN&&x.r>=line){rise(i,'心服的人太多，法令站不住');nl--}}
+    else if(x.cool>0)x.cool-=dt;
+    if(!x.half&&x.r>=.5){x.half=true;if(i!==LU||t>.1){gain(1);fx({k:'float',i,s:'过半了，学问 +1',c:'hi'})}}}
+  if(nl>G.st.lawMax)G.st.lawMax=nl;
+  // 秦吏在路上
+  const sp=marchSp();
+  for(let q=G.marches.length-1;q>=0;q--){const m=G.marches[q];
+    if(m.back){m.p-=dt*sp/m.T*K.backSp;if(m.p<=0){G.marches.splice(q,1);G.marchCd=Math.max(G.marchCd,K.marchGap)}}
+    else{m.p+=dt*sp/m.T;if(m.p>=1){G.marches.splice(q,1);lawArrive(m)}}}
+  if(G.marchCd>0)G.marchCd-=dt;else if(!G.tip&&G.marches.length<(t>=D.two?2:1))startMarch(nl);
+  // 弟子在路上；商队在路上
+  for(let q=G.trips.length-1;q>=0;q--){const tr=G.trips[q];tr.p+=dt*12/(isW(tr.path[tr.k],tr.path[tr.k+1])?K.hopW:K.hopL);
+    while(tr.p>=1&&tr.k<tr.path.length-2){tr.p-=1;tr.k++}if(tr.p>=1&&tr.k>=tr.path.length-2){G.trips.splice(q,1);doCast(tr.d,tr.to)}}
+  for(let q=G.cars.length-1;q>=0;q--){const tr=G.cars[q];tr.p+=dt*12/K.carHop*(isW(tr.path[tr.k],tr.path[tr.k+1])?1.6:1);
+    while(tr.p>=1&&tr.k<tr.path.length-2){tr.p-=1;tr.k++}if(tr.p>=1&&tr.k>=tr.path.length-2){G.cars.splice(q,1);carArrive(tr)}}
+  G.carT-=dt;if(G.carT<=0){G.carT=(K.carA+K.carB*rnd())/12*(up.a3?.6:1);spawnCar()}
+  // 名气够了，朝廷下狠手；之后禁令条开始走
+  const rs=share('r'),fs=share('f');
+  if(!G.ku&&(fame()>=K.kuAt&&t>=K.kuMin||t>=K.kuYear)){G.ku=true;G.st.tKu=t;const zl=!G.dzOn[4];if(zl){G.dzOn[4]=true;G.st.on[4]=t}news('朝廷下了狠手：压得更重，开始酝酿禁令。'+(zl?'子路来了。':''),'fa');ask({k:'ku',zl,yr:fame()<K.kuAt})}
+  if(G.ku){G.B+=banRate(rs)*dt;if(G.banSt<1&&G.B>=.5){G.banSt=1;news('咸阳有人上书，说东方私学太盛。禁令条过半了。','fa');fx({k:'toast',s:'咸阳有人上书：禁令条过半',c:'fa'})}
+    if(G.banSt<2&&G.B>=.8){G.banSt=2;news('朝廷在议禁令，快下来了。没立住的地方要早做打算。','fa');fx({k:'toast',s:'朝廷在议禁令，快下来了',c:'fa'})}
+    if(G.B>=1){G.B=1;ask({k:'ban'})}}
+  if(!G.tip&&rs>=K.tipAt){G.tip=true;G.st.tTip=t;for(const m of G.marches)m.back=true;news('天下三分之二的人心服了。大势已成，秦吏不敢再出新令。','hi');ask({k:'tip'})}
+  
+  // 图上冒“问”
+  for(let q=G.wens.length-1;q>=0;q--)if((G.wens[q].t-=dt)<=0)G.wens.splice(q,1);
+  G.wenT-=dt;if(G.wenT<=0){G.wenT=(K.wenA+K.wenB*rnd())/12;if(G.wens.length<K.wenMax)spawnWen()}
+  // 时局
+  G.evT-=dt;if(G.evT<=0){G.evT=(K.evA+K.evB*rnd())/12;drawEvent()}
+  // 预警三次，各弹一回
+  if(fs>G.st.maxF)G.st.maxF=fs;if(G.st.t40<0&&fs>=.4)G.st.t40=t;
+  const lv=fs>=K.lose?3:fs>=.55?2:fs>=.4?1:0;if(lv>G.warn){G.warn=lv;ask({k:'warn',lv})}
+  G.holdF=fs>=K.lose?G.holdF+dt:0;
+  // 每月记一次涨落，每三个月记一笔曲线
+  if(t*12>=G.mo.n+1){G.mo.n++;G.mo.dr=rs-G.mo.r;G.mo.df=fs-G.mo.f;G.mo.r=rs;G.mo.f=fs;for(let i=0;i<N;i++){const x=c[i];x.dm=x.r-(x.r0||0);x.r0=x.r}if(G.mo.n%3===0)G.hist.push([rs,fs])}
+  if(rs>=K.win)end('win');else if(G.holdF>=K.hold)end('lose');else if(t>=K.years-1e-9)end(rs>=2/3?'two':rs>=.5?'ru':rs>=.25?'fa':'dao')}
+
+const ENDS={win:['风行天下','心服的人满了天下九成。不靠刑罚，人人知耻向善。'],two:['三分天下有其二','三十年到，天下三分之二的人心服。《论语·泰伯》8.20：三分天下有其二'],
+ ru:['儒法并用，儒多','三十年到，心服的人过了一半。法令还在，但人心在你这边。'],fa:['儒法并用，法多','三十年到，心服的人不到一半。天下主要靠法令管着。'],
+ dao:['道之不行','三十年到，心服的人不到四分之一。《论语·公冶长》5.6：道不行，乘桴浮于海'],lose:['严刑一统','怕罚的人占了天下三分之二，并守住了三年。人人守法，没人心服。']};
+function end(code){G.over={code,r:share('r'),f:share('f'),t:G.t};G.mq=[];G.wens=[];news('结局：'+ENDS[code][0]+'。',code==='lose'?'fa':'hi')}
+
+// 弟子出招：k 是第几位，i 是哪一处。能去的地方用 targets(k) 取
+function okT(k,i){const x=G.c[i];return k===0?x.r>=.01&&x.r<.99:k===1?x.r<.9:k===2?x.boost<=0&&x.r<.95:k===3?!x.ling&&i!==LU&&x.shield<=0:x.guard<=0&&x.r>=.01}
+function whyNot(k,i){const x=G.c[i];if(okT(k,i))return'';return k===0?(x.r<.01?'这里还没人心服，颜回只去已经有人心服的地方。':'这里已经满了。'):k===1?'这里心服的人已经很多了。':k===2?(x.boost>0?'冉有的“富民”在这里还没到期。':'这里已经快满了。'):k===3?(i===LU?'曲阜法令本来就进不来。':x.ling?'这里法令已经到了，子贡只能挡还没到的地方。':'这里已经挡着了。'):(x.guard>0?'子路已经护着这里。':'这里还没人心服，没什么可护的。')}
+const targets=k=>{const a=[];for(let i=0;i<N;i++)if(okT(k,i))a.push(i);return a};
+const onRoad=k=>G.trips.some(t=>t.d===k);
+const canCast=k=>!G.over&&!G.mq.length&&G.dzOn[k]&&G.dz[k]<=0&&!onRoad(k);
+// 弟子从所在地走到 i 要几个月；路上的行程还剩几个月
+const tripMonths=(k,i)=>DM[G.dzAt[k]][i];
+function tripLeft(t){let m=(1-t.p)*(isW(t.path[t.k],t.path[t.k+1])?K.hopW:K.hopL);for(let q=t.k+1;q<t.path.length-1;q++)m+=isW(t.path[q],t.path[q+1])?K.hopW:K.hopL;return m}
+function cast(k,i){if(!canCast(k)||!okT(k,i))return false;G.st.cast[k]++;G.st.ch++;
+  if(G.dzAt[k]===i){doCast(k,i);return true}
+  const path=route(G.dzAt[k],i);G.trips.push({d:k,path,k:0,p:0,to:i});fx({k:'go',d:k,i});news(DZ[k].n+'从'+P[G.dzAt[k]][0]+'动身去'+P[i][0]+'，要走 '+Math.ceil(DM[G.dzAt[k]][i])+' 个月。','ru');return true}
+function doCast(k,i){const x=G.c[i],nm=P[i][0];G.dzAt[k]=i;
+  if(!okT(k,i)){G.dz[k]=K.lateRest;G.st.late=(G.st.late||0)+1;fx({k:'float',i,s:DZ[k].n+'来晚了',c:'fa'});news(DZ[k].n+'赶到'+nm+'，来晚了：'+whyNot(k,i),'fa');return}
+  if(k===0){take(x,.10);fx({k:'float',i,s:'心服 +10%',c:'ru'});news('颜回到'+nm+'讲学，心服的人多了 10%。','ru')}
+  else if(k===1){take(x,.05);fx({k:'float',i,s:'心服 +5%',c:'ru'});news('子夏到'+nm+'开讲，有 5% 的人心服。','ru')}
+  else if(k===2){x.boost=2;fx({k:'float',i,s:'两年内传得快一倍',c:'ru'});news('冉有到'+nm+'帮百姓致富，两年内那里传得快一倍。','ru')}
+  else if(k===3){x.shield=2;let hit=false;for(const m of G.marches)if(m.to===i&&!m.back){m.back=true;hit=true;G.st.blk++}
+    fx({k:'float',i,s:hit?'秦吏折回！':'两年内法令进不来',c:'hi'});news('子贡到'+nm+'游说，两年内法令进不来。'+(hit?'路上的秦吏折回去了。':''),'ru')}
+  else{x.guard=3;fx({k:'float',i,s:'三年内压不动',c:'ru'});news('子路守在'+nm+'，三年内那里压不动，禁令也伤不到。','ru')}
+  fx({k:'ring',i,c:k===3?'hi':'ru'});G.dz[k]=DZ[k].cd}
+// 本事：每路按次序学
+function nextUp(ti){for(const u of UPS[ti].it)if(!G.up[u[0]])return UP[u[0]];return null}
+const canBuy=id=>{const u=UP[id];return!G.over&&!G.mq.length&&!G.up[id]&&G.xue>=u.cost&&nextUp(u.tr)===u};
+function buy(id){if(!canBuy(id))return false;const u=UP[id];G.xue-=u.cost;G.up[id]=1;G.st.buys.push([id,G.t]);G.st.ch++;fx({k:'toast',s:'学会了“'+u.n+'”'});news('学会“'+u.n+'”：'+u.d,'ru');return true}
+// 点“问”：学问加 1，出一句《论语》（q 是语录的序号，界面去取原文）
+function tapWen(id,nq){const k=G.wens.findIndex(w=>w.id===id);if(k<0||G.over)return-1;const w=G.wens[k];G.wens.splice(k,1);gain(1);G.st.wenHit++;
+  if(!G.qDeck.length){G.qDeck=shuffle(Array.from({length:nq||28},(_, i)=>i));if(!G.heard.length){const z=G.qDeck.indexOf(0);G.qDeck.splice(z,1);G.qDeck.push(0)}}
+  const q=G.qDeck.pop();if(!G.heard.includes(q))G.heard.push(q);fx({k:'float',i:w.i,s:'学问 +1',c:'hi'});fx({k:'quote',q});return q}
+
+// ===== 时局：来什么事、落在哪是随机的；选了以后结果是定的 =====
+const nm=a=>a.map(i=>P[i][0]).join('、');
+const EV={
+ huang:{make(){const cs=[];for(let i=0;i<N;i++)if(!P[i][4]&&NB[i].length>=2)cs.push(i);const a=cs[ri(cs.length)],nb=shuffle(NB[a].map(e=>e[0])).slice(0,2);return{cs:[a,...nb]}},
+  view:m=>({title:'荒年',body:nm(m.cs)+'三地闹饥荒，人心惶惶。',opts:[{t:'设粥棚，边施粥边讲学',d:'花 2 分学问。三地各多 5% 的人心服。',dis:G.xue<2},{t:'顾不上',d:'三地观望的人里，有 10% 倒向怕罚。'}]}),
+  pick(m,n){for(const i of m.cs){const x=G.c[i];if(n===0){take(x,.05);fx({k:'float',i,s:'心服 +5%',c:'ru'})}else{const u=Math.max(0,1-x.r-x.f),d=u*.1;x.f+=d;fx({k:'float',i,s:'怕罚的人多了',c:'fa'})}}if(n===0)G.xue-=2}},
+ jun:{make(){const cs=[];for(let i=0;i<N;i++)if(!G.c[i].ling&&i!==LU&&P[i][3]>=60&&G.c[i].r<.7)cs.push(i);return cs.length?{i:cs[ri(cs.length)]}:null},
+  view:m=>({title:'国君来请',body:P[m.i][0]+'的国君派人来，问怎么治国。',opts:[{t:'去讲',d:P[m.i][0]+'多 15% 的人心服。三年内名气加 2。'},{t:'婉拒，回去读书',d:'学问加 2。'}]}),
+  pick(m,n){if(n===0){take(G.c[m.i],.15);addMod('fame',2,3);fx({k:'float',i:m.i,s:'心服 +15%',c:'ru'})}else gain(2)}},
+ gao:{ok:()=>G.ku&&G.c.some(x=>x.ling&&x.r>=.05),make:()=>({}),
+  view:m=>({title:'有人告密',body:'有人向官府告发：法令之地里还有人私下讲学。',opts:[{t:'停课半年，避避风头',d:'法令之地里半年不传。禁令条退 20%。'},{t:'照讲不误',d:'禁令条涨 15%。'}]}),
+  pick(m,n){if(n===0){addMod('nolaw',1,.5);G.B=Math.max(0,G.B-.2)}else G.B=Math.min(1,G.B+.15)}},
+ bian:{make(){const cs=[];for(let i=0;i<N;i++)if(G.c[i].r>=.03&&G.c[i].r<=.7)cs.push(i);return cs.length?{i:cs[ri(cs.length)]}:null},
+  view:m=>({title:'当街辩论',body:'在'+P[m.i][0]+'的街上，有人当众说你们这一套不顶用。',opts:[{t:'当街跟他辩',d:P[m.i][0]+'多 10% 的人心服。三年内名气加 1。'},{t:'不理他',d:'学问加 1。'}]}),
+  pick(m,n){if(n===0){take(G.c[m.i],.10);addMod('fame',1,3);fx({k:'float',i:m.i,s:'心服 +10%',c:'ru'})}else gain(1)}},
+ dao:{ok:()=>nLaw()<30,make(){addMod('march',1.3,2);return{}},
+  view:m=>({title:'秦修驰道',body:'秦国修了又宽又直的大路。两年内，秦吏走得快 30%。',opts:[{t:'借这条路去讲学',d:'两年内，你顺陆路往邻地传得也快 30%。两年内名气加 1。'},{t:'避开大路',d:'没有别的变化。'}]}),
+  pick(m,n){if(n===0){addMod('land',1.3,2);addMod('fame',1,2)}}},
+ shang:{make(){let b=-1;for(let i=0;i<N;i++)if(G.c[i].r<.01&&(b<0||HOP[i]>HOP[b]))b=i;return b<0?null:{i:b}},
+  view:m=>({title:'商队捎书',body:'一支商队要去'+P[m.i][0]+'，那里还没人听过你们。他们愿意捎上几卷书。',opts:[{t:'抄几卷让他们带去',d:'花 2 分学问。'+P[m.i][0]+'有 5% 的人心服。',dis:G.xue<2},{t:'不用了',d:'没有变化。'}]}),
+  pick(m,n){if(n===0){G.xue-=2;take(G.c[m.i],.05);fx({k:'float',i:m.i,s:'心服 +5%',c:'ru'})}}},
+ xian:{make(){const ks=[];for(let k=0;k<5;k++)if(G.dzOn[k]&&!G.dzQin[k]&&!onRoad(k))ks.push(k);return ks.length?{d:ks[ri(ks.length)]}:null},
+  view:m=>({title:'秦王求贤',body:'秦王听说'+DZ[m.d].n+'有本事，派人来请他去咸阳。',opts:[{t:'让'+DZ[m.d].n+'去',d:'咸阳多 5% 的人心服。三年内秦吏走得慢 20%。'+DZ[m.d].n+'五年不能出招。'},{t:'不去',d:'没有变化。'}]}),
+  pick(m,n){if(n===0){take(G.c[QIN],.05);addMod('march',.8,3);G.dz[m.d]=5;G.dzQin[m.d]=true;G.dzAt[m.d]=QIN;fx({k:'float',i:QIN,s:'心服 +5%',c:'ru'})}}},
+ zong:{ok:()=>nLaw()<24,make(){return{}},
+  view:m=>({title:'六国合纵',body:'东边几国结盟，一起挡秦。',opts:[{t:'出一把力',d:'四年内秦吏走得慢一半。三年内名气加 2。'},{t:'旁观',d:'三年内秦吏走得慢一半。'}]}),
+  pick(m,n){addMod('march',.5,n===0?4:3);if(n===0)addMod('fame',2,3)}},
+ feng:{make(){addMod('all',1.3,1);return{}},
+  view:m=>({title:'丰年',body:'今年风调雨顺，家家有余粮，听讲的人多了。一年内，各地传得快 30%。',opts:[{t:'好年成',d:''}]}),pick(){}},
+ yu:{ok:()=>G.ku&&nLaw()>=8,make(){let b=-1,bv=-1;for(let i=0;i<N;i++){const x=G.c[i];if(x.ling&&i!==QIN&&x.yu/x.yth>bv){bv=x.yu/x.yth;b=i}}if(b<0)return null;const law=NB[b].map(e=>e[0]).filter(j=>G.c[j].ling&&j!==QIN);rise(b,'大雨误了工期，按律当斩');for(const j of law)G.c[j].yu+=.3*G.c[j].yth;return{i:b}},
+  view:m=>({title:'大雨失期',body:'大雨冲坏了路，'+P[m.i][0]+'服役的人赶不上期限，按秦法要杀头。他们起事了，法令废了，四邻的怨气也涨了一截。',opts:[{t:'派弟子去接应',d:'五位弟子的招马上都能再用。'},{t:'去劝和，少流血',d:P[m.i][0]+'多 10% 的人心服。三年内名气加 1。'}]}),
+  pick(m,n){if(n===0){for(let k=0;k<5;k++)if(!G.dzQin[k])G.dz[k]=0}else{take(G.c[m.i],.10);addMod('fame',1,3);fx({k:'float',i:m.i,s:'心服 +10%',c:'ru'})}}}};
+function drawEvent(){if(!G.evDeck.length)G.evDeck=shuffle(Object.keys(EV));
+  for(let q=G.evDeck.length-1;q>=0;q--){const id=G.evDeck[q],e=EV[id];if(e.ok&&!e.ok())continue;const m=e.make();if(!m)continue;G.evDeck.splice(q,1);m.k='ev';m.id=id;ask(m);return}}
+// 弹窗的字：标题、正文、按钮（t 是按钮，d 是后果，dis 是点不动）
+function modalInfo(m){m=m||G.mq[0];if(!m)return null;
+  if(m.k==='ev')return EV[m.id].view(m);
+  if(m.k==='dz')return m.d===2?{title:'冉有来了',body:'冉有会理财。他的招是“富民”：走到一处，两年内那里传得快一倍。先点底下他的牌，再点图上的地方。路远就到得晚。',opts:[{t:'知道了',d:''}]}
+   :m.d===4?{title:'子路来了',body:'子路勇敢，肯担事。他的招是“护着”：走到一处守着，三年内那里心服的人压不回去，禁令也伤不到。',opts:[{t:'知道了',d:''}]}
+   :{title:'子贡来了',body:'子贡能说会道。他的招是“游说”：走到一处法令没到的地方，两年内法令进不来，正往那里去的秦吏会折回。他得赶在秦吏前头到：点了他的牌，图上会标出他几个月到、秦吏几个月到。',opts:[{t:'知道了',d:''}]};
+  if(m.k==='ku')return{title:'朝廷下了狠手',warn:1,body:(m.yr?'秦越来越强，容不下别的声音了。':'你们的名气传到了咸阳。')+'从现在起：\n一、法令之地里，心服的人被压回去得更快。\n二、顶上的“禁令”开始走，走满一次就下一道禁令，法令之地里心服的人要吃亏。\n好消息：压得狠，怨气也涨得快。'+(m.zl?'\n子路赶来了。他的招是“护着”：走到一处守着，三年内那里压不动，禁令也伤不到。':''),opts:[{t:'知道了',d:''}]};
+  if(m.k==='warn')return m.lv===1?{title:'当心：红色到四成了',body:'怕罚的人到了天下的 40%。涨到三分之二并守住三年，这一局就输。\n能做的：看准红点要去哪，让子贡赶在前头去挡；一处心服的人满了 '+Math.round(liAt()*100)+'%（图上套金圈），法令就进不来，已经到了的也站不住。',opts:[{t:'知道了',d:''}],warn:1}
+   :m.lv===2?{title:'吃紧：红色过了一半',body:'怕罚的人到了 55%，离输赢线只差 12 个百分点。\n找一处心服的人离 '+Math.round(liAt()*100)+'% 不远的地方，让颜回去添一把；有学问就先学“立得住”那一路。',opts:[{t:'知道了',d:''}],warn:1}
+   :{title:'危急：红色过线了',body:'怕罚的人到了三分之二。从现在起守满三年，这一局就输，顶上有倒数。\n把红色压回线下，倒数就清零。让法令之地起事是最快的办法：怨气满了会起事，心服的人满 '+Math.round(liAt()*100)+'% 也会。',opts:[{t:'知道了',d:''}],warn:1};
+  if(m.k==='tip')return{title:'大势已成',body:'天下三分之二的人心服了。从现在起，秦吏不再去新的地方，路上的也折回；剩下的法令之地，怨气涨得快到三倍。\n各地传得也快 30%。\n把还没传到的地方也传到，心服的人满九成，这一局就赢了。',opts:[{t:'好',d:''}]};
+  if(m.k==='ban'){const h=G.up.c2?.5:1,a=Math.round(K.banA*h*100),b=Math.round(K.banB*h*100);return{title:'禁令下来了',body:'朝廷下令：不许私下讲学，藏书的要烧。除了已经立住的地方（图上套金圈的）和子路护着的地方，各地心服的人都要受损。你怎么应对？',warn:1,opts:[
+   {t:'硬顶，照讲不误',d:'各地心服的人少 '+a+'%。法令之地怨气涨 10%，离起事更近。'},
+   {t:'转入地下',d:'只少 '+b+'%。但此后两年，各地都传得慢一半。'},
+   {t:'带人出走',d:'只少 '+b+'%，法令之地另有 10% 的人搬去邻近没有法令的地方。名气加 1，往后秦吏和禁令都来得更快。'}]}}
+  return null}
+function choose(n){const m=G.mq[0];if(!m)return;const info=modalInfo(m);if(info.opts[n]&&info.opts[n].dis)return;G.mq.shift();
+  if(m.k==='ev'){EV[m.id].pick(m,n);G.st.ev++;if(info.opts.length>1)G.st.ch++;news('时局·'+info.title+'：'+info.opts[n].t+'。')}
+  else if(m.k==='ban'){const h=G.up.c2?.5:1,loss=(n===0?K.banA:K.banB)*h,line=liAt();G.bans++;G.B=0;G.banSt=0;G.st.ch++;if(G.up.c4)G.banMul*=1.5;
+    const mvs=[];
+    for(let i=0;i<N;i++){const x=G.c[i];if(x.ling&&n===0&&i!==QIN)x.yu+=K.banYu*x.yth;if(x.r<.005)continue;
+      if(x.guard>0){fx({k:'float',i,s:'子路护住了',c:'ru'});continue}if(x.r>=line)continue;
+      const r0=x.r,d=r0*loss;x.r-=d;if(x.ling)x.f+=d;fx({k:'ring',i,c:'fa'});
+      if(n===2&&x.ling){const out=NB[i].map(e=>e[0]).filter(j=>!G.c[j].ling);if(out.length){const mv=r0*.1;x.r-=mv;for(const j of out)mvs.push([j,mv*P[i][3]/out.length/P[j][3]])}}}
+    for(const[j,a]of mvs)take(G.c[j],a);
+    if(n===1)addMod('all',.5,2);if(n===2)G.fameP++;if(G.up.c3)addMod('recite',2,2);
+    news('第 '+G.bans+' 道禁令：你选了“'+info.opts[n].t+'”。','fa')}}
+
+// ===== 复盘：几个数、三条原因、三条“下回试试” =====
+function fupan(){const s=G.st,o=G.over||{r:share('r'),f:share('f'),t:G.t},T=o.t;let pot=0,done=0;
+  for(let k=0;k<5;k++){done+=s.cast[k];if(s.on[k]>=0)pot+=Math.floor((T-s.on[k])/DZ[k].cd)+1}
+  const nb=s.buys.length,has=t=>s.buys.some(b=>b[0][0]===t),why=[],tip=[];
+  const miss=s.wenN-s.wenHit;
+  if(s.wenN&&miss/s.wenN>.25){why.push('图上冒了 '+s.wenN+' 个“问”，只点到 '+s.wenHit+' 个，学问挣少了。');tip.push('“问”一冒头就点。它是学问最主要的来路，学问多了才学得起本事。')}
+  if(pot&&done/pot<.6){why.push('弟子闲着的时候多：这一局够他们出招约 '+pot+' 次，实际 '+done+' 次。');tip.push('弟子的牌一亮就用，别攒着。拿不准去哪，就去人多、路多的大城。')}
+  if(G.xue>=6){why.push('结束时手里还剩 '+Math.floor(G.xue)+' 分学问没花。');tip.push('学问攒够一项就学，早学早见效。')}
+  if(o.code==='lose'||s.maxF>=.55){why.push('法令最多时管着 '+s.lawMax+' 处'+(s.t40>=0?'，'+dateStr(s.t40)+'红色就到了四成':'')+'。');if(!s.cast[3])tip.push('让子贡早点住到前线去：离得近，才赶得上挡秦吏。');if(!has('b'))tip.push('试试“立得住”这一路：法令压过来，守得住人。')}
+  if(G.bans>=2&&!has('c')){why.push('挨了 '+G.bans+' 道禁令，每次都伤到法令之地里心服的人。');tip.push('挨禁多，就早点学“悄悄地教”，再学“把书藏进墙”。')}
+  if(s.jg===0&&s.lawMax>=8){why.push('三十年里没有一处起事，法令到了就没再退。');tip.push('让颜回去法令之地讲学：心服的人越多怨气涨得越快，满了就起事；满 85% 当场起事。')}
+  if(nb<=4)why.push('只学了 '+nb+' 项本事（一共 13 项）。');
+  if(o.r>=.5&&why.length<3)why.push('心服的人过了一半：东边立住了，又往西、往南传开了。');
+  if(s.jg>0&&why.length<3)why.push('有 '+s.jg+' 处起事，把法令掀掉了。');
+  if(s.blk>0&&why.length<3)why.push('挡回秦吏 '+s.blk+' 次，拖慢了法令。');
+  const gen=['“传得开”和“立得住”各学两三项，比只押一路稳。','子夏的 5% 最好落在大梁、邯郸、郢这样人多路多的地方，种子发得快。','冉有的“富民”放在心服两三成、正在涨的地方最划算。','换个难度，或者换一条路子再走一局：一路响到底，或者先藏后响。'];
+  for(const g of gen)if(tip.length<3)tip.push(g);
+  return{pot,done,nb,why:why.slice(0,3),tip:tip.slice(0,3)}}
+
+const QUOTES=[{"ch":"12.22","pian":"颜渊","text":"樊迟问仁。子曰：爱人。问知。子曰：知人。","jie":true,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/22.html"},{"ch":"2.13","pian":"为政","text":"子贡问君子。子曰：先行其言，而后从之。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/13.html"},{"ch":"12.17","pian":"颜渊","text":"季康子问政于孔子。孔子对曰：政者，正也。子帅以正，孰敢不正？","jie":false,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/17.html"},{"ch":"15.23","pian":"卫灵公","text":"子贡问曰：有一言而可以终身行之者乎？子曰：其恕乎！己所不欲，勿施于人。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-ling-gong/23.html"},{"ch":"2.8","pian":"为政","text":"子夏问孝。子曰：色难。","jie":true,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/8.html"},{"ch":"12.4","pian":"颜渊","text":"司马牛问君子。子曰：君子不忧不惧。","jie":true,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/4.html"},{"ch":"12.11","pian":"颜渊","text":"齐景公问政于孔子。孔子对曰：君君，臣臣，父父，子子。","jie":true,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/11.html"},{"ch":"12.14","pian":"颜渊","text":"子张问政。子曰：居之无倦，行之以忠。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/14.html"},{"ch":"13.16","pian":"子路","text":"叶公问政。子曰：近者说，远者来。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/zi-lu/16.html"},{"ch":"13.17","pian":"子路","text":"子夏为莒父宰，问政。子曰：无欲速，无见小利。欲速，则不达；见小利，则大事不成。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/zi-lu/17.html"},{"ch":"12.23","pian":"颜渊","text":"子贡问友。子曰：忠告而善道之，不可则止，毋自辱焉。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/23.html"},{"ch":"2.19","pian":"为政","text":"哀公问曰：何为则民服？孔子对曰：举直错诸枉，则民服；举枉错诸直，则民不服。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/19.html"},{"ch":"13.1","pian":"子路","text":"子路问政。子曰：先之，劳之。请益。曰：无倦。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/zi-lu/1.html"},{"ch":"12.7","pian":"颜渊","text":"子贡问政。子曰：足食。足兵。民信之矣。","jie":true,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/7.html"},{"ch":"13.9","pian":"子路","text":"子适卫，冉有仆。子曰：庶矣哉！冉有曰：既庶矣，又何加焉？曰：富之。曰：既富矣，又何加焉？曰：教之。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/zi-lu/9.html"},{"ch":"2.3","pian":"为政","text":"子曰：道之以政，齐之以刑，民免而无耻；道之以德，齐之以礼，有耻且格。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/3.html"},{"ch":"12.19","pian":"颜渊","text":"君子之德风，小人之德草。草上之风，必偃。","jie":true,"who":"孔子答季康子","url":"https://yikonglu.com/lunyu/yan-yuan/19.html"},{"ch":"4.25","pian":"里仁","text":"子曰：德不孤，必有邻。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/li-ren/25.html"},{"ch":"15.28","pian":"卫灵公","text":"子曰：人能弘道，非道弘人。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-ling-gong/28.html"},{"ch":"2.17","pian":"为政","text":"子曰：由！诲女知之乎？知之为知之，不知为不知，是知也。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/17.html"},{"ch":"7.21","pian":"述而","text":"子曰：三人行，必有我师焉。择其善者而从之，其不善者而改之。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/shu-er/21.html"},{"ch":"2.15","pian":"为政","text":"子曰：学而不思则罔，思而不学则殆。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/15.html"},{"ch":"9.25","pian":"子罕","text":"子曰：三军可夺帅也，匹夫不可夺志也。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/zi-han/25.html"},{"ch":"2.1","pian":"为政","text":"子曰：为政以德，譬如北辰，居其所而众星共之。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/1.html"},{"ch":"15.38","pian":"卫灵公","text":"子曰：有教无类。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-ling-gong/38.html"},{"ch":"4.1","pian":"里仁","text":"子曰：里仁为美。择不处仁，焉得知？","jie":false,"who":"","url":"https://yikonglu.com/lunyu/li-ren/1.html"},{"ch":"12.5","pian":"颜渊","text":"四海之内，皆兄弟也。","jie":true,"who":"子夏","url":"https://yikonglu.com/lunyu/yan-yuan/5.html"},{"ch":"5.8","pian":"公冶长","text":"回也闻一以知十，赐也闻一以知二。","jie":true,"who":"子贡","url":"https://yikonglu.com/lunyu/gong-ye-chang/8.html"}];
+// ===== 界面（一）：零件、地图、各处的画法。只读内核里的 G，不改规则 =====
+const $=id=>document.getElementById(id);
+const UI={speed:1,prev:1,sel:-1,card:-1,hov:-1,pick:-1,watch:null,tab:'up',coach:-1,hold:false,snd:true,s:1,dpr:1,open:true,help:false,peek:false,tapN:0,
+  restMax:[0,0,0,0,0],fr:0,rm:false,phone:false,coarse:false,unread:0,can:0,acc:0,ts:0,tEdge:0,dirty:1,evp:null,mshown:null,endShown:false,guide:true,diff:0,newsSig:'',saveMo:-1,near:new Map()};
+const WRAP=$('mapwrap'),MAPIN=$('mapin'),SVG=$('map'),LAY=$('lay'),CV=$('ants');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmtN=n=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const pct=v=>Math.round(v*100)+'%',pct1=v=>(v*100).toFixed(1)+'%';
+function fmtMo(m){m=Math.max(1,Math.ceil(m-1e-6));if(m<12)return m+' 个月';const y=Math.floor(m/12),r=m%12;return y+' 年'+(r?' '+r+' 个月':'')}
+const moN=m=>Math.abs(m-Math.round(m))<.05?String(Math.round(m)):m.toFixed(1);
+const moS=m=>{m=Math.max(1,Math.ceil(m-1e-6));return m<12?m+'月':Math.floor(m/12)+'年'+(m%12?m%12+'月':'')};
+const sgn=n=>(n>=0?'+':'−')+fmtN(Math.abs(n));
+const RAD=P.map(p=>8+Math.sqrt(p[3])*.85),DZC=['颜','夏','冉','贡','路'];
+const X=i=>P[i][1]*UI.s,Y=i=>P[i][2]*UI.s;
+const PL=[];
+const TXT={};
+function setT(id,t){if(TXT[id]!==t){TXT[id]=t;$(id).textContent=t}}
+function setH(id,h){if(TXT[id]!==h){TXT[id]=h;$(id).innerHTML=h;return true}return false}
+function put(e,x,y){e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
+function mk(cls,html){const e=document.createElement('div');e.className=cls;if(html!=null)e.innerHTML=html;LAY.appendChild(e);return e}
+const dirty=()=>{UI.dirty=1};
+const looseReady=k=>G.dzOn[k]&&G.dz[k]<=0&&!onRoad(k);
+const etaM=m=>(1-m.p)*m.T/marchSp()*12;
+const raceV=(tm,eta)=>{const d=eta-tm;return d>.3?['赶得上','ok']:d>0?['刚刚赶得上','mid']:['赶不上','bad']};
+// 怨气照现在的涨法，还要几个月满
+function yuEta(i){const x=G.c[i],yuM=(G.ku?K.yuKu:1)*(G.up.b3?1.2:1)*(1+K.yuShare*Math.max(0,G.mo.r-.5))*(G.tip?K.tipYu:1);return(x.yth-x.yu)/((K.yu0+K.yuR*x.r)*yuM)*12}
+
+function buildMap(){
+  let h='<polygon class="sea" points="1000,130 920,95 850,70 760,95 711,104 760,180 842,166 922,194 824,248 778,292 824,360 896,450 900,518 878,585 832,640 1000,640 1000,0"/>'
+   +'<polygon class="sea" points="999,130 3000,130 3000,2000 800,2000 832,639 999,639"/>'
+   +'<polyline class="rv" points="81,247 216,135 234,31 405,54 382,180 378,270 373,310 517,295 585,256 652,180 702,140"/>'
+   +'<polyline class="rv" points="117,572 202,535 288,482 418,486 459,504 500,545 553,490 630,531 711,472 756,423 850,432 896,450"/>'
+   +'<text class="geo" x="300" y="78">河</text><text class="geo" x="318" y="462">江</text><text class="geo" x="930" y="330">海</text>';
+  for(const[t,x,y]of[['秦',150,360],['赵',492,128],['燕',780,62],['齐',672,208],['魏',512,292],['韩',408,372],['楚',575,505]])h+='<text class="rgn" x="'+x+'" y="'+y+'">'+t+'</text>';
+  EDGES.forEach(([a,b,w])=>{h+='<line class="'+(w?'wt':'rd')+'" x1="'+P[a][1]+'" y1="'+P[a][2]+'" x2="'+P[b][1]+'" y2="'+P[b][2]+'"/>'});
+  h+='<g id="gRt"></g>';
+  for(let i=0;i<N;i++){const R=RAD[i],C=(Math.PI*R).toFixed(1),f=v=>v.toFixed(1);
+    h+='<g class="pl" data-i="'+i+'" transform="translate('+P[i][1]+','+P[i][2]+')"><circle class="hit" r="26"/>'
+     +'<rect class="law" x="'+f(-R-5)+'" y="'+f(-R-5)+'" width="'+f(2*R+10)+'" height="'+f(2*R+10)+'" rx="1.5"/><circle class="li" r="'+f(R+4)+'"/>'
+     +'<circle class="bg" r="'+f(R)+'"/><circle class="ru" r="'+f(R/2)+'" stroke-width="'+f(R)+'" transform="rotate(-90)" stroke-dasharray="0 '+C+'"/>'
+     +'<circle class="fa" r="'+f(R/2)+'" stroke-width="'+f(R)+'" transform="rotate(-90) scale(1,-1)" stroke-dasharray="0 '+C+'"/><circle class="hole" r="'+f(R*.34)+'"/>'
+     +'<circle class="yu" r="'+f(R+2.6)+'" transform="rotate(-90)" stroke-dasharray="0 999"/>'
+     +'<circle class="tg" r="'+f(R+8)+'"/><circle class="thr" r="'+f(R+9)+'"/><circle class="selr" r="'+f(R+7)+'"/><circle class="evr" r="'+f(R+10)+'"/></g>'}
+  SVG.innerHTML=h;LAY.innerHTML='';PL.length=0;
+  SVG.querySelectorAll('.pl').forEach((g,i)=>{const e={g,ru:g.querySelector('.ru'),fa:g.querySelector('.fa'),yu:g.querySelector('.yu')};
+    e.nm=mk('an nm'+(i===LU?' home':i===QIN?' qin':''),'<span>'+P[i][0]+'</span>');e.bx=mk('bx');PL.push(e)});
+  UI.gRt=$('gRt')}
+function layout(){const w=WRAP.clientWidth,h=WRAP.clientHeight;if(!w||!h)return;UI.phone=window.innerWidth<900;UI.coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+  UI.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+  let s=Math.min(w/1000,h/640);const mn=UI.phone?.8:.45;if(s<mn)s=mn;UI.s=s;
+  MAPIN.style.width=Math.round(1000*s)+'px';MAPIN.style.height=Math.round(640*s)+'px';MAPIN.style.setProperty('--z',cl(s,.92,1.25).toFixed(3));
+  const d=Math.min(2,window.devicePixelRatio||1);UI.dpr=d;CV.width=Math.round(1000*s*d);CV.height=Math.round(640*s*d);
+  for(let i=0;i<N;i++){const e=PL[i];put(e.nm,X(i),Y(i)+RAD[i]*s+1);put(e.bx,X(i)+RAD[i]*s+4,Y(i)-4);e.mt=null;e.th=null}
+  UI.cap=UI.phone?[28,12]:[56,24];dirty()}
+function seeAt(i,smooth){const x=X(i)+MAPIN.offsetLeft-WRAP.clientWidth/2,y=Y(i)+MAPIN.offsetTop-WRAP.clientHeight/2;if(WRAP.scrollTo)WRAP.scrollTo({left:x,top:y,behavior:smooth&&!UI.rm?'smooth':'auto'});else{WRAP.scrollLeft=x;WRAP.scrollTop=y}}
+
+// ===== 每一步之后重画的东西 =====
+function renderPlaces(){const line=liAt(),k=UI.card,thr={},ev=UI.evp||{};for(const m of G.marches)if(!m.back)thr[m.to]=etaM(m)<=2?2:1;
+  for(let i=0;i<N;i++){const x=G.c[i],e=PL[i],C=Math.PI*RAD[i],a=(C*x.r).toFixed(1),b=(C*x.f).toFixed(1);
+    if(e.a!==a){e.a=a;e.ru.setAttribute('stroke-dasharray',a+' '+C.toFixed(1))}
+    if(e.b!==b){e.b=b;e.fa.setAttribute('stroke-dasharray',b+' '+C.toFixed(1))}
+    let c='pl';
+    if(x.ling){c+=' law';if(i!==QIN){const q=cl(x.yu/x.yth,0,1);if(q>=.3){c+=' yu';if(q>=.85)c+=' hot';const C2=2*Math.PI*(RAD[i]+2.6),y=(C2*q).toFixed(1);if(e.y!==y){e.y=y;e.yu.setAttribute('stroke-dasharray',y+' '+C2.toFixed(1))}}}}
+    else if(x.r>=line)c+=' li';
+    if(UI.sel===i)c+=' sel';if(thr[i])c+=thr[i]>1?' thr near':' thr';if(ev[i])c+=' ev';
+    if(k>=0){if(okT(k,i)){c+=' tg';if(UI.pick===i)c+=' pick'}else c+=' dim'}
+    if(e.c!==c){e.c=c;e.g.setAttribute('class',c)}}}
+function renderBadges(){const res=P.map(()=>[]);for(let k=0;k<5;k++)if(G.dzOn[k]&&!onRoad(k))res[G.dzAt[k]].push(k);
+  for(let i=0;i<N;i++){const x=G.c[i],e=PL[i];let h='';
+    for(const k of res[i])h+='<i class="rs'+(G.dz[k]>0?' rest':'')+'" data-dz="'+k+'" title="'+DZ[k].n+'">'+DZC[k]+'</i>';
+    if(x.shield>0)h+='<span class="bd sh">挡 '+moS(x.shield*12)+'</span>';
+    if(x.guard>0)h+='<span class="bd gd">护 '+moS(x.guard*12)+'</span>';
+    if(x.boost>0)h+='<span class="bd bs">富 '+moS(x.boost*12)+'</span>';
+    if(e.bh!==h){e.bh=h;e.bx.innerHTML=h}}}
+function renderMo(){const k=UI.card,tg={};for(const m of G.marches)if(!m.back)tg[m.to]=1;
+  for(let i=0;i<N;i++){const e=PL[i];let t='';if(k>=0&&okT(k,i)&&!tg[i]){const tm=tripMonths(k,i);t=tm>0?moN(tm)+'月':'就在这'}
+    if(e.mt!==t){e.mt=t;if(t){if(!e.mo)e.mo=mk('an up mo','<span></span>');e.mo.firstChild.textContent=t;e.mo.hidden=false;put(e.mo,X(i),Y(i)-RAD[i]*UI.s-2)}else if(e.mo)e.mo.hidden=true}}}
+function raceLine(k,i,eta,extra,need){if(!G.dzOn[k])return'';const tr=G.trips.find(t=>t.d===k&&t.to===i);let tm,pre;
+  if(tr){tm=tripLeft(tr);pre=DZ[k].n+' '+Math.max(1,Math.ceil(tm))+' 个月到'}
+  else if(looseReady(k)&&okT(k,i)){tm=tripMonths(k,i);pre=DZ[k].n+'现在去要 '+moN(tm)+' 个月'}
+  else return'';
+  if(need&&!need(tm))return'';
+  const v=raceV(tm,eta);return pre+extra+'：<span class="v-'+v[1]+'">'+v[0]+'</span><br>'}
+function renderTags(){const seen={},line=liAt(),k=UI.card;
+  for(const m of G.marches){if(m.back)continue;const i=m.to,x=G.c[i],e=PL[i],eta=etaM(m);seen[i]=1;
+    let h=(m.atk?'<span class="t1">秦吏直奔这里</span><br>':'')+'心服 '+pct(x.r)+'，满 '+pct(line)+' 就进不来<span class="bar"><i style="width:'+pct(Math.min(1,x.r))+'"></i><u style="left:'+pct(line)+'"></u></span>';
+    if(x.dm>0&&x.r>=.45){const pr=Math.min(1,x.r+x.dm*eta);h+='每月 +'+(x.dm*100).toFixed(1)+'%，到时约 '+pct(pr)+(pr>=line?'：<span class="v-ok">自己立得住</span>':'')+'<br>'}
+    if(x.shield>0)h+='<span class="v-ok">子贡挡着，进不来</span><br>';
+    else{h+=raceLine(3,i,eta,'');const yh=raceLine(0,i,eta,'，到了就立住',tm=>x.r>=.01&&x.r+Math.max(0,x.dm||0)*tm+.1>=line);h+=yh;
+      if(k>=0&&k!==3&&!(k===0&&yh)&&okT(k,i))h+=DZ[k].n+'现在去要 '+moN(tripMonths(k,i))+' 个月<br>'}
+    const dn=P[m.from][2]<P[i][2]-12,key=h+dn;if(e.th!==key){e.th=key;if(!e.tag)e.tag=mk('an up tag','<div></div>');e.tag.className='an tag'+(dn?' dn':' up');e.tag.firstChild.innerHTML=h;e.tag.hidden=false;put(e.tag,X(i),dn?Y(i)+RAD[i]*UI.s+20:Y(i)-RAD[i]*UI.s-4)}}
+  for(let i=0;i<N;i++){const e=PL[i];if(!seen[i]&&e.tag&&!e.tag.hidden){e.tag.hidden=true;e.th=null}}}
+function modName(m){const k=m.k,v=m.v;return k==='march'?(v>1?['秦修驰道：秦吏走得快 30%','fa']:v<=.5?['六国合纵：秦吏走得慢一半','ru']:['秦王求贤：秦吏走得慢 20%','ru']):k==='all'?(v>1?['丰年：各地传得快 30%','ru']:['转入地下：各地传得慢一半','fa']):k==='land'?['借驰道讲学：陆路传得快 30%','ru']:k==='fame'?['出了风头：名气多 '+v,'hi']:k==='nolaw'?['停课避风头：法令之地暂时不传','fa']:k==='recite'?['背下来：法令之地传得快一倍','ru']:null}
+function pausedWhy(){if(G.over||UI.open||G.mq.length)return'';if(UI.card>=0)return'选地方的时候，时间停着';if(UI.hold)return'时间停着，等你动手';if(UI.speed===0)return UI.coarse?'已暂停。点“1倍”接着走':'已暂停。按空格键或点“1倍”接着走';return''}
+function renderMods(){let h='';const pw=pausedWhy(),pt=$('pausedTag');if(pw){setT('pausedTag',pw);if(pt.hidden)pt.hidden=false}else if(!pt.hidden)pt.hidden=true;
+  for(const m of G.mods){const n=modName(m);if(n)h+='<span class="'+n[1]+'">'+n[0]+(UI.phone?'（'+moS((m.u-G.t)*12)+'）':'（还剩 '+fmtMo((m.u-G.t)*12)+'）')+'</span>'}setH('mods',h)}
+function renderEndgame(){const el=$('endgame');if(!G.tip||G.over){if(!el.hidden){el.hidden=true;setTimeout(layout,0)}return}
+  const rs=share('r'),gap=Math.max(0,K.win-rs),left=(K.years-G.t)*12,dr=G.mo.dr;
+  const ph=UI.phone;let h='<span><b>大势已成</b>，'+(ph?'离赢差 '+pct1(gap)+'，':'离赢还差 '+pct1(gap)+'（约 '+fmtN(gap*TOT)+' 万人）。');
+  if(dr>1e-5){const need=gap/dr,v=need<left*.8?['赶得上','ok']:need<left*1.1?['悬','mid']:['赶不上','bad'];h+=(ph?'照现在要 '+moS(need)+'，只剩 '+moS(left):'照现在每月 +'+pct1(dr)+'，约 '+fmtMo(need)+'后到九成；这一局还剩 '+fmtMo(left))+'：<span class="v-'+v[1]+'">'+v[0]+'</span>。'}
+  else h+='眼下没在涨。'+(ph?'只剩 '+moS(left):'这一局还剩 '+fmtMo(left))+'。';
+  const a=[];for(let i=0;i<N;i++)a.push([i,(1-G.c[i].r)*P[i][3]]);a.sort((p,q)=>q[1]-p[1]);h+='</span><span class="eg2">'+(ph?'没服的多：':'还没服的人最多的几处：');
+  for(const[i]of a.slice(0,ph?3:4)){let ex='';const tr=G.trips.find(t=>t.to===i),car=G.cars.find(t=>t.to===i);if(tr)ex='，'+DZ[tr.d].n+' '+Math.max(1,Math.ceil(tripLeft(tr)))+' 个月到';else if(car)ex='，商队在路上';h+='<button data-go="'+i+'">'+P[i][0]+' '+pct(G.c[i].r)+ex+'</button>'}
+  setH('endgame',h+'</span>');if(el.hidden){el.hidden=false;setTimeout(layout,0)}}
+function renderTop(){const rs=share('r'),fs=share('f'),us=Math.max(0,1-rs-fs),ph=UI.phone,mo=G.mo;
+  const big=v=>ph?(v*TOT>=100?fmtN(v*TOT):(v*TOT).toFixed(1))+' 万':fmtN(v*TOT*1e4);
+  const dl=v=>mo.n?'每月 '+(ph?sgn(v*TOT)+' 万':sgn(v*TOT*1e4)):'\u00a0';
+  setT('date',dateStr());setT('left',G.over?'':ph?'剩 '+moS((K.years-G.t)*12):'还剩 '+fmtMo((K.years-G.t)*12));
+  setT('nR',big(rs));setT('nU',big(us));setT('nF',big(fs));setT('dR',dl(mo.dr));setT('dU',dl(-mo.dr-mo.df));setT('dF',dl(mo.df));
+  setH('pR','心服 <b>'+pct1(rs)+'</b>');setH('pF','怕罚 <b>'+pct1(fs)+'</b>');
+  const g=(rs*100).toFixed(2)+'%',r=(fs*100).toFixed(2)+'%';if(TXT.bg!==g){TXT.bg=g;$('bandG').style.width=g}if(TXT.br!==r){TXT.br=r;$('bandR').style.width=r}
+  const lv=fs>=K.lose?3:fs>=.55?2:fs>=.4?1:0;
+  if(setH('chJu','局势 <b>'+['稳','吃紧','危急','过线了'][lv]+'</b>'))$('chJu').className='chip lv'+lv;
+  const fm=fame(),fmS=fm%1?fm.toFixed(1):String(fm);
+  setH('chFame',G.ku?'名气 <b>'+fmS+'</b>'+(fm>0?'，秦吏快 '+Math.round(fm*K.marchFame*100)+'%':''):'名气 <b>'+fmS+'</b> / '+K.kuAt);
+  setH('chXue','学问 <b>'+G.xue+'</b> 分');
+  const ban=$('ban');if(G.ku){if(ban.hidden)ban.hidden=false;const w=(G.B*100).toFixed(1)+'%';if(TXT.bw!==w){TXT.bw=w;$('banBar').style.width=w}const e=banEta();setT('banEta',e>0&&e<=120?(ph?'约 '+moS(e)+'后':'约 '+fmtMo(e)+'后下来'):'还早')}else if(!ban.hidden)ban.hidden=true;
+  const al=$('alarm');let at='',ac=lv;
+  if(G.over)at='';else if(G.holdF>0)at='怕罚的人过了输线：再守 '+fmtMo((K.hold-G.holdF)*12)+'就输。把红色压回线下，倒数清零。';
+  else if(lv>=1){ac=Math.min(lv,2);at=(ac===1?'吃紧':'危急')+'：怕罚的人占了 '+pct(fs)+'，离输线还差 '+pct(K.lose-fs)+(mo.df>1e-5?'；照这样涨，约 '+fmtMo((K.lose-fs)/mo.df)+'后过线。':'；眼下没在涨。')}
+  if(at){setT('alarm',at);const c='alarm a'+ac;if(TXT.alc!==c){TXT.alc=c;al.className=c}if(al.hidden)al.hidden=false}else if(!al.hidden)al.hidden=true;
+  const sp=G.over?-1:UI.speed;if(TXT.sp!==sp){TXT.sp=sp;for(const v of[0,1,2,4])$('sp'+v).setAttribute('aria-pressed',v===sp?'true':'false')}}
+function buildCards(){let h='';for(let k=0;k<5;k++)h+='<button class="card" id="cd'+k+'" data-k="'+k+'" title="'+esc(DZ[k].d)+'"><span class="c">'+DZC[k]+'</span><span class="n">'+DZ[k].n+'<small>'+DZ[k].m+'</small></span><span class="s" id="cs'+k+'"></span><span class="k">'+(k+1)+'</span><span class="pg" id="cp'+k+'"></span></button>';$('cards').innerHTML=h}
+function cardSt(k){const ph=UI.phone;
+  if(!G.dzOn[k])return['off',ph?'还没来':k===2?'第 3 年来':k===3?'法令到 4 处时来':k===4?'朝廷下狠手时来':'还没来',0];
+  const tr=G.trips.find(t=>t.d===k);
+  if(tr){const m=Math.max(1,Math.ceil(tripLeft(tr)));return['road',ph?m+'月到'+P[tr.to][0]:m+' 个月到'+P[tr.to][0],0]}
+  if(G.dz[k]>0){if(G.dz[k]>UI.restMax[k])UI.restMax[k]=G.dz[k];const q=G.dzQin[k];return[q?'qin':'rest',ph?(q?'在秦 ':'歇 ')+moS(G.dz[k]*12):(q?'在秦，还要 ':'还要歇 ')+fmtMo(G.dz[k]*12),1-G.dz[k]/UI.restMax[k]]}
+  UI.restMax[k]=0;
+  if(k===3){let b=-1,be=1e9;for(const m of G.marches){if(m.back||!okT(3,m.to))continue;const e=etaM(m);if(raceV(tripMonths(3,m.to),e)[1]!=='bad'&&e<be){be=e;b=m.to}}if(b>=0)return['ready call',ph?'赶得上'+P[b][0]:'赶得上去'+P[b][0]+'挡',0]}
+  return['ready',ph?'可出发':'在'+P[G.dzAt[k]][0]+'，可以出发',0]}
+function renderCards(){for(let k=0;k<5;k++){const[c,l,p]=cardSt(k),el=$('cd'+k),cls='card '+c+(UI.card===k?' on':'');
+  if(TXT['cc'+k]!==cls){TXT['cc'+k]=cls;el.className=cls+(el.classList.contains('pulse')?' pulse':'')}setT('cs'+k,l);const w=(p*100).toFixed(0)+'%';if(TXT['cp'+k]!==w){TXT['cp'+k]=w;$('cp'+k).style.width=w}}}
+// ===== 底栏那一行字 =====
+function placeInfo(i){const x=G.c[i],u=Math.max(0,1-x.r-x.f),line=liAt();let s='<b>'+P[i][0]+'</b>　'+P[i][3]+' 万人。<span class="ru">心服 '+pct(x.r)+'</span>'+(x.dm?'（每月 '+(x.dm>=0?'+':'−')+Math.abs(x.dm*100).toFixed(1)+'%）':'')+'，<span class="fa">怕罚 '+pct(x.f)+'</span>，观望 '+pct(u)+'。';
+  if(i===QIN)s+='秦的都城，法令的老家，这里不会起事。';
+  else if(x.ling){const e=yuEta(i);s+='<span class="fa">法令已到</span>，心服的人在被压回去。怨气 '+pct(cl(x.yu/x.yth,0,1))+(e<600?'，照这样约 '+fmtMo(e)+'后起事':'')+'；心服满 '+pct(line)+' 当场起事。'}
+  else if(x.r>=line)s+='<span class="hi">立住了</span>：法令进不来，禁令伤不到。';
+  else{s+=i===LU?'孔门的老家，法令进不来。':'离立住（满 '+pct(line)+'）还差 '+pct(line-x.r)+'。';if(x.cool>0)s+='刚起过事，'+fmtMo(x.cool*12)+'内法令不来。'}
+  if(P[i][4]&&i!==QIN)s+='秦地，传得慢一半。';
+  if(x.shield>0)s+='子贡挡着，还剩 '+fmtMo(x.shield*12)+'。';if(x.guard>0)s+='子路护着，还剩 '+fmtMo(x.guard*12)+'。';if(x.boost>0)s+='冉有在这里富民，传得快一倍，还剩 '+fmtMo(x.boost*12)+'。';
+  for(const m of G.marches)if(m.to===i&&!m.back)s+='<span class="fa">秦吏 '+monthsLeft(m)+' 个月后到。</span>';
+  return s}
+const EFF=[(x)=>'到了以后，那里多 10% 的人心服（现在 '+pct(x.r)+'）。',()=>'到了以后，那里有 5% 的人心服。',()=>'到了以后两年内，那里传得快一倍。',()=>'到了以后两年内法令进不来，正往那里去的秦吏折回。',()=>'到了以后三年内，那里心服的人压不回去，禁令也伤不到。'];
+function castPreview(k,i){const x=G.c[i];if(!okT(k,i))return'<span class="fa">'+DZ[k].n+'去不了'+P[i][0]+'：</span>'+whyNot(k,i);
+  const tm=tripMonths(k,i);let s='<b>'+DZ[k].n+'去'+P[i][0]+'</b>　'+(tm>0?'要走 '+moN(tm)+' 个月。':'人就在这里，马上见效。')+EFF[k](x);
+  for(const m of G.marches)if(m.to===i&&!m.back){const v=raceV(tm,etaM(m));s+='秦吏 '+monthsLeft(m)+' 个月到：<span class="v-'+v[1]+'">'+v[0]+'</span>。'}
+  if(UI.coarse)s+=UI.pick===i?'<span class="hi">再点一次'+P[i][0]+'就出发。</span>':'';return s}
+function watchInfo(w){const o=w.o;
+  if(w.kind==='li')return o.back?'<b>秦吏</b>　没进得去，正折回'+P[o.from][0]+'。':'<b>秦吏</b>　带着法令从'+P[o.from][0]+'往'+P[o.to][0]+'去，还有 '+monthsLeft(o)+' 个月到。到了以后，那里观望的人开始怕罚。挡法：让子贡赶在前头到；或者让那里心服的人满 '+pct(liAt())+'。';
+  if(w.kind==='dz')return'<b>'+DZ[o.d].n+'</b>　正往'+P[o.to][0]+'走，还有 '+fmtMo(tripLeft(o))+'到。'+EFF[o.d](G.c[o.to]);
+  return'<b>商队</b>　从'+P[o.from][0]+'往'+P[o.to][0]+'去，带着你们的书。到了以后，那里多 2% 的人心服。'}
+function roadList(){const a=[],it=(c,i,s)=>'<button class="see '+c+'" data-see="'+i+'">'+s+'</button>',mo=v=>Math.max(1,Math.ceil(v))+' 个月到';
+  for(const m of G.marches)if(!m.back)a.push([etaM(m),it('fa',m.to,'秦吏 '+mo(etaM(m))+P[m.to][0])]);
+  for(const t of G.trips)a.push([tripLeft(t),it('ru',t.to,DZ[t.d].n+' '+mo(tripLeft(t))+P[t.to][0])]);
+  for(const c of G.cars)a.push([carLeft(c),it('hi',c.to,'商队 '+mo(carLeft(c))+P[c.to][0])]);
+  a.sort((p,q)=>p[0]-q[0]);return a.slice(0,UI.phone?3:6).map(x=>x[1]).join('')}
+function renderInfo(){let h;const k=UI.card,rl=G.over||G.t<.5?'':roadList();
+  if(G.over)h='';
+  else if(UI.flash)h=UI.flash.h;
+  else if(k>=0)h=UI.hov>=0?castPreview(k,UI.hov):'<b>'+DZ[k].n+'·'+DZ[k].m+'</b>　'+DZ[k].d+'<span class="hint">点图上闪圈的地方'+(UI.coarse?'（点两次）':'')+'，圈上的数是要走几个月。再点一次牌取消。</span>';
+  else if(UI.watch)h=watchInfo(UI.watch);
+  else if(UI.sel>=0)h=placeInfo(UI.sel);
+  else if(rl)h='<span class="hint">在路上的，谁先到排前头：</span>'+rl+(UI.phone?'':'<span class="hint">点一个，看它要去的地方。</span>');
+  else h='<span class="hint">'+(UI.phone?'点地方，看那里的情形。点“问”挣学问。点弟子的牌，再点地方，让他出发。':'点图上的地方，看那里的情形。点金色的“问”挣学问。点一位弟子的牌，再点地方，让他出发。大的圆牌方牌旁边写着几个月到；小点是来往的弟子和秦吏。')+'</span>';
+  setH('info',h)}
+// ===== 右栏：本事、消息 =====
+function renderUp(){const sig=G.xue+'|'+Object.keys(G.up).join()+'|'+(G.over?1:0);if(UI.upSig===sig)return;UI.upSig=sig;let can=0,h='<p class="xl">学问 <b>'+G.xue+'</b> 分。点图上的“问”来挣；每一路按次序学。名气到 '+K.kuAt+'，朝廷就下狠手。</p>';
+  UPS.forEach((tr,ti)=>{const nx=nextUp(ti);h+='<section class="trk"><h3>'+tr.t+'<span>'+tr.h+'</span></h3>';
+    tr.it.forEach(u=>{const it=UP[u[0]],src=it.src?'<small>'+it.src+'</small>':'';
+      if(G.up[it.id])h+='<div class="up got"><b>'+it.n+'</b><span>已学会</span></div>';
+      else if(nx&&nx.id===it.id){const ok=G.xue>=it.cost;if(ok)can++;h+='<div class="up nxt'+(ok?' ok':'')+'"><div class="uh"><b>'+it.n+'</b><span>'+it.cost+' 分</span></div><p>'+it.d+'</p>'+src+'<button data-buy="'+it.id+'" id="buy-'+it.id+'"'+(ok&&!G.over?'':' disabled')+'>'+(ok?'学会':'还差 '+(it.cost-G.xue)+' 分')+'</button></div>'}
+      else h+='<details class="up fut"><summary><b>'+it.n+'</b><span>'+it.cost+' 分</span></summary><p>'+it.d+'</p>'+src+'</details>'});
+    h+='</section>'});
+  $('paneUp').innerHTML=h;UI.can=can;const b=$('tabUpN');b.hidden=!can;b.textContent='可学 '+can+' 项';const d=$('drawerBtn');d.textContent=can?'本事 · 可学 '+can+' 项':'本事 · 消息';d.className='drawerbtn'+(can?' can':'')}
+function renderNews(){const n0=G.news[0]||['','',''],sig=G.news.length+'|'+n0[0]+n0[1];if(UI.newsSig===sig)return;const first=!UI.newsSig;UI.newsSig=sig;
+  const tk=$('ticker');tk.textContent=n0[0]+'　'+n0[1];tk.className='ticker '+(n0[2]||'');
+  if(UI.tab!=='news'&&!first)UI.unread++;else UI.unread=0;const b=$('tabNewsN');b.hidden=!UI.unread;b.textContent=UI.unread>9?'9+':UI.unread;
+  let h='';for(const[d,s,c]of G.news)h+='<div class="nw '+(c||'')+'"><time>'+d+'</time>'+esc(s)+'</div>';$('paneNews').innerHTML=h}
+function setTab(t){UI.tab=t;$('paneUp').hidden=t!=='up';$('paneNews').hidden=t!=='news';$('tabUp').setAttribute('aria-selected',t==='up');$('tabNews').setAttribute('aria-selected',t==='news');if(t==='news'){UI.unread=0;$('tabNewsN').hidden=true}}
+function renderAll(){if(!G)return;if(UI.card>=0&&!canCast(UI.card)){UI.card=-1;UI.pick=-1;UI.hov=-1}LAY.classList.toggle('aim',UI.card>=0);
+  renderTop();renderPlaces();renderBadges();renderMo();renderTags();renderMods();renderEndgame();renderCards();renderInfo();renderUp();renderNews()}
+
+// ===== 界面（二）：路上走的牌、来往的小人、飘字、声音 =====
+const TOK=new Map(),WEN=new Map();
+function lerpXY(a,b,p){return[(P[a][1]+(P[b][1]-P[a][1])*p)*UI.s,(P[a][2]+(P[b][2]-P[a][2])*p)*UI.s]}
+function tokFor(o,kind){let t=TOK.get(o);if(!t){const e=mk('tok '+kind,'<b></b><span class="tl"></span>');t={e,o,b:e.firstChild,lab:e.lastChild,kind,cls:'',ch:'',tx:''};e.addEventListener('click',ev=>{ev.stopPropagation();onTok(o,kind)});TOK.set(o,t)}t.seen=UI.fr;return t}
+function setTok(t,cls,ch,tx,x,y){cls='tok '+cls+(x>MAPIN.clientWidth*.78?' flip':'')+(UI.watch&&UI.watch.o===t.o?' watch':'');if(t.cls!==cls){t.cls=cls;t.e.className=cls}if(t.ch!==ch){t.ch=ch;t.b.textContent=ch}if(t.tx!==tx){t.tx=tx;t.lab.textContent=tx}put(t.e,x,y)}
+function carLeft(c){let m=0;for(let q=c.k;q<c.path.length-1;q++)m+=(q===c.k?1-c.p:1)*K.carHop/(isW(c.path[q],c.path[q+1])?1.6:1);return m}
+function seg(c,x,y,nodes){let s='<polyline class="rt '+c+'" points="'+(x/UI.s).toFixed(1)+','+(y/UI.s).toFixed(1);for(const n of nodes)s+=' '+P[n][1]+','+P[n][2];return s+'"/>'}
+function drawTokens(al){UI.fr++;const sp=marchSp();let rt='';
+  for(const m of G.marches){const dp=(m.back?-K.backSp:1)*K.dt*sp/m.T,p=cl(m.p+al*dp,0,1),[x,y]=lerpXY(m.from,m.to,p),t=tokFor(m,'li');
+    setTok(t,'li'+(m.back?' back':''),'吏',m.back?'折回':(m.atk?'直奔':'')+P[m.to][0]+'，'+monthsLeft(m)+' 个月到',x,y);if(!m.back)rt+=seg('li',x,y,[m.to])}
+  for(const tr of G.trips){const a=tr.path[tr.k],b=tr.path[tr.k+1],dp=K.dt*12/(isW(a,b)?K.hopW:K.hopL),p=cl(tr.p+al*dp,0,1),[x,y]=lerpXY(a,b,p),t=tokFor(tr,'dz');
+    setTok(t,'dz',DZC[tr.d],Math.max(1,Math.ceil(tripLeft(tr)))+' 个月到'+P[tr.to][0],x,y);rt+=seg('dz',x,y,tr.path.slice(tr.k+1))}
+  for(const c of G.cars){const a=c.path[c.k],b=c.path[c.k+1],w=isW(a,b),dp=K.dt*12/K.carHop*(w?1.6:1),p=cl(c.p+al*dp,0,1),[x,y]=lerpXY(a,b,p),t=tokFor(c,'car');
+    setTok(t,'car',w?'舟':'商','去'+P[c.to][0]+(G.c[c.to].r<.01||G.tip?'，'+Math.max(1,Math.ceil(carLeft(c)))+' 个月到':''),x,y);rt+=seg('car',x,y,c.path.slice(c.k+1))}
+  for(const[o,t]of TOK)if(t.seen!==UI.fr){t.e.remove();TOK.delete(o);if(UI.watch&&UI.watch.o===o){UI.watch=null;dirty()}}
+  if(UI.rtS!==rt){UI.rtS=rt;UI.gRt.innerHTML=rt}
+  for(const w of G.wens){let e=WEN.get(w.id);if(!e){e=document.createElement('button');e.className='wen';e.id='wen'+w.id;e.innerHTML='<b>问</b>';e.setAttribute('aria-label','有人来问学，点一下');e.addEventListener('click',ev=>{ev.stopPropagation();onWen(w.id)});LAY.appendChild(e);WEN.set(w.id,e);e._i=-1}
+    if(e._i!==w.i||e._s!==UI.s){e._i=w.i;e._s=UI.s;put(e,X(w.i)+RAD[w.i]*UI.s+15,Y(w.i)-RAD[w.i]*UI.s-15)}
+    const p=cl(w.t/K.wenLife,0,1),ps=p.toFixed(2);if(e._p!==ps){e._p=ps;e.style.setProperty('--p',ps)}const low=p<.25;if(e._low!==low){e._low=low;e.classList.toggle('low',low)}e._seen=UI.fr}
+  for(const[id,e]of WEN)if(e._seen!==UI.fr){e.remove();WEN.delete(id)}}
+
+// ----- 来往的小人：只是画面，不进规则。绿的是孔门弟子，红的是秦吏 -----
+const ANTS=[];let antPlanT=-1,antPlan=null,antSpawn=0,antCol=null,antColT=0;
+function planAnts(){const c=G.c,g=[];let tot=0;const all=mul('all')*(G.tip?K.tipAll:1),noLaw=add('nolaw')>0,lm=(G.up.a3?1.6:1)*mul('land'),wm=G.up.a4?2:1,kb=(G.up.a1?1.2:1)*(G.up.a2?1.3:1);
+  for(const[a,b,w]of EDGES)for(const[x,y]of[[a,b],[b,a]]){if(c[x].r<.05)continue;let wt=(.35+c[x].r)*(w?wm:lm)*all*kb;if(c[y].ling)wt*=noLaw?0:G.up.a5?1:.5;if(wt>0){g.push([x,y,wt]);tot+=wt}}
+  // 秦吏沿法令已到的地方连成的路来回；还有探路的，往下一处可能去的地方探半截再回头
+  const prev=new Array(N).fill(-1),q=[QIN],rd=[];prev[QIN]=QIN;while(q.length){const a=q.shift();for(const[b,w]of NB[a])if(!w&&c[b].ling&&prev[b]<0){prev[b]=a;q.push(b);rd.push(b)}}
+  const sc=[];if(!G.tip)for(let i=0;i<N;i++){const x=c[i];if(x.ling||i===LU||x.cool>0||x.shield>0||wuxin(i))continue;for(const[j,w]of NB[i])if(!w&&c[j].ling)sc.push([j,i])}
+  antPlan={g,gT:tot,gN:Math.min(UI.cap[0],Math.round(tot*1.4)+1),rd,prev,sc,rN:Math.min(UI.cap[1],Math.round((rd.length*1.1+Math.min(sc.length,6)*.7)*(G.ku?1.3:1)))}}
+function spawnAnt(g,init){const pl=antPlan;let a;
+  if(g){if(!pl.g.length)return;let v=Math.random()*pl.gT,e=pl.g[0];for(const x of pl.g){v-=x[2];if(v<=0){e=x;break}}a={g:1,path:[e[0],e[1]],turn:1,v:(isW(e[0],e[1])?1.25:.9)*(.85+Math.random()*.3)}}
+  else{const nr=pl.rd.length,ns=Math.min(pl.sc.length,6);if(!nr&&!ns)return;
+    if(Math.random()*(nr*1.1+ns*.7)<nr*1.1){let b=pl.rd[Math.floor(Math.random()*nr)];const p=[b];while(b!==QIN){b=pl.prev[b];p.unshift(b)}a={g:0,path:p,turn:p.length-1,v:1.1*(.85+Math.random()*.3)}}
+    else{const e=pl.sc[Math.floor(Math.random()*pl.sc.length)];a={g:0,path:[e[0],e[1]],turn:.3+Math.random()*.18,v:.8*(.85+Math.random()*.3)}}}
+  a.s=init?Math.random()*a.turn:0;a.dir=init&&Math.random()<.5?-1:1;a.ph=Math.random()*6.28;ANTS.push(a)}
+function antAt(ctx,path,s,dir,ph,col,big){const L=path.length-1;if(s<0||s>L)return;const k=Math.min(L-1,Math.floor(s)),f=s-k,A=path[k],B=path[k+1],ax=P[A][1],ay=P[A][2],dx=P[B][1]-ax,dy=P[B][2]-ay,len=Math.hypot(dx,dy)||1,du=f*len;
+  if(du<RAD[A]-1||len-du<RAD[B]-1)return;
+  const ux=dx/len,uy=dy/len,off=2.4*dir+Math.sin(ph+s*40)*.8,x=(ax+dx*f)*UI.s-uy*off,y=(ay+dy*f)*UI.s+ux*off,hx=ux*dir,hy=uy*dir,z=big?1.55:1.25;
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(x-hx*2.9*z,y-hy*2.9*z,2*z,0,6.3);ctx.moveTo(x+1.3*z,y);ctx.arc(x,y,1.3*z,0,6.3);ctx.moveTo(x+hx*2.5*z+1.5*z,y+hy*2.5*z);ctx.arc(x+hx*2.5*z,y+hy*2.5*z,1.5*z,0,6.3);ctx.fill()}
+function drawAnts(dm){const ctx=CV.getContext('2d'),d=UI.dpr;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,CV.width,CV.height);if(UI.rm||!G)return;ctx.setTransform(d,0,0,d,0,0);
+  const now=performance.now();if(!antCol||now-antColT>2000){antColT=now;const cs=getComputedStyle(document.documentElement),gv=n=>cs.getPropertyValue(n).trim();antCol=[gv('--fa')||'#D7261E',gv('--ru')||'#23503F',gv('--hi')||'#B87A0A']}
+  if(antPlanT<0||antPlanT!==G.mo.n||UI.antDirty){const first=antPlanT<0;antPlanT=G.mo.n;UI.antDirty=0;planAnts();if(first){for(let q=0;q<antPlan.gN;q++)spawnAnt(1,true);for(let q=0;q<antPlan.rN;q++)spawnAnt(0,true)}}
+  let ng=0,nr=0;const rsp=marchSp(),gsp=Math.sqrt(mul('all'));
+  for(let q=ANTS.length-1;q>=0;q--){const a=ANTS[q];if(dm>0){a.s+=a.dir*a.v*(a.g?gsp:rsp)*dm;if(a.dir>0&&a.s>=a.turn){a.s=a.turn;a.dir=-1}else if(a.dir<0&&a.s<=0){ANTS.splice(q,1);continue}}a.g?ng++:nr++}
+  if(dm>0){antSpawn+=dm;if(antSpawn>.07){antSpawn=0;if(ng<antPlan.gN)spawnAnt(1);if(nr<antPlan.rN)spawnAnt(0)}}
+  ctx.globalAlpha=.9;for(const a of ANTS)antAt(ctx,a.path,a.s,a.dir,a.ph,antCol[a.g]);
+  // 带字的那几样，后面各跟两个随从
+  ctx.globalAlpha=1;
+  for(const m of G.marches)for(let j=1;j<=2;j++)antAt(ctx,[m.from,m.to],m.p-(m.back?-1:1)*j*.07,m.back?-1:1,j*2,antCol[0],1);
+  for(const t of G.trips)antAt(ctx,t.path,t.k+t.p-.08,1,1,antCol[1],1);
+  for(const c of G.cars)for(let j=1;j<=2;j++)antAt(ctx,c.path,c.k+c.p-j*.09,1,j*2,antCol[2],1)}
+
+// ----- 飘字、闪圈、顶上一行字、语录 -----
+const flN={};
+function floatAt(i,s,c){const now=performance.now(),st=flN[i]&&now-flN[i].t<1500?flN[i].n+1:0;flN[i]={t:now,n:st};const e=mk('fl '+(c||'ru'),'<span></span>');e.firstChild.textContent=s;put(e,X(i),Y(i)-RAD[i]*UI.s-16-st*21);setTimeout(()=>e.remove(),2700)}
+function ringAt(i,c){const e=mk('rg '+(c||'ru'),'<i></i>');put(e,X(i),Y(i));setTimeout(()=>e.remove(),1000)}
+function toast(s,c){const b=$('toasts'),e=document.createElement('div');e.className='toast '+(c||'');e.textContent=s;b.appendChild(e);while(b.children.length>3)b.firstChild.remove();setTimeout(()=>e.remove(),4600)}
+const quoteText=L=>(L.who?(L.who.includes('答')?L.who+'：':L.who+'说：'):'')+L.text;
+function showQuote(q){const L=QUOTES[q];if(!L)return;const el=$('quote');el.innerHTML=esc(quoteText(L))+'<small>——《论语·'+L.pian+'》'+(L.jie?'（节选）':'')+'</small>';el.hidden=false;clearTimeout(UI.qT);UI.qT=setTimeout(()=>{el.hidden=true},Math.max(5000,L.text.length*170))}
+function infoFlash(h){UI.flash={h,until:performance.now()+3200};setTimeout(dirty,3300);dirty()}
+function bumpXue(){const e=$('chXue');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+function doFx(f){switch(f.k){
+  case'float':{floatAt(f.i,f.s,f.c);const s=f.s;let n='arrive';
+    if(s==='法令到')n='law';else if(s.startsWith('起事'))n='rise';else if(s.includes('折回'))n='block';else if(s.includes('来晚了'))n='late';else if(s.startsWith('商队到了'))n='bell';
+    else if(s.startsWith('过半了')){n='half';bumpXue()}else if(s==='学问 +1'){n='';bumpXue()}else if(s==='子路护住了')n='guard';else if(s==='怕罚的人多了')n='';
+    if(n)play(n,f.i);break}
+  case'ring':ringAt(f.i,f.c);break;
+  case'march':play('march',f.i);if(UI.coach===5){UI.coachI=f.i;setCoach(6)}break;
+  case'wen':play('wen',f.i);break;
+  case'ready':{play('ready');const e=$('cd'+f.d);e.classList.add('pulse');setTimeout(()=>e.classList.remove('pulse'),1300);toast(DZ[f.d].n+'歇好了，可以再出发。','ru');break}
+  case'go':play('go',G.dzAt[f.d]);break;
+  case'car':{const c=G.cars.find(x=>x.from===f.i&&x.to===f.to&&x.k===0);play(c&&isW(c.path[0],c.path[1])?'boat':'car',f.i);break}
+  case'toast':if(f.s.startsWith('学会了')){const u=Object.values(UP).find(x=>f.s.includes('“'+x.n+'”'));toast(f.s+(u?'：'+u.d:''),'hi');play('buy')}else{toast(f.s,f.c);if(f.c==='fa')play('horn',null,G.B>=.8)}break;
+  case'quote':showQuote(f.q);play('tap',null,UI.tapN++);break}}
+
+// ----- 声音：每类事一种一两秒的短音，按地方在屏上的左右定声像。不放循环配乐 -----
+let AC=null,OUT=null;const sndLast={},NBUF=new WeakMap(),GAIN={go:1.5,car:1.8,boat:.62,ban:.6,march:.85,ku:.8,bell:1.2,ready:1.1,guard:1.3,ev:1.2};
+function nbuf(c){let b=NBUF.get(c);if(!b){b=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NBUF.set(c,b)}return b}
+function osc(c,t,out,type,f,d,v,o){o=o||{};const s=c.createOscillator(),g=c.createGain(),a=o.a||.004;s.type=type;s.frequency.setValueAtTime(f,t);if(o.f2)s.frequency.exponentialRampToValueAtTime(o.f2,t+(o.ft||d));
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);let n=s;
+  if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.lp,t);if(o.lp2)fl.frequency.exponentialRampToValueAtTime(o.lp2,t+d);s.connect(fl);n=fl}
+  n.connect(g);g.connect(out);s.start(t);s.stop(t+a+d+.05)}
+function nz(c,t,out,ft,f,q,d,v,a){const s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();a=a||.002;s.buffer=nbuf(c);s.loop=true;fl.type=ft;fl.frequency.value=f;fl.Q.value=q;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);s.connect(fl);fl.connect(g);g.connect(out);s.start(t,Math.random()*.5);s.stop(t+a+d+.05)}
+const pluck=(c,t,o,f,v)=>{osc(c,t,o,'triangle',f,.9,v,{lp:f*7,lp2:f*1.6});osc(c,t,o,'sawtooth',f*1.003,.5,v*.25,{lp:f*5,lp2:f*1.2});osc(c,t,o,'sine',f*2,.3,v*.2)};
+const PENTA=[293.7,329.6,392,440,523.3,587.3,659.3,784];
+const SND={
+ wen(c,t,o){for(const[dt,v]of[[0,.6],[.13,.4]]){osc(c,t+dt,o,'sine',830,.07,v,{f2:760});osc(c,t+dt,o,'sine',1660,.04,v*.35);nz(c,t+dt,o,'bandpass',2400,2,.02,v*.6)}},
+ tap(c,t,o,n){pluck(c,t,o,PENTA[(n||0)%8],.55)},
+ go(c,t,o){osc(c,t,o,'sine',1480,.4,.3);osc(c,t,o,'sine',3552,.2,.08);for(const[dt,v]of[[.2,.7],[.4,.55],[.6,.4]])nz(c,t+dt,o,'lowpass',520,1,.06,v)},
+ arrive(c,t,o){for(const[dt,f]of[[0,784],[.12,1174.7]]){osc(c,t+dt,o,'sine',f,.6,.32);osc(c,t+dt,o,'sine',f*2.76,.22,.07)}},
+ late(c,t,o){osc(c,t,o,'triangle',311,.22,.4,{lp:900});osc(c,t+.2,o,'triangle',233,.45,.4,{lp:700})},
+ drum(c,t,o,v){v=v||.9;osc(c,t,o,'sine',125,.34,v,{f2:52,ft:.16});osc(c,t,o,'triangle',250,.1,v*.3,{f2:110,ft:.08});nz(c,t,o,'lowpass',300,1,.07,v*.6)},
+ march(c,t,o){SND.drum(c,t,o,.9);SND.drum(c,t+.3,o,.7)},
+ near(c,t,o,v){SND.drum(c,t,o,v||.3)},
+ law(c,t,o,f0){f0=f0||233;for(const[r,d,v]of[[1,1.7,.26],[1.5,1.4,.22],[2.04,1.2,.24],[2.63,1,.2],[3.42,.8,.17],[4.2,.6,.13],[5.43,.45,.1],[6.8,.3,.07]])osc(c,t,o,'sine',f0*r*1.03,d,v,{f2:f0*r*.985,ft:.5});nz(c,t,o,'bandpass',3200,.8,.28,.3);nz(c,t,o,'bandpass',6200,1,.12,.16)},
+ block(c,t,o){for(const dt of[0,.12]){osc(c,t+dt,o,'sine',1050,.05,.5,{f2:900});nz(c,t+dt,o,'bandpass',1800,3,.02,.4)}osc(c,t+.26,o,'sine',1318.5,.7,.32);osc(c,t+.26,o,'sine',1975.5,.5,.12)},
+ rise(c,t,o){[0,.09,.17,.27,.33,.44,.52].forEach((dt,k)=>SND.drum(c,t+dt,o,.5+.1*(k%3)));nz(c,t,o,'highpass',3500,.7,.6,.2,.01)},
+ horn(c,t,o,hi){const f=hi?130.8:98;for(const[m,v]of[[1,.34],[1.5,.16],[2.005,.12]]){const s=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();s.type='sawtooth';s.frequency.setValueAtTime(f*m*.97,t);s.frequency.linearRampToValueAtTime(f*m,t+.18);fl.type='lowpass';fl.frequency.value=640;
+   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.16);g.gain.setValueAtTime(v,t+.85);g.gain.exponentialRampToValueAtTime(.0001,t+1.35);s.connect(fl);fl.connect(g);g.connect(o);s.start(t);s.stop(t+1.4)}},
+ warn(c,t,o){osc(c,t,o,'triangle',740,.2,.45,{lp:2400});osc(c,t+.24,o,'triangle',554.4,.36,.45,{lp:2000})},
+ bell(c,t,o,f,v){f=f||1568;v=v||.24;osc(c,t,o,'sine',f,.5,v);osc(c,t,o,'sine',f*2.7,.15,v*.25)},
+ car(c,t,o){[[0,2093],[.13,2349],[.3,2093],[.42,2637]].forEach(([dt,f])=>SND.bell(c,t+dt,o,f,.16))},
+ // 号子：两声人嗓似的“嗨——哟——”，带一点隔水的回声
+ boat(c,t,o){const mix=c.createGain();mix.gain.value=1;mix.connect(o);for(const[dl,gv]of[[.27,.3],[.54,.12]]){const d=c.createDelay(1),g=c.createGain();d.delayTime.value=dl;g.gain.value=gv;mix.connect(d);d.connect(g);g.connect(o)}
+  for(const[dt,d,f1,f2,fm]of[[0,.36,208,233,[[650,430],[1250,1900]]],[.44,.66,175,156,[[430,400],[780,720]]]]){const t0=t+dt,g=c.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(1.6,t0+.05);g.gain.setValueAtTime(1.6,t0+d*.55);g.gain.exponentialRampToValueAtTime(.0001,t0+d);g.connect(mix);
+   const fs=fm.map(([a,b],k)=>{const f=c.createBiquadFilter(),fg=c.createGain();f.type='bandpass';f.Q.value=k?9:6;f.frequency.setValueAtTime(a,t0);f.frequency.linearRampToValueAtTime(b,t0+d*.7);fg.gain.value=k?.7:1;f.connect(fg);fg.connect(g);return f});
+   for(const det of[0,7,-9,1203]){const s=c.createOscillator();s.type='sawtooth';s.detune.value=det;s.frequency.setValueAtTime(f1*.94,t0);s.frequency.linearRampToValueAtTime(f1,t0+.06);s.frequency.linearRampToValueAtTime(f2,t0+d);for(const f of fs)s.connect(f);s.start(t0);s.stop(t0+d+.05)}}},
+ buy(c,t,o){[392,523.3,659.3].forEach((f,k)=>pluck(c,t+k*.1,o,f,.4))},
+ ready(c,t,o){SND.bell(c,t,o,1046.5,.18)},
+ half(c,t,o){nz(c,t,o,'bandpass',1500,2,.02,.4);osc(c,t,o,'sine',659.3,.9,.32);osc(c,t,o,'sine',1318.5,.5,.1);osc(c,t,o,'sine',1760,.3,.05)},
+ guard(c,t,o){nz(c,t,o,'bandpass',1200,4,.05,.5);osc(c,t,o,'triangle',300,.25,.3)},
+ ev(c,t,o){osc(c,t,o,'sine',1318.5,1.3,.24);osc(c,t,o,'sine',2650,.6,.06)},
+ dz(c,t,o){pluck(c,t,o,523.3,.4);pluck(c,t+.14,o,784,.4)},
+ ku(c,t,o){SND.drum(c,t,o,.9);SND.drum(c,t+.4,o,.9);SND.drum(c,t+.8,o,.9);SND.horn(c,t+.9,o)},
+ ban(c,t,o){SND.law(c,t,o,155.6);SND.drum(c,t,o,.9)},
+ tip(c,t,o){[392,440,523.3,587.3,784].forEach((f,k)=>pluck(c,t+k*.11,o,f,.4))},
+ win(c,t,o){[392,523.3,587.3,784,1046.5].forEach((f,k)=>pluck(c,t+k*.16,o,f,.45));SND.bell(c,t+.9,o,1568,.2)},
+ lose(c,t,o){SND.law(c,t,o,116.5);osc(c,t+.3,o,'triangle',196,.8,.3,{f2:130.8,lp:800})},
+ sel(c,t,o){osc(c,t,o,'sine',1200,.035,.18,{f2:1000})},
+ no(c,t,o){osc(c,t,o,'triangle',150,.1,.3,{lp:500})}};
+function audio(){if(!UI.snd)return null;if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{AC=new C();const cp=AC.createDynamicsCompressor();OUT=AC.createGain();OUT.gain.value=.5;OUT.connect(cp);cp.connect(AC.destination)}catch(e){AC=null;return null}}
+  if(AC.state==='suspended'&&AC.resume)AC.resume().catch(()=>{});return AC}
+function panOf(i){const w=WRAP.clientWidth||1,x=X(i)+MAPIN.offsetLeft-WRAP.scrollLeft,v=(x-w/2)/(w/2);return[cl(v,-1,1)*.85,v<-1||v>1]}
+function play(name,i,arg){if(!UI.snd||!AC||!SND[name])return;const now=AC.currentTime;if(sndLast[name]!=null&&now-sndLast[name]<.07)return;sndLast[name]=now;let out=OUT;
+  try{if(i!=null&&i>=0&&AC.createStereoPanner){const[pan,far]=panOf(i),p=AC.createStereoPanner(),g=AC.createGain();p.pan.value=pan;g.gain.value=far?.6:1;p.connect(g);g.connect(OUT);out=p}if(GAIN[name]){const g2=AC.createGain();g2.gain.value=GAIN[name];g2.connect(out);out=g2}SND[name](AC,now+.02,out,arg)}catch(e){}}
+function setSnd(on,quiet){UI.snd=on;const b=$('bSnd');b.textContent=on?'声音开':'声音关';b.setAttribute('aria-pressed',on?'true':'false');if(!quiet){try{localStorage.setItem('kmqs-snd',on?'1':'0')}catch(e){}if(on){audio();play('tap',null,2)}}}
+
+// ===== 界面（三）：弹窗、开局、结束、帮助、引路、操作、存局、时钟 =====
+function showModal(){const m=G.mq[0],info=modalInfo(m);UI.mshown=m;UI.peek=false;UI.card=-1;UI.pick=-1;
+  const kind=m.k==='ev'?'':info.warn?'fa':'ru',kd=m.k==='ev'?'时局':m.k==='dz'||m.k==='tip'?'孔门':'朝廷';
+  let h='<div class="kd">'+kd+'　'+dateStr()+'</div><h2>'+esc(info.title)+'</h2><div class="bd0">'+info.body.split('\n').map(s=>'<p>'+esc(s)+'</p>').join('')+'</div><div class="opts">';
+  info.opts.forEach((o,n)=>{h+='<button class="opt" data-n="'+n+'"'+(o.dis?' disabled':'')+'><kbd>'+(n+1)+'</kbd><b>'+esc(o.t)+'</b>'+(o.d||o.dis?'<span>'+esc(o.d)+(o.dis?'（学问不够）':'')+'</span>':'')+'</button>'});
+  h+='</div><button class="peek" id="peekBtn">先看看地图，再回来定</button>';
+  const box=$('modal');box.className='modal '+kind;box.innerHTML=h;$('veil').hidden=false;$('mchip').hidden=true;
+  const ev={};if(m.k==='ev'){if(m.cs)m.cs.forEach(i=>ev[i]=1);if(m.i!=null)ev[m.i]=1}UI.evp=ev;UI.evFirst=m.k==='ev'?(m.cs?m.cs[0]:m.i!=null?m.i:-1):-1;
+  play(m.k==='ev'?'ev':m.k==='dz'?'dz':m.k==='ku'?'ku':m.k==='warn'?'warn':m.k==='ban'?'ban':'tip');dirty()}
+function hideModal(){UI.mshown=null;UI.peek=false;UI.evp=null;$('veil').hidden=true;$('mchip').hidden=true;dirty()}
+function pick(n){if(!G.mq.length)return;const info=modalInfo();if(!info.opts[n]||info.opts[n].dis)return;audio();choose(n);UI.antDirty=1;hideModal();save()}
+function peekMap(on){UI.peek=on;$('veil').hidden=on;const c=$('mchip');c.hidden=!on;if(on){c.textContent='有事等你定：'+modalInfo().title+'。点这里回来';if(UI.evFirst>=0)seeAt(UI.evFirst,true)}}
+const DIFT=['秦吏走得慢，压得轻。头一回玩选这个。','不让着你，也不为难你。','秦吏走得快、压得重，禁令也来得急。'];
+const difHtml=()=>'<div class="dif" role="radiogroup" aria-label="难度">'+DIFF.map((d,i)=>'<label><input type="radio" name="dif" id="dif'+i+'" value="'+i+'"'+(i===UI.diff?' checked':'')+'><b>'+d.n+'</b><small>'+DIFT[i]+'</small></label>').join('')+'</div>';
+function showOpen(){UI.open=true;const sv=readSave(),can=sv&&!sv.G.over&&sv.G.t>0,Q=QUOTES.find(x=>x.ch==='2.3');$('endVeil').hidden=true;$('endBox').innerHTML='';
+  $('openBox').innerHTML='<h1>孔门与秦吏</h1><p class="sub">三十年，让天下人心服，而不是怕罚。</p><dl>'
+   +'<dt>你是谁</dt><dd>你替孔门拿主意。老家在曲阜，手下先有颜回、子夏两位弟子，后面还会来三位。</dd>'
+   +'<dt>要干什么</dt><dd>把学问传到各地，让<span class="gr">心服</span>的人越来越多。秦吏会带着法令，从咸阳一处一处往东来；法令到了哪里，哪里的人就开始<span class="rd0">怕罚</span>。</dd>'
+   +'<dt>怎么算输赢</dt><dd>心服的人满了天下九成，当场就赢。怕罚的人占到三分之二并守住三年，就输。三十年到了还没分出输赢，按心服的人多少定结局。</dd></dl>'
+   +difHtml()+'<label class="ck"><input type="checkbox" id="ckGuide"'+(UI.guide?' checked':'')+'>带着引路走（头一回玩建议留着，一共六步）</label>'
+   +'<div class="go"><button class="btn" id="goNew">'+(can?'新开一局':'开始')+'</button>'+(can?'<button class="btn alt" id="goOn">接着上回走（'+dateStr(sv.G.t)+'）</button>':'')+'</div>'
+   +(Q?'<p class="epi">'+esc(Q.text)+'——《论语·'+Q.pian+'》</p>':'');
+  $('openVeil').hidden=false;hideCoach()}
+function resetView(){for(const[,t]of TOK)t.e.remove();TOK.clear();for(const[,e]of WEN)e.remove();WEN.clear();ANTS.length=0;antPlanT=-1;
+  Object.assign(UI,{sel:-1,card:-1,hov:-1,pick:-1,watch:null,endShown:false,mshown:null,peek:false,evp:null,upSig:null,newsSig:'',unread:0,acc:0,restMax:[0,0,0,0,0],near:new Map(),saveMo:-1,flash:null,rtS:null,coKey:null});
+  for(const id of['endVeil','veil','mchip','quote'])$(id).hidden=true;$('toasts').innerHTML='';LAY.querySelectorAll('.fl,.rg').forEach(e=>e.remove());
+  for(const e of PL){e.th=null;e.mt=null;if(e.tag)e.tag.hidden=true;if(e.mo)e.mo.hidden=true}for(const k of Object.keys(TXT))delete TXT[k]}
+const holdFor=c=>(c>=1&&c<=4)||c===6||c===7;
+function startNew(){const r=document.querySelector('input[name=dif]:checked'),ck=$('ckGuide');UI.diff=r?+r.value:0;UI.guide=ck?ck.checked:false;audio();
+  newGame(null,UI.diff);G.fx=[];resetView();UI.open=false;$('openVeil').hidden=true;$('openBox').innerHTML='';$('endBox').innerHTML='';UI.speed=1;UI.prev=1;UI.coach=UI.guide?1:-1;UI.hold=holdFor(UI.coach);
+  seeAt(LU);save();dirty();if(!UI.guide)toast(UI.coarse?'开始了。点“暂停”可以随时停下来看。':'开始了。按空格键可以随时停下来看。','hi')}
+function resume(sv,hotData){G=sv.G;G.fx=[];G.quiet=false;resetView();const u=sv.ui||{};UI.coach=u.coach==null?-1:u.coach;if(UI.coach===5||UI.coach>7)UI.coach=UI.coach===5?5:-1;UI.hold=holdFor(UI.coach);UI.diff=G.diff;UI.open=false;$('openVeil').hidden=true;$('openBox').innerHTML='';
+  UI.prev=u.prev||1;UI.speed=hotData?(u.speed==null?1:u.speed):0;seeAt(LU);dirty()}
+function chart(){const H=G.hist,W=600,HH=176,ML=56,x=i=>ML+(W-ML-12)*i/(K.years*4),y=v=>12+(HH-36)*(1-v);let a='',b='',g='';
+  H.forEach((p,i)=>{a+=(i?' ':'')+x(i).toFixed(1)+','+y(p[0]).toFixed(1);b+=(i?' ':'')+x(i).toFixed(1)+','+y(p[1]).toFixed(1)});
+  for(const[v,t]of[[0,'没有人'],[.5,'一半'],[2/3,'三分之二'],[.9,'九成']])g+='<line x1="'+ML+'" x2="'+(W-12)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="var(--line)"'+(v?' stroke-dasharray="3 3"':'')+'/><text x="'+(ML-5)+'" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end" font-size="10" fill="var(--mute)">'+t+'</text>';
+  for(let yr=0;yr<=30;yr+=5)g+='<text x="'+x(yr*4).toFixed(1)+'" y="'+(HH-6)+'" text-anchor="'+(yr?yr===30?'end':'middle':'start')+'" font-size="10" fill="var(--mute)">'+(yr?'第 '+yr+' 年':'开局')+'</text>';
+  return'<svg class="chart" viewBox="0 0 '+W+' '+HH+'" role="img" aria-label="心服与怕罚的人数走势">'+g+'<polyline points="'+b+'" fill="none" stroke="var(--fa)" stroke-width="2"/><polyline points="'+a+'" fill="none" stroke="var(--ru)" stroke-width="2.5"/><text x="'+(ML+6)+'" y="22" font-size="11" fill="var(--ru)">绿线：心服</text><text x="'+(ML+76)+'" y="22" font-size="11" fill="var(--fa)">红线：怕罚</text></svg>'}
+function showEnd(){UI.endShown=true;hideModal();hideCoach();UI.card=-1;const o=G.over,e=ENDS[o.code],fp=fupan(),s=G.st;play(o.code==='lose'?'lose':o.code==='win'||o.code==='two'?'win':'ev');
+  let h='<div class="kd">'+dateStr(Math.min(o.t,K.years-.001))+'　'+DIFF[G.diff].n+'难度</div><h2>'+e[0]+'</h2><div class="bd0"><p>'+e[1]+'</p></div>'+chart()
+   +'<div class="stats"><span>心服 <b>'+pct1(o.r)+'</b></span><span>怕罚 <b>'+pct1(o.f)+'</b></span><span>点到的问 <b>'+s.wenHit+'</b> / '+s.wenN+'</span><span>学会本事 <b>'+fp.nb+'</b> / 13</span><span>弟子出招 <b>'+fp.done+'</b> 次</span><span>挡回秦吏 <b>'+s.blk+'</b> 次</span><span>起事 <b>'+s.jg+'</b> 处</span><span>挨禁 <b>'+G.bans+'</b> 道</span></div>'
+   +'<h3>这一局为什么是这样</h3><ul>'+(fp.why.length?fp.why.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>这一局没有明显的失手。</li>')+'</ul><h3>下回试试</h3><ul>'+fp.tip.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  if(G.heard.length)h+='<h3>这一局听到的话（'+G.heard.length+' 句）</h3><ul class="heard">'+G.heard.map(q=>{const L=QUOTES[q];return L?'<li>'+esc(quoteText(L))+' <small>《论语·'+L.pian+'》'+L.ch+(L.jie?'，节选':'')+'</small> <a href="'+L.url+'" target="_blank" rel="noopener">看原页</a></li>':''}).join('')+'</ul>';
+  h+='<h3>再走一局</h3>'+difHtml()+'<div class="go"><button class="btn" id="againBtn">再走一局</button><button class="btn alt" id="lookBtn">先看看最后的地图</button></div>';
+  $('openBox').innerHTML='';$('endBox').innerHTML=h;$('endVeil').hidden=false;$('endBox').scrollTop=0;save()}
+const SL=[['wen','木鱼两声','有人来问学，图上冒了金色的“问”'],['tap','拨一下弦','点到了“问”，学问加 1'],['go','铃一声，接着几下脚步','弟子动身了'],['arrive','清亮的两声','弟子到了，招见效了'],['boat','一声号子','商队走水路出发'],['car','一串小铃','商队走陆路出发'],['march','低鼓两声','秦吏带着法令出发'],['near','低鼓一声','秦吏快到了：最后三个月，每月一声'],['law','一声锣','法令到了一处'],['block','梆梆两声，再一声亮音','秦吏被挡回去了'],['rise','一阵乱鼓','有地方起事，法令废了'],['horn','号角','禁令快下来了'],['warn','一高一低两声','局势预警']];
+function showHelp(){UI.help=true;hideCoach();
+  $('helpBox').innerHTML='<h2>怎么玩<button id="helpX">关上</button></h2><ul><li>点图上金色的“问”：学问加 1，还能听到一句《论语》。圈走完，“问”就散了。</li><li>点底下一位弟子的牌，再点图上闪圈的地方，他就动身。他要一站一站走过去，到了才见效，人就留在那里。</li><li>学问够了，就在“本事”里学一项。每一路要按次序学。</li><li>秦吏带着法令出发时，路上有一块红色方牌，旁边写着几个月到哪里。让子贡赶在前头到，就能挡回去。</li><li>一处心服的人满了 '+pct(liAt())+'，就算“立住”了，图上套金圈：法令进不来，禁令伤不到。</li><li>随时可以按空格键暂停，慢慢看。选地方的时候，时间自己会停。</li></ul>'
+   +'<h3>图上都是什么</h3><div class="lg"><i class="sw-ru"></i><span>绿：心服的人。<b>红</b>：怕罚的人。灰：还在观望的人。每个圆是一处地方，圆越大人越多。</span><i class="sw-law"></i><span>红方框：法令已经到了这里。框里那道金色的弧是怨气，满一圈就起事。</span><i class="sw-li"></i><span>金圈：这里立住了。</span><i class="sw-wen"></i><span>金色的“问”：有人来问学，点它。</span><i class="sw-dz"></i><span>绿圆牌：在路上的弟子，旁边写着几个月到。</span><i class="sw-qli"></i><span>红方牌：带着法令的秦吏，旁边写着几个月到。</span><i class="sw-car"></i><span>金色小牌：商队，会把你们的书带到远处。</span><i class="sw-ant"></i><span>小点：来来往往的弟子（绿）和秦吏（红）。绿点多的路，学问传得旺；红点探到哪条路上，那一头就可能是秦吏下一处要去的地方。它们停下不动，就是时间停了。</span></div>'
+   +'<h3>声音各是什么意思</h3><div class="sl">'+SL.map(x=>'<button data-snd="'+x[0]+'">听一下</button><span><b>'+x[1]+'</b>　'+x[2]+'</span>').join('')+'</div>'
+   +'<h3>按键</h3><ul><li>空格键：暂停，再按接着走。加号、减号：快一档、慢一档。</li><li>1 到 5：选弟子。弹窗里按 1、2、3 选答案。Esc：取消。</li></ul>'
+   +'<p class="note">这是游戏，不是史实：孔门弟子和秦的变法并不同时，地图也只是示意，各地人口是编的。</p>'
+   +'<div class="go" style="margin-top:14px"><button class="btn" id="helpClose">接着走</button><button class="btn alt" id="helpNew">重新开一局</button></div>';
+  $('helpVeil').hidden=false;$('helpBox').scrollTop=0}
+function closeHelp(){UI.help=false;$('helpVeil').hidden=true;dirty()}
+const sideOpen=()=>$('side').classList.contains('open');
+function closeSide(){$('side').classList.remove('open')}
+
+// ----- 引路：六步，做了才往下 -----
+const ST={1:1,2:2,3:3,4:4,6:5,7:6};
+function placeRect(i){const r=MAPIN.getBoundingClientRect(),R=RAD[i]*UI.s+6;return{left:r.left+X(i)-R,top:r.top+Y(i)-R,width:R*2,height:R*2,right:r.left+X(i)+R,bottom:r.top+Y(i)+R}}
+const rectOf=e=>e&&e.getBoundingClientRect?e.getBoundingClientRect():e;
+function coachTarget(){const k=UI.card;if(k<0)return-1;const dl=IDX['大梁'];if(okT(k,dl))return dl;const ts=targets(k);return ts.length?ts[0]:-1}
+const CO={
+ 1:{t:()=>'曲阜有人来问学。点一下这个金色的“问”。',at:()=>G.wens.length?WEN.get(G.wens[0].id):null},
+ 2:{t:()=>'学问加了 1 分，还听到一句《论语》。现在派人出门：点底下子夏的牌。他能走到任何一处去开讲。',at:()=>$('cd1')},
+ 3:{t:()=>'闪圈的地方都能去，圈上的数是要走几个月。点大梁试试，那里人多、路多。'+(UI.coarse?'要点两次：第一次看说明，第二次出发。':''),at:()=>{const i=coachTarget();return i>=0?placeRect(i):null}},
+ 4:{t:()=>UI.phone&&!sideOpen()?'他上路了，要走几个月，到了才见效。趁这工夫学一项本事：点这里打开“本事”。':'他上路了，要走几个月，到了才见效。你有 3 分学问了：点“学会”，把“口耳相传”学到手。',at:()=>UI.phone&&!sideOpen()?$('drawerBtn'):(UI.tab!=='up'?$('tabUp'):$('buy-a1'))},
+ 6:{t:()=>'红色方牌是秦吏，带着法令往'+P[UI.coachI==null?0:UI.coachI][0]+'去，旁边写着还有几个月到。到了以后，那里的人会开始怕罚。这一回先看着；等子贡来了，可以让他赶在前头去挡。',at:()=>{const m=G.marches.find(x=>!x.back),t=m&&TOK.get(m);return t?t.e.firstChild:null},btn:'知道了'},
+ 7:{t:()=>'顶上这条带子是天下人心：绿色是心服的人，红色是怕罚的人。绿到“赢线”就赢；红过了“输线”并守住三年就输。想停下来看，按空格键或点“暂停”。',at:()=>$('band'),btn:'开始吧'}};
+function hideCoach(){$('coach').hidden=true;$('spot').hidden=true}
+function setCoach(n){if(n<0||n>7){UI.coach=-1;UI.hold=false;try{localStorage.setItem('kmqs-yinlu','1')}catch(e){}}else{UI.coach=n;UI.hold=holdFor(n);if(n===5)toast('好了，时间开始走。满图的小点是来往的弟子和秦吏；带字的牌，才是要盯的。','hi');if(n===6&&UI.coachI!=null)seeAt(UI.coachI,true)}
+  UI.coKey=null;hideCoach();save();dirty()}
+function coachTick(){const c=UI.coach;if(c<1||!G||G.over||UI.open||UI.help){hideCoach();return}
+  const cast=G.st.cast[0]+G.st.cast[1]+G.st.cast[2]+G.st.cast[3]+G.st.cast[4];
+  if(c===1&&G.st.wenHit>=1)return setCoach(2);
+  if(c===2&&(UI.card>=0||cast>0))return setCoach(cast>0?4:3);
+  if(c===3&&cast>0)return setCoach(4);
+  if(c===3&&UI.card<0)return setCoach(2);
+  if(c===4&&(G.st.buys.length>=1||G.xue<3))return setCoach(5);
+  const o=CO[c];if(!o||G.mq.length){hideCoach();return}const r=rectOf(o.at());if(!r||!r.width){hideCoach();return}
+  const b=$('coach'),sp=$('spot'),txt=o.t(),key=c+txt;
+  if(UI.coKey!==key){UI.coKey=key;b.innerHTML='<span class="st">引路　第 '+ST[c]+' 步，共 6 步</span>'+esc(txt)+'<div class="row">'+(o.btn?'<button id="coOk">'+o.btn+'</button>':'')+'<button class="sk" id="coSkip">不用引路了</button></div>'}
+  b.hidden=false;sp.hidden=false;const pad=5;sp.style.left=(r.left-pad)+'px';sp.style.top=(r.top-pad)+'px';sp.style.width=(r.width+pad*2)+'px';sp.style.height=(r.height+pad*2)+'px';
+  const bw=b.offsetWidth,bh=b.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;let x=cl(r.left+r.width/2-bw/2,8,vw-bw-8),y=r.top-bh-14;if(y<8)y=r.top+r.height+14;if(y+bh>vh-8){y=cl(r.top+r.height/2-bh/2,8,vh-bh-8);x=r.left-bw-14;if(x<8)x=r.left+r.width+14}
+  b.style.left=x+'px';b.style.top=y+'px'}
+
+// ----- 操作 -----
+function pickCard(k){if(!G||G.over||G.mq.length||UI.open||UI.help)return;audio();
+  if(UI.card===k){UI.card=-1;UI.pick=-1;UI.hov=-1;play('sel')}
+  else if(canCast(k)){UI.card=k;UI.pick=-1;UI.hov=-1;UI.watch=null;play('sel')}
+  else{UI.card=-1;UI.pick=-1;const st=cardSt(k);infoFlash('<b>'+DZ[k].n+'</b>　'+(G.dzOn[k]?'现在出不了门：':'还没来：')+st[1]+'。');play('no')}
+  LAY.classList.toggle('aim',UI.card>=0);dirty()}
+function onPlace(i){if(!G||G.over||UI.open)return;audio();const k=UI.card;
+  if(k>=0){if(!okT(k,i)){infoFlash('<span class="fa">'+DZ[k].n+'去不了'+P[i][0]+'：</span>'+whyNot(k,i));play('no');return}
+    if(UI.coarse&&UI.pick!==i){UI.pick=i;UI.hov=i;play('sel');dirty();return}
+    if(cast(k,i)){UI.card=-1;UI.pick=-1;UI.hov=-1;UI.sel=i;UI.flash=null;UI.antDirty=1;LAY.classList.remove('aim');save()}dirty();return}
+  UI.watch=null;UI.flash=null;UI.sel=UI.sel===i?-1:i;play('sel');dirty()}
+function onTok(o,kind){audio();if(UI.card>=0)return;UI.watch=UI.watch&&UI.watch.o===o?null:{o,kind};UI.sel=-1;UI.flash=null;dirty()}
+function onWen(id){if(!G||G.over)return;audio();if(tapWen(id,QUOTES.length)>=0){save();dirty()}}
+function setSpeed(v){if(!G||G.over)return;audio();if(v>0)UI.prev=v;UI.speed=v;UI.acc=0;play('sel');dirty()}
+function togglePause(){setSpeed(UI.speed?0:(UI.prev||1))}
+function bind(){
+  SVG.addEventListener('click',e=>{const g=e.target.closest('.pl');if(g)onPlace(+g.dataset.i);else if(UI.card<0&&(UI.sel>=0||UI.watch)){UI.sel=-1;UI.watch=null;dirty()}});
+  SVG.addEventListener('mouseover',e=>{if(UI.coarse)return;const g=e.target.closest('.pl'),i=g?+g.dataset.i:-1;if(UI.hov!==i){UI.hov=i;if(UI.card>=0)dirty()}});
+  SVG.addEventListener('mouseleave',()=>{if(!UI.coarse&&UI.hov!==-1){UI.hov=-1;dirty()}});
+  LAY.addEventListener('click',e=>{const r=e.target.closest('.rs');if(r){e.stopPropagation();pickCard(+r.dataset.dz)}});
+  $('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)pickCard(+b.dataset.k)});
+  for(const v of[0,1,2,4])$('sp'+v).addEventListener('click',()=>setSpeed(v));
+  $('bSnd').addEventListener('click',()=>setSnd(!UI.snd));$('bHelp').addEventListener('click',showHelp);
+  $('tabUp').addEventListener('click',()=>setTab('up'));$('tabNews').addEventListener('click',()=>setTab('news'));$('sideX').addEventListener('click',closeSide);
+  $('drawerBtn').addEventListener('click',()=>{$('side').classList.add('open');if(UI.can)setTab('up')});
+  $('paneUp').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b||b.disabled)return;audio();if(buy(b.dataset.buy)){UI.antDirty=1;UI.upSig=null;save();dirty();if(UI.phone)closeSide()}});
+  $('info').addEventListener('click',e=>{const b=e.target.closest('[data-see]');if(b){UI.sel=+b.dataset.see;UI.watch=null;seeAt(UI.sel,true);dirty()}});
+  $('endgame').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){UI.sel=+b.dataset.go;UI.watch=null;seeAt(UI.sel,true);dirty()}});
+  for(const id of['edgeL','edgeR'])$(id).addEventListener('click',e=>seeAt(+e.currentTarget.dataset.i,true));
+  $('modal').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){if(!b.disabled)pick(+b.dataset.n)}else if(e.target.id==='peekBtn')peekMap(true)});
+  $('mchip').addEventListener('click',()=>{if(G.over){$('mchip').hidden=true;$('endVeil').hidden=false}else peekMap(false)});
+  $('openBox').addEventListener('click',e=>{if(e.target.id==='goNew')startNew();else if(e.target.id==='goOn'){const sv=readSave();if(sv){audio();resume(sv)}}});
+  $('endBox').addEventListener('click',e=>{if(e.target.id==='againBtn')startNew();else if(e.target.id==='lookBtn'){$('endVeil').hidden=true;const c=$('mchip');c.textContent='看完了，回到结局';c.hidden=false}});
+  $('helpBox').addEventListener('click',e=>{const s=e.target.closest('[data-snd]');if(s){audio();setTimeout(()=>play(s.dataset.snd,null,s.dataset.snd==='near'?.4:undefined),60)}else if(e.target.id==='helpClose'||e.target.id==='helpX')closeHelp();else if(e.target.id==='helpNew'){closeHelp();showOpen()}});
+  $('coach').addEventListener('click',e=>{if(e.target.id==='coOk')setCoach(UI.coach===6?7:8);else if(e.target.id==='coSkip')setCoach(-1)});
+  document.addEventListener('pointerdown',()=>audio(),{passive:true});
+  document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||!G)return;const tg=e.target.tagName||'';if(tg==='INPUT'||tg==='TEXTAREA')return;const k=e.key;
+    if(UI.open||UI.help){if(k==='Escape'&&UI.help)closeHelp();return}
+    if(k===' '||e.code==='Space'){e.preventDefault();const a=document.activeElement;if(a&&a.tagName==='BUTTON')a.blur();if(!G.mq.length&&!G.over)togglePause();return}
+    if(k==='Escape'){if(UI.card>=0)pickCard(UI.card);else if(sideOpen())closeSide();else if(UI.peek)peekMap(false);return}
+    if(G.over)return;
+    if(G.mq.length){if(UI.peek){if(k==='Enter')peekMap(false)}else if(k>='1'&&k<='4')pick(+k-1);return}
+    if(k>='1'&&k<='5')pickCard(+k-1);else if(k==='+'||k==='=')setSpeed(UI.speed===0?1:UI.speed===1?2:4);else if(k==='-'||k==='_')setSpeed(UI.speed===4?2:UI.speed===2?1:0)});
+  document.addEventListener('keyup',e=>{if(e.code==='Space'&&!(e.target.tagName==='INPUT'))e.preventDefault()});
+  window.addEventListener('resize',layout);if(window.ResizeObserver)new ResizeObserver(layout).observe(WRAP);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save()})}
+function edges(){const L=$('edgeL'),R=$('edgeR');if(!G||G.over||UI.open||WRAP.scrollWidth<=WRAP.clientWidth+4){L.hidden=R.hidden=true;return}
+  const x0=WRAP.scrollLeft-MAPIN.offsetLeft,x1=x0+WRAP.clientWidth;let l=null,r=null;
+  const chk=(i,kd)=>{const x=X(i);if(x<x0+10){if(!l||kd==='fa')l=[i,kd]}else if(x>x1-10){if(!r||kd==='fa')r=[i,kd]}};
+  for(const w of G.wens)chk(w.i,'hi');for(const m of G.marches)if(!m.back)chk(m.to,'fa');
+  const setE=(el,v,left)=>{if(!v){el.hidden=true;return}const t=v[1]==='fa'?'秦吏':'问',h=(left?'‹<br>':'')+t.split('').join('<br>')+(left?'':'<br>›'),key=v.join()+left;if(el._k!==key){el._k=key;el.innerHTML=h;el.className='edge '+(left?'l':'r')+(v[1]==='fa'?' fa':'');el.dataset.i=v[0];el.setAttribute('aria-label','屏外有'+t+'，点了滚过去')}el.hidden=false};
+  setE(L,l,true);setE(R,r,false)}
+
+// ----- 存局：记在本机；页面更新时交给查看器带过去，不打断正在走的局 -----
+const KEY='kmqs-5';
+function dump(){return{v:VER,G,ui:{coach:UI.coach,speed:UI.speed,prev:UI.prev}}}
+function save(){if(!G||UI.open)return;try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch(e){}}
+const okSave=d=>!!(d&&d.v===VER&&d.G&&d.G.v===VER&&Array.isArray(d.G.c)&&d.G.c.length===N&&Array.isArray(d.G.news)&&d.G.st);
+function readSave(){try{const d=JSON.parse(localStorage.getItem(KEY));return okSave(d)?d:null}catch(e){return null}}
+
+// ----- 时钟：一倍速每 100 毫秒走一步（一个月 2.5 秒）。有弹窗、在选地方、引路等人动手时都不走 -----
+const running=()=>!!G&&!G.over&&!G.mq.length&&UI.speed>0&&!UI.open&&!UI.help&&!UI.hold&&UI.card<0;
+function stepHook(){for(const m of G.marches){if(m.back)continue;const e=Math.ceil(etaM(m)),p=UI.near.get(m);if(p!==e){UI.near.set(m,e);if(p!=null&&e>=1&&e<=3&&G.c[m.to].shield<=0&&!wuxin(m.to))play('near',m.to,.25+.12*(3-e))}}
+  if(UI.near.size>6)for(const k of[...UI.near.keys()])if(!G.marches.includes(k))UI.near.delete(k);
+  if(G.mo.n!==UI.saveMo){UI.saveMo=G.mo.n;save()}}
+function pump(){if(!G)return;if(G.fx.length){const q=G.fx;G.fx=[];q.forEach(doFx);UI.dirty=1}
+  if(G.over){if(!UI.endShown&&!UI.open)showEnd()}else if(G.mq.length&&!UI.open){if(UI.mshown!==G.mq[0])showModal()}else if(UI.mshown)hideModal();
+  if(UI.flash&&performance.now()>UI.flash.until){UI.flash=null;UI.dirty=1}
+  if(UI.dirty){UI.dirty=0;renderAll()}}
+function frame(ts){requestAnimationFrame(frame);const dt=Math.min(250,ts-(UI.ts||ts));UI.ts=ts;if(!G)return;let al=0,gdt=0;
+  if(running()){UI.acc+=dt*UI.speed;let n=0;while(UI.acc>=100&&n<10){step(K.dt);UI.acc-=100;n++;stepHook();if(G.mq.length||G.over){UI.acc=0;break}}if(UI.acc>400)UI.acc=400;if(n)UI.dirty=1;al=running()?UI.acc/100:0;gdt=dt*UI.speed/2500}
+  pump();drawTokens(al);drawAnts(gdt);coachTick();if(ts-UI.tEdge>300){UI.tEdge=ts;edges()}}
+function boot(d){try{UI.snd=localStorage.getItem('kmqs-snd')!=='0';UI.guide=localStorage.getItem('kmqs-yinlu')!=='1'}catch(e){}
+  buildMap();buildCards();bind();layout();setSnd(UI.snd,true);setTab('up');
+  if(okSave(d)&&!d.G.over)resume(d,true);else{newGame(1,0);G.fx=[];showOpen()}
+  setTimeout(()=>{layout();seeAt(LU)},60);requestAnimationFrame(frame)}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(dump);
+if(hot&&hot.ready)hot.ready(d=>boot(d||hot.data));else boot(hot&&hot.data);
+
+</script>
+</body></html>

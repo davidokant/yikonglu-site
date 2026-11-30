@@ -2361,6 +2361,18 @@ HOMEPOS = {
 HOMEDEF = {"zh-Hans": "一孔录（Yikonglu）是以《论语》为主经、逐句对底本原页的经典讲读，其他经典各章互见《论语》。", "zh-Hant": "一孔錄（Yikonglu）是以《論語》為主經、逐句對底本原頁的經典講讀，其他經典各章互見《論語》。",
            "en": "Yikonglu (一孔录) is a reading of the Chinese classics centred on the Analects and checked line by line against the pages of the base edition; every other classic is cross-referenced to the Analects chapter by chapter."}
 
+YOUXI = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "youxi.json"), encoding="utf-8"))
+
+
+def youxi_banner(L):  # 11-30 主人：首页顶端横幅邀请玩游戏试玩版（数据 tools/youxi.json，只出简繁中文首页）
+    b = YOUXI.get("on") and YOUXI["条幅"].get(L.code)
+    if not b: return ""
+    return ('<style>.yxban{display:block;background:#23503F;color:#F2F1EA;text-decoration:none}.yxban .wrap{display:flex;align-items:center;gap:.6em 1em;flex-wrap:wrap;padding:.7em 16px}'
+            '.yxban .tg{border:1px solid #F2F1EA;border-radius:3px;padding:0 .45em;font-size:.82em;letter-spacing:.05em}.yxban b{font-size:1.05em}.yxban .p{flex:1 1 16em;opacity:.92}'
+            '.yxban .go{background:#8A5A2C;color:#fff;border-radius:4px;padding:.35em .9em;white-space:nowrap}.yxban:hover .go{background:#A06B37}</style>'
+            f'<a class="yxban" href="{YOUXI["href"]}"><div class="wrap"><span class="tg">{b["tag"]}</span><b>{b["t"]}</b><span class="p">{b["p"]}</span><span class="go">{b["btn"]} →</span></div></a>')
+
+
 def lyhj_ld(rows):  # 11-16 首页定位二.3：他书章页结构化数据写上互见的论语章，和页上“《论语》互见”一致
     seen = list(dict.fromkeys(r["c"] for r in rows if r["c"] != "book"))
     return [{"@type": "CreativeWork", "name": f"论语 {c}", "url": f"{DOMAIN}/lunyu/{PIAN[c.split('.')[0]][1]}/{c.split('.')[1]}.html", "isPartOf": {"@type": "Book", "name": "论语"}} for c in seen]
@@ -4200,7 +4212,7 @@ def build_lang(L, D, write):
                     'if(!x){M.querySelector(".md").textContent=U.mkh;q.textContent=U.mkp;q.lang=LC;b.textContent="";c.href="/nianli/";kk.hidden=true;M.hidden=false;return}'
                     'M.querySelector(".md").textContent=U.lesson.replace("{n}",x[0]).replace("{c}",x[6]);q.textContent=x[3];b.textContent=x[4]+(x[5].length?(x[4]?" · ":"")+U.add+" "+x[5].map(function(a){return a[0]}).join(" "):"");'
                     'c.href=x[2];kk.href=x[2]+"#kn";M.setAttribute("data-c",x[1]);M.hidden=false;try{document.dispatchEvent(new Event("ykmeiri"))}catch(e){}}).catch(function(){})})();</script>')
-    home = f'''<section class="hero slim"><picture><source media="(max-width:700px)" type="image/webp" srcset="/assets/hero-m.webp?v={HERO_V}" width="1080" height="745"><source media="(max-width:700px)" srcset="/assets/hero-m.jpg?v={HERO_V}" width="1080" height="745"><source type="image/webp" srcset="/assets/hero-w.webp?v={HERO_V}" width="1920" height="790"><img src="/assets/hero-w.jpg?v={HERO_V}" alt="{"一孔录原创角色同坐长桌读《论语》" if L.code.startswith("zh") else esc(L.t("hero_alt"))}" width="1920" height="790" fetchpriority="high"></picture>
+    home = youxi_banner(L) + f'''<section class="hero slim"><picture><source media="(max-width:700px)" type="image/webp" srcset="/assets/hero-m.webp?v={HERO_V}" width="1080" height="745"><source media="(max-width:700px)" srcset="/assets/hero-m.jpg?v={HERO_V}" width="1080" height="745"><source type="image/webp" srcset="/assets/hero-w.webp?v={HERO_V}" width="1920" height="790"><img src="/assets/hero-w.jpg?v={HERO_V}" alt="{"一孔录原创角色同坐长桌读《论语》" if L.code.startswith("zh") else esc(L.t("hero_alt"))}" width="1920" height="790" fetchpriority="high"></picture>
 <div class="herotext"><h1>一孔录<small>{HOMEPOS.get(L.code, (L.t("tagline"),))[0]}</small></h1></div></section>
 <main class="home">
 <section class="intro wrap narrow">
