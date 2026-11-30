@@ -186,6 +186,8 @@ p{margin:0}
 .rqb button{flex:1;border-radius:5px;padding:5px 6px;font-weight:700;font-size:14px}
 .rqb .ok{background:var(--ru);color:var(--on);border:0}
 .rqb .no{background:var(--bg);border:1px solid var(--line);font-weight:400}
+.rqb .ok.rv-mid{background:var(--hi)}
+.rqb .ok.rv-bad{background:var(--bg);color:var(--fa);border:1px solid var(--fa);font-weight:400}
 .rq .life{position:absolute;left:0;bottom:0;height:3px;background:var(--ru);opacity:.75}
 .zm{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .zm button{border:0;border-bottom:1px solid var(--line);background:transparent;width:40px;height:32px;font-size:17px;line-height:1;padding:0}
@@ -712,7 +714,7 @@ function rise(i,why){const x=G.c[i];x.ling=false;x.f=0;x.yu=0;x.cool=G.up.f3?5:K
   fx({k:'ring',i,c:'hi'});fx({k:'float',i,s:'起事！法令废了',c:'hi'});news(P[i][0]+(why||'怨气满了')+'，百姓起事，法令废了。怕罚的人散了，心服的人当场多出 '+Math.round((b-1)*100)+'%。','hi');
   for(const[j]of NB[i]){const y=G.c[j];if(y.ling&&j!==QIN)y.yu+=K.yuNb*y.yth}}
 function lawArrive(m){const x=G.c[m.to];
-  if(x.shield>0||wuxin(m.to)||x.ling){if(!x.ling){m.back=true;m.p=1;G.marches.push(m);G.st.blk++;fx({k:'float',i:m.to,s:'进不来，秦吏折回',c:'hi'});news('秦吏到了'+P[m.to][0]+'城下，进不去，折回。','hi')}return}
+  if(x.shield>0||wuxin(m.to)||x.ling){if(!x.ling){m.back=true;m.p=1;G.marches.push(m);G.st.blk++;(G.st.blkP=G.st.blkP||[]).push(m.to);fx({k:'float',i:m.to,s:'进不来，秦吏折回',c:'hi'});news('秦吏到了'+P[m.to][0]+'城下，进不去，折回。','hi')}return}
   x.ling=true;x.yu=0;x.yth=(K.ythA+K.ythB*rnd())*(1+.5*(x.n||0));G.marchCd=K.marchGap;
   fx({k:'ring',i:m.to,c:'fa'});fx({k:'float',i:m.to,s:'法令到',c:'fa'});news('法令到'+P[m.to][0]+'。'+GOOD[G.good++%GOOD.length]+'观望的人开始怕罚。','fa');
   if(nLaw()>=6)arrive(3,'法令已到 6 处')}
@@ -761,19 +763,25 @@ function pickReq(k){const c=G.c,line=liAt(),far=i=>1/(1+tripMonths(k,i)/10),mt={
     else{if(x.ling&&x.r>=.12&&i!==QIN)cand(i,p*x.r*far(i)*2,'guard');else if(G.ku&&G.B>.6&&x.r>=.15&&x.r<line)cand(i,p*x.r*far(i),'ban')}}
   const min=[1.2,8,1,1,4][k];return b>=0&&bs>=min?{i:b,why,s:bs}:null}
 function postReq(k,force){const r=force||pickReq(k);if(!r)return false;G.reqs.push({id:++G.reqId,d:k,to:r.i,why:r.why,t:K.reqLife});G.st.req++;G.st.opp.push(G.t);fx({k:'req',d:k,i:r.i});return true}
+// 月数一律按半个月取整，两边用同一把尺
+const mo2=v=>{const r=Math.max(.5,Math.round(v*2)/2);return r===.5?'半个月':r%1?Math.floor(r)+' 个半月':r+' 个月'};
+// 抢在秦吏前头：还没动身的写“现在动身”，已在路上的只写结果
+const raceV=(tm,eta,road)=>{const d=eta-tm,h=road?'':'现在动身';return d>=.75?[h+'能抢先约 '+mo2(d),'ok']:d>=.25?[h+'只抢先半个月'+(road?'':'，不能再等'),'mid']:d>0?[h+'只抢先几天，很悬','mid']:[road?'来不及了':'已经来不及','bad']};
 // 请行的字：谁、去哪、走几个月、为什么、到了怎样
-function reqInfo(r){const k=r.d,i=r.to,x=G.c[i],nm=P[i][0],tm=tripMonths(k,i),mo=v=>Math.max(1,Math.ceil(v-1e-6));let m=null;for(const q of G.marches)if(!q.back&&q.to===i&&(!m||etaM(q)<etaM(m)))m=q;
-  const L=Math.round(liAt()*100),pc=v=>Math.round(v*100)+'%';let why='',eff='';
-  const mu=1+(G.dzPow[k]||0),YR=['','一年','两年','三年','四年','五年','六年'];
-  if(r.why==='li'){why='秦吏 '+mo(etaM(m))+' 个月后到'+nm+'。那里心服 '+pc(x.r)+'，我去讲一讲，能到 '+L+'%，立住了秦吏就进不来。';eff='到了以后多 '+pc(gainY()*mu)+' 的人心服'}
-  else if(r.why==='rise'){why=nm+'被法令压着，心服的人已有 '+pc(x.r)+'。我去添一把，满 '+L+'% 当场起事。';eff='到了以后多 '+pc(gainY()*mu)+' 的人心服'}
-  else if(r.why==='add'){why=nm+'心服 '+pc(x.r)+'，'+(x.ling?'法令压着，':'')+'我去讲学。';eff='到了以后多 '+pc(gainY()*mu)+' 的人心服'}
-  else if(r.why==='seed'){why=nm+'还没人听说过我们'+(P[i][4]?'（'+TAGN[P[i][4]]+'）':'')+'，我去开个头。';eff='到了以后那里有 '+5*mu+'% 的人心服'}
-  else if(r.why==='boost'){why=nm+'心服 '+pc(x.r)+'，正在涨。日子好起来，传得更快。';eff='到了以后'+YR[2*mu]+'里，那里传得快一倍'}
-  else if(r.why==='block'){const e=m?etaM(m):0,v=e-tm;why='秦吏 '+mo(e)+' 个月后到'+nm+'，我 '+mo(tm)+' 个月到：'+(v>.3?'赶得上':v>0?'刚刚赶得上':'赶不上')+'。';eff='到了以后'+YR[2*mu]+'内法令进不来，路上的秦吏折回'}
-  else if(r.why==='guard'){why=nm+'被法令压着，心服 '+pc(x.r)+' 的人正被压回去。';eff='到了以后'+YR[3*mu]+'里压不动，禁令也伤不到'}
-  else{why='禁令快下来了，'+nm+'心服 '+pc(x.r)+'，还没立住。';eff='到了以后'+YR[3*mu]+'里压不动，禁令也伤不到'}
-  return{who:DZ[k].n,c:DZ[k].c,nm,tm,go:tm>0?'去'+nm+'，要走 '+(Math.abs(tm-Math.round(tm))<.05?Math.round(tm):tm.toFixed(1))+' 个月':'就在'+nm,why,eff:eff+(G.dzPow[k]?'（攒了劲，这是翻倍后的数）':''),pow:!!G.dzPow[k],stay:'不去：'+stayTxt(k),race:r.why==='block'||r.why==='li'?(m?[etaM(m),tm]:null):null}}
+function reqInfo(r){const k=r.d,i=r.to,x=G.c[i],nm=P[i][0],tm=tripMonths(k,i);let m=null;for(const q of G.marches)if(!q.back&&q.to===i&&(!m||etaM(q)<etaM(m)))m=q;
+  const L=Math.round(liAt()*100),pc=v=>Math.round(v*100)+'%';let why='',ef;
+  const pw=G.dzPow[k]||0,YR=['','一年','两年','三年','四年','五年','六年'],rv=m&&(r.why==='block'||r.why==='li')?raceV(tm,etaM(m)):null;
+  const xin=u=>'多 '+pc(gainY()*u)+' 的人心服';
+  if(r.why==='li'){why=(rv?'秦吏 '+mo2(etaM(m))+'后到'+nm+'，我 '+mo2(tm)+'到：'+rv[0]+'。':'')+'那里心服 '+pc(x.r)+'，我去讲一讲，能到 '+L+'%，立住了秦吏就进不来。';ef=xin}
+  else if(r.why==='rise'){why=nm+'被法令压着，心服的人已有 '+pc(x.r)+'。我去添一把，满 '+L+'% 当场起事。';ef=xin}
+  else if(r.why==='add'){why=nm+'心服 '+pc(x.r)+'，'+(x.ling?'法令压着，':'')+'我去讲学。';ef=xin}
+  else if(r.why==='seed'){why=nm+'还没人听说过我们'+(P[i][4]?'（'+TAGN[P[i][4]]+'）':'')+'，我去开个头。';ef=u=>'那里有 '+5*u+'% 的人心服'}
+  else if(r.why==='boost'){why=nm+'心服 '+pc(x.r)+'，正在涨。日子好起来，传得更快。';ef=u=>YR[2*u]+'里，那里传得快一倍'}
+  else if(r.why==='block'){why=rv?'秦吏 '+mo2(etaM(m))+'后到'+nm+'，我 '+mo2(tm)+'到：'+rv[0]+'。':'秦吏已经不往'+nm+'去了。';ef=u=>YR[2*u]+'内法令进不来，路上的秦吏折回'}
+  else if(r.why==='guard'){why=nm+'被法令压着，心服 '+pc(x.r)+' 的人正被压回去。';ef=u=>YR[3*u]+'里压不动，禁令也伤不到'}
+  else{why='禁令快下来了，'+nm+'心服 '+pc(x.r)+'，还没立住。';ef=u=>YR[3*u]+'里压不动，禁令也伤不到'}
+  const eff=pw?'平时：到了以后'+ef(1)+'。这回攒了劲：'+ef(2):'到了以后'+ef(1);
+  return{who:DZ[k].n,c:DZ[k].c,nm,tm,go:tm>0?'去'+nm+'，要走 '+mo2(tm):'就在'+nm,why,eff,pow:!!pw,stay:'不去：'+(pw?stayTxt(k):STAY[k]+'，下回出门见效翻倍（照这一趟算，就是'+ef(2)+'）'),rv:rv?rv[1]:null,race:rv?[etaM(m),tm]:null}}
 function approve(id){const q=G.reqs.findIndex(r=>r.id===id);if(q<0||G.over)return false;const r=G.reqs[q];G.reqs.splice(q,1);G.st.reqOk++;act('req');
   const k=r.d,i=r.to;if(!okT(k,i)){G.dz[k]=.25;news(DZ[k].n+'没去成：'+whyNot(k,i),'fa');return true}
   G.st.cast[k]++;if(G.dzAt[k]===i){doCast(k,i);return true}
@@ -789,7 +797,7 @@ function doCast(k,i){const x=G.c[i],nm=P[i][0];G.dzAt[k]=i;
   if(k===0){const g=gainY()*mu;take(x,g);fx({k:'float',i,s:'心服 +'+Math.round(g*100)+'%',c:'ru'});news('颜回到'+nm+'讲学，心服的人多了 '+Math.round(g*100)+'%。'+pw,'ru')}
   else if(k===1){take(x,.05*mu);fx({k:'float',i,s:'心服 +'+5*mu+'%',c:'ru'});news('子夏到'+nm+'开讲，有 '+5*mu+'% 的人心服。'+pw,'ru')}
   else if(k===2){x.boost=2*mu;fx({k:'float',i,s:yr(2*mu)+'内传得快一倍',c:'ru'});news('冉有到'+nm+'帮百姓致富，'+yr(2*mu)+'内那里传得快一倍。'+pw,'ru')}
-  else if(k===3){x.shield=2*mu;let hit=false;for(const m of G.marches)if(m.to===i&&!m.back){m.back=true;hit=true;G.st.blk++}
+  else if(k===3){x.shield=2*mu;let hit=false;for(const m of G.marches)if(m.to===i&&!m.back){m.back=true;hit=true;G.st.blk++;(G.st.blkP=G.st.blkP||[]).push(i)}
     fx({k:'float',i,s:hit?'秦吏折回！':yr(2*mu)+'内法令进不来',c:'hi'});news('子贡到'+nm+'游说，'+yr(2*mu)+'内法令进不来。'+(hit?'路上的秦吏折回去了。':'')+pw,'ru')}
   else{x.guard=3*mu;fx({k:'float',i,s:yr(3*mu)+'内压不动',c:'ru'});news('子路守在'+nm+'，'+yr(3*mu)+'内那里压不动，禁令也伤不到。'+pw,'ru')}
   fx({k:'ring',i,c:k===3?'hi':'ru'});G.dz[k]=k===0&&G.up.x1?DZ[0].cd-.5:DZ[k].cd}
@@ -845,6 +853,8 @@ function step(dt){
   // 图上冒“问”
   for(let q=G.wens.length-1;q>=0;q--)if((G.wens[q].t-=dt)<=0)G.wens.splice(q,1);
   G.wenT-=dt;if(G.wenT<=0){G.wenT=(K.wenA+K.wenB*rnd())/12/wenMul();if(G.wens.length<K.wenMax+(up.e3?1:0))spawnWen()}
+  // 学问够学一项却放着：记下月数，复盘时才好说
+  if(!G.tip&&BR.some((b,bx)=>{const u=nextUp(bx);return u&&G.xue>=u.cost}))G.st.idle=(G.st.idle||0)+dt;
   // 时势：预告了就等发作；没有就数着日子预告下一回
   if(G.shi){if(t>=G.shi.at)shiHit()}else{G.shiT-=dt;if(G.shiT<=0)shiWarn()}
   // 事件：弟子的事优先，其次时局
@@ -1041,12 +1051,12 @@ function fupan(){const s=G.st,o=G.over||{r:share('r'),f:share('f'),t:G.t};const 
   if(v[lo]<0){why.push('结束时“'+SN[lo]+'”是 '+v[lo]+'：'+statLine(lo)+'。');tip.push(lo===0?'“信得深”负了，心服的人会一直散。学“修身”“成风”两枝，或者在事件里选“信 +”的那一头。':lo===1?'“传得开”负了，到处都传得慢。“口传”“书传”补得最快，“用得上”两枝也带着涨一点。':'“用得上”负了，“问”冒得稀，学问不够花。“守土”一枝伤“信”最少。')}
   const sd=s.shiN-(G.shi?1:0);if(sd>=2&&s.shiOk<sd*.6){why.push('时势来了 '+sd+' 回，只挺过 '+s.shiOk+' 回。');tip.push('时势一来，先看它要哪一样到多少。一年半里把那一样学上去，别的先放一放。')}
   if(s.req>=4&&s.reqOk/s.req<.6){why.push('弟子请行 '+s.req+' 次，你答应了 '+s.reqOk+' 次。');tip.push('弟子请行时写着去哪、几个月到、为什么，合算就答应。“不去”只在他还没攒劲时有用，攒足了再不去，就白白放过了。')}
-  if(G.xue>=6){why.push('结束时手里还剩 '+Math.floor(G.xue)+' 分学问没花。');tip.push('学问攒够一项就学，早学早见效。')}
+  const idle=Math.round((s.idle||0)*12);if(idle>=18){why.push('有 '+idle+' 个月，手里的学问够学一项却放着没学。');tip.push('学问够学一项就学，早学早见效。想攒着学贵的，也先看看便宜的那项值不值。')}
   if(o.code==='lose'||s.maxF>=.55){why.push('法令最多时管着 '+s.lawMax+' 处'+(s.t40>=0?'，'+dateStr(s.t40)+'红色就到了四成':'')+'。');if(v[0]<4)tip.push('秦吏压过来时，“信得深”最顶用：法令压人慢，立住线也低。')}
   if(s.jg===0&&s.lawMax>=8){why.push('三十年里没有一处起事，法令到了就没再退。');tip.push('法令之地里心服的人越多，怨气涨得越快。颜回请行去那里时，答应他。')}
   if(o.r>=.5&&why.length<3)why.push('心服的人过了一半：东边立住了，又往西、往南传开了。');
   if(s.jg>0&&why.length<3)why.push('有 '+s.jg+' 处起事，把法令掀掉了。');
-  if(s.blk>0&&why.length<3)why.push('挡回秦吏 '+s.blk+' 次，拖慢了法令。');
+  if(s.blk>0&&why.length<3){const bp=(s.blkP||[]).filter(i=>!G.c[i].ling).sort((a,b)=>P[b][3]-P[a][3])[0];why.push('挡回秦吏 '+s.blk+' 次，拖慢了法令'+(bp!=null?'；其中'+P[bp][0]+'（'+P[bp][3]+' 万人）人最多，终局时那里没有法令。':'。'))}
   const gen=['开局秦吏还远，先学“传得开”抢地方；秦吏压过来，再补“信得深”。','齐、吴是商地，看重“用得上”；中原是要道，看重“传得开”；鲁、宋、卫、周是礼地，看重“信得深”。','“用得上”多了，“问”冒得勤，学问多，能学的也多；可它克“信得深”，别让信掉到负数。','换个难度，或者换一棵树先学，再走一局。'];
   for(const g of gen)if(tip.length<3)tip.push(g);
   return{nb,per,why:why.slice(0,3),tip:tip.slice(0,3)}}
@@ -1077,7 +1087,6 @@ function setH(id,h){if(TXT[id]!==h){TXT[id]=h;$(id).innerHTML=h;return true}retu
 function put(e,x,y){e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'}
 function mk(cls,html){const e=document.createElement('div');e.className=cls;if(html!=null)e.innerHTML=html;LAY.appendChild(e);return e}
 const dirty=()=>{UI.dirty=1};
-const raceV=(tm,eta)=>{const d=eta-tm;return d>.3?['赶得上','ok']:d>0?['刚刚赶得上','mid']:['赶不上','bad']};
 function yuEta(i){const x=G.c[i],yuM=(G.ku?K.yuKu:1)*(1+K.yuShare*Math.max(0,G.mo.r-.5))*(G.tip?K.tipYu:1);return(x.yth-x.yu)/((K.yu0+K.yuR*x.r)*yuM)*12}
 // 山：沿一条折线每隔一段画一个小山头，大小错落；先铺底色，再勾一道山脊
 function ridge(pts){let f='',l='';for(let q=0;q<pts.length-1;q++){const[a,b]=pts[q],[c,e]=pts[q+1],L=Math.hypot(c-a,e-b),n=Math.max(1,Math.floor(L/15));
@@ -1141,13 +1150,13 @@ function renderBadges(){const res=P.map(()=>[]);for(let k=0;k<5;k++)if(G.dzOn[k]
     if(x.boost>0)h+='<span class="bd bs">富 '+moS(x.boost*12)+'</span>';
     if(e.bh!==h){e.bh=h;e.bx.innerHTML=h}}}
 // 秦吏的目的地：挂牌子，写离立住差多少、弟子赶不赶得上
-function raceLine(k,i,eta){const tr=G.trips.find(t=>t.d===k&&t.to===i);if(tr){const tm=tripLeft(tr),v=raceV(tm,eta);return DZ[k].n+' '+Math.max(1,Math.ceil(tm))+' 个月到：<span class="v-'+v[1]+'">'+v[0]+'</span><br>'}
-  const rq=G.reqs.find(r=>r.d===k&&r.to===i);if(rq){const tm=tripMonths(k,i),v=raceV(tm,eta);return DZ[k].n+'在请行，'+moN(tm)+' 个月到：<span class="v-'+v[1]+'">'+v[0]+'</span><br>'}return''}
+function raceLine(k,i,eta,ph){const tr=G.trips.find(t=>t.d===k&&t.to===i);if(tr){const tm=tripLeft(tr),v=raceV(tm,eta,1);return DZ[k].n+'在路上，'+mo2(tm)+'到：<span class="v-'+v[1]+'">'+v[0]+'</span><br>'}
+  const rq=ph?null:G.reqs.find(r=>r.d===k&&r.to===i);if(rq){const tm=tripMonths(k,i),v=raceV(tm,eta);return DZ[k].n+'在请行，'+mo2(tm)+'到：<span class="v-'+v[1]+'">'+v[0]+'</span><br>'}return''}
 function renderTags(){const seen={},line=liAt();
   for(const m of G.marches){if(m.back)continue;const i=m.to,x=G.c[i],e=PL[i],eta=etaM(m);seen[i]=1;
-    let h=(m.atk?'<span class="t1">秦吏直奔这里</span><br>':'')+'心服 '+pct(x.r)+'，满 '+pct(line)+' 就进不来<span class="bar"><i style="width:'+pct(Math.min(1,x.r))+'"></i><u style="left:'+pct(line)+'"></u></span>';
-    if(x.dm>0&&x.r>=.45){const pr=Math.min(1,x.r+x.dm*eta);h+='每月 +'+(x.dm*100).toFixed(1)+'%，到时约 '+pct(pr)+(pr>=line?'：<span class="v-ok">自己立得住</span>':'')+'<br>'}
-    if(x.shield>0)h+='<span class="v-ok">子贡挡着，进不来</span><br>';else for(const k of[3,0])h+=raceLine(k,i,eta);
+    const ph=UI.phone;let h=(m.atk&&!ph?'<span class="t1">秦吏直奔这里</span><br>':'')+(ph?'心服 '+pct(x.r)+'，满 '+pct(line)+' 立住':'心服 '+pct(x.r)+'，满 '+pct(line)+' 就进不来')+'<span class="bar"><i style="width:'+pct(Math.min(1,x.r))+'"></i><u style="left:'+pct(line)+'"></u></span>';
+    if(!ph&&x.dm>0&&x.r>=.45){const pr=Math.min(1,x.r+x.dm*eta);h+='每月 +'+(x.dm*100).toFixed(1)+'%，到时约 '+pct(pr)+(pr>=line?'：<span class="v-ok">自己立得住</span>':'')+'<br>'}
+    if(x.shield>0)h+='<span class="v-ok">子贡挡着，进不来</span><br>';else for(const k of[3,0])h+=raceLine(k,i,eta,ph);
     const dn=P[m.from][2]<P[i][2]-12,key=h+dn;if(e.th!==key){e.th=key;if(!e.tag)e.tag=mk('an up tag','<div></div>');e.tag.className='an tag'+(dn?' dn':' up');e.tag.firstChild.innerHTML=h;e.tag.hidden=false;put(e.tag,X(i),dn?Y(i)+RAD[i]*UI.s+20:Y(i)-RAD[i]*UI.s-4)}}
   for(let i=0;i<N;i++){const e=PL[i];if(!seen[i]&&e.tag&&!e.tag.hidden){e.tag.hidden=true;e.th=null}}}
 function modName(m){const k=m.k,v=m.v;return k==='march'?(v>1?['秦修驰道：秦吏走得快 30%','fa']:v<=.5?['六国合纵：秦吏走得慢一半','ru']:['秦王求贤：秦吏走得慢 20%','ru']):k==='all'?(v>1?['丰年：各地传得快 30%','ru']:['转入地下：各地传得慢一半','fa']):k==='land'?['借驰道讲学：平路传得快 30%','ru']:k==='fame'?(v>0?['出了风头：名气多 '+v,'hi']:['辞了官：名气少 '+(-v),'ru']):k==='nolaw'?['停课避风头：法令之地暂时不传','fa']:null}
@@ -1160,7 +1169,7 @@ function renderEndgame(){const el=$('endgame');if(!G.tip||G.over){if(!el.hidden)
   if(dr>1e-5){const need=gap/dr,v=need<left*.8?['赶得上','ok']:need<left*1.1?['悬','mid']:['赶不上','bad'];h+=(ph?'照现在要 '+moS(need)+'，只剩 '+moS(left):'照现在每月 +'+pct1(dr)+'，约 '+fmtMo(need)+'后到九成；这一局还剩 '+fmtMo(left))+'：<span class="v-'+v[1]+'">'+v[0]+'</span>。'}
   else h+='眼下没在涨。'+(ph?'只剩 '+moS(left):'这一局还剩 '+fmtMo(left))+'。';
   const a=[];for(let i=0;i<N;i++)a.push([i,(1-G.c[i].r)*P[i][3]]);a.sort((p,q)=>q[1]-p[1]);h+='</span><span class="eg2">'+(ph?'没服的多：':'还没服的人最多的几处：');
-  for(const[i]of a.slice(0,ph?3:4)){let ex='';const tr=G.trips.find(t=>t.to===i),car=G.cars.find(t=>t.to===i);if(tr)ex='，'+DZ[tr.d].n+' '+Math.max(1,Math.ceil(tripLeft(tr)))+' 个月到';else if(car)ex='，商队在路上';h+='<button data-go="'+i+'">'+P[i][0]+' '+pct(G.c[i].r)+ex+'</button>'}
+  for(const[i]of a.slice(0,ph?3:4)){let ex='';const tr=G.trips.find(t=>t.to===i),car=G.cars.find(t=>t.to===i);if(tr)ex='，'+DZ[tr.d].n+' '+mo2(tripLeft(tr))+'到';else if(car)ex='，商队在路上';h+='<button data-go="'+i+'">'+P[i][0]+' '+pct(G.c[i].r)+ex+'</button>'}
   setH('endgame',h+'</span>');if(el.hidden){el.hidden=false;setTimeout(layout,0)}}
 function renderTop(){const rs=share('r'),fs=share('f'),us=Math.max(0,1-rs-fs),ph=UI.phone,mo=G.mo;
   const big=v=>ph?(v*TOT>=100?fmtN(v*TOT):(v*TOT).toFixed(1))+' 万':fmtN(v*TOT*1e4);
@@ -1199,7 +1208,8 @@ function renderReqs(){const box=$('reqs'),seen={};
     if(!e){e=document.createElement('div');e.className='rq';e.dataset.id=r.id;
       e.innerHTML='<div class="rqh"><i class="c"></i><b></b><span class="go"></span></div><p class="why"></p><p class="eff"></p><p class="stay"></p><div class="rqb"><button class="ok" data-ok="'+r.id+'">去</button><button class="no" data-no="'+r.id+'">不去</button></div><i class="life"></i>';
       e.querySelector('.c').textContent=f.c;e._t={};box.appendChild(e);RQE.set(r.id,e)}
-    e.classList.toggle('pow',f.pow);for(const[k,v]of[['.rqh b',f.who+'请行'+(f.pow?'（攒了劲）':'')],['.go',f.go],['.why',f.why],['.eff',f.eff+'。'],['.stay',f.stay+'。']])if(e._t[k]!==v){e._t[k]=v;e.querySelector(k).textContent=v}
+    e.classList.toggle('pow',f.pow);for(const[k,v]of[['.rqh b',f.who+'请行'+(f.pow?'（攒了劲）':'')],['.go',f.go],['.why',f.why],['.eff',f.eff+'。'],['.stay',f.stay+'。'],['.ok',f.rv==='bad'?'去也来不及':f.rv==='mid'?'去，不能再等':'去']])if(e._t[k]!==v){e._t[k]=v;e.querySelector(k).textContent=v}
+    if(e._t.rv!==f.rv){e._t.rv=f.rv;const b=e.querySelector('.ok');b.classList.toggle('rv-mid',f.rv==='mid');b.classList.toggle('rv-bad',f.rv==='bad')}
     const w=(cl(r.t/K.reqLife,0,1)*100).toFixed(0)+'%';if(e._t.w!==w){e._t.w=w;e.querySelector('.life').style.width=w}}
   for(const[id,e]of RQE)if(!seen[id]){e.remove();RQE.delete(id)}
   const hide=!G.reqs.length;if(box.hidden!==hide)box.hidden=hide}
@@ -1211,14 +1221,14 @@ function placeInfo(i){const x=G.c[i],u=Math.max(0,1-x.r-x.f),line=liAt(),t=P[i][
   else{s+=i===LU?'孔门的老家，法令进不来。':'离立住（满 '+pct(line)+'）还差 '+pct(line-x.r)+'。';if(x.cool>0)s+='刚起过事，'+fmtMo(x.cool*12)+'内法令不来。'}
   s+='这里传得'+(spreadMul(i)>=1?'快 '+pct(spreadMul(i)-1):'慢 '+pct(1-spreadMul(i)))+'（三样和性情合起来算）。';
   if(x.shield>0)s+='子贡挡着，还剩 '+fmtMo(x.shield*12)+'。';if(x.guard>0)s+='子路护着，还剩 '+fmtMo(x.guard*12)+'。';if(x.boost>0)s+='冉有在这里富民，传得快一倍，还剩 '+fmtMo(x.boost*12)+'。';
-  for(const m of G.marches)if(m.to===i&&!m.back)s+='<span class="fa">秦吏 '+monthsLeft(m)+' 个月后到。</span>';
+  for(const m of G.marches)if(m.to===i&&!m.back)s+='<span class="fa">秦吏 '+mo2(etaM(m))+'后到。</span>';
   return s}
 const EFF=['到了以后，那里多 '+'10% 的人心服。','到了以后，那里有 5% 的人心服。','到了以后两年内，那里传得快一倍。','到了以后两年内法令进不来，正往那里去的秦吏折回。','到了以后三年内，那里心服的人压不回去，禁令也伤不到。'];
 function watchInfo(w){const o=w.o;
-  if(w.kind==='li')return o.back?'<b>秦吏</b>　没进得去，正折回'+P[o.from][0]+'。':'<b>秦吏</b>　带着法令从'+P[o.from][0]+'往'+P[o.to][0]+'去，还有 '+monthsLeft(o)+' 个月到。到了以后，那里观望的人开始怕罚。挡法：子贡赶在前头到；或者那里心服的人满 '+pct(liAt())+'。';
+  if(w.kind==='li')return o.back?'<b>秦吏</b>　没进得去，正折回'+P[o.from][0]+'。':'<b>秦吏</b>　带着法令从'+P[o.from][0]+'往'+P[o.to][0]+'去，还有 '+mo2(etaM(o))+'到。到了以后，那里观望的人开始怕罚。挡法：子贡赶在前头到；或者那里心服的人满 '+pct(liAt())+'。';
   if(w.kind==='dz')return'<b>'+DZ[o.d].n+'</b>　正往'+P[o.to][0]+'走，还有 '+fmtMo(tripLeft(o))+'到。'+EFF[o.d];
   return'<b>商队</b>　从'+P[o.from][0]+'往'+P[o.to][0]+'去，带着你们的书。到了以后，那里多 '+(G.up.w1?3:2)+'% 的人心服。'}
-function roadList(){const a=[],it=(c,i,s)=>'<button class="see '+c+'" data-see="'+i+'">'+s+'</button>',mo=v=>Math.max(1,Math.ceil(v))+' 个月到';
+function roadList(){const a=[],it=(c,i,s)=>'<button class="see '+c+'" data-see="'+i+'">'+s+'</button>',mo=v=>mo2(v)+'到';
   for(const m of G.marches)if(!m.back)a.push([etaM(m),it('fa',m.to,'秦吏 '+mo(etaM(m))+P[m.to][0])]);
   for(const t of G.trips)a.push([tripLeft(t),it('ru',t.to,DZ[t.d].n+' '+mo(tripLeft(t))+P[t.to][0])]);
   for(const c of G.cars)a.push([carLeft(c),it('hi',c.to,'商队 '+mo(carLeft(c))+P[c.to][0])]);
@@ -1293,12 +1303,12 @@ function carLeft(c){let m=0;for(let q=c.k;q<c.path.length-1;q++)m+=(q===c.k?1-c.
 function seg(c,x,y,nodes){let s='<polyline class="rt '+c+'" points="'+(x/UI.s).toFixed(1)+','+(y/UI.s).toFixed(1);for(const n of nodes)s+=' '+P[n][1]+','+P[n][2];return s+'"/>'}
 function drawTokens(al){UI.fr++;MAIN.length=0;const sp=marchSp();let rt='';
   for(const m of G.marches){const dp=(m.back?-K.backSp:1)*K.dt*sp/m.T,p=cl(m.p+al*dp,0,1),[x,y]=lerpE(m.from,m.to,p),t=tokFor(m,'li');
-    setTok(t,'li'+(m.back?' back':''),'吏',m.back?'折回':(m.atk?'直奔':'往')+P[m.to][0]+'，'+monthsLeft(m)+' 个月到',x,y);if(!m.back)rt+=seg('li',x,y,[m.to]);
+    setTok(t,'li'+(m.back?' back':''),'吏',m.back?'折回':(m.atk?'直奔':'往')+P[m.to][0]+'，'+mo2(etaM(m))+'到',x,y);if(!m.back)rt+=seg('li',x,y,[m.to]);
     MAIN.push({k:'chariot',x,y,f:faceOf(m.from,m.to,m.back?-1:1),c:0,a:m.back?.45:1});
     // 车后跟两个持矛的步卒
     for(let j=1;j<=2;j++){const q=behind(m.from,m.to,p,j*11,m.back?-1:1),[sx,sy]=lerpE(m.from,m.to,q);MAIN.push({k:'man',kind:1,x:sx,y:sy,f:faceOf(m.from,m.to,m.back?-1:1),c:0,a:m.back?.45:1,z:.85,o:j*1.7})}}
   for(const tr of G.trips){const a=tr.path[tr.k],b=tr.path[tr.k+1],w=ET[a][b],dp=K.dt*12/K.hop[w],p=cl(tr.p+al*dp,0,1),[x,y]=lerpE(a,b,p),t=tokFor(tr,'dz');
-    setTok(t,'dz',DZC[tr.d],DZ[tr.d].n+' '+Math.max(1,Math.ceil(tripLeft(tr)))+' 个月到'+P[tr.to][0],x,y);rt+=seg('dz',x,y,tr.path.slice(tr.k+1));
+    setTok(t,'dz',DZC[tr.d],DZ[tr.d].n+' '+mo2(tripLeft(tr))+'到'+P[tr.to][0],x,y);rt+=seg('dz',x,y,tr.path.slice(tr.k+1));
     const f=faceOf(a,b);if(w===1)MAIN.push({k:'boat',x,y,f,c:1,a:1});else{MAIN.push({k:'man',kind:0,x,y,f,c:1,a:1});const q=behind(a,b,p,9,1),[sx,sy]=lerpE(a,b,q);MAIN.push({k:'man',kind:2,x:sx,y:sy,f,c:1,a:1,z:.85,o:2.1})}}
   for(const c of G.cars){const a=c.path[c.k],b=c.path[c.k+1],w=ET[a][b],dp=K.dt*12/K.carHop*carSpd(a,b),p=cl(c.p+al*dp,0,1),[x,y]=lerpE(a,b,p),t=tokFor(c,'car');
     setTok(t,'car',w===1?'舟':'商','去'+P[c.to][0]+(G.c[c.to].r<.01||G.tip?'，'+Math.max(1,Math.ceil(carLeft(c)))+' 个月到':''),x,y);rt+=seg('car',x,y,c.path.slice(c.k+1));
