@@ -2369,8 +2369,8 @@ def youxi_banner(L):  # 11-30 主人：首页顶端横幅邀请玩游戏试玩�
     if not b: return ""
     return ('<style>.yxban{display:block;background:#23503F;color:#F2F1EA;text-decoration:none}.yxban .wrap{display:flex;align-items:center;gap:.6em 1em;flex-wrap:wrap;padding:.7em 16px}'
             '.yxban .tg{border:1px solid #F2F1EA;border-radius:3px;padding:0 .45em;font-size:.82em;letter-spacing:.05em}.yxban b{font-size:1.05em}.yxban .p{flex:1 1 16em;opacity:.92}'
-            '.yxban .go{background:#8A5A2C;color:#fff;border-radius:4px;padding:.35em .9em;white-space:nowrap}.yxban:hover .go{background:#A06B37}</style>'
-            f'<a class="yxban" href="{YOUXI["href"]}"><div class="wrap"><span class="tg">{b["tag"]}</span><b>{b["t"]}</b><span class="p">{b["p"]}</span><span class="go">{b["btn"]} →</span></div></a>')
+            '.yxban .go{background:#8A5A2C;color:#fff;border-radius:4px;padding:.35em .9em;white-space:nowrap}.yxban:hover .go{background:#A06B37}@media(max-width:700px){.yxban .p{display:none}.yxban .wrap{padding:.55em 16px}.yxban .go{margin-left:auto}.yxban .gl{display:none}.yxban .wrap{flex-wrap:nowrap}.yxban b{white-space:nowrap}}</style>'
+            f'<a class="yxban" href="{YOUXI["href"]}"><div class="wrap"><span class="tg">{b["tag"]}</span><b>{b["t"]}</b><span class="p">{b["p"]}</span><span class="go"><span class="gl">{b["btn"][:-2]}</span>{b["btn"][-2:]} →</span></div></a>')
 
 
 def lyhj_ld(rows):  # 11-16 首页定位二.3：他书章页结构化数据写上互见的论语章，和页上“《论语》互见”一致
