@@ -3,8 +3,10 @@
 import html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 C = json.load(open(os.path.join(HERE, "youxi.json"), encoding="utf-8"))
-s = open(C["源"], encoding="utf-8").read()
+import sys
+s = open(sys.argv[1] if len(sys.argv) > 1 else C["源"], encoding="utf-8").read()  # 可临时指定成品路径
 s = re.sub(r'<meta name="claude:[^>]*>\n?', "", s)
+s = re.sub(r"（主人[^）]*）", "", s)  # 去掉源码注释里的内部记录（建站检查不许“主人+日期”）
 s = re.sub(r"<title>.*?</title>\n?", "", s, count=1)
 e = lambda x: html.escape(x, quote=True)
 head = ('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
