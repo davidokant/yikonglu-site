@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>孔门与秦吏（试玩版）｜一孔录</title><meta name="description" content="一孔录的小游戏试玩版：派孔门弟子一站一站走遍天下，赶在秦吏的法令之前，让各地的人心服。这是游戏，不是史实。"><meta name="robots" content="noindex"><link rel="canonical" href="https://yikonglu.com/youxi/"><link rel="icon" href="/assets/seal-180.png"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>孔门与秦吏（试玩版）｜一孔录</title><meta name="description" content="一孔录的小游戏试玩版：派孔门弟子一站一站走遍天下，赶在秦吏的法令之前，让各地的人心服。这是游戏，不是史实。"><meta name="robots" content="noindex"><link rel="canonical" href="https://yikonglu.com/youxi/"><link rel="icon" href="/assets/seal-180.png"><meta property="og:type" content="website"><meta property="og:site_name" content="一孔录"><meta property="og:title" content="孔门与秦吏（试玩版）｜一孔录"><meta property="og:description" content="一孔录的小游戏试玩版：派孔门弟子一站一站走遍天下，赶在秦吏的法令之前，让各地的人心服。这是游戏，不是史实。"><meta property="og:url" content="https://yikonglu.com/youxi/"><meta property="og:image" content="https://yikonglu.com/assets/og.jpg"><meta name="twitter:card" content="summary_large_image"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&display=swap">
 <style>
 /* 版面：一屏不滚。顶上是时钟和“天下人心”的带子，中间是地图，右边本事与消息，底下五位弟子的牌。 */
 :root{
@@ -57,6 +57,7 @@ p{margin:0}
 .band .r{position:absolute;right:0;top:0;bottom:0;background:var(--fa);border-radius:0 3px 3px 0}
 .band .tk{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--fg)}
 .band .tk span{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:10px;line-height:13px;white-space:nowrap;color:var(--mute)}
+.band .tk.lo span{color:var(--fa)}.band .tk.up span{color:var(--ru)}
 .ban{display:flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap;line-height:16px}
 .ban .bar{width:90px;height:10px;border:1px solid var(--fa);border-radius:2px;display:block;position:relative;background:var(--bg)}
 .ban .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--fa)}
@@ -152,7 +153,7 @@ p{margin:0}
 .tok.car b{width:16px;height:16px;border-radius:50%;background:var(--hi);color:var(--on);font-size:10px;line-height:16px;box-shadow:0 0 0 1.5px var(--panel)}
 .tok.car .tl{border-color:var(--hi);color:var(--hi)}
 .tok.watch b{outline:2px solid var(--fg);outline-offset:3px}
-.wen{position:absolute;left:0;top:0;margin:-19px 0 0 -19px;width:38px;height:38px;border-radius:50%;border:0;padding:0;pointer-events:auto;background:conic-gradient(var(--hi) calc(var(--p,1)*360deg),var(--hi-soft) 0);box-shadow:0 2px 8px rgba(0,0,0,.3);animation:pop .35s}
+.wen{position:absolute;left:0;top:0;z-index:6;margin:-19px 0 0 -19px;width:38px;height:38px;border-radius:50%;border:0;padding:0;pointer-events:auto;background:conic-gradient(var(--hi) calc(var(--p,1)*360deg),var(--hi-soft) 0);box-shadow:0 2px 8px rgba(0,0,0,.3);animation:pop .35s}
 .wen b{position:absolute;inset:4px;border-radius:50%;background:var(--panel);color:var(--hi);font-family:var(--serif);font-weight:900;font-size:17px;line-height:30px;text-align:center}
 .wen:hover b{background:var(--hi-soft)}
 .wen.low{animation:blink .6s infinite}
@@ -173,7 +174,7 @@ p{margin:0}
 .toast{background:var(--fg);color:var(--bg);padding:5px 14px;border-radius:4px;font-size:13px;animation:pop .25s;max-width:100%}
 .toast.fa{background:var(--fa);color:var(--on)}.toast.ru{background:var(--ru);color:var(--on)}.toast.hi{background:var(--hi);color:var(--on)}
 .mods{display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:100%}
-.reqs{position:absolute;right:10px;top:10px;z-index:4;display:flex;flex-direction:column;gap:8px;width:300px;max-width:calc(100% - 20px);pointer-events:none}
+.reqs{position:absolute;left:10px;top:40px;z-index:4;display:flex;flex-direction:column;gap:8px;width:300px;max-width:calc(100% - 20px);pointer-events:none}
 .rq{pointer-events:auto;position:relative;background:var(--panel);border:1.5px solid var(--ru);border-radius:8px;padding:8px 10px 11px;box-shadow:0 6px 18px rgba(0,0,0,.2);overflow:hidden;animation:pop .25s;cursor:pointer}
 .rqh{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .rqh .c{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--ru);color:var(--on);font-family:var(--serif);font-weight:700;font-size:13px;line-height:22px;text-align:center;flex:none}
@@ -356,7 +357,7 @@ p{margin:0}
 .opt:disabled{opacity:.5}
 .src{margin-top:10px;font-family:var(--serif);font-size:12px;color:var(--mute);line-height:1.6;border-top:1px solid var(--line);padding-top:6px}
 .peek{margin-top:10px;border:0;background:none;color:var(--mute);font-size:12px;text-decoration:underline;padding:4px 0}
-.mchip{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translateX(-50%);z-index:55;border:0;border-radius:999px;background:var(--hi);color:var(--on);font-weight:700;padding:8px 18px;box-shadow:0 4px 16px rgba(0,0,0,.35);animation:blink 1.2s infinite}
+.mchip{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translateX(-50%);z-index:45;border:0;border-radius:999px;background:var(--hi);color:var(--on);font-weight:700;padding:8px 18px;box-shadow:0 4px 16px rgba(0,0,0,.35);animation:blink 1.2s infinite}
 .open h1{margin:0;font-family:var(--serif);font-weight:900;font-size:34px;letter-spacing:.12em;text-wrap:balance}
 .open .sub{font-family:var(--serif);font-size:16px;color:var(--mute);margin:2px 0 14px}
 .open dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;font-size:14px}
@@ -369,6 +370,7 @@ p{margin:0}
 .dif small{color:var(--mute)}
 .ck{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px}
 .go{display:flex;gap:8px;flex-wrap:wrap}
+.modal.open .go,.endbox .go{position:sticky;bottom:-16px;z-index:1;background:var(--panel);padding:10px 0 16px;margin-bottom:-6px;box-shadow:0 -10px 10px -10px rgba(0,0,0,.25)}
 .btn{border:0;border-radius:6px;padding:9px 22px;background:var(--fg);color:var(--bg);font-weight:700;font-size:15px}
 .btn.alt{background:var(--bg);color:var(--fg);border:1.5px solid var(--line);font-weight:400}
 .epi{margin-top:14px;font-family:var(--serif);font-size:12px;color:var(--mute);line-height:1.7}
@@ -421,6 +423,8 @@ p{margin:0}
   .side{position:fixed;left:0;right:0;bottom:0;height:min(74%,580px);z-index:40;transform:translateY(105%);transition:transform .22s;border-left:0;border-top:1px solid var(--line);border-radius:12px 12px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.3);padding-bottom:env(safe-area-inset-bottom,0px)}
   .side.open{transform:none}
   .sideh .x{display:block}
+  .mchip{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 176px)}
+  .modal.open .go,.endbox .go{bottom:-12px;padding-bottom:12px}
   .newsbar{order:4;flex:1 1 100%;max-width:none;height:26px;padding:0 6px}
   .nbi{font-size:12px}
   .newslog{max-height:min(66vh,520px)}
@@ -494,9 +498,9 @@ p{margin:0}
         <div class="pv ru" id="pR">心服 <b>0%</b></div>
         <div class="band" id="band" role="img" aria-label="天下人心：绿色是心服的人，红色是怕罚的人">
           <i class="g" id="bandG"></i><i class="r" id="bandR"></i>
-          <i class="tk" style="left:33.33%"><span>输线</span></i>
-          <i class="tk" style="left:66.67%"><span>大势</span></i>
-          <i class="tk" style="left:90%"><span>赢线</span></i>
+          <i class="tk lo" style="left:33.33%"><span>← 输线</span></i>
+          <i class="tk up" style="left:66.67%"><span>大势 →</span></i>
+          <i class="tk up" style="left:90%"><span>赢线 →</span></i>
         </div>
         <div class="pv fa" id="pF">怕罚 <b>0%</b></div>
         <div class="chips">
@@ -1153,10 +1157,11 @@ function renderEndgame(){const el=$('endgame');if(!G.tip||G.over){if(!el.hidden)
   setH('endgame',h+'</span>');if(el.hidden){el.hidden=false;setTimeout(layout,0)}}
 function renderTop(){const rs=share('r'),fs=share('f'),us=Math.max(0,1-rs-fs),ph=UI.phone,mo=G.mo;
   const big=v=>ph?(v*TOT>=100?fmtN(v*TOT):(v*TOT).toFixed(1))+' 万':fmtN(v*TOT*1e4);
-  const dl=v=>mo.n?'每月 '+(ph?sgn(v*TOT)+' 万':sgn(v*TOT*1e4)):' ';
+  const dl=v=>{if(!mo.n)return' ';if(!ph)return'每月 '+sgn(v*TOT*1e4);const n=Math.round(v*TOT*1e4),a=Math.abs(n),sg=n>0?'+':'−';return'每月 '+(a===0?'±0':a<1000?sg+a:a<1e5?sg+(a/1e4).toFixed(1)+' 万':sg+fmtN(a/1e4)+' 万')};
   setT('date',dateStr());setT('left',G.over?'':ph?'剩 '+moS((K.years-G.t)*12):'还剩 '+fmtMo((K.years-G.t)*12));
   setT('nR',big(rs));setT('nU',big(us));setT('nF',big(fs));setT('dR',dl(mo.dr));setT('dU',dl(-mo.dr-mo.df));setT('dF',dl(mo.df));
   setH('pR','心服 <b>'+pct1(rs)+'</b>');setH('pF','怕罚 <b>'+pct1(fs)+'</b>');
+  const bt='心服 '+pct(rs)+'｜观望 '+pct(us)+'｜怕罚 '+pct(fs)+'。绿从左往右涨，过“赢线”就赢；红从右往左涨，过“输线”并守住三年就输。';if(TXT.bt!==bt){TXT.bt=bt;$('band').title=bt}
   const g=(rs*100).toFixed(2)+'%',r=(fs*100).toFixed(2)+'%';if(TXT.bg!==g){TXT.bg=g;$('bandG').style.width=g}if(TXT.br!==r){TXT.br=r;$('bandR').style.width=r}
   const lv=fs>=K.lose?3:fs>=.55?2:fs>=.4?1:0;
   if(setH('chJu','局势 <b>'+['稳','吃紧','危急','过线了'][lv]+'</b>'))$('chJu').className='chip lv'+lv;
@@ -1230,11 +1235,11 @@ function shengke(){const nd=(x,y,i)=>'<circle cx="'+x+'" cy="'+y+'" r="13" class
   +'<text x="31" y="47" class="kt">互克</text><text x="100" y="66" class="kt">克</text><text x="130" y="47" class="st">生</text><text x="80" y="88" class="st">生</text></svg>'}
 function upCell(bx){const b=BR[bx],nx=nextUp(bx);let pp='';for(const id of b.ids)pp+='<i class="'+(G.up[id]?'on':nx&&nx.id===id?'nx':'')+'"></i>';
   let h='<div class="brc t'+b.t+'" data-t="'+b.t+'"><div class="brh"><b>'+b.n+'</b>'+(b.who?'<small>'+b.who+'</small>':'')+'<span class="pp" aria-label="学了 '+b.ids.filter(id=>G.up[id]).length+' 项，共 3 项">'+pp+'</span></div><p class="bd">'+dchip(b.d)+'</p>';
-  if(nx){const ok=G.xue>=nx.cost&&!G.over;h+='<button class="ub'+(ok?' ok':'')+'" id="buy-'+nx.id+'" data-pv="'+nx.id+'" data-buy="'+nx.id+'"'+(ok?'':' aria-disabled="true"')+'><b>'+nx.n+'</b><span>'+nx.cost+' 分'+(ok?'':'，差 '+Math.ceil(nx.cost-G.xue))+'</span></button>'}
+  if(nx){const ok=G.xue>=nx.cost&&!G.over;h+='<button class="ub'+(ok?' ok':'')+'" id="buy-'+nx.id+'" data-pv="'+nx.id+'" data-buy="'+nx.id+'"'+(ok?'':' aria-disabled="true"')+'><b>'+nx.n+'</b><span>'+nx.cost+' 分'+(G.over||G.xue>=nx.cost?'':'，差 '+Math.ceil(nx.cost-G.xue))+'</span></button>'}
   else h+='<p class="full">三项学满</p>';
   return h+'</div>'}
 function renderUp(){const sh=G.shi,sig=G.xue+'|'+Object.keys(G.up).join()+'|'+G.v.join()+'|'+(G.over?1:0)+'|'+(sh?sh.q+':'+sh.T:'');let can=0;
-  for(let bx=0;bx<6;bx++){const u=nextUp(bx);if(u&&G.xue>=u.cost)can++}
+  if(!G.over)for(let bx=0;bx<6;bx++){const u=nextUp(bx);if(u&&G.xue>=u.cost)can++}
   if(UI.upSig!==sig){UI.upSig=sig;UI.pvOn=undefined;
     setH('upTop','<p class="xl">学问 <b>'+G.xue+'</b> 分。点图上的“问”来挣。三棵树一样要紧，每一枝的三项按次序学。</p><div class="skw">'+shengke()+'<p>学一项，它那一样涨，被它克的那一样掉。<br><b class="kc">信和传互相克</b>：讲得深，传不快；传得广，信得浅。<br><b class="kc">用克信</b>：讲实利，人心不稳。<br><b class="sc">信生用，用生传</b>：“成风”带着“用得上”涨；日子好了，来往的人多，学问传得开。</p></div>');
     let g='';TREES.forEach((tr,ti)=>{const s2=sh&&sh.q===ti?sh:null;g+='<div class="tch t'+ti+(s2&&G.v[ti]<s2.T?' need':'')+'" data-t="'+ti+'" title="'+esc(tr.h)+'"><b>'+tr.n+'</b><span class="lv">'+sv(G.v[ti])+'</span>'+(s2?'<em>时势要 '+s2.T+'</em>':'')+'</div>'});
@@ -1246,9 +1251,9 @@ function renderUp(){const sh=G.shi,sig=G.xue+'|'+Object.keys(G.up).join()+'|'+G.
     if(pu){const ok=canBuy(pu.id)||G.xue>=pu.cost&&nextUp(pu.bx)===pu&&!G.over,b=BR[pu.bx],nx=nextUp(pu.bx)===pu;
       d='<div class="udh t'+pu.t+'"><b>'+pu.n+'</b><span>'+pu.cost+' 分 · '+b.n+'第 '+(pu.k+1)+' 项</span></div><p>'+pu.d+'</p><p class="af">学了以后：'+pu.dv.map((x,i)=>x?SK[i]+' '+sv(G.v[i])+'→'+sv(G.v[i]+x):'').filter(Boolean).join('，')+'</p>'+(pu.src?'<small>'+esc(pu.src)+'</small>':'')
        +(UI.coarse&&nx?'<button id="upBuy" data-buy="'+pu.id+'"'+(ok?'':' class="no" aria-disabled="true"')+'>'+(ok?'学会“'+pu.n+'”':'还差 '+Math.ceil(pu.cost-G.xue)+' 分')+'</button>':'')}
-    else{d=sh?'<p class="shit">时势：'+esc(SHI[sh.id].t)+'。到时“'+SN[sh.q]+'”要到 '+sh.T+'，现在是 '+sv(G.v[sh.q])+'。'+SHIHOW[sh.q]+'</p>':'';d+='<p class="hint">'+(UI.coarse?'点一项，看它做什么、三样怎么变，再点“学会”。':'指着一项，看它做什么、三样怎么变；点它就学会。')+'</p>'}
+    else{d=sh&&!G.over?'<p class="shit">时势：'+esc(SHI[sh.id].t)+'。到时“'+SN[sh.q]+'”要到 '+sh.T+'，现在是 '+sv(G.v[sh.q])+'。'+SHIHOW[sh.q]+'</p>':'';d+='<p class="hint">'+(G.over?'这一局已经定了。':UI.coarse?'点一项，看它做什么、三样怎么变，再点“学会”。':'指着一项，看它做什么、三样怎么变；点它就学会。')+'</p>'}
     $('upD').innerHTML=d}
-  UI.can=can;setH('sideXue',G.xue+' 分'+(can?' · 可学 '+can+' 项':''));const dbt=$('drawerBtn'),dt=can?'学问 · 可学 '+can+' 项':'学问';if(dbt.textContent!==dt)dbt.textContent=dt;dbt.className='drawerbtn'+(can?' can':'')}
+  UI.can=can;setH('sideXue',G.xue+' 分'+(G.over?' · 本局已定':can?' · 可学 '+can+' 项':''));const dbt=$('drawerBtn'),dt=can?'学问 · 可学 '+can+' 项':'学问';if(dbt.textContent!==dt)dbt.textContent=dt;dbt.className='drawerbtn'+(can?' can':'')}
 // ===== 顶上的消息栏：新消息一条一条翻上来，每条至少停 1.7 秒；点开看全部 =====
 function nbShow(n,anim){const e=$('nbIn');e.textContent=n[1];e.className='nbi '+(n[2]||'');if(anim&&!UI.rm){void e.offsetWidth;e.classList.add('roll')}$('newsBar').title=n[0]+'　'+n[1]+'（点开看全部消息）'}
 function renderNews(){const nc=G.nc||0,now=performance.now();
@@ -1474,7 +1479,7 @@ function peekMap(on){UI.peek=on;$('veil').hidden=on;const c=$('mchip');c.hidden=
 const DIFT=['秦吏走得慢，压得轻。头一回玩选这个。','不让着你，也不为难你。','秦吏走得快、压得重，禁令也来得急。'];
 const difHtml=()=>'<div class="dif" role="radiogroup" aria-label="难度">'+DIFF.map((d,i)=>'<label><input type="radio" name="dif" id="dif'+i+'" value="'+i+'"'+(i===UI.diff?' checked':'')+'><b>'+d.n+'</b><small>'+DIFT[i]+'</small></label>').join('')+'</div>';
 const LINK='<a href="https://yikonglu.com/" target="_blank" rel="noopener">一孔录 yikonglu.com</a>';
-function showOpen(){UI.open=true;const sv=readSave(),can=sv&&!sv.G.over&&sv.G.t>0,Q=QUOTES.find(x=>x.ch==='2.3');$('endVeil').hidden=true;$('endBox').innerHTML='';
+function showOpen(){UI.open=true;$('mchip').hidden=true;UI.chipWas=false;const sv=readSave(),can=sv&&!sv.G.over&&sv.G.t>0,Q=QUOTES.find(x=>x.ch==='2.3');$('endVeil').hidden=true;$('endBox').innerHTML='';
   $('openBox').innerHTML='<h1>孔门与秦吏</h1><p class="sub">三十年，让天下人心服，而不是怕罚。</p><dl>'
    +'<dt>你是谁</dt><dd>你替孔门拿主意。老家在曲阜，颜回、子夏在身边，子贡、冉有、子路后面会来。弟子会自己请行，你说去还是不去；不去，他就留下用功，下回出门见效翻倍。</dd>'
    +'<dt>你做什么</dt><dd>点图上金色的“问”挣学问，拿学问在三棵树上学东西：<span class="t0c">信得深</span>、<span class="t1c">传得开</span>、<span class="t2c">用得上</span>。三样相生相克：信和传互相克，用克信；信生用，用生传。学一项，总有一样要掉。</dd>'
@@ -1513,7 +1518,7 @@ const LGF=[[{k:'man',kind:0,c:1},{k:'man',kind:2,c:1,dx:-9}],[{k:'cart',c:1}],[{
 function drawLegend(){const cs=getComputedStyle(document.documentElement),col=[cs.getPropertyValue('--fa').trim(),cs.getPropertyValue('--ru').trim(),cs.getPropertyValue('--hi').trim()],d=Math.min(2,window.devicePixelRatio||1);
   $('helpBox').querySelectorAll('canvas.lgc').forEach(cv=>{const W=44,H=30;cv.width=W*d;cv.height=H*d;const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.lineCap=c.lineJoin='round';
     for(const o of LGF[+cv.dataset.f])fig(c,{k:o.k,kind:o.kind,x:22+(o.dx||0)*1.25,y:27,f:1,a:1,load:o.load},.8,1.25,col[o.c]);c.globalAlpha=1})}
-function showHelp(){UI.help=true;hideCoach();const L=pct(liAt()),cv=n=>'<canvas class="lgc" data-f="'+n+'" aria-hidden="true"></canvas>';
+function showHelp(){UI.help=true;hideCoach();UI.chipWas=!$('mchip').hidden;$('mchip').hidden=true;const L=pct(liAt()),cv=n=>'<canvas class="lgc" data-f="'+n+'" aria-hidden="true"></canvas>';
   $('helpBox').innerHTML='<h2>怎么玩<button id="helpX">关上</button></h2><ul>'
    +'<li>点图上金色的“问”：学问加 1，还能听到一句《论语》。圈走完，“问”就散了。</li>'
    +'<li>学问够了，就在“学问”里学一项'+(UI.phone?'（右下角那个钮）':'（右边一栏）')+'。三棵树：<span class="t0c">信得深</span>、<span class="t1c">传得开</span>、<span class="t2c">用得上</span>。每棵两枝，每枝三项，按次序学。</li>'
@@ -1538,7 +1543,7 @@ function showHelp(){UI.help=true;hideCoach();const L=pct(liAt()),cv=n=>'<canvas 
    +'<p class="lk">游戏里的话都出自《论语》，原文和朱熹的注见 '+LINK+'。</p>'
    +'<div class="go" style="margin-top:14px"><button class="btn" id="helpClose">接着走</button><button class="btn alt" id="helpNew">重新开一局</button></div>';
   $('helpVeil').hidden=false;$('helpBox').scrollTop=0;drawLegend()}
-function closeHelp(){UI.help=false;$('helpVeil').hidden=true;dirty()}
+function closeHelp(){UI.help=false;$('helpVeil').hidden=true;if(UI.chipWas){UI.chipWas=false;$('mchip').hidden=false}dirty()}
 const sideOpen=()=>$('side').classList.contains('open');
 function closeSide(){$('side').classList.remove('open')}
 
