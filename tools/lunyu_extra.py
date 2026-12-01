@@ -59,6 +59,13 @@ def _clean_daihe(s):  # 【待核】的课本注释说法：上网不写，改�
     return (s + ("" if s.endswith("。") or not s else "。")) + "各版课本注释不一。"
 
 
+def _laoshi(P):  # 12-01 带读页“给老师用”一节（数据 tools/laoshi.json）
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), "laoshi.json")
+    if not os.path.exists(f): return ""
+    X = json.load(open(f, encoding="utf-8"))
+    return f'<section class="ddls" id="laoshi"><h2>{X["标题"]}</h2><ul>' + "".join(f"<li>{t.replace('{P}', P)}</li>" for t in X["条"]) + "</ul></section>"
+
+
 def parse_daidu(md):
     items = []
     for sec in re.split(r"\n## ", md)[1:]:
@@ -259,7 +266,7 @@ F.onsubmit=function(e){{e.preventDefault();show()}};if(b0[0])show()}})();</scrip
         body = f'''<div class="chhead"><div class="wrap"><p class="crumb"><a href="{P}lunyu/">《论语》</a> › <a href="{P}zhuanti/keben.html">语文课本里的《论语》</a></p><h1><span class="no">给老师、家长、中文学校</span>课本《论语》十二章 · 带读</h1></div></div>
 <main class="wrap narrow daidu"><p class="lead">语文课本里最常选的《论语》十二章，每章一页：原文、读音、白话、朱熹注一句、诸家异同、原页，再加三道讨论题。第一道人人能答，第二道对照注家，第三道落到自己身上。</p>
 <p class="note">怎么用：一周一章，十二周一学期；或者跟着《论语》年历，那一章轮到哪天就哪天读。每章先读原文两遍，再看原页，再讨论。读音以今音为主；各版课本的注释说法不完全一样，以你手上的课本为准。</p>
-<nav class="ddtoc">{toc}</nav>{secs}
+<nav class="ddtoc">{toc}</nav>{_laoshi(P)}{secs}
 <p class="note">原文照朱熹《论语集注》（《四部备要》本）。打印：用浏览器“打印”即可，每章自动分页。发现错处请告诉我们，勘误公开。</p></main>'''
         write("daidu/index.html", page(L, "课本《论语》十二章带读：原文、读音、翻译、朱熹注与讨论题｜一孔录",
                                        "语文课本《论语》十二章，每章原文、读音、白话、朱熹注、诸家异同、原页和三道讨论题。给语文老师、家长和海外中文学校用，免费。", "daidu/", body, codes=codes))
