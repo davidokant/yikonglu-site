@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-01",
+ "updated": "2026-12-02",
  "N": 20,
  "chapters": 259,
- "score": 0.7,
- "share": 1.06,
+ "score": 1.2,
+ "share": 1.3,
  "platforms": [
   {
    "key": "gsc",
@@ -22,9 +22,9 @@
   {
    "key": "yt",
    "name": "YouTube",
-   "score": 0.9,
-   "share": 1.06,
-   "measured": 48,
+   "score": 2.3,
+   "share": 1.3,
+   "measured": 90,
    "partial": true
   }
  ],
@@ -51,8 +51,8 @@
   },
   {
    "week": "2026-11-30",
-   "score": 0.7,
-   "share": 1.06
+   "score": 1.2,
+   "share": 1.3
   }
  ],
  "books": [
@@ -60,13 +60,13 @@
    "key": "lunyu",
    "name": "论语",
    "chapters": 257,
-   "score": 0.7,
+   "score": 1.2,
    "platforms": [
     {
      "key": "yt",
      "name": "YouTube",
-     "score": 0.9,
-     "measured": 48,
+     "score": 2.4,
+     "measured": 90,
      "partial": true
     },
     {
@@ -139,16 +139,66 @@
      "yt": 16
     },
     {
+     "ch": "3.12",
+     "yt": 8
+    },
+    {
+     "ch": "3.13",
+     "yt": 7
+    },
+    {
+     "ch": "3.14",
+     "yt": 15
+    },
+    {
+     "ch": "3.18",
+     "yt": 18
+    },
+    {
+     "ch": "3.19",
+     "yt": 3
+    },
+    {
+     "ch": "3.22",
+     "yt": 4
+    },
+    {
+     "ch": "3.24",
+     "yt": 10
+    },
+    {
      "ch": "3.26",
+     "yt": 11,
      "bing": 10
+    },
+    {
+     "ch": "4.1",
+     "yt": 2
+    },
+    {
+     "ch": "4.6",
+     "yt": 12
+    },
+    {
+     "ch": "4.8",
+     "yt": 7
     },
     {
      "ch": "4.17",
      "gsc": 8
     },
     {
+     "ch": "4.19",
+     "yt": 16
+    },
+    {
      "ch": "4.21",
+     "yt": 7,
      "gsc": 10
+    },
+    {
+     "ch": "4.22",
+     "yt": 8
     },
     {
      "ch": "4.25",
@@ -213,9 +263,9 @@
  ],
  "index": {
   "bing": {
-   "indexed": 32,
+   "indexed": 38,
    "total": 10,
-   "date": "/Date(1795910400000)/"
+   "date": "/Date(1795996800000)/"
   },
   "google": {
    "indexed": 0,
@@ -227,6 +277,6 @@
   "ratio": 16.3,
   "episodes": 70,
   "segments": 2094,
-  "updated": "2026-11-30"
+  "updated": "2026-12-01"
  }
 }
