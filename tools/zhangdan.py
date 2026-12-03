@@ -218,9 +218,47 @@ ZHUJIA = ["曹操", "孟氏", "李筌", "杜牧", "陳皥", "賈林", "杜佑", 
 def chuchu(o, short=False):
     if not o: return ""
     a, b = o["起"], o["止"]
+    if "影宋本PDF页" in a:  # 12-03 主人定上屏用影宋本（一个 PDF，不分册）；国图字段只对字
+        f = lambda x: f'第 {x["影宋本PDF页"]} 页{"右" if x["半叶"] == "R" else "左"}半叶第 {x["行"]} 行'
+        return f(a) + ("" if f(a) == f(b) else "至" + f(b))
     f = lambda x: f'第 {x["PDF页"]} 页{"右" if x["半叶"] == "R" else "左"}半叶第 {x["行"]} 行'
     s = f'第 {a["册"]} 册' + f(a) + ("" if a == b else "至" + (f'第 {b["册"]} 册' if b["册"] != a["册"] else "") + f(b))
     return s
+
+
+def hy_key(x): return f'{x["影宋本PDF页"]:03d}{x["半叶"]}'
+def hy_ord(k): return (int(k[:3]), 0 if k[3] == "R" else 1)  # 一叶先右半叶后左半叶
+
+
+def yuanye_pane(ss, K, img, esc):
+    """12-03 段页原页框：本段经文与注所跨的影宋本半叶图，每句经文所在列框成 rect.hl（点句即亮，ZJ_JS 管）。
+    K＝原页框.json：{半叶键: {W, H, 框: [左, 上, 右, 下], 列宽}}，列从版框右边起数。"""
+    if not img or not K: return ""
+    keys = sorted(K, key=hy_ord)
+    def span(o):
+        try: i, j = keys.index(hy_key(o["起"])), keys.index(hy_key(o["止"]))
+        except (KeyError, ValueError): return None
+        return keys[i:j + 1]
+    used = []
+    for s in ss:
+        for o in [s.get("出处")] + [z.get("出处") for z in s.get("注", [])]:
+            sp = span(o) if o else None
+            if sp is None: return ""  # 有一处对不上就不出框，免得框错
+            used += sp
+    used = sorted(set(used), key=hy_ord)
+    hl = {k: [] for k in used}
+    for j, s in enumerate(ss, 1):
+        a, b = s["出处"]["起"], s["出处"]["止"]; sp = span(s["出处"])
+        for k in sp:
+            c0 = a["行"] if k == sp[0] else 1; c1 = b["行"] if k == sp[-1] else 8
+            l, t, r, bt = K[k]["框"]; w = K[k]["列宽"]
+            hl[k].append(f'<rect class="hl" data-s="{j}" x="{r - c1 * w:.0f}" y="{t:.0f}" width="{(c1 - c0 + 1) * w:.0f}" height="{bt - t:.0f}"/>')
+    out = ""
+    for k in used:
+        nm = f'原页 第 {int(k[:3])} 页{"右" if k[3] == "R" else "左"}半叶'
+        out += (f'<a class="yyp" href="{img}{k}.webp" target="_blank" data-p="{k}"><svg viewBox="0 0 {K[k]["W"]} {K[k]["H"]}" role="img" aria-label="{esc(nm)}">'
+                f'<image href="{img}{k}.webp" width="{K[k]["W"]}" height="{K[k]["H"]}"/>{"".join(hl[k])}</svg><span>{esc(nm)}</span></a>')
+    return out
 
 
 def build_all(BM, L, write, P, S_IDX=None):
@@ -237,6 +275,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     c = B["c"]; meta = B["meta"]; slug = c["slug"]; bk = meta["书名"]
     hant = L.code == "zh-Hant"
     is_open = bool(c.get("open")); img = c.get("img", "")
+    _kp = os.path.join(SRC, c["dir"], "原页框.json"); KU = _j(_kp) if os.path.exists(_kp) else {}
     NOIDX = "" if is_open else '<meta name="robots" content="noindex,follow">'
     CODES = ["zh-Hans", "zh-Hant"]
     Y = (lambda s: "\ue010" + zheng(s) + "\ue011") if hant else t2s  # 繁体页底本字形（异体换正字）原样，整页转繁时不再碰
@@ -291,8 +330,8 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         bq = f'<blockquote lang="{"zh-Hant" if hant else "zh-Hans"}" data-src="{esc(bk + " " + dn["id"] + " · 一孔录")}" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
         ju = "".join(f'<span class="ju" id="s{j}" data-n="{j}" data-id="{s["id"]}" tabindex="0">{esc(Y(s["bd"]) if hant else sents[j - 1])}</span>' for j, s in enumerate(ss, 1))
         cc_ = {"起": ss[0]["出处"]["起"], "止": ss[-1]["出处"]["止"]}
-        cap = f"原文据{src}，底本{chuchu(cc_)}。点一句，下面看这一句的十一家注。"
-        pane = ""  # 原页图：img 配好、裁图传到图片仓库后再出（见 zhangdan.json）
+        pane = yuanye_pane(ss, KU, img, esc)  # 12-03 影宋本半叶图（img 空或框表没有就不出）
+        cap = f"原文据{src}，底本{chuchu(cc_)}。点一句，" + ("右边原页框出这一句，" if pane else "") + "下面看这一句的十一家注。"
         fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pnm(p))} · 第 {int(dn["id"][3:])} 段</span></div>'
                f'<div class="dzgrid"><div>{bq}{ju}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
                f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{BM.zy_tag(zy_)}</figure>')
@@ -352,6 +391,9 @@ def yangzhang(name, pno, out):
     import build as BM
     import shutil
     c = dict(cfg()[name]); B = load(name, c)
+    yimg = os.environ.get("YZ_IMG")  # 样张：本地半叶图目录，拷进 出目录/_yy/
+    if yimg:
+        shutil.copytree(yimg, os.path.join(out, "_yy"), dirs_exist_ok=True); c["img"] = "/_yy/"; B["c"] = c
     B["pian"] = [p for p in B["pian"] if p["篇号"] == pno]
     n = 0
     for code, prefix in (("zh-Hans", ""), ("zh-Hant", "zh-hant")):
@@ -363,7 +405,7 @@ def yangzhang(name, pno, out):
                 text = re.sub("(.*?)", lambda m: keep.append(m.group(1)) or f"{len(keep) - 1}", text, flags=re.S)
                 text = cc("s2twp")(text)
                 text = re.sub("(\\d+)", lambda m: keep[int(m.group(1))], text).replace(HANT_MARK, "")
-                text = re.sub(r'(href|src)="/(?!zh-hant/|assets/|style\.css)([^"]*)"', r'\1="/zh-hant/\2"', text)
+                text = re.sub(r'(href|src)="/(?!zh-hant/|assets/|_yy/|style\.css)([^"]*)"', r'\1="/zh-hant/\2"', text)
             pth = os.path.join(out, prefix, rel)
             os.makedirs(os.path.dirname(pth), exist_ok=True)
             open(pth, "w", encoding="utf-8").write(text.replace(BM.DATE_TOK, "2026-11-27")); n += 1
