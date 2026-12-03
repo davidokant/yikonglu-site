@@ -1,0 +1,10 @@
+{
+ "孙子兵法": {
+  "dir": "_孙子",
+  "slug": "sunzi",
+  "open": false,
+  "img": "https://img.yikonglu.com/sunzi/yb/",
+  "说明": "open 为 false 时页面 noindex、不进站点地图；主人准推上线时改 true。img 为原页图根地址（裁图传 yikonglu-img 后填）；12-03 起上屏原页用影宋本半叶图，框表在共享盘 _孙子/原页框.json",
+  "src": "宋刻《十一家注孙子》（1961 年中华书局上海编辑所影印本）"
+ }
+}
