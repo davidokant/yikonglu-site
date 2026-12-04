@@ -5,7 +5,7 @@ import glob, html, json, os, re
 
 W = "/mnt/project-files/一孔学-内-自媒体/数据/网站素材"
 # 网址第一段 → 书单目录
-DIRS = {"lunyu": "_论语", "mengzi": "_孟子", "daxue": "_大学", "zhongyong": "_中庸", "daodejing": "_道德经", "sanzijing": "_三字经", "zhouyi": "_周易"}
+DIRS = {"lunyu": "_论语", "mengzi": "_孟子", "daxue": "_大学", "zhongyong": "_中庸", "daodejing": "_道德经", "sanzijing": "_三字经", "zhouyi": "_周易", "sunzi": "_孙子"}
 ZY_ZHUAN = {"xici-shang": "xs", "xici-xia": "xx", "shuogua": "sg", "xugua": "xg", "zagua": "zg"}
 _shudan, _pages, _raw = {}, {}, {}
 CN = {c: i for i, c in enumerate("〇一二三四五六七八九")}
@@ -31,6 +31,8 @@ def key_of(rel, pian):
         return ("lunyu", f"{p}.{m.group(2)}") if p else None
     m = re.fullmatch(r"zhouyi/([a-z-]+)/(\d+)\.html", rel)
     if m and m.group(1) in ZY_ZHUAN: return ("zhouyi", f"{ZY_ZHUAN[m.group(1)]}-{m.group(2)}")
+    m = re.fullmatch(r"sunzi/(\d{2}-\d{2})/(?:index\.html)?", rel)  # 12-03 孙子兵法段页（通用章单，一段一页）
+    if m: return ("sunzi", m.group(1))
     m = re.fullmatch(r"(mengzi|daxue|zhongyong|daodejing|sanzijing|zhouyi)/([\d.]+)\.html", rel)
     return (m.group(1), m.group(2)) if m else None
 

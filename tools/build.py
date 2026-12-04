@@ -2628,6 +2628,7 @@ def load_dxzy(slug):
             "jl": J(m["jl"] + ".json"), "jz": J(m["jl"] + "-逐字.json"), "fu": J(m["jl"] + "-附.json"), "lyhj": hj.get("条", []) if isinstance(hj, dict) else []}
 DXZY = {sl: load_dxzy(sl) for sl in DXZY_META} if DXZY_CFG else {}
 DXZY_LIVE = {sl for sl, v in DXZY.items() if v and DXZY_CFG.get("open")}
+ZD_LIVE = {v["slug"] for v in (json.load(open(os.path.join(HERE, "zhangdan.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "zhangdan.json")) else {}).values() if v.get("open")}  # 12-03 通用章单登记的书（孙子兵法起）：open 为 true 才在书架、首页亮
 
 DXZY_FJ_JS = """<script>(function(){var F=document.querySelector('figure.yuanwen');document.querySelectorAll('.fju').forEach(function(s){s.addEventListener('click',function(){if(!F)return;var n=s.getAttribute('data-s');
 document.querySelectorAll('.fju').forEach(function(x){x.classList.toggle('on',x===s)});F.querySelectorAll('.yyp .hl').forEach(function(r){r.classList.toggle('on',r.dataset.s==n)});
@@ -3554,7 +3555,7 @@ def build_lang(L, D, write):
         return f"“{seo_q(yw[c])}”是什么意思？" if yw.get(c) else ""
     search_idx = []
     pubset = set(pub)
-    LB = LIVE_BOOKS | ({"daodejing"} if D.get("ddj") else set()) | ({"sanzijing"} if SZJ else set()) | ({"mengzi"} if MZ and MZ["cfg"].get("open") else set()) | ({"zhouyi"} if ZY_OPEN and ZY_N else set()) | DXZY_LIVE  # 书目、首页亮着的书：论语＋已上原文的书
+    LB = LIVE_BOOKS | ({"daodejing"} if D.get("ddj") else set()) | ({"sanzijing"} if SZJ else set()) | ({"mengzi"} if MZ and MZ["cfg"].get("open") else set()) | ({"zhouyi"} if ZY_OPEN and ZY_N else set()) | DXZY_LIVE | ZD_LIVE  # 书目、首页亮着的书：论语＋已上原文的书
     def href(c):  # 已讲章各语种都有页；未讲章出简繁和英日（WJ_FL），其余外文页链到简体
         return (P if c in pubset or L.code.startswith("zh") or WJF else "/") + rel_of(c)
     def ctitle(c): return title_of(c) if c in pubset else ((WJF and wj_tr_title(L.code, c)) or wj_titles(D["qw"])[c])
@@ -3988,6 +3989,7 @@ def build_lang(L, D, write):
     urls += build_zhouyi(L, write, P, search_idx if L.code.startswith("zh") else None)  # 11-21 周易（简繁）
     urls += build_mengzi(L, write, P, search_idx if L.code.startswith("zh") else None)
     for _dsl in DXZY_META: urls += build_dxzy(L, write, P, search_idx if L.code.startswith("zh") else None, _dsl)  # 11-23 大学、中庸（只简繁）  # 孟子（只简繁；先不对外）  # 三字经（只简繁）  # 道德经（只简繁；没开就是空）
+    urls += __import__("zhangdan").build_all(sys.modules[__name__], L, write, P, search_idx if L.code.startswith("zh") else None)  # 11-27 通用章单生成器（孙子兵法起，新书不写 build_X；登记见 tools/zhangdan.json）
     if ANALYTICS.get("live") and "OUT_ROOT" in globals() and os.path.exists(_lf := os.path.join(OUT_ROOT, "data", f"live-{L.code}.json")):  # 道德经、三字经也进“今天有人读了”；本语种没有的书链简体页
         _up = "../" * L.prefix.count("/"); _ex = {k: [v[0], _up + v[1]] for k, v in LIVE_A.get("zh-Hans", {}).items()} if L.code != "zh-Hans" else {}
         _ex.update(LIVE_A.get(L.code, {})); _J = json.load(open(_lf, encoding="utf-8")); _J.setdefault("a", {}).update(_ex)
