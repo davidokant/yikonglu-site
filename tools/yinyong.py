@@ -33,7 +33,7 @@ def key_of(rel, pian):
         return ("lunyu", f"{p}.{m.group(2)}") if p else None
     m = re.fullmatch(r"zhouyi/([a-z-]+)/(\d+)\.html", rel)
     if m and m.group(1) in ZY_ZHUAN: return ("zhouyi", f"{ZY_ZHUAN[m.group(1)]}-{m.group(2)}")
-    m = re.fullmatch(r"([a-z]+)/(\d{2}-\d{2})/(?:index\.html)?", rel)  # 12-03 起通用章单的书段页（一段一页）
+    m = re.fullmatch(r"([a-z]+)/(\d{2,3}-\d{2})/(?:index\.html)?", rel)  # 12-03 起通用章单的书段页（一段一页）
     if m and m.group(1) in ZD: return (m.group(1), m.group(2))
     m = re.fullmatch(r"(mengzi|daxue|zhongyong|daodejing|sanzijing|zhouyi)/([\d.]+)\.html", rel)
     return (m.group(1), m.group(2)) if m else None

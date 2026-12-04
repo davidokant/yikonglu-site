@@ -2628,10 +2628,11 @@ def load_dxzy(slug):
             "jl": J(m["jl"] + ".json"), "jz": J(m["jl"] + "-逐字.json"), "fu": J(m["jl"] + "-附.json"), "lyhj": hj.get("条", []) if isinstance(hj, dict) else []}
 DXZY = {sl: load_dxzy(sl) for sl in DXZY_META} if DXZY_CFG else {}
 DXZY_LIVE = {sl for sl, v in DXZY.items() if v and DXZY_CFG.get("open")}
-ZD_LIVE = {v["slug"] for v in (json.load(open(os.path.join(HERE, "zhangdan.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "zhangdan.json")) else {}).values() if v.get("open")}  # 12-03 通用章单登记的书（孙子兵法起）：open 为 true 才在书架、首页亮
+ZD_LIVE = {v.get("架", v["slug"]) for v in (json.load(open(os.path.join(HERE, "zhangdan.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "zhangdan.json")) else {}).values() if v.get("open")}  # 12-03 通用章单登记的书（孙子兵法起）：open 为 true 才在书架、首页亮
+ZD_URL = {v.get("架", v["slug"]): v["slug"] for v in (json.load(open(os.path.join(HERE, "zhangdan.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "zhangdan.json")) else {}).values()}  # 12-04 通鉴：书架键 zizhi，网址 /tongjian/（主人定永不改）
 ZD_CARD = {}  # 12-04 书架、首页卡片：通用章单的书按自己的段数和 zhangdan.json 的 prog 出，不套论语
 for _zn, _zc in (json.load(open(os.path.join(HERE, "zhangdan.json"), encoding="utf-8")).items() if ZD_LIVE else []):
-    if _zc.get("slug") in ZD_LIVE and (_zb := __import__("zhangdan").load(_zn, _zc)): ZD_CARD[_zc["slug"]] = (sum(len(_p["段"]) for _p in _zb["pian"]), _zc.get("prog", {}))
+    if _zc.get("架", _zc.get("slug")) in ZD_LIVE and (_zb := __import__("zhangdan").load(_zn, _zc)): ZD_CARD[_zc.get("架", _zc["slug"])] = (sum(len(_p["段"]) for _p in _zb["pian"]), _zc.get("prog", {}))
 
 DXZY_FJ_JS = """<script>(function(){var F=document.querySelector('figure.yuanwen');document.querySelectorAll('.fju').forEach(function(s){s.addEventListener('click',function(){if(!F)return;var n=s.getAttribute('data-s');
 document.querySelectorAll('.fju').forEach(function(x){x.classList.toggle('on',x===s)});F.querySelectorAll('.yyp .hl').forEach(function(r){r.classList.toggle('on',r.dataset.s==n)});
@@ -4031,7 +4032,7 @@ def build_lang(L, D, write):
         zhname = f"《{zh}》" if L.code.startswith("zh") else f"《{zh}》 {name}"
         if live and slug in ZD_CARD:
             _n, _pg = ZD_CARD[slug]
-            return f'<a class="bcard" href="{P if L.code.startswith("zh") else "/"}{slug}/"><b>{zhname}</b><small>{sub}</small><span class="bar"><i style="width:100%"></i></span><em>{_pg.get(L.code, _pg.get("en", "{n}")).format(n=_n)}</em></a>'
+            return f'<a class="bcard" href="{P if L.code.startswith("zh") else "/"}{ZD_URL.get(slug, slug)}/"><b>{zhname}</b><small>{sub}</small><span class="bar"><i style="width:100%"></i></span><em>{_pg.get(L.code, _pg.get("en", "{n}")).format(n=_n)}</em></a>'
         if live and slug == "zhouyi":
             return f'<a class="bcard" href="{P if (L.code.startswith("zh") or L.code in ZY_CODES) else "/"}zhouyi/"><b>{zhname}</b><small>{sub}</small><span class="bar"><i style="width:100%"></i></span><em>{ZY_PROG.get(L.code, ZY_PROG["en"])}</em></a>'
         if live and slug in DXZY_LIVE:
@@ -4062,7 +4063,7 @@ def build_lang(L, D, write):
     # 11-23 主人：首页“从《论语》读出去”各书都标互见数，口径统一为全部互见（明引＋一孔录对读），主人 11-23：主要目的是挖掘关系
     _hjn = {"daodejing": len(DDJ_LYHJ), "sanzijing": len(SZJ_LYHJ), "zhouyi": ZY_N.get("hj", 0), "mengzi": len(MZ["lyhj"]) if MZ else 0,
             **{sl: len(DXZY[sl]["lyhj"]) for sl in DXZY_LIVE}}
-    shelfline = (f'<p class="shelfline">{esc(LU["more"])}' + " · ".join(f'<a href="{P if (zhL or (sl == "sanzijing" and L.code in SZJ_TR) or (sl == "daodejing" and L.code in DDJ_TR) or (sl == "zhouyi" and L.code in ZY_CODES)) else "/"}{sl}/">{"《" + zh + "》" if zhL else esc(L.t("bk_" + sl))}</a>' + (f'<small>（互见 {_hjn[sl]} 条）</small>' if zhL and _hjn.get(sl) else "")
+    shelfline = (f'<p class="shelfline">{esc(LU["more"])}' + " · ".join(f'<a href="{P if (zhL or (sl == "sanzijing" and L.code in SZJ_TR) or (sl == "daodejing" and L.code in DDJ_TR) or (sl == "zhouyi" and L.code in ZY_CODES)) else "/"}{ZD_URL.get(sl, sl)}/">{"《" + zh + "》" if zhL else esc(L.t("bk_" + sl))}</a>' + (f'<small>（互见 {_hjn[sl]} 条）</small>' if zhL and _hjn.get(sl) else "")
                  for _, bs in BOOK_GROUPS for sl, zh in bs if sl in LB and sl != "lunyu") + f' · <a href="{P}shumu/">{esc(LU["soon"].format(n=n_soon))}</a></p>')
     bcards_home = '<div class="bcards">' + "".join(bcard(sl, zh, True) for _, bs in BOOK_GROUPS for sl, zh in bs if sl in LB) + f'</div><p class="soonline"><a href="{P}shumu/">{L.t("soon_line", n=n_soon)}</a></p>'
     # 书目页做成书架（11-13 主人：书目页用书架式，首页不动）：一格一类，线装书封面＋题签，亮着的能读，其余筹备中
@@ -4075,7 +4076,7 @@ def build_lang(L, D, write):
         if live:
             if slug in ZD_CARD:
                 _n, _pg = ZD_CARD[slug]
-                return (f'<a class="tome on"{jia} href="{P if zhL else "/"}{slug}/" data-bk="{slug}" data-t="{_n}">{cv}<span class="cap"><b>{esc(cap)}</b><small>{esc(sub)}</small>'
+                return (f'<a class="tome on"{jia} href="{P if zhL else "/"}{ZD_URL.get(slug, slug)}/" data-bk="{ZD_URL.get(slug, slug)}" data-t="{_n}">{cv}<span class="cap"><b>{esc(cap)}</b><small>{esc(sub)}</small>'
                         f'<span class="bar"><i style="width:100%"></i></span><em>{_pg.get(L.code, _pg.get("en", "{n}")).format(n=_n)}</em><em class="mine" hidden></em></span></a>')
             if slug == "zhouyi":
                 return (f'<a class="tome on"{jia} href="{P if (zhL or L.code in ZY_CODES) else "/"}zhouyi/" data-bk="{slug}" data-t="{ZY_N["gua"] + ZY_N["zhuan"]}">{cv}<span class="cap"><b>{esc(cap)}</b><small>{esc(sub)}</small>'

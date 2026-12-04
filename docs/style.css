@@ -1126,3 +1126,4 @@ details.legge p.note{font-style:normal;font-size:.82em;color:var(--mute,#666)}
 .citeit.yy .yyf{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:.5em 0}
 .citeit.yy .yyl{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--mute);white-space:nowrap}
 .citeit.yy code{flex:1 1 280px;white-space:normal;word-break:break-all;line-height:1.8}
+.ywl{list-style:none;padding:0;margin:0}.ywl li{padding:10px 0;border-bottom:1px solid var(--line)}.ywl li p{margin:2px 0}.ywl small{color:var(--muted,#777);margin-left:4px}

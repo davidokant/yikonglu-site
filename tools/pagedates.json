@@ -404,7 +404,7 @@
 "2026-11-21"
 ],
 "data/xingtu.json": [
-"t:3a71dbc8bdb039d3",
+"t:a8be97415424aa06",
 "2026-12-04"
 ],
 "daxue/1.html": [
@@ -492,7 +492,7 @@
 "2026-11-21"
 ],
 "de/index.html": [
-"t:f9481ca707c2acf2",
+"t:d67edbee9e9865a6",
 "2026-12-04"
 ],
 "de/kaifang.html": [
@@ -3400,7 +3400,7 @@
 "2026-11-27"
 ],
 "de/shumu/index.html": [
-"t:850b2b2fda1b334e",
+"t:2bf101d570d82817",
 "2026-12-04"
 ],
 "de/shuyuan.html": [
@@ -3864,7 +3864,7 @@
 "2026-11-27"
 ],
 "en/index.html": [
-"t:7444854a84d1c920",
+"t:b926df9961491aa0",
 "2026-12-04"
 ],
 "en/kaifang.html": [
@@ -8060,7 +8060,7 @@
 "2026-11-27"
 ],
 "en/shumu/index.html": [
-"t:8e844ddcc09a2af8",
+"t:a425f9019193986d",
 "2026-12-04"
 ],
 "en/shuyuan.html": [
@@ -8656,7 +8656,7 @@
 "2026-11-21"
 ],
 "es/index.html": [
-"t:6dbc369ba2fb3238",
+"t:791828ae0cba9163",
 "2026-12-04"
 ],
 "es/kaifang.html": [
@@ -11564,7 +11564,7 @@
 "2026-11-27"
 ],
 "es/shumu/index.html": [
-"t:a20b38c548baa4bb",
+"t:504f9ea747b76a3d",
 "2026-12-04"
 ],
 "es/shuyuan.html": [
@@ -11688,7 +11688,7 @@
 "2026-11-21"
 ],
 "fr/index.html": [
-"t:82462369ce4f7d45",
+"t:d972a4432324466b",
 "2026-12-04"
 ],
 "fr/kaifang.html": [
@@ -14596,7 +14596,7 @@
 "2026-11-27"
 ],
 "fr/shumu/index.html": [
-"t:8d45ae5a4fe20bb2",
+"t:1415c1a9f7ba943c",
 "2026-12-04"
 ],
 "fr/shuyuan.html": [
@@ -14776,7 +14776,7 @@
 "2026-11-21"
 ],
 "id/index.html": [
-"t:6302c4a2ac93f958",
+"t:8dd4d775d7ca2daa",
 "2026-12-04"
 ],
 "id/kaifang.html": [
@@ -17684,7 +17684,7 @@
 "2026-11-27"
 ],
 "id/shumu/index.html": [
-"t:b0aa0b3446a35707",
+"t:35bebeea2a4f4c30",
 "2026-12-04"
 ],
 "id/shuyuan.html": [
@@ -17776,7 +17776,7 @@
 "2026-11-13"
 ],
 "index.html": [
-"t:45b2fccc85593279",
+"t:2902f7134f8085ca",
 "2026-12-04"
 ],
 "ja/about.html": [
@@ -18144,7 +18144,7 @@
 "2026-11-27"
 ],
 "ja/index.html": [
-"t:1ff5fe5f75ffb407",
+"t:a37ea9a3e81fe02a",
 "2026-12-04"
 ],
 "ja/kaifang.html": [
@@ -22336,7 +22336,7 @@
 "2026-11-27"
 ],
 "ja/shumu/index.html": [
-"t:41c1005cf7335f3e",
+"t:01fa6d9a046e2a51",
 "2026-12-04"
 ],
 "ja/shuyuan.html": [
@@ -22948,7 +22948,7 @@
 "2026-11-21"
 ],
 "ko/index.html": [
-"t:01a411e7c4aa5f98",
+"t:ed68b18ba2e3172c",
 "2026-12-04"
 ],
 "ko/kaifang.html": [
@@ -25856,7 +25856,7 @@
 "2026-11-27"
 ],
 "ko/shumu/index.html": [
-"t:662666e069d29a42",
+"t:42ed1a97df980add",
 "2026-12-04"
 ],
 "ko/shuyuan.html": [
@@ -29988,7 +29988,7 @@
 "2026-11-21"
 ],
 "ru/index.html": [
-"t:a65393156560df8a",
+"t:f427a00ce06a5ac1",
 "2026-12-04"
 ],
 "ru/kaifang.html": [
@@ -32896,7 +32896,7 @@
 "2026-11-27"
 ],
 "ru/shumu/index.html": [
-"t:091e791f72300b32",
+"t:5e291f9cf639d8a8",
 "2026-12-04"
 ],
 "ru/shuyuan.html": [
@@ -33176,11 +33176,11 @@
 "2026-12-04"
 ],
 "search.json": [
-"t:eec29593b30af859",
+"t:2e28457bb82ce837",
 "2026-12-04"
 ],
 "shumu/index.html": [
-"t:a417a69eee6065ca",
+"t:3ff1b8fb701ddb31",
 "2026-12-04"
 ],
 "shuyuan.html": [
@@ -33779,6 +33779,190 @@
 "t:81567f38b8553b6d",
 "2026-12-04"
 ],
+"tongjian/001-01/index.html": [
+"t:0a6a12c374ea4aea",
+"2026-12-04"
+],
+"tongjian/001-02/index.html": [
+"t:35ce14969397ec06",
+"2026-12-04"
+],
+"tongjian/001-03/index.html": [
+"t:015a11be14a9d2ab",
+"2026-12-04"
+],
+"tongjian/001-04/index.html": [
+"t:a555e3d551768bed",
+"2026-12-04"
+],
+"tongjian/001-05/index.html": [
+"t:b4460ceb328aa356",
+"2026-12-04"
+],
+"tongjian/001-06/index.html": [
+"t:ca5f8cf083256fc8",
+"2026-12-04"
+],
+"tongjian/001-07/index.html": [
+"t:475499901c7ade26",
+"2026-12-04"
+],
+"tongjian/001-08/index.html": [
+"t:3d4b6a91cfeabeb7",
+"2026-12-04"
+],
+"tongjian/001-09/index.html": [
+"t:e99541678a48f69e",
+"2026-12-04"
+],
+"tongjian/001-10/index.html": [
+"t:821bc6538baba629",
+"2026-12-04"
+],
+"tongjian/001-11/index.html": [
+"t:ef9be3b4cd83851a",
+"2026-12-04"
+],
+"tongjian/001-12/index.html": [
+"t:727b1f1ee352f957",
+"2026-12-04"
+],
+"tongjian/001-13/index.html": [
+"t:018b2012fe141dae",
+"2026-12-04"
+],
+"tongjian/001-14/index.html": [
+"t:9d6438688b0156bb",
+"2026-12-04"
+],
+"tongjian/001-15/index.html": [
+"t:d8c41ab4d7fae29c",
+"2026-12-04"
+],
+"tongjian/001-16/index.html": [
+"t:ee60765bbc809758",
+"2026-12-04"
+],
+"tongjian/001-17/index.html": [
+"t:84a670486e1a6b39",
+"2026-12-04"
+],
+"tongjian/001-18/index.html": [
+"t:4f9e80816234d7f8",
+"2026-12-04"
+],
+"tongjian/001-19/index.html": [
+"t:692b50f38fa9ddc7",
+"2026-12-04"
+],
+"tongjian/001-20/index.html": [
+"t:ffd7e78e1ce16eef",
+"2026-12-04"
+],
+"tongjian/001-21/index.html": [
+"t:93c44c7ccf031951",
+"2026-12-04"
+],
+"tongjian/001-22/index.html": [
+"t:5c5cbd12add6167c",
+"2026-12-04"
+],
+"tongjian/001-23/index.html": [
+"t:2923756041c32441",
+"2026-12-04"
+],
+"tongjian/001-24/index.html": [
+"t:20091a4346a45ea6",
+"2026-12-04"
+],
+"tongjian/001-25/index.html": [
+"t:43810adbeb02e981",
+"2026-12-04"
+],
+"tongjian/001-26/index.html": [
+"t:32f027173f5461e0",
+"2026-12-04"
+],
+"tongjian/001-27/index.html": [
+"t:de242da89d76bce9",
+"2026-12-04"
+],
+"tongjian/001-28/index.html": [
+"t:f0a984db32300836",
+"2026-12-04"
+],
+"tongjian/001-29/index.html": [
+"t:7d8a616dc3a76f8c",
+"2026-12-04"
+],
+"tongjian/001-30/index.html": [
+"t:a926e5d9a2d9dfdc",
+"2026-12-04"
+],
+"tongjian/001-31/index.html": [
+"t:12e04e3eb6fed833",
+"2026-12-04"
+],
+"tongjian/001-32/index.html": [
+"t:a723d293f931254d",
+"2026-12-04"
+],
+"tongjian/001-33/index.html": [
+"t:df0608b38e05fe07",
+"2026-12-04"
+],
+"tongjian/001-34/index.html": [
+"t:dbf986e4a125d36c",
+"2026-12-04"
+],
+"tongjian/001-35/index.html": [
+"t:c393a723ac99d5e7",
+"2026-12-04"
+],
+"tongjian/001-36/index.html": [
+"t:59b51b2f9742c027",
+"2026-12-04"
+],
+"tongjian/001-37/index.html": [
+"t:d92ea50484895b7a",
+"2026-12-04"
+],
+"tongjian/001-38/index.html": [
+"t:aad655710c97e94b",
+"2026-12-04"
+],
+"tongjian/001-39/index.html": [
+"t:fc65bc3f1b4feb83",
+"2026-12-04"
+],
+"tongjian/001-40/index.html": [
+"t:960727702a82731e",
+"2026-12-04"
+],
+"tongjian/001-41/index.html": [
+"t:6650de446be7059a",
+"2026-12-04"
+],
+"tongjian/001-42/index.html": [
+"t:4b0423f19fb664d8",
+"2026-12-04"
+],
+"tongjian/001-43/index.html": [
+"t:6d2686e704649b75",
+"2026-12-04"
+],
+"tongjian/001-44/index.html": [
+"t:591fbf876674d149",
+"2026-12-04"
+],
+"tongjian/001/index.html": [
+"t:9b3a35e53c60c5ff",
+"2026-12-04"
+],
+"tongjian/index.html": [
+"t:20c4352634472ed4",
+"2026-12-04"
+],
 "vi/about.html": [
 "t:4145504d9c529a11",
 "2026-11-21"
@@ -33804,7 +33988,7 @@
 "2026-11-21"
 ],
 "vi/index.html": [
-"t:9d7133ea343dcc6f",
+"t:076cb669546fce85",
 "2026-12-04"
 ],
 "vi/kaifang.html": [
@@ -36712,7 +36896,7 @@
 "2026-11-27"
 ],
 "vi/shumu/index.html": [
-"t:cba3022cc7924bad",
+"t:119d1893298834a6",
 "2026-12-04"
 ],
 "vi/shuyuan.html": [
@@ -37516,7 +37700,7 @@
 "2026-11-21"
 ],
 "zh-hant/data/xingtu.json": [
-"t:10d7d56ad1932615",
+"t:a1724ef88dbdec17",
 "2026-12-04"
 ],
 "zh-hant/daxue/1.html": [
@@ -37660,7 +37844,7 @@
 "2026-11-09"
 ],
 "zh-hant/index.html": [
-"t:c9d1ce467deaeb2c",
+"t:93649cfbd78a330f",
 "2026-12-04"
 ],
 "zh-hant/jieru/index.html": [
@@ -41880,11 +42064,11 @@
 "2026-12-04"
 ],
 "zh-hant/search.json": [
-"t:e62e294d21127021",
+"t:4c35a0d807f520a8",
 "2026-12-04"
 ],
 "zh-hant/shumu/index.html": [
-"t:06b4d3b59ef204e3",
+"t:904cb40df3aa0578",
 "2026-12-04"
 ],
 "zh-hant/shuyuan.html": [
@@ -42481,6 +42665,190 @@
 ],
 "zh-hant/sunzi/index.html": [
 "t:4a4be669da592926",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-01/index.html": [
+"t:7537cfaf6a76a14d",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-02/index.html": [
+"t:cf2a1cd1ebf9ea25",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-03/index.html": [
+"t:cb389d35f82bd0a1",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-04/index.html": [
+"t:e05bc7bc862732da",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-05/index.html": [
+"t:719bc2f4a9fb80c4",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-06/index.html": [
+"t:c85f2b8288360f36",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-07/index.html": [
+"t:3adb0d3b0a5b369a",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-08/index.html": [
+"t:f07c864928e33609",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-09/index.html": [
+"t:3cc4a0fa15fac033",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-10/index.html": [
+"t:68fc2a091650cc42",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-11/index.html": [
+"t:d8f7714d9cd2926b",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-12/index.html": [
+"t:fc9f99ee7b101138",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-13/index.html": [
+"t:a87a781296781f80",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-14/index.html": [
+"t:6b40399db76b4f3b",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-15/index.html": [
+"t:96d4473d2bee8b67",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-16/index.html": [
+"t:814da0f0ea132b71",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-17/index.html": [
+"t:1d676f35832131b2",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-18/index.html": [
+"t:68af4debee50880b",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-19/index.html": [
+"t:d665eaebc52516f6",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-20/index.html": [
+"t:b9e12f3f3a682512",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-21/index.html": [
+"t:9f4028bd933c71ec",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-22/index.html": [
+"t:83c8e9e2153d585a",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-23/index.html": [
+"t:a7c890b0ccd87aca",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-24/index.html": [
+"t:719caabded138a5a",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-25/index.html": [
+"t:49c53b05b2d40bbf",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-26/index.html": [
+"t:ddbbd59abf6c1865",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-27/index.html": [
+"t:84e9cb57a985f1e0",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-28/index.html": [
+"t:9f045c38327e6d18",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-29/index.html": [
+"t:bd81de5fec319f83",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-30/index.html": [
+"t:d7d7e44900adb2b5",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-31/index.html": [
+"t:9d763cf0d43d11da",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-32/index.html": [
+"t:72dd9f61e408f633",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-33/index.html": [
+"t:447008a5d8ea237d",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-34/index.html": [
+"t:f625e0aad43d7fcb",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-35/index.html": [
+"t:1d6767dc58233e6e",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-36/index.html": [
+"t:0bc156f713bfdb83",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-37/index.html": [
+"t:d817601ddf1040a6",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-38/index.html": [
+"t:d7484f6c0afc1316",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-39/index.html": [
+"t:1eab0e3fb6eee19c",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-40/index.html": [
+"t:2bde0e20ac53f610",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-41/index.html": [
+"t:fbf36ad5d86c429e",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-42/index.html": [
+"t:53e6c128c7cc2c9f",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-43/index.html": [
+"t:971eb73a1050ca0b",
+"2026-12-04"
+],
+"zh-hant/tongjian/001-44/index.html": [
+"t:de88d998c674cb3c",
+"2026-12-04"
+],
+"zh-hant/tongjian/001/index.html": [
+"t:2177b89925fa1fd3",
+"2026-12-04"
+],
+"zh-hant/tongjian/index.html": [
+"t:520945b0462e732d",
 "2026-12-04"
 ],
 "zh-hant/wen.html": [
