@@ -357,12 +357,14 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         cc_ = {"起": ss[0]["出处"]["起"], "止": ss[-1]["出处"]["止"]}
         pane = yuanye_pane(ss, KU, img, esc)  # 12-03 影宋本半叶图（img 空或框表没有就不出）
         cap = f"原文据{src}，底本{chuchu(cc_)}。点一句，" + ("右边原页框出这一句，" if pane else "") + "下面看这一句的十一家注。"
-        kj = ""  # 12-04 开卷飞字：本段每句都有逐字框、且字数与页面上的原文汉字一一对上才给
-        if pane and ss and all(s["id"] in ZK for s in ss):
+        kj = ""  # 12-04 开卷飞字：有逐字框且字数与页面原文汉字一一对上的句子才飞；对不上的句子填空（kaijuan.js 跳过空框），整段没有一句对上就不给
+        if pane and ss:
             _shown = [Y(s["bd"]) if hant else sents[j] for j, s in enumerate(ss)]
-            if all(len(re.findall(r"[\u3400-\u9fff\uf900-\ufaff]", t)) == len(ZK[s["id"]]) for t, s in zip(_shown, ss)):
-                kj = '<script type="application/json" class="zjkj">' + json.dumps({"z": [b for s in ss for b in ZK[s["id"]]]}, ensure_ascii=False, separators=(",", ":")) + "</script>"
-        fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pnm(p))} · 第 {int(dn["id"][3:])} 段</span></div>'
+            _n = [len(re.findall(r"[\u3400-\u9fff\uf900-\ufaff]", t)) for t in _shown]
+            _ok = [s["id"] in ZK and len(ZK[s["id"]]) == n for s, n in zip(ss, _n)]
+            if any(_ok):
+                kj = '<script type="application/json" class="zjkj">' + json.dumps({"z": [b for s, n, o in zip(ss, _n, _ok) for b in (ZK[s["id"]] if o else [None] * n)]}, ensure_ascii=False, separators=(",", ":")) + "</script>"
+        fig = (f'<figure class="yuanwen dz zdan{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pnm(p))} · 第 {int(dn["id"][3:])} 段</span></div>'
                f'<div class="dzgrid"><div>{bq}{ju}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
                f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{kj}{BM.zy_tag(zy_)}</figure>')
         bh = "".join(s.get("bh", "") for s in ss)

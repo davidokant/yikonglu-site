@@ -404,6 +404,7 @@ html[lang=de] body,html[lang=vi] body,html[lang=id] body,html[lang=ru] body{font
 .yypane{position:sticky;top:12px;max-height:min(78vh,700px);overflow:auto;border:1px solid var(--line);border-radius:6px;background:#efe9da;overscroll-behavior:contain}
 /* 11-07：两页拼的不要小窗滚动，整页直接显示，面板跟着页面走 */
 .yypane:has(.yyp ~ .yyp){position:relative;top:0;max-height:none;overflow:visible}
+@media (min-width:701px){.yuanwen.zdan .yypane:has(.yyp ~ .yyp){position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}  /* 12-04 孙子多半叶：原页栏粘住、栏内滚，点句飞字不跑出屏幕 */
 /* 手机：原页收成小图贴在原文上方，点句红框照样亮；点小图页内放大，红框保留 */
 @media (max-width:700px){.yypane,.yypane:has(.yyp ~ .yyp){position:sticky;top:calc(var(--toph,0px) + 4px);z-index:5;max-height:none;overflow-x:auto;overflow-y:hidden;order:-1;display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:10px;padding:6px 6px 2px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 10px rgba(0,0,0,.06)}
 .yypane .yyp{width:auto;flex-shrink:0}.yypane .yyp:first-of-type{margin-right:auto}.yypane .yyp:last-of-type{margin-left:auto}.yypane .yyp svg{width:auto;height:min(40vw,150px);border:1px solid var(--line);background:#fff}.yypane .yyp span{font-size:11px;padding:2px 0 2px}.yypane .yyp .hl{stroke-width:14}}

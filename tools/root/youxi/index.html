@@ -493,6 +493,27 @@ a.btn{display:inline-block;text-decoration:none;text-align:center;line-height:1.
   .mapbox:has(.reqs:not([hidden])) .toasts{left:calc(50% + 160px);max-width:calc(100% - 352px)}
 }
 .chip[title]{cursor:help}
+
+/* 插图（古舆图淡彩）：纸底，深色模式下也保持纸色 */
+.art{margin:0;background:#F2F1EA;overflow:hidden}
+.art img{display:block;width:100%;height:100%;object-fit:cover}
+.modal .art.top{margin:-18px -20px 12px;aspect-ratio:2/1;border-bottom:1px solid var(--line)}
+.modal .art.top img{object-position:50% 72%}
+.modal .art.top.wide{aspect-ratio:12/5}
+.modal.open{max-width:560px}
+.hero{position:relative;margin:-18px -20px 12px;border-bottom:1px solid var(--line)}
+.hero .art{aspect-ratio:3/2}
+.hero .ht{position:absolute;left:24px;top:18px;right:24px;color:#1F2A25}
+.hero .ht .sub{color:#4E5A53;margin-bottom:0}
+.ma{pointer-events:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ma{opacity:.72}}
+:root[data-theme="dark"] .ma{opacity:.72}
+@media (max-width:899px){.modal .art.top,.hero{margin:-14px -14px 10px}.hero .ht{left:16px;top:12px}}
+.art picture{display:block;width:100%;height:100%}
+.seatx{mix-blend-mode:multiply;opacity:.85;pointer-events:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seatx{display:none}}
+:root[data-theme="dark"] .seatx{display:none}
+@media (max-width:599px){.hero .art{aspect-ratio:1024/1116}}
 </style>
 <div class="app" id="app">
   <header class="top" id="top">
@@ -1072,6 +1093,27 @@ function fupan(){const s=G.st,o=G.over||{r:share('r'),f:share('f'),t:G.t};const 
   return{nb,per,why:why.slice(0,3),tip:tip.slice(0,3)}}
 
 const QUOTES=[{"ch":"12.22","pian":"颜渊","text":"樊迟问仁。子曰：爱人。问知。子曰：知人。","jie":true,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/22.html"},{"ch":"2.13","pian":"为政","text":"子贡问君子。子曰：先行其言，而后从之。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/13.html"},{"ch":"12.17","pian":"颜渊","text":"季康子问政于孔子。孔子对曰：政者，正也。子帅以正，孰敢不正？","jie":false,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/17.html"},{"ch":"15.23","pian":"卫灵公","text":"子贡问曰：有一言而可以终身行之者乎？子曰：其恕乎！己所不欲，勿施于人。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-ling-gong/23.html"},{"ch":"2.8","pian":"为政","text":"子夏问孝。子曰：色难。","jie":true,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/8.html"},{"ch":"12.4","pian":"颜渊","text":"司马牛问君子。子曰：君子不忧不惧。","jie":true,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/4.html"},{"ch":"12.11","pian":"颜渊","text":"齐景公问政于孔子。孔子对曰：君君，臣臣，父父，子子。","jie":true,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/11.html"},{"ch":"12.14","pian":"颜渊","text":"子张问政。子曰：居之无倦，行之以忠。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/14.html"},{"ch":"13.16","pian":"子路","text":"叶公问政。子曰：近者说，远者来。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/zi-lu/16.html"},{"ch":"13.17","pian":"子路","text":"子夏为莒父宰，问政。子曰：无欲速，无见小利。欲速，则不达；见小利，则大事不成。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/zi-lu/17.html"},{"ch":"12.23","pian":"颜渊","text":"子贡问友。子曰：忠告而善道之，不可则止，毋自辱焉。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/23.html"},{"ch":"2.19","pian":"为政","text":"哀公问曰：何为则民服？孔子对曰：举直错诸枉，则民服；举枉错诸直，则民不服。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/19.html"},{"ch":"13.1","pian":"子路","text":"子路问政。子曰：先之，劳之。请益。曰：无倦。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/zi-lu/1.html"},{"ch":"12.7","pian":"颜渊","text":"子贡问政。子曰：足食。足兵。民信之矣。","jie":true,"who":"","url":"https://yikonglu.com/lunyu/yan-yuan/7.html"},{"ch":"13.9","pian":"子路","text":"子适卫，冉有仆。子曰：庶矣哉！冉有曰：既庶矣，又何加焉？曰：富之。曰：既富矣，又何加焉？曰：教之。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/zi-lu/9.html"},{"ch":"2.3","pian":"为政","text":"子曰：道之以政，齐之以刑，民免而无耻；道之以德，齐之以礼，有耻且格。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/3.html"},{"ch":"12.19","pian":"颜渊","text":"君子之德风，小人之德草。草上之风，必偃。","jie":true,"who":"孔子答季康子","url":"https://yikonglu.com/lunyu/yan-yuan/19.html"},{"ch":"4.25","pian":"里仁","text":"子曰：德不孤，必有邻。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/li-ren/25.html"},{"ch":"15.28","pian":"卫灵公","text":"子曰：人能弘道，非道弘人。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-ling-gong/28.html"},{"ch":"2.17","pian":"为政","text":"子曰：由！诲女知之乎？知之为知之，不知为不知，是知也。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/17.html"},{"ch":"7.21","pian":"述而","text":"子曰：三人行，必有我师焉。择其善者而从之，其不善者而改之。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/shu-er/21.html"},{"ch":"2.15","pian":"为政","text":"子曰：学而不思则罔，思而不学则殆。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/15.html"},{"ch":"9.25","pian":"子罕","text":"子曰：三军可夺帅也，匹夫不可夺志也。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/zi-han/25.html"},{"ch":"2.1","pian":"为政","text":"子曰：为政以德，譬如北辰，居其所而众星共之。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-zheng/1.html"},{"ch":"15.38","pian":"卫灵公","text":"子曰：有教无类。","jie":false,"who":"","url":"https://yikonglu.com/lunyu/wei-ling-gong/38.html"},{"ch":"4.1","pian":"里仁","text":"子曰：里仁为美。择不处仁，焉得知？","jie":false,"who":"","url":"https://yikonglu.com/lunyu/li-ren/1.html"},{"ch":"12.5","pian":"颜渊","text":"四海之内，皆兄弟也。","jie":true,"who":"子夏","url":"https://yikonglu.com/lunyu/yan-yuan/5.html"},{"ch":"5.8","pian":"公冶长","text":"回也闻一以知十，赐也闻一以知二。","jie":true,"who":"子贡","url":"https://yikonglu.com/lunyu/gong-ye-chang/8.html"}];
+const ART={"city-big":[280,138],"city-guan":[300,72],"city-lu":[300,121],"city-mid":[260,121],"city-qin":[320,152],"end-dao":[1200,800],"end-fa":[1200,800],"end-lose":[1200,800],"end-ru":[1200,800],"end-two":[1200,800],"end-win":[1200,800],"hero-v":[800,872],"hero":[1200,800],"mt1":[160,62],"mt2":[200,83],"mt3":[240,111],"mt4":[240,107],"mt5":[200,90],"mt6":[151,63],"shi-dongxi":[1000,500],"shi-jihuang":[1000,500],"shi-jixia":[1000,500],"shi-lianzuo":[1000,500],"shi-liumin":[1000,500],"shi-qiuxian":[1000,500],"shi-shuihuan":[1000,500],"shi-yishuo":[1000,500],"shi-zhongli":[1000,500],"water":[512,683]};
+// 插图：只画 assets/ 里有的图（ART 由 build.js 从 assets/art.json 填），没有就照旧
+const artU=n=>ART[n]?'assets/'+n+'.webp':'';
+function artImg(n,cls,alt){const a=ART[n];return a?'<figure class="art '+(cls||'')+'"><img src="'+artU(n)+'" width="'+a[0]+'" height="'+a[1]+'" alt="'+esc(alt||'')+'" decoding="async"></figure>':''}
+// 图上小件：以底边中点 (cx,by) 摆，宽 w
+function svgArt(n,cx,by,w,cls){const a=ART[n];if(!a)return'';const h=w*a[1]/a[0];return'<image class="ma'+(cls?' '+cls:'')+'" href="'+artU(n)+'" x="'+(cx-w/2).toFixed(1)+'" y="'+(by-h).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'"/>'}
+// 山：沿折线一座挨一座摆山头小件，大小错落；没有山的小件就退回线描
+const MTW=[40,54,64,78,50,34];
+function mtns(pts){if(!ART.mt1)return ridge(pts);const a=[];let k=0;
+  for(let q=0;q<pts.length-1;q++){const[x0,y0]=pts[q],[x1,y1]=pts[q+1],L=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.round(L/34));
+    for(let j=0;j<n;j++,k++){const t=(j+.5)/n,m=[2,4,1,3,5,0][k%6];a.push([x0+(x1-x0)*t+(k%2?4:-4),y0+(y1-y0)*t+(k%3===1?-5:k%3===2?5:0)+6,'mt'+(m+1),MTW[m]])}}
+  a.sort((p,q)=>p[1]-q[1]);return a.map(v=>svgArt(v[2],v[0],v[1],v[3])).join('')}
+// 海面铺古舆图水纹（浅色模式），秦都、鲁都、临淄、郢、函谷关垫城的小件
+const SEAPTS='1300,140 1158,198 1195,92 1120,80 1050,122 960,150 900,180 930,230 997,256 1056,292 1140,265 1212,282 1150,330 1086,362 1075,400 1040,430 1015,452 1060,560 1120,620 1168,648 1130,690 1158,738 1145,860 1300,860';
+function seaArt(){if(!ART.water)return'';const w=200,h=w*ART.water[1]/ART.water[0];return'<defs><pattern id="seaP" patternUnits="userSpaceOnUse" width="'+w+'" height="'+h.toFixed(1)+'"><image href="'+artU('water')+'" width="'+w+'" height="'+h.toFixed(1)+'"/></pattern></defs><polygon class="seatx" points="'+SEAPTS+'" fill="url(#seaP)"/>'}
+function townArt(){let h='';const at=(nm,n,w,dy)=>{const i=IDX[nm];if(i!=null)h+=svgArt(n,P[i][1],P[i][2]+dy,w,'town')};
+  at('咸阳','city-qin',104,9);at('曲阜','city-lu',92,8);at('临淄','city-big',80,8);at('郢','city-mid',70,8);
+  const a=IDX['咸阳'],b=IDX['洛邑'];if(a!=null&&b!=null)h+=svgArt('city-guan',(P[a][1]+P[b][1])/2-10,(P[a][2]+P[b][2])/2-7,50,'town');return h}
+function heroImg(){if(!ART.hero)return'';const v=ART['hero-v'];return'<figure class="art"><picture>'+(v?'<source media="(max-width:599px)" srcset="'+artU('hero-v')+'">':'')+'<img src="'+artU('hero')+'" width="'+ART.hero[0]+'" height="'+ART.hero[1]+'" alt="" decoding="async"></picture></figure>'}
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.closest&&t.closest('.art'))t.closest('.art').remove()},true);
+
 // ===== 界面（一）：零件、地图、各处的画法。只读内核里的 G，不改规则 =====
 const $=id=>document.getElementById(id);
 const W0=1300,H0=860;
@@ -1104,18 +1146,18 @@ function ridge(pts){let f='',l='';for(let q=0;q<pts.length-1;q++){const[a,b]=pts
     f+='M'+(x-w).toFixed(1)+','+bs+'L'+px+','+tp+'L'+(x+w).toFixed(1)+','+bs+'Z';l+='M'+(x-w).toFixed(1)+','+bs+'L'+px+','+tp+'L'+(x+w*.55).toFixed(1)+','+(y+h*.05).toFixed(1)}}
   return'<path class="mtf" d="'+f+'"/><path class="mt" d="'+l+'"/>'}
 function buildMap(){
-  let h='<polygon class="sea" points="1300,140 1158,198 1195,92 1120,80 1050,122 960,150 900,180 930,230 997,256 1056,292 1140,265 1212,282 1150,330 1086,362 1075,400 1040,430 1015,452 1060,560 1120,620 1168,648 1130,690 1158,738 1145,860 1300,860"/>'
+  let h='<polygon class="sea" points="'+SEAPTS+'"/>'+seaArt()
    +'<polyline class="rv" points="100,380 106,360 170,300 248,214 330,120 400,92 472,85 543,104 520,180 502,275 490,380 484,451 543,440 620,433 684,425 726,412 748,370 790,325 850,290 905,190"/>'
    +'<polyline class="rv" points="153,805 210,775 266,770 330,722 378,695 470,700 549,712 602,738 655,782 700,735 726,705 780,735 826,752 885,708 940,655 991,615 1027,600 1090,628 1150,642"/>'
    +'<polyline class="rv n" points="673,602 708,604 780,594 873,606 940,566 991,536 1030,478"/>'
    +'<polyline class="rv n" points="295,562 413,569 490,575 596,612 700,662 726,705"/>'
    +'<polyline class="rv n" points="112,424 220,446 319,482 395,492 484,451"/>'
-   +ridge([[262,515],[380,522],[520,528]])+ridge([[702,170],[690,250],[700,318],[684,405]])+ridge([[226,605],[350,628],[466,640]])
+   +mtns([[262,515],[380,522],[520,528]])+mtns([[702,170],[690,250],[700,318],[684,405]])+mtns([[226,605],[350,628],[466,640]])
    +'<text class="geo" x="352" y="108">河</text><text class="geo" x="420" y="714">江</text><text class="geo" x="800" y="586">淮</text><text class="geo" x="1200" y="420">海</text><text class="geo sm" x="372" y="545">秦岭</text><text class="geo sm" x="716" y="282">太行</text>';
   for(const[t,x,y]of[['秦',215,430],['蜀',108,612],['巴',318,690],['赵',585,205],['燕',805,72],['齐',1018,362],['鲁',936,432],['宋',830,535],['韩',645,512],['魏',612,398],['楚',760,792],['越',1040,782]])h+='<text class="rgn" x="'+x+'" y="'+y+'">'+t+'</text>';
   EDGES.forEach(([a,b,w])=>{h+='<line class="'+['rd','wt','ps'][w]+'" x1="'+P[a][1]+'" y1="'+P[a][2]+'" x2="'+P[b][1]+'" y2="'+P[b][2]+'"/>'});
   EDGES.forEach(([a,b,w])=>{const n=w===2&&PASSN[P[a][0]+'-'+P[b][0]];if(!n)return;const mx=(P[a][1]+P[b][1])/2,my=(P[a][2]+P[b][2])/2;h+='<text class="psn" x="'+mx.toFixed(0)+'" y="'+(my+4).toFixed(0)+'">'+n+'</text>'});
-  h+='<g id="gRt"></g>';
+  h+=townArt()+'<g id="gRt"></g>';
   for(let i=0;i<N;i++){const R=RAD[i],C=(Math.PI*R).toFixed(1),f=v=>v.toFixed(1);
     h+='<g class="pl" data-i="'+i+'" transform="translate('+P[i][1]+','+P[i][2]+')"><circle class="hit" r="24"/>'
      +'<rect class="law" x="'+f(-R-5)+'" y="'+f(-R-5)+'" width="'+f(2*R+10)+'" height="'+f(2*R+10)+'" rx="1.5"/><circle class="li" r="'+f(R+4)+'"/>'
@@ -1562,7 +1604,7 @@ function initShare(){$('bShare').addEventListener('click',showShare);
 const dcTxt=s=>esc(s).replace(/([信传用]) ?([+−])(\d+)/g,(m,a,b,n)=>'<i class="dc t'+SK.indexOf(a)+(b==='−'?' neg':'')+'">'+a+b+n+'</i>');
 function showModal(){const m=G.mq[0],info=modalInfo(m);UI.mshown=m;UI.peek=false;
   const kind=m.k==='ev'?'':m.k==='shi'?'hi':m.k==='an'?'ru':info.warn?'fa':'ru',kd=m.k==='ev'?'时局':m.k==='shi'?'时势':m.k==='an'?'孔门 · '+info.who:m.k==='tip'?'孔门':'朝廷';
-  let h='<div class="kd">'+esc(kd)+'　'+dateStr()+'</div><h2>'+esc(info.title)+'</h2><div class="bd0">'+info.body.split('\n').map(s=>'<p'+(/^够了：/.test(s)?' class="ok"':/^不够：/.test(s)?' class="no"':/^怎么够：/.test(s)?' class="how"':'')+'>'+esc(s)+'</p>').join('')+'</div><div class="opts">';
+  let h=(m.k==='shi'&&G.shi?artImg('shi-'+G.shi.id,'top',''):'')+'<div class="kd">'+esc(kd)+'　'+dateStr()+'</div><h2>'+esc(info.title)+'</h2><div class="bd0">'+info.body.split('\n').map(s=>'<p'+(/^够了：/.test(s)?' class="ok"':/^不够：/.test(s)?' class="no"':/^怎么够：/.test(s)?' class="how"':'')+'>'+esc(s)+'</p>').join('')+'</div><div class="opts">';
   info.opts.forEach((o,n)=>{h+='<button class="opt" data-n="'+n+'"'+(o.dis?' disabled':'')+'><kbd>'+(n+1)+'</kbd><b>'+esc(o.t)+'</b>'+(o.d||o.dis?'<span>'+dcTxt(o.d)+(o.dis?'（学问不够）':'')+'</span>':'')+'</button>'});
   h+='</div>'+(info.src?'<p class="src">'+esc(info.src)+'</p>':'')+'<button class="peek" id="peekBtn">先看看地图，再回来定</button>';
   const box=$('modal');box.className='modal '+kind;box.innerHTML=h;$('veil').hidden=false;$('mchip').hidden=true;
@@ -1575,7 +1617,8 @@ const DIFT=['秦吏走得慢，压得轻。头一回玩选这个。','不让着�
 const difHtml=()=>'<div class="dif" role="radiogroup" aria-label="难度">'+DIFF.map((d,i)=>'<label><input type="radio" name="dif" id="dif'+i+'" value="'+i+'"'+(i===UI.diff?' checked':'')+'><b>'+d.n+'</b><small>'+DIFT[i]+'</small></label>').join('')+'</div>';
 const LINK='<a href="https://yikonglu.com/" target="_blank" rel="noopener">一孔录 yikonglu.com</a>';
 function showOpen(){UI.open=true;$('mchip').hidden=true;UI.chipWas=false;const sv=readSave(),can=sv&&!sv.G.over&&sv.G.t>0,Q=QUOTES.find(x=>x.ch==='2.3');$('endVeil').hidden=true;$('endBox').innerHTML='';
-  $('openBox').innerHTML='<h1>孔门与秦吏</h1><p class="sub">三十年，让天下人心服，而不是怕罚。</p><dl>'
+  const T0='<h1>孔门与秦吏</h1><p class="sub">三十年，让天下人心服，而不是怕罚。</p>';
+  $('openBox').innerHTML=(ART.hero?'<div class="hero">'+heroImg()+'<div class="ht">'+T0+'</div></div>':T0)+'<dl>'
    +'<dt>你是谁</dt><dd>你替孔门拿主意。老家在曲阜，颜回、子夏在身边，子贡、冉有、子路后面会来。弟子会自己请行，你说去还是不去；不去，他就留下用功，下回出门见效翻倍。</dd>'
    +'<dt>你做什么</dt><dd>点图上金色的“问”挣学问，拿学问在三棵树上学东西：<span class="t0c">信得深</span>、<span class="t1c">传得开</span>、<span class="t2c">用得上</span>。三样相生相克：信和传互相克，用克信；信生用，用生传。学一项，总有一样要掉。</dd>'
    +'<dt>时势</dt><dd>每过两三年来一件大事：大饥荒、稷下论战、秦行连坐……提前一年半告诉你，到时哪一样要到多少。够了有好处，不够要吃亏。别只顾三样平衡，跟着时势改学什么。</dd>'
@@ -1600,7 +1643,7 @@ function chart(){const H=G.hist,W=600,HH=176,ML=56,x=i=>ML+(W-ML-12)*i/(K.years*
   for(let yr=0;yr<=30;yr+=5)g+='<text x="'+x(yr*4).toFixed(1)+'" y="'+(HH-6)+'" text-anchor="'+(yr?yr===30?'end':'middle':'start')+'" font-size="10" fill="var(--mute)">'+(yr?'第 '+yr+' 年':'开局')+'</text>';
   return'<svg class="chart" viewBox="0 0 '+W+' '+HH+'" role="img" aria-label="心服与怕罚的人数走势">'+g+'<polyline points="'+b+'" fill="none" stroke="var(--fa)" stroke-width="2"/><polyline points="'+a+'" fill="none" stroke="var(--ru)" stroke-width="2.5"/><text x="'+(ML+6)+'" y="22" font-size="11" fill="var(--ru)">绿线：心服</text><text x="'+(ML+76)+'" y="22" font-size="11" fill="var(--fa)">红线：怕罚</text></svg>'}
 function showEnd(){UI.endShown=true;hideModal();hideCoach();const o=G.over,e=ENDS[o.code],fp=fupan(),s=G.st;play(o.code==='lose'?'lose':o.code==='win'||o.code==='two'?'win':'ev');
-  let h='<div class="kd">'+dateStr(Math.min(o.t,K.years-.001))+'　'+DIFF[G.diff].n+'难度</div><h2>'+e[0]+'</h2><div class="bd0"><p>'+e[1]+'</p></div>'+chart()
+  let h=artImg('end-'+o.code,'top wide','')+'<div class="kd">'+dateStr(Math.min(o.t,K.years-.001))+'　'+DIFF[G.diff].n+'难度</div><h2>'+e[0]+'</h2><div class="bd0"><p>'+e[1]+'</p></div>'+chart()
    +'<div class="stats"><span>心服 <b>'+pct1(o.r)+'</b></span><span>怕罚 <b>'+pct1(o.f)+'</b></span><span>点到的问 <b>'+s.wenHit+'</b> / '+s.wenN+'</span><span>学会 <b>'+fp.nb+'</b> / '+NUP+' 项</span><span>弟子请行，答应 <b>'+s.reqOk+'</b> / '+s.req+' 次</span><span>挡回秦吏 <b>'+s.blk+'</b> 次</span><span>起事 <b>'+s.jg+'</b> 处</span><span>挨禁 <b>'+G.bans+'</b> 道</span><span>时势挺过 <b>'+s.shiOk+'</b> / '+(s.shiN-(G.shi?1:0))+'</span><span>不去攒劲 <b>'+s.stay+'</b> 次</span></div>'
    +'<p class="fin">最后三样：'+[0,1,2].map(i=>'<i class="dc t'+i+(G.v[i]<0?' neg':'')+'">'+SN[i]+' '+sv(G.v[i])+'</i>').join('')+'<span>（三棵树上各学了 '+fp.per.join('、')+' 项）</span></p>'
    +'<h3>这一局为什么是这样</h3><ul>'+(fp.why.length?fp.why.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>这一局没有明显的失手。</li>')+'</ul><h3>下回试试</h3><ul>'+fp.tip.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';

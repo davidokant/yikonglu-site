@@ -64,6 +64,16 @@
     var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; by[p].forEach(function (b) { x0 = Math.min(x0, b[1]); y0 = Math.min(y0, b[2]); x1 = Math.max(x1, b[1] + b[3]); y1 = Math.max(y1, b[2] + b[4]); });
     return [p, [x0, y0, x1 - x0, y1 - y0]];
   }
+  function reveal(p, ix) {  // 12-04 孫子多半葉：鏡頭推近後這一句佔滿那張半葉，先把那張半葉整個挪進屏裡（欄內滾、不夠再挪整頁，原文得留在屏上），字才飛得起來
+    var s = SV[p]; if (!s) return; var r0 = PANE.getBoundingClientRect(), b = { top: Math.max(r0.top, 0), bottom: Math.min(r0.bottom, innerHeight), left: r0.left, right: r0.right }, a = s.getBoundingClientRect();
+    if (PANE.scrollHeight > PANE.clientHeight + 4 && (a.top < b.top || a.bottom > b.bottom)) PANE.scrollTop += a.top - b.top;
+    if (PANE.scrollWidth > PANE.clientWidth + 4 && (a.left < b.left || a.right > b.right)) PANE.scrollLeft += a.left - b.left - (b.right - b.left - a.width) / 2;
+    a = s.getBoundingClientRect(); var vh = innerHeight, t0 = Z[ix[0]].getBoundingClientRect(), t1 = Z[ix[ix.length - 1]].getBoundingClientRect();
+    if (a.bottom > vh || a.top < 0) {
+      var d = a.top < 0 ? a.top - 12 : Math.min(a.bottom - vh + 12, a.top - 12);
+      if (t0.top - d >= 0 && t1.bottom - d <= vh) scrollBy(0, d);
+    }
+  }
   function home(dur) { Object.keys(SV).forEach(function (p) { if (SV[p]._z) look(p, null, dur); }); PANE.classList.remove('kjzoom'); }
   var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'kjhome'; hb.textContent = '整頁'; hb.setAttribute('aria-label', '原頁回到整頁');
   hb.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); home(450); }); PANE.appendChild(hb);
@@ -75,7 +85,7 @@
       r.style.strokeDasharray = L; r.style.strokeDashoffset = RM ? 0 : L; r.classList.remove('kjdraw'); void r.getBoundingClientRect(); if (!RM) r.classList.add('kjdraw');
     });
   }
-  function fly(ix) {
+  function fly(ix, late) {
     if (RM || !Element.prototype.animate) return;
     var gap = Math.min(70, 1500 / ix.length), vh = innerHeight;
     ix.forEach(function (i, k) {
@@ -87,7 +97,7 @@
       document.body.appendChild(tl); e.classList.add('kjw');
       var k2 = Math.max(to.width, to.height) / Math.max(w, h), dx = to.left + to.width / 2 - (x + w / 2), dy = to.top + to.height / 2 - (y + h / 2);
       var a = tl.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + dx * .5 + 'px,' + (dy * .5 - 28) + 'px) scale(' + (1 + k2) / 2 + ')', opacity: 1, offset: .55 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + k2 + ')', opacity: 0 }],
-        { duration: 760, delay: 380 + k * gap, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'both' });
+        { duration: 760, delay: (late ? 60 : 380) + k * gap, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'both' });
       a.onfinish = a.oncancel = function () { tl.remove(); e.classList.remove('kjw'); };
     });
   }
@@ -99,8 +109,10 @@
     tipDone();
     var ix = []; sentOf.forEach(function (s, i) { if (s === n) ix.push(i); }); if (!ix.length) return;
     var bb = bbox(ix); if (!bb) return;
-    look(bb[0], bb[1], 520); draw(n);
-    if (!flown[n] && !playing()) { flown[n] = 1; setTimeout(function () { fly(ix); }, RM ? 0 : 40); }
+    reveal(bb[0], ix); look(bb[0], bb[1], 520); draw(n);
+    // 12-04 原頁這一處此刻不在屏上（多半葉、鏡頭還停在上一句）：等鏡頭推近了再飛
+    var sv = SV[bb[0]], cm = sv && sv.getScreenCTM(), late = !!cm && (cm.f + bb[1][1] * cm.d < 0 || cm.f + (bb[1][1] + bb[1][3]) * cm.d > innerHeight || cm.e + bb[1][0] * cm.a < 0 || cm.e + (bb[1][0] + bb[1][2]) * cm.a > innerWidth);
+    if (!flown[n] && !playing()) { flown[n] = 1; setTimeout(function () { fly(ix, late); }, RM ? 0 : late ? 560 : 40); }
   }
   Q.addEventListener('click', function (e) { var s = e.target.closest('.ju'); if (s && !String(getSelection ? getSelection() : '').trim()) open(+s.dataset.n); });
   Q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { var s = e.target.closest('.ju'); if (s) open(+s.dataset.n); } });
