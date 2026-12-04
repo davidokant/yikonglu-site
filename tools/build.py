@@ -2629,6 +2629,9 @@ def load_dxzy(slug):
 DXZY = {sl: load_dxzy(sl) for sl in DXZY_META} if DXZY_CFG else {}
 DXZY_LIVE = {sl for sl, v in DXZY.items() if v and DXZY_CFG.get("open")}
 ZD_LIVE = {v["slug"] for v in (json.load(open(os.path.join(HERE, "zhangdan.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "zhangdan.json")) else {}).values() if v.get("open")}  # 12-03 通用章单登记的书（孙子兵法起）：open 为 true 才在书架、首页亮
+ZD_CARD = {}  # 12-04 书架、首页卡片：通用章单的书按自己的段数和 zhangdan.json 的 prog 出，不套论语
+for _zn, _zc in (json.load(open(os.path.join(HERE, "zhangdan.json"), encoding="utf-8")).items() if ZD_LIVE else []):
+    if _zc.get("slug") in ZD_LIVE and (_zb := __import__("zhangdan").load(_zn, _zc)): ZD_CARD[_zc["slug"]] = (sum(len(_p["段"]) for _p in _zb["pian"]), _zc.get("prog", {}))
 
 DXZY_FJ_JS = """<script>(function(){var F=document.querySelector('figure.yuanwen');document.querySelectorAll('.fju').forEach(function(s){s.addEventListener('click',function(){if(!F)return;var n=s.getAttribute('data-s');
 document.querySelectorAll('.fju').forEach(function(x){x.classList.toggle('on',x===s)});F.querySelectorAll('.yyp .hl').forEach(function(r){r.classList.toggle('on',r.dataset.s==n)});
@@ -4026,6 +4029,9 @@ def build_lang(L, D, write):
     def bcard(slug, zh, live):
         name = L.t("bk_" + slug); sub = L.t("bk_sub_" + slug)
         zhname = f"《{zh}》" if L.code.startswith("zh") else f"《{zh}》 {name}"
+        if live and slug in ZD_CARD:
+            _n, _pg = ZD_CARD[slug]
+            return f'<a class="bcard" href="{P if L.code.startswith("zh") else "/"}{slug}/"><b>{zhname}</b><small>{sub}</small><span class="bar"><i style="width:100%"></i></span><em>{_pg.get(L.code, _pg.get("en", "{n}")).format(n=_n)}</em></a>'
         if live and slug == "zhouyi":
             return f'<a class="bcard" href="{P if (L.code.startswith("zh") or L.code in ZY_CODES) else "/"}zhouyi/"><b>{zhname}</b><small>{sub}</small><span class="bar"><i style="width:100%"></i></span><em>{ZY_PROG.get(L.code, ZY_PROG["en"])}</em></a>'
         if live and slug in DXZY_LIVE:
@@ -4067,6 +4073,10 @@ def build_lang(L, D, write):
         jia = f' data-jia="{BOOK_JIA.get(slug, "ru")}"'
         cv = f'<span class="cv"><span class="qian{" l6" if len(zh) >= 6 else (" l5" if len(zh) == 5 else "")}" lang="zh-Hans">{esc(zh)}</span></span>'
         if live:
+            if slug in ZD_CARD:
+                _n, _pg = ZD_CARD[slug]
+                return (f'<a class="tome on"{jia} href="{P if zhL else "/"}{slug}/" data-bk="{slug}" data-t="{_n}">{cv}<span class="cap"><b>{esc(cap)}</b><small>{esc(sub)}</small>'
+                        f'<span class="bar"><i style="width:100%"></i></span><em>{_pg.get(L.code, _pg.get("en", "{n}")).format(n=_n)}</em><em class="mine" hidden></em></span></a>')
             if slug == "zhouyi":
                 return (f'<a class="tome on"{jia} href="{P if (zhL or L.code in ZY_CODES) else "/"}zhouyi/" data-bk="{slug}" data-t="{ZY_N["gua"] + ZY_N["zhuan"]}">{cv}<span class="cap"><b>{esc(cap)}</b><small>{esc(sub)}</small>'
                         f'<span class="bar"><i style="width:100%"></i></span><em>{ZY_PROG.get(L.code, ZY_PROG["en"])}</em><em class="mine" hidden></em></span></a>')
