@@ -15,6 +15,8 @@
     python3 tools/zhangdan.py yangzhang 孙子兵法 01 <出目录>   只出一篇的样张（不跑全站）
 """
 import json, os, re, sys, glob
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fanjian as FJ
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = os.path.join(HERE, "zhangdan.json")  # {"孙子兵法": {"dir": "_孙子", "slug": "sunzi", "open": false, "img": ""}}
@@ -52,7 +54,7 @@ def cc(k):
 
 
 def t2s(s):
-    s = cc("t2s")(zheng(s))
+    s = FJ.t2s(zheng(s))  # 12-04 补挑错：走 fanjian（閒默认作间、乾方等护字），不再直接 OpenCC
     for a, b in HANS_FIX: s = s.replace(a, b)
     return s
 
@@ -331,7 +333,11 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     rel_p = lambda p: f"{slug}/{p['篇号']}/"
     def ttl(dn):
         t = "".join(t2s(s["bd"]) for s in duan_sents(B, dn))
-        return BM.seo_head(t, 16).rstrip("，、；：")
+        h = BM.seo_head(t, 99)  # 12-04 补挑错：标题截到句读处，不截在词中间
+        if len(h) > 16:
+            cut = max((i for i, ch in enumerate(h[:16]) if ch in "，、；：。？！" and i >= 5), default=None)
+            h = (h[:cut] if cut else h[:15]) + "…"
+        return h.rstrip("，、；：")
     cover = BM.mcv(P, "", True, slug, bk); cover_s = BM.mcv(P, "", False, slug, bk)
     jnote = lambda: '<p class="note">原文据' + esc(src) + "；简体栏转简体，繁体栏照底本字形。标点为一孔录所加。</p>"
 
