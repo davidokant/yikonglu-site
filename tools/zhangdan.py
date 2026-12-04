@@ -230,7 +230,7 @@ def hy_key(x): return f'{x["影宋本PDF页"]:03d}{x["半叶"]}'
 def hy_ord(k): return (int(k[:3]), 0 if k[3] == "R" else 1)  # 一叶先右半叶后左半叶
 
 
-def yuanye_pane(ss, K, img, esc):
+def yuanye_pane(ss, K, img, esc, ZK=None):
     """12-03 段页原页框：本段经文与注所跨的影宋本半叶图，每句经文所在列框成 rect.hl（点句即亮，ZJ_JS 管）。
     K＝原页框.json：{半叶键: {W, H, 框: [左, 上, 右, 下], 列宽}}，列从版框右边起数。"""
     if not img or not K: return ""
@@ -249,6 +249,17 @@ def yuanye_pane(ss, K, img, esc):
     hl = {k: [] for k in used}
     for j, s in enumerate(ss, 1):
         a, b = s["出处"]["起"], s["出处"]["止"]; sp = span(s["出处"])
+        bx = [x for x in (ZK or {}).get(s["id"], []) if x and x[0] in hl]
+        if bx:  # 12-04 有逐字框就按字框画：同一半叶里相邻的字（x 相近、上下相接）并成一个框，只框这句的大字，不带邻列和小注
+            grp = []
+            for x in bx:
+                g = grp[-1] if grp else None
+                if g and g[0] == x[0] and abs((g[1] + g[3]) / 2 - (x[1] + x[3] / 2)) < x[3] * .6 and x[2] - g[4] < x[4] * 1.5:
+                    g[1], g[2], g[3], g[4] = min(g[1], x[1]), min(g[2], x[2]), max(g[3], x[1] + x[3]), max(g[4], x[2] + x[4])
+                else: grp.append([x[0], x[1], x[2], x[1] + x[3], x[2] + x[4]])
+            for k, l, t, r, bt in grp:
+                hl[k].append(f'<rect class="hl" data-s="{j}" x="{l - 3:.0f}" y="{t - 3:.0f}" width="{r - l + 6:.0f}" height="{bt - t + 6:.0f}"/>')
+            continue
         for k in sp:
             c0 = a["行"] if k == sp[0] else 1; c1 = b["行"] if k == sp[-1] else 8
             l, t, r, bt = K[k]["框"]; w = K[k]["列宽"]
@@ -355,7 +366,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         bq = f'<blockquote lang="{"zh-Hant" if hant else "zh-Hans"}" data-src="{esc(bk + " " + dn["id"] + " · 一孔录")}" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
         ju = "".join(f'<span class="ju" id="s{j}" data-n="{j}" data-id="{s["id"]}" tabindex="0">{esc(Y(s["bd"]) if hant else sents[j - 1])}</span>' for j, s in enumerate(ss, 1))
         cc_ = {"起": ss[0]["出处"]["起"], "止": ss[-1]["出处"]["止"]}
-        pane = yuanye_pane(ss, KU, img, esc)  # 12-03 影宋本半叶图（img 空或框表没有就不出）
+        pane = yuanye_pane(ss, KU, img, esc, ZK)  # 12-03 影宋本半叶图（img 空或框表没有就不出）
         cap = f"原文据{src}，底本{chuchu(cc_)}。点一句，" + ("右边原页框出这一句，" if pane else "") + "下面看这一句的十一家注。"
         kj = ""  # 12-04 开卷飞字：有逐字框且字数与页面原文汉字一一对上的句子才飞；对不上的句子填空（kaijuan.js 跳过空框），整段没有一句对上就不给
         if pane and ss:
