@@ -261,6 +261,30 @@ def yuanye_pane(ss, K, img, esc):
     return out
 
 
+def xt_gx(gx):
+    """12-04 主人问“孙子兵法融入星图了吗”：登记书（open 为 true）的书单“互见表”（形状同孟子、周易：条＝zhang 段号、ju、c 论语章号、kind、q、src）
+    作“书外互见 · 书名”进中文星图；同一（段, 论语章）只留一条，出处＞注家引＞相通。口径同 11-23 主人点卡：星图含一孔录对读。只进星图，论语章页不动。"""
+    if not gx or "raw" not in gx: return gx
+    rank = {"出处": 0, "注家引": 1, "相通": 2}; add = []
+    for name, c in cfg().items():
+        if not c.get("open"): continue
+        d = os.path.join(SRC, c["dir"]); bp = os.path.join(d, "书单.json")
+        if not os.path.exists(bp): continue
+        meta = _j(bp); hp = os.path.join(d, (meta.get("互见表") or "").split("（")[0].split("/")[-1])
+        if not meta.get("互见表") or not os.path.exists(hp): continue
+        bk = t2s(meta["书名"]); pn = {p["篇号"]: t2s(p["篇"]) for p in meta["篇章表"]}; best = {}
+        for r in _j(hp).get("条") or []:
+            if r.get("kind") not in rank: continue
+            k = (str(r["zhang"]), str(r["c"]))
+            if k not in best or rank[r["kind"]] < rank[best[k]["kind"]]: best[k] = r
+        for (z, cz), r in sorted(best.items()):
+            add.append({"a": f"lunyu:{cz}", "b": f'{c["slug"]}:{z}', "type": "书外互见", "kind": r["kind"], "book": bk, "quote": r.get("q", ""),
+                        "txt": f"《{bk}》{pn.get(z.split('.')[0], '')} {z}｜《论语》“{r.get('q', '')}”", "src": r.get("src", ""), "from": "zd_lyhj"})
+    if not add: return gx
+    raw = gx["raw"]; st = dict(raw.get("stats", {})); st["书外互见"] = st.get("书外互见", 0) + len(add)
+    return dict(gx, raw=dict(raw, rels=list(raw["rels"]) + add, stats=st))
+
+
 def build_all(BM, L, write, P, S_IDX=None):
     urls = []
     for name, c in cfg().items():
