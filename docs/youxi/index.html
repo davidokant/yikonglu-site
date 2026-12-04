@@ -1657,7 +1657,7 @@ const CO={
 function hideCoach(){$('coach').hidden=true;$('spot').hidden=true}
 function setCoach(n){if(n<0||n>6){UI.coach=-1;try{localStorage.setItem('kmqs-yinlu-6','1')}catch(e){}}else{UI.coach=n;if(n===4)toast('好了，时间开始走。路上的小人和车马是来往的人；头上带字牌的，才是要盯的。','hi');if(n===5&&UI.coachI!=null)seeAt(UI.coachI,true)}
   UI.coKey=null;UI.coScroll=null;hideCoach();save();dirty()}
-function coachTick(){const c=UI.coach;if(c<1||!G||G.over||UI.open||UI.help){hideCoach();return}
+function coachTick(){const c=UI.coach;if(c<1||!G||G.over||UI.open||UI.help||UI.share){hideCoach();return}
   if(c===1&&G.st.wenHit>=1)return setCoach(2);
   if(c===2&&(G.st.buys.length>=1||G.xue<3))return setCoach(3);
   if(c===3&&(G.st.reqOk>=1||UI.rqN>=1))return setCoach(4);
