@@ -276,6 +276,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     hant = L.code == "zh-Hant"
     is_open = bool(c.get("open")); img = c.get("img", "")
     _kp = os.path.join(SRC, c["dir"], "原页框.json"); KU = _j(_kp) if os.path.exists(_kp) else {}
+    _zp = os.path.join(SRC, c["dir"], "原页逐字框.json"); ZK = _j(_zp).get("句", {}) if os.path.exists(_zp) else {}  # 12-04 逐字原页框（开卷飞字用）：{句id: [[半叶, x, y, w, h], …]}
     NOIDX = "" if is_open else '<meta name="robots" content="noindex,follow">'
     CODES = ["zh-Hans", "zh-Hant"]
     Y = (lambda s: "\ue010" + zheng(s) + "\ue011") if hant else t2s  # 繁体页底本字形（异体换正字）原样，整页转繁时不再碰
@@ -332,9 +333,14 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         cc_ = {"起": ss[0]["出处"]["起"], "止": ss[-1]["出处"]["止"]}
         pane = yuanye_pane(ss, KU, img, esc)  # 12-03 影宋本半叶图（img 空或框表没有就不出）
         cap = f"原文据{src}，底本{chuchu(cc_)}。点一句，" + ("右边原页框出这一句，" if pane else "") + "下面看这一句的十一家注。"
+        kj = ""  # 12-04 开卷飞字：本段每句都有逐字框、且字数与页面上的原文汉字一一对上才给
+        if pane and ss and all(s["id"] in ZK for s in ss):
+            _shown = [Y(s["bd"]) if hant else sents[j] for j, s in enumerate(ss)]
+            if all(len(re.findall(r"[\u3400-\u9fff\uf900-\ufaff]", t)) == len(ZK[s["id"]]) for t, s in zip(_shown, ss)):
+                kj = '<script type="application/json" class="zjkj">' + json.dumps({"z": [b for s in ss for b in ZK[s["id"]]]}, ensure_ascii=False, separators=(",", ":")) + "</script>"
         fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pnm(p))} · 第 {int(dn["id"][3:])} 段</span></div>'
                f'<div class="dzgrid"><div>{bq}{ju}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
-               f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{BM.zy_tag(zy_)}</figure>')
+               f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{kj}{BM.zy_tag(zy_)}</figure>')
         bh = "".join(s.get("bh", "") for s in ss)
         bh_html = f'<section class="sec sec-白"><h2><i>白</i>{L.t("baihua")}：“{esc(re.sub(r"[“”‘’…]", "", ttl(dn)).rstrip("，、；：。"))}”是什么意思</h2><p lang="zh-Hans">{esc(bh)}</p><p class="note">逐句直译，{esc(meta["白话依据"]["值"])}。</p></section>' if bh else ""
         yk = dn.get("yk", "")
@@ -375,7 +381,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
 </article>
 <aside><h3>{esc(pnm(p))}</h3><ol>{side}</ol></aside>
 </main><i id="rc" data-c="{key}" hidden></i>"""
-        js = BM.FOLD_JS + BM.ZJ.ZJ_JS.replace('<button data-a="img">@IMG@</button>', "").replace("@TABS@", json.dumps([["zhu", "十一家注"]], ensure_ascii=False)).replace("@NONE@", "这一句下面宋本没有注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied")) + (BM.ZJ.KJ_JS if zy_ else "")
+        js = BM.FOLD_JS + BM.ZJ.ZJ_JS.replace('<button data-a="img">@IMG@</button>', "").replace("@TABS@", json.dumps([["zhu", "十一家注"]], ensure_ascii=False)).replace("@NONE@", "这一句下面宋本没有注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied")) + (BM.ZJ.KJ_JS if (zy_ or kj) else "")
         hd = ttl(dn)
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"{bk} {dn['id']} {hd}", "inLanguage": L.hreflang, "url": url,
               "author": {"@type": "Organization", "name": "一孔录", "url": BM.DOMAIN}, "about": {"@type": "Book", "name": bk}, "isBasedOn": {"@type": "Book", "name": "十一家注孙子"}}

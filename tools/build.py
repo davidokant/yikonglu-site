@@ -497,7 +497,7 @@ def pian_layer(L, P, write, urls, base, bkname, items, first_url, mk_page, cover
     return f'<p class="pgo"><a class="go" href="{first_url}">{U[0]} ›</a></p>' + cards
 
 def mcv(P, qian="", big=False, book="lunyu", name="论语"):
-    return f'<a class="mcv{" big" if big else ""}" href="{P}{book}/" aria-label="{name}"><span class="qian{" l5" if len(qian) >= 5 else ""}">{qian or name}</span></a>'
+    return f'<a class="mcv{" big" if big else ""}" href="{P}{book}/" aria-label="{name}"><span class="qian{" l5" if len(qian) >= 5 else (" l4" if len(qian) == 4 else "")}">{qian or name}</span></a>'
 BOOK_JS = """<script>(function(){document.querySelectorAll("aside li[data-c]").forEach(function(li){try{if(localStorage.getItem("ykl_done_"+li.getAttribute("data-c")))li.classList.add("rd")}catch(e){}});
 var s=[];try{s=((JSON.parse(localStorage.getItem("yk_xd")||"{}").b||{}).lunyu||{}).seen||[]}catch(e){return}if(!s.length)return;
 var S={},P={};s.forEach(function(c){S[c]=1;var p=String(c).split(".")[0];P[p]=(P[p]||0)+1});
@@ -4071,7 +4071,7 @@ def build_lang(L, D, write):
         cap = f"《{zh}》" if zhL else name
         kids = "、".join((f"《{z}》" if zhL else L.t("bk_" + sl2)) for sl2, z in BOOK_SUB.get(slug, []))
         jia = f' data-jia="{BOOK_JIA.get(slug, "ru")}"'
-        cv = f'<span class="cv"><span class="qian{" l6" if len(zh) >= 6 else (" l5" if len(zh) == 5 else "")}" lang="zh-Hans">{esc(zh)}</span></span>'
+        cv = f'<span class="cv"><span class="qian{" l6" if len(zh) >= 6 else (" l5" if len(zh) == 5 else (" l4" if len(zh) == 4 else ""))}" lang="zh-Hans">{esc(zh)}</span></span>'  # 12-04 四字书名（孙子兵法）手机上连印章放不下会折成两列，另给 l4
         if live:
             if slug in ZD_CARD:
                 _n, _pg = ZD_CARD[slug]

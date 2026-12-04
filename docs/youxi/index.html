@@ -375,6 +375,14 @@ p{margin:0}
 .modal.open .go,.endbox .go{position:sticky;bottom:-16px;z-index:1;background:var(--panel);padding:10px 0 16px;margin-bottom:-6px;box-shadow:0 -10px 10px -10px rgba(0,0,0,.25)}
 .btn{border:0;border-radius:6px;padding:9px 22px;background:var(--fg);color:var(--bg);font-weight:700;font-size:15px}
 .btn.alt{background:var(--bg);color:var(--fg);border:1.5px solid var(--line);font-weight:400}
+a.btn{display:inline-block;text-decoration:none;text-align:center;line-height:1.3}
+#shareVeil{z-index:60}
+.modal.share{max-width:460px}
+.shimg{display:block;width:100%;max-width:300px;margin:8px auto 4px;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.shh,.shmsg{font-size:12px;color:var(--mute);text-align:center;margin:4px 0}
+.shmsg{min-height:1.4em;color:var(--ru);font-weight:700}
+.shtx{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:inherit;font-size:13px;line-height:1.55;resize:none}
+.modal.share .go{flex-wrap:wrap}
 .epi{margin-top:14px;font-family:var(--serif);font-size:12px;color:var(--mute);line-height:1.7}
 .lk{margin-top:8px;font-size:12px;color:var(--mute)}
 .lk a{color:var(--ru);font-weight:700}
@@ -518,6 +526,7 @@ p{margin:0}
           <span class="ban" id="ban" hidden>禁令 <span class="bar"><i id="banBar"></i></span> <b id="banEta"></b></span>
           <button class="tbtn" id="bSnd">声音开</button>
           <button class="tbtn" id="bHelp">怎么玩</button>
+          <button class="tbtn" id="bShare">分享</button>
         </div>
       </div>
       <div class="alarm" id="alarm" hidden></div>
@@ -561,6 +570,7 @@ p{margin:0}
 <div class="veil" id="openVeil" hidden><div class="modal open ru" id="openBox" role="dialog" aria-modal="true"></div></div>
 <div class="veil" id="endVeil" hidden><div class="modal endbox" id="endBox" role="dialog" aria-modal="true"></div></div>
 <div class="veil" id="helpVeil" hidden><div class="modal help ru" id="helpBox" role="dialog" aria-modal="true"></div></div>
+<div class="veil" id="shareVeil" hidden><div class="modal share ru" id="shareBox" role="dialog" aria-modal="true" aria-label="分享"></div></div>
 <div class="spot" id="spot" hidden></div>
 <div class="coach" id="coach" hidden></div>
 <script>
@@ -1479,6 +1489,74 @@ function play(name,i,arg){if(!UI.snd||!AC||!SND[name])return;const now=AC.curren
   try{if(i!=null&&i>=0&&AC.createStereoPanner){const[pan,far]=panOf(i),p=AC.createStereoPanner(),g=AC.createGain();p.pan.value=pan;g.gain.value=far?.6:1;p.connect(g);g.connect(OUT);out=p}if(GAIN[name]){const g2=AC.createGain();g2.gain.value=GAIN[name];g2.connect(out);out=g2}SND[name](AC,now+.02,out,arg)}catch(e){}}
 function setSnd(on,quiet){UI.snd=on;const b=$('bSnd');b.textContent=on?'声音开':'声音关';b.setAttribute('aria-pressed',on?'true':'false');if(!quiet){try{localStorage.setItem('kmqs-snd',on?'1':'0')}catch(e){}if(on){audio();play('tap',null,2)}}}
 
+// ===== 分享：一段话，加一张战绩笺 =====
+const SHARE_URL='https://yikonglu.com/youxi/';
+// 游戏页网址的二维码（29×29，容错 Q），网址是死的，所以点阵直接写在这里
+const QRN=29,QRB='1111111011000000011010111111110000010101110111001101000001101110101011011110010010111011011101011010110101000101110110111010110001010111001011101100000100101010000111010000011111111010101010101010111111100000000110011101001000000000011010110111110010011010111110101010010001101100001100100100011110001011111100000111011110111011110010001110111100101110001000010001110110110000000101100101110001100111100011110100110111100010100101001110010110101000110111100110001100101110000011011011111101010010000011010101110101010001111010101000000001110011010101101110100010110101101001010001101101110101011101011111100000000000011111110100010001001111111110110111001101101010101100000100011110110001000100001011101011000101000011111101110111010010110010100110010100101110101101111001010001111011000001010100101011010010101011111110010011001101111010011';
+const STAMP={win:'风行天下',two:'三分有二',ru:'儒多法少',fa:'法多儒少',dao:'道之不行',lose:'严刑一统'};
+function shareText(){const o=G.over,rs=o?o.r:share('r'),fs=o?o.f:share('f'),s=G.st;
+  if(o)return'我在《孔门与秦吏》里走到'+dateStr(Math.min(o.t,K.years-.001))+'，结局“'+ENDS[o.code][0]+'”：天下心服 '+pct1(rs)+'，怕罚 '+pct1(fs)+'。学会 '+s.buys.length+' 项，挡回秦吏 '+s.blk+' 次。你也来替孔门拿一回主意：'+SHARE_URL;
+  return'我在玩《孔门与秦吏》，走到'+dateStr(G.t)+'：天下心服 '+pct1(rs)+'，怕罚 '+pct1(fs)+'。替孔门拿主意，看学问怎样一城一城传开：'+SHARE_URL}
+// 战绩笺：1080×1350，固定用浅色，存下来发到哪里都一样
+function shareCard(){const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const cs=getComputedStyle(document.documentElement),SF=cs.getPropertyValue('--serif').trim()||'serif',SS=cs.getPropertyValue('--sans').trim()||'sans-serif';
+  const BG='#F2F1EA',INK='#1F2A25',RU='#23503F',FA='#D7261E',MU='#5F6B64',WEI='#CFCDBF',HI='#8A5A2C',TC=['#5B4B8A','#2F6690','#8A5A2C'];
+  const o=G.over,rs=o?o.r:share('r'),fs=o?o.f:share('f'),s=G.st,t=o?Math.min(o.t,K.years-.001):G.t;
+  const tx=(str,x,y,font,col,al)=>{c.font=font;c.fillStyle=col;c.textAlign=al||'left';c.fillText(str,x,y)};
+  c.fillStyle=BG;c.fillRect(0,0,W,H);
+  c.strokeStyle=RU;c.lineWidth=4;c.strokeRect(34,34,W-68,H-68);c.lineWidth=1.5;c.strokeRect(46,46,W-92,H-92);
+  c.textBaseline='alphabetic';
+  tx('一孔录 · 小游戏',84,112,'28px '+SS,MU);tx(DIFF[G.diff].n+'难度 · '+dateStr(t),W-84,112,'28px '+SS,MU,'right');
+  tx('孔门与秦吏',84,222,'900 92px '+SF,RU);
+  tx(o?ENDS[o.code][0]:'这一局还在走',84,312,'700 54px '+SF,INK);
+  // 朱印
+  {const st=o?STAMP[o.code]:'未完待续',S=148,x0=W-84-S,y0=150;c.save();c.translate(x0+S/2,y0+S/2);c.rotate(-.06);c.strokeStyle=FA;c.lineWidth=7;c.strokeRect(-S/2,-S/2,S,S);
+    c.font='900 56px '+SF;c.fillStyle=FA;c.textAlign='center';c.textBaseline='middle';
+    for(let q=0;q<4;q++)c.fillText(st[q],q%2?34:-34,q<2?-33:35);c.restore();c.textBaseline='alphabetic'}
+  // 人心条
+  {const x=84,y=344,w=W-168,h=40;c.fillStyle=WEI;c.fillRect(x,y,w,h);c.fillStyle=RU;c.fillRect(x,y,w*rs,h);c.fillStyle=FA;c.fillRect(x+w*(1-fs),y,w*fs,h);
+    c.fillStyle=INK;for(const v of[1/3,2/3,.9])c.fillRect(x+w*v-1,y-6,2,h+12);
+    tx('心服 '+pct1(rs),x,y+84,'700 40px '+SF,RU);tx('怕罚 '+pct1(fs),x+w,y+84,'700 40px '+SF,FA,'right');tx('观望 '+pct1(Math.max(0,1-rs-fs)),x+w/2,y+84,'30px '+SS,MU,'center')}
+  // 天下小图：每座城一个圆，绿是心服，红是怕罚
+  {const k=(W-168)/1300,ox=84,oy=446,big=new Set(P.map((p,i)=>i).sort((a,b)=>P[b][3]-P[a][3]).slice(0,7).concat([LU,QIN])),X=i=>ox+P[i][1]*k,Y=i=>oy+P[i][2]*k;c.strokeStyle='#B9B6A6';c.lineWidth=1.5;c.beginPath();for(const[a,b]of EDGES){c.moveTo(X(a),Y(a));c.lineTo(X(b),Y(b))}c.stroke();
+    for(let i=0;i<N;i++){const x=G.c[i],r=(5+Math.sqrt(P[i][3])*.95)*k*1.35,a0=-Math.PI/2,ar=a0+Math.PI*2*Math.min(1,x.r),af=ar+Math.PI*2*Math.min(1-Math.min(1,x.r),x.f);
+      c.fillStyle='#E4E2D6';c.beginPath();c.arc(X(i),Y(i),r,0,Math.PI*2);c.fill();
+      if(x.r>.005){c.fillStyle=RU;c.beginPath();c.moveTo(X(i),Y(i));c.arc(X(i),Y(i),r,a0,ar);c.closePath();c.fill()}
+      if(x.f>.005){c.fillStyle=FA;c.beginPath();c.moveTo(X(i),Y(i));c.arc(X(i),Y(i),r,ar,af);c.closePath();c.fill()}
+      c.strokeStyle=x.ling?FA:'#8C8A7C';c.lineWidth=x.ling?3:1.2;c.beginPath();c.arc(X(i),Y(i),r,0,Math.PI*2);c.stroke();
+}
+    c.font='22px '+SS;c.textAlign='center';c.lineJoin='round';for(const i of big){const r=(5+Math.sqrt(P[i][3])*.95)*k*1.35;c.lineWidth=6;c.strokeStyle=BG;c.strokeText(P[i][0],X(i),Y(i)+r+22);c.fillStyle=INK;c.fillText(P[i][0],X(i),Y(i)+r+22)}}
+  // 下半部：左边账本，右边二维码
+  const QM=7,QS=QM*QRN,QP=12,QX=W-84-QS-QP*2,QY=1008,LW=QX-24-84,y1=1088;
+  const fitTx=(str,y,wt,px,ff,col)=>{let p=px;c.font=wt+p+'px '+ff;while(p>18&&c.measureText(str).width>LW){p--;c.font=wt+p+'px '+ff}tx(str,84,y,wt+p+'px '+ff,col)};
+  fitTx('学会 '+s.buys.length+' 项　挡回秦吏 '+s.blk+' 次　起事 '+s.jg+' 处　挺过时势 '+s.shiOk+' 回',y1,'',32,SF,INK);
+  {c.font='700 32px '+SF;let x=84;[0,1,2].forEach(i=>{const p=SN[i]+' '+sv(G.v[i]);tx(p,x,y1+50,'700 32px '+SF,TC[i]);x+=c.measureText(p).width+36})}
+  {c.font='26px '+SF;const line=z=>'“'+z.text+'”——《论语·'+z.pian+'》'+z.ch,fit=z=>z&&c.measureText(line(z)).width<=LW;let L=null;
+    for(let q=G.heard.length-1;q>=0&&!L;q--){const z=QUOTES[G.heard[q]];if(fit(z))L=z}if(!L)L=QUOTES.find(fit)||null;
+    if(L)tx(line(L),84,y1+98,'26px '+SF,MU)}
+  c.fillStyle=RU;c.fillRect(84,y1+122,LW,2);tx('yikonglu.com/youxi',84,y1+170,'700 32px '+SS,RU);
+  {c.font='700 32px '+SS;const w=c.measureText('yikonglu.com/youxi').width;fitTx2:{let p=24;c.font=p+'px '+SF;const t='从《论语》开始 · 对着原页读经典';while(p>16&&84+w+22+c.measureText(t).width>84+LW){p--;c.font=p+'px '+SF}tx(t,84+w+22,y1+169,p+'px '+SF,MU)}}
+  c.fillStyle='#FFFFFF';c.fillRect(QX,QY,QS+QP*2,QS+QP*2);c.fillStyle='#000000';
+  for(let r=0;r<QRN;r++)for(let q=0;q<QRN;q++)if(QRB[r*QRN+q]==='1')c.fillRect(QX+QP+q*QM,QY+QP+r*QM,QM,QM);
+  tx('扫码来玩',QX+QP+QS/2,QY+QS+QP*2+34,'700 26px '+SS,RU,'center');
+  return cv}
+function showShare(){UI.share=true;hideCoach();const txt=shareText();let url='';try{url=shareCard().toDataURL('image/png')}catch(e){}
+  $('shareBox').innerHTML='<div class="kd">分享</div><h2>'+(G.over?'把这一局的战绩发给朋友':'把这一局发给朋友')+'</h2>'
+   +(url?'<img class="shimg" id="shImg" alt="这一局的战绩笺：结局、天下人心、地图，右下角是游戏页的二维码" src="'+url+'"><p class="shh">手机上长按图片可以存下来或转发；图上右下角的二维码扫了就到游戏页。</p>':'')
+   +'<textarea class="shtx" id="shTx" readonly rows="4">'+esc(txt)+'</textarea>'
+   +'<div class="go"><button class="btn" id="shCopy">复制这段话</button>'+(navigator.share?'<button class="btn alt" id="shSys">用手机的分享</button>':'')+(url?'<a class="btn alt" id="shDl" download="孔门与秦吏-战绩.png" href="'+url+'">存下这张图</a>':'')+'<button class="btn alt" id="shX">关上</button></div><p class="shmsg" id="shMsg" aria-live="polite"></p>';
+  $('shareVeil').hidden=false;$('shareBox').scrollTop=0}
+function closeShare(){UI.share=false;$('shareVeil').hidden=true;$('shareBox').innerHTML='';dirty()}
+function shareCopy(){const ta=$('shTx'),ok=()=>{$('shMsg').textContent='复制好了，去粘贴给朋友。'},no=()=>{ta.focus();ta.select();$('shMsg').textContent='这里不让自动复制。上面的字已经选中，按 Ctrl+C（手机上点“复制”）。'};
+  const old=()=>{try{ta.focus();ta.select();if(document.execCommand('copy'))ok();else no()}catch(e){no()}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ta.value).then(ok,old);else old()}catch(e){old()}}
+function shareSys(){const txt=shareText(),fin=()=>{},fail=e=>{if(e&&e.name==='AbortError')return;$('shMsg').textContent='这里调不出手机的分享，请用“复制这段话”。'};
+  const plain=()=>{try{navigator.share({title:'孔门与秦吏',text:txt}).then(fin,fail)}catch(e){fail(e)}};
+  try{shareCard().toBlob(b=>{try{const f=b&&new File([b],'孔门与秦吏-战绩.png',{type:'image/png'});if(f&&navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({title:'孔门与秦吏',text:txt,files:[f]}).then(fin,e=>{if(e&&e.name==='AbortError')return;plain()});else plain()}catch(e){plain()}},'image/png')}catch(e){plain()}}
+function initShare(){$('bShare').addEventListener('click',showShare);
+  $('shareBox').addEventListener('click',e=>{const id=e.target.id;if(id==='shCopy')shareCopy();else if(id==='shSys')shareSys();else if(id==='shX')closeShare()});
+  $('shareVeil').addEventListener('click',e=>{if(e.target.id==='shareVeil')closeShare()})}
+
 // ===== 界面（三）：弹窗、开局、结束、帮助、引路、操作、存局、时钟 =====
 // 选项里的“信 +2”“用 −1”染成各自的颜色
 const dcTxt=s=>esc(s).replace(/([信传用]) ?([+−])(\d+)/g,(m,a,b,n)=>'<i class="dc t'+SK.indexOf(a)+(b==='−'?' neg':'')+'">'+a+b+n+'</i>');
@@ -1527,7 +1605,7 @@ function showEnd(){UI.endShown=true;hideModal();hideCoach();const o=G.over,e=END
    +'<p class="fin">最后三样：'+[0,1,2].map(i=>'<i class="dc t'+i+(G.v[i]<0?' neg':'')+'">'+SN[i]+' '+sv(G.v[i])+'</i>').join('')+'<span>（三棵树上各学了 '+fp.per.join('、')+' 项）</span></p>'
    +'<h3>这一局为什么是这样</h3><ul>'+(fp.why.length?fp.why.map(x=>'<li>'+esc(x)+'</li>').join(''):'<li>这一局没有明显的失手。</li>')+'</ul><h3>下回试试</h3><ul>'+fp.tip.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
   if(G.heard.length)h+='<h3>这一局听到的话（'+G.heard.length+' 句）</h3><ul class="heard">'+G.heard.map(q=>{const L=QUOTES[q];return L?'<li>'+esc(quoteText(L))+' <small>《论语·'+L.pian+'》'+L.ch+(L.jie?'，节选':'')+'</small> <a href="'+L.url+'" target="_blank" rel="noopener">看原页</a></li>':''}).join('')+'</ul>';
-  h+='<p class="lk">原页和朱熹的注都在 '+LINK+'。</p><h3>再走一局</h3>'+difHtml()+'<div class="go"><button class="btn" id="againBtn">再走一局</button><button class="btn alt" id="lookBtn">先看看最后的地图</button></div>';
+  h+='<p class="lk">原页和朱熹的注都在 '+LINK+'。</p><h3>再走一局</h3>'+difHtml()+'<div class="go"><button class="btn" id="againBtn">再走一局</button><button class="btn alt" id="shareBtn">分享战绩</button><button class="btn alt" id="lookBtn">先看看最后的地图</button></div>';
   $('openBox').innerHTML='';$('endBox').innerHTML=h;$('endVeil').hidden=false;$('endBox').scrollTop=0;save()}
 const SL=[['wen','木鱼两声','有人来问学，图上冒了金色的“问”'],['tap','拨一下弦','点到了“问”，学问加 1'],['req','叩门两声，再一声弦','弟子来请行'],['lapse','往下走的两声','请行等不到回话，作罢了'],['go','铃一声，接着几下脚步','弟子动身了'],['arrive','清亮的两声','弟子到了，见效了'],['buy','三声弦','学会了一项'],['stat','轻轻两声','事件里选完，三样变了'],['boat','一声号子','商队走水路出发'],['car','一串小铃','商队走陆路出发'],['march','低鼓两声','秦吏带着法令出发'],['near','低鼓一声','秦吏快到了：最后三个月，每月一声'],['law','一声锣','法令到了一处'],['block','梆梆两声，再一声亮音','秦吏被挡回去了'],['rise','一阵乱鼓','有地方起事，法令废了'],['horn','号角','禁令快下来了'],['warn','一高一低两声','局势预警']];
 // 帮助页里的小人：和图上一样的画法
@@ -1624,7 +1702,7 @@ function bindView(){
 function bind(){
   SVG.addEventListener('click',e=>{const g=e.target.closest('.pl');if(g)onPlace(+g.dataset.i);else if(UI.sel>=0||UI.watch){UI.sel=-1;UI.watch=null;dirty()}});
   for(const v of[0,1,2,4])$('sp'+v).addEventListener('click',()=>setSpeed(v));
-  $('bSnd').addEventListener('click',()=>setSnd(!UI.snd));$('bHelp').addEventListener('click',showHelp);
+  $('bSnd').addEventListener('click',()=>setSnd(!UI.snd));$('bHelp').addEventListener('click',showHelp);initShare();
   $('sideX').addEventListener('click',closeSide);
   $('drawerBtn').addEventListener('click',()=>{$('side').classList.add('open');$('paneUp').scrollTop=0});
   $('newsBar').addEventListener('click',()=>{audio();newsLog(!UI.newsOpen)});$('nlX').addEventListener('click',()=>newsLog(false));
@@ -1647,11 +1725,12 @@ function bind(){
   $('modal').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){if(!b.disabled)pick(+b.dataset.n)}else if(e.target.id==='peekBtn')peekMap(true)});
   $('mchip').addEventListener('click',()=>{if(G.over){$('mchip').hidden=true;$('endVeil').hidden=false}else peekMap(false)});
   $('openBox').addEventListener('click',e=>{if(e.target.id==='goNew')startNew();else if(e.target.id==='goOn'){const sv=readSave();if(sv){audio();resume(sv)}}});
-  $('endBox').addEventListener('click',e=>{if(e.target.id==='againBtn')startNew();else if(e.target.id==='lookBtn'){$('endVeil').hidden=true;const c=$('mchip');c.textContent='看完了，回到结局';c.hidden=false}});
+  $('endBox').addEventListener('click',e=>{if(e.target.id==='againBtn')startNew();else if(e.target.id==='shareBtn')showShare();else if(e.target.id==='lookBtn'){$('endVeil').hidden=true;const c=$('mchip');c.textContent='看完了，回到结局';c.hidden=false}});
   $('helpBox').addEventListener('click',e=>{const s=e.target.closest('[data-snd]');if(s){audio();setTimeout(()=>play(s.dataset.snd,null,s.dataset.snd==='near'?.4:undefined),60)}else if(e.target.id==='helpClose'||e.target.id==='helpX')closeHelp();else if(e.target.id==='helpNew'){closeHelp();showOpen()}});
   $('coach').addEventListener('click',e=>{if(e.target.id==='coOk')setCoach(UI.coach===5?6:7);else if(e.target.id==='coSkip')setCoach(-1)});
   document.addEventListener('pointerdown',()=>audio(),{passive:true});
   document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||!G)return;const tg=e.target.tagName||'';if(tg==='INPUT'||tg==='TEXTAREA')return;const k=e.key;
+    if(UI.share){if(k==='Escape')closeShare();return}
     if(UI.open||UI.help){if(k==='Escape'&&UI.help)closeHelp();return}
     if(k===' '||e.code==='Space'){e.preventDefault();const a=document.activeElement;if(a&&a.tagName==='BUTTON')a.blur();if(!G.mq.length&&!G.over)togglePause();return}
     if(k==='Escape'){if(UI.newsOpen)newsLog(false);else if(sideOpen())closeSide();else if(UI.peek)peekMap(false);else if(UI.sel>=0||UI.watch){UI.sel=-1;UI.watch=null;dirty()}return}
@@ -1676,7 +1755,7 @@ const okSave=d=>!!(d&&d.v===VER&&d.G&&d.G.ver===VER&&Array.isArray(d.G.c)&&d.G.c
 function readSave(){try{const d=JSON.parse(localStorage.getItem(KEY));return okSave(d)?d:null}catch(e){return null}}
 
 // ----- 时钟：一倍速每 100 毫秒走一步（一个月 2.5 秒）。有弹窗、引路等人动手时都不走 -----
-const running=()=>!!G&&!G.over&&!G.mq.length&&UI.speed>0&&!UI.open&&!UI.help&&!UI.hold;
+const running=()=>!!G&&!G.over&&!G.mq.length&&UI.speed>0&&!UI.open&&!UI.help&&!UI.share&&!UI.hold;
 function stepHook(){for(const m of G.marches){if(m.back)continue;const e=Math.ceil(etaM(m)),p=UI.near.get(m);if(p!==e){UI.near.set(m,e);if(p!=null&&e>=1&&e<=3&&G.c[m.to].shield<=0&&!wuxin(m.to))play('near',m.to,.25+.12*(3-e))}}
   if(UI.near.size>6)for(const k of[...UI.near.keys()])if(!G.marches.includes(k))UI.near.delete(k);
   if(G.mo.n!==UI.saveMo){UI.saveMo=G.mo.n;save()}}
