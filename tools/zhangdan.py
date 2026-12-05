@@ -236,8 +236,13 @@ def chuchu(o, short=False, main=None):
     return s
 
 
-def hy_key(x): return f'{x["影宋本PDF页"]:03d}{x["半叶"]}' if "影宋本PDF页" in x else f'{x["PDF页"]}{x["半叶"]}'  # 12-04 心经半叶图名不补零（21R）
-def hy_ord(k): return (int(k[:-1]), 0 if k[-1] == "R" else 1)  # 一叶先右半叶后左半叶  # 一叶先右半叶后左半叶
+def hy_key(x):  # 12-04 心经半叶图名不补零（21R）；12-05 通鉴卷四起第 2 册，键加前缀 cw2_（免和第 1 册撞名）
+    if "影宋本PDF页" in x: return f'{x["影宋本PDF页"]:03d}{x["半叶"]}'
+    return (f'cw{x["册"]}_' if int(x.get("册", 1)) > 1 else "") + f'{x["PDF页"]}{x["半叶"]}'
+def hy_parse(k):  # 半叶键 → (册, 页, 右左)
+    m = re.match(r"(?:cw(\d+)_)?(\d+)([LR])$", k); return int(m.group(1) or 1), int(m.group(2)), m.group(3)
+def hy_ord(k): c, n, s = hy_parse(k); return (c, n, 0 if s == "R" else 1)  # 一叶先右半叶后左半叶
+CN_NUM = "〇一二三四五六七八九十"
 
 
 def yuanye_pane(ss, K, img, esc, ZK=None):
@@ -276,7 +281,7 @@ def yuanye_pane(ss, K, img, esc, ZK=None):
             hl[k].append(f'<rect class="hl" data-s="{j}" x="{r - c1 * w:.0f}" y="{t:.0f}" width="{(c1 - c0 + 1) * w:.0f}" height="{bt - t:.0f}"/>')
     out = ""
     for k in used:
-        nm = f'原页 第 {int(k[:-1])} 页{"右" if k[-1] == "R" else "左"}半叶'
+        c_, n_, s_ = hy_parse(k); nm = f'原页 {"第" + CN_NUM[c_] + "册" if c_ > 1 else ""}第 {n_} 页{"右" if s_ == "R" else "左"}半叶'
         out += (f'<a class="yyp" href="{img}{k}.webp" target="_blank" data-p="{k}"><svg viewBox="0 0 {K[k]["W"]} {K[k]["H"]}" role="img" aria-label="{esc(nm)}">'
                 f'<image href="{img}{k}.webp" width="{K[k]["W"]}" height="{K[k]["H"]}"/>{"".join(hl[k])}</svg><span>{esc(nm)}</span></a>')
     return out
