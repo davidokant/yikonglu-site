@@ -397,7 +397,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         kj = ""  # 12-04 开卷飞字：有逐字框且字数与页面原文汉字一一对上的句子才飞；对不上的句子填空（kaijuan.js 跳过空框），整段没有一句对上就不给
         if pane and ss:
             _shown = [Y(s["bd"]) if hant else sents[j] for j, s in enumerate(ss)]
-            _n = [len(re.findall(r"[\u3400-\u9fff\uf900-\ufaff]", t)) for t in _shown]
+            _n = [len(re.findall(r"[\u3400-\u9fff\uf900-\ufaff\U00020000-\U0002ffff]", t)) for t in _shown]
             _ok = [s["id"] in ZK and len(ZK[s["id"]]) == n for s, n in zip(ss, _n)]
             if any(_ok):
                 kj = '<script type="application/json" class="zjkj">' + json.dumps({"z": [b for s, n, o in zip(ss, _n, _ok) for b in (ZK[s["id"]] if o else [None] * n)]}, ensure_ascii=False, separators=(",", ":")) + "</script>"
