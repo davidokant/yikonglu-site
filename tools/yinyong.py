@@ -91,8 +91,28 @@ def pages(top, cid):
         cn = _cn
         a, b = ye[0], ye[-1]
         out = (f"{a[0]}第{cn(a[1])}叶" + ("" if a == b else (f"至第{cn(b[1])}叶" if a[0] == b[0] else f"至{b[0]}第{cn(b[1])}叶"))).translate(FT)
+    lv = leaf_map(top)
+    if ps and lv and all(str(x) in lv for x in (min(ps), max(ps))):  # 12-05 主人定：扫描页之外写原书卷叶，“卷一第二叶（扫描第 15 页）”
+        a, b = min(ps), max(ps); (ja, ya), (jb, yb) = lv[str(a)], lv[str(b)]
+        rng = "" if (ja, ya) == (jb, yb) else (f"至第{yb}叶" if ja == jb else f"至卷{jb}第{yb}叶")
+        out = f"卷{ja}第{ya}叶{rng}（扫描第 {a} 页）" if a == b else f"卷{ja}第{ya}叶{rng}（扫描第 {a}—{b} 页）"
+        _raw[k] = ("y", a, b, lv[str(a)], lv[str(b)])
     _pages[k] = out
     return out
+
+
+_leaf = {}
+def leaf_map(top):
+    """书单 底本.叶码表 指的 csv（扫描页,卷,叶,面,核对）→ {扫描页: (卷, 叶)}；没有就空。"""
+    if top not in _leaf:
+        s = shudan(top) or {}; f = ((s.get("底本") or {}).get("叶码表") or "").split("（")[0]
+        f = os.path.join(os.path.dirname(os.path.dirname(W)), f) if f else ""  # 路径相对 一孔学-内-自媒体/
+        _leaf[top] = {r[0]: (r[1], r[2]) for r in (ln.split(",") for ln in open(f, encoding="utf-8").read().splitlines()[1:]) if len(r) >= 3} if f and os.path.exists(f) else {}
+    return _leaf[top]
+
+
+_CNUM = {c: i for i, c in enumerate("一二三四五六七八九十", 1)}
+def cn2n(t): return _CNUM[t] if len(t) == 1 else (10 + _CNUM.get(t[1], 0) if t[0] == "十" else _CNUM[t[0]] * 10 + (_CNUM.get(t[2], 0) if len(t) > 2 else 0))
 
 
 def diben(top):
@@ -129,10 +149,19 @@ CP = ("<script>(function(){var S=document.querySelector('.citeit.yy');if(!S||!S.
       "e.clipboardData.setData('text/plain',t.replace(/\\s+$/,'')+'\\n'+S.dataset.cp);e.preventDefault()})})();</script>")
 
 
+def wiki_pub(b, en=False):
+    """12-05：底本有“出版”就给 cite book 补 publisher、location、date（论语：上海中华书局，1921—1934 排印）。"""
+    p = b.get("出版") or ""
+    m = re.match(r"(?:(上海|北京|Shanghai|Beijing):?\s*)?([^，,]+)[，,]\s*(?:printed\s*)?(\d{4}[—–-]\d{4}|\d{4})", p)
+    if not m: return ""
+    return (f" |location={m.group(1)}" if m.group(1) else "") + f" |publisher={m.group(2).strip()}" + f" |date={m.group(3).replace('—', chr(0x2013))}"
+
+
 def wiki_pg(top, cid, en=False):
     """维基 cite book 的页码参数（11-28 对手外链调研，主人点卡“两件都做”）：单页 page=，跨页 pages=，周易叶次 at=。"""
     pages(top, cid); r = _raw.get((top, cid))
     if not r: return ""
+    if r[0] == "y": return " |at=" + (pages_en(top, cid) if en else pages(top, cid))
     if r[0] == "p": return f" |page={r[1]}" if r[1] == r[2] else f" |pages={r[1]}\u2013{r[2]}"
     return " |at=" + (pages_en(top, cid) if en else pages(top, cid))
 
@@ -144,13 +173,14 @@ def block(top, cid, headline, url, kanwu_href, mail_html, report, date):
     bk = s["书名"]
     t = title_cn(top, headline)
     pg = pages(top, cid)
-    src = f"据{b['作者']}《{b['书名']}》（{b['版本']}）" + (pg if pg else "")
-    src_apa = f"据{b['作者']}《{b['书名']}》，{b['版本']}" + (f"，{pg}" if pg else "")
+    pub = ("，" + b["出版"]) if b.get("出版") else ""  # 12-05 论语：上海中华书局，1921—1934 排印
+    src = f"据{b['作者']}《{b['书名']}》（{b['版本']}{pub}）" + (pg if pg else "")
+    src_apa = f"据{b['作者']}《{b['书名']}》，{b['版本']}{pub}" + (f"，{pg}" if pg else "")
     acc = '<span class="yya">引用日期</span>'
     gb = f'一孔录. {esc(t)}：{esc(src)}[EB/OL]. ({date})[{acc}]. {esc(url)}.'
     apa = f'一孔录.（<span class="yyz">{date}</span>）. {esc(t)}（{esc(src_apa)}）. 检索于 <span class="yyb">引用日期</span>，{esc(url)}'
     cp = f"\u2014\u2014{short_cn(t)} \u00b7 一孔录 {url}"
-    wk = ("{{cite book |author=" + b["作者"] + " |title=" + b["书名"] + " |edition=" + b["版本"].replace("《", "").replace("》", "") + wiki_pg(top, cid)
+    wk = ("{{cite book |author=" + b["作者"] + " |title=" + b["书名"] + " |edition=" + b["版本"].replace("《", "").replace("》", "") + wiki_pub(b) + wiki_pg(top, cid)
           + " |chapter=" + headline.replace(" · ", " ").strip() + " |url=" + url + " |via=一孔录 |access-date=" + acc + " |language=zh}}")
     return (f'<section class="citeit yy" data-d="{date}" data-cp="{esc(cp)}"><b>引用本页</b>'
             f'<p class="yyf"><span class="yyl">GB/T 7714</span><code>{gb}</code><button type="button">复制</button></p>'
@@ -175,6 +205,10 @@ JUAN_EN = {"上經": "Shangjing", "下經": "Xiajing", "彖上傳": "Tuan I", "�
 def pages_en(top, cid):
     pages(top, cid); r = _raw.get((top, cid))
     if not r: return ""
+    if r[0] == "y":  # 12-05：juan 1, leaf 2 (scan p. 15)
+        (ja, ya), (jb, yb) = r[3], r[4]; ja, ya, jb, yb = cn2n(ja), cn2n(ya), cn2n(jb), cn2n(yb)
+        lf = f"juan {ja}, leaf {ya}" if (ja, ya) == (jb, yb) else (f"juan {ja}, leaves {ya}\u2013{yb}" if ja == jb else f"juan {ja}, leaf {ya} to juan {jb}, leaf {yb}")
+        return lf + (f" (scan p. {r[1]})" if r[1] == r[2] else f" (scan pp. {r[1]}\u2013{r[2]})")
     if r[0] == "p": return f"p. {r[1]}" if r[1] == r[2] else f"pp. {r[1]}\u2013{r[2]}"
     a, b = r[1], r[2]
     ja, jb = JUAN_EN.get(a[0], a[0]), JUAN_EN.get(b[0], b[0])
@@ -186,8 +220,9 @@ def block_en(top, cid, headline, url, kanwu_href, mail_html, report, date):
     s = shudan(top); e = s and s.get("英文")
     if not e: return None
     b = e["底本"]; pg = pages_en(top, cid)
-    based = f"Based on {b['作者']}, <i>{esc(b['书名'])}</i> ({esc(b['版本'])})" + (f", {pg}" if pg else "")
-    based_t = f"Based on {b['作者']}, {b['书名']} ({b['版本']})" + (f", {pg}" if pg else "")
+    pub = (", " + b["出版"]) if b.get("出版") else ""
+    based = f"Based on {b['作者']}, <i>{esc(b['书名'])}</i> ({esc(b['版本'])}{esc(pub)})" + (f", {pg}" if pg else "")
+    based_t = f"Based on {b['作者']}, {b['书名']} ({b['版本']}{pub})" + (f", {pg}" if pg else "")
     t = headline.strip()
     chi = (f'Yikonglu. \u201c{esc(t)}.\u201d {based}. Last modified <span class="yyz2">{date}</span>. '
            f'Accessed <span class="yyc2">today</span>. {esc(url)}.')
@@ -195,7 +230,7 @@ def block_en(top, cid, headline, url, kanwu_href, mail_html, report, date):
     bib = ("@misc{" + key + ",\n  author = {{Yikonglu}},\n  title = {" + esc(t) + "},\n  year = {" + (date[:4] if date[:1].isdigit() else date.replace("DATE", "DATEYR", 1)) + "},\n  url = {" + esc(url) + "},\n"
            "  note = {" + esc(based_t.replace("\u2013", "--")) + ". Last modified " + date + ". Accessed <span class=\"yya\">today</span>}\n}")
     cp = f"\u2014 Yikonglu, \u201c{t}\u201d, {url}"
-    wk = ("{{cite book |author=" + b["作者"] + " |title=" + b["书名"] + " |edition=" + re.sub(r"\s*edition$", "", b["版本"]) + wiki_pg(top, cid, True)
+    wk = ("{{cite book |author=" + b["作者"] + " |title=" + b["书名"] + " |edition=" + re.sub(r"\s*edition$", "", b["版本"]) + wiki_pub(b, True) + wiki_pg(top, cid, True)
           + " |chapter=" + t.replace(" \u00b7 ", " ") + " |url=" + url + ' |via=Yikonglu |access-date=<span class="yya">today</span> |language=zh}}')
     return (f'<section class="citeit yy" data-d="{date}" data-cp="{esc(cp)}"><b>Cite this page</b>'
             f'<p class="yyf"><span class="yyl">Chicago</span><code>{chi}</code><button type="button">Copy</button></p>'
