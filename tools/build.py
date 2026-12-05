@@ -2366,12 +2366,17 @@ YOUXI = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 
 def youxi_banner(L):  # 11-30 主人：首页顶端横幅邀请玩游戏试玩版（数据 tools/youxi.json，只出简繁中文首页）
-    b = YOUXI.get("on") and YOUXI["条幅"].get(L.code)
+    sb = YOUXI.get("首页条幅") or {}  # 12-05 条幅换《近悦远来》，条幅下一行小字链接另一款
+    b = YOUXI.get("on") and (sb.get(L.code) or YOUXI["条幅"].get(L.code))
     if not b: return ""
-    return ('<style>.yxban{display:block;background:#23503F;color:#F2F1EA;text-decoration:none}.yxban .wrap{display:flex;align-items:center;gap:.6em 1em;flex-wrap:wrap;padding:.7em 16px}'
-            '.yxban .tg{border:1px solid #F2F1EA;border-radius:3px;padding:0 .45em;font-size:.82em;letter-spacing:.05em}.yxban b{font-size:1.05em}.yxban .p{flex:1 1 16em;opacity:.92}'
-            '.yxban .go{background:#8A5A2C;color:#fff;border-radius:4px;padding:.35em .9em;white-space:nowrap}.yxban:hover .go{background:#A06B37}@media(max-width:700px){.yxban .p{display:none}.yxban .wrap{padding:.55em 16px}.yxban .go{margin-left:auto}.yxban .gl{display:none}.yxban .wrap{flex-wrap:nowrap}.yxban b{white-space:nowrap}}</style>'
-            f'<a class="yxban" href="{YOUXI["href"]}"><div class="wrap"><span class="tg">{b["tag"]}</span><b>{b["t"]}</b><span class="p">{b["p"]}</span><span class="go"><span class="gl">{b["btn"][:-2]}</span>{b["btn"][-2:]} →</span></div></a>')
+    href = sb.get("href", YOUXI["href"]) if sb.get(L.code) else YOUXI["href"]
+    css = ('<style>.yxban{display:block;background:#23503F;color:#F2F1EA;text-decoration:none}.yxban .wrap{display:flex;align-items:center;gap:.6em 1em;flex-wrap:wrap;padding:.7em 16px}'
+           '.yxban .tg{border:1px solid #F2F1EA;border-radius:3px;padding:0 .45em;font-size:.82em;letter-spacing:.05em}.yxban b{font-size:1.05em}.yxban .p{flex:1 1 16em;opacity:.92}'
+           '.yxban .go{background:#8A5A2C;color:#fff;border-radius:4px;padding:.35em .9em;white-space:nowrap}.yxban:hover .go{background:#A06B37}@media(max-width:700px){.yxban .p{display:none}.yxban .wrap{padding:.55em 16px}.yxban .go{margin-left:auto}.yxban .gl{display:none}.yxban .wrap{flex-wrap:nowrap}.yxban b{white-space:nowrap}}'
+           '.yxalt{background:#23503F;border-top:1px solid rgba(242,241,234,.15)}.yxalt .wrap{text-align:right;padding:.15em 16px .3em;font-size:.8em}.yxalt a{color:#F2F1EA;opacity:.8;text-decoration:none}.yxalt a:hover{opacity:1;text-decoration:underline}</style>')
+    alt = f'<div class="yxalt"><div class="wrap"><a href="{b["另"][1]}">{b["另"][0]} →</a></div></div>' if b.get("另") else ""
+    return css + (f'<a class="yxban" href="{href}"><div class="wrap"><span class="tg">{b["tag"]}</span><b>{b["t"]}</b><span class="p">{b["p"]}</span>'
+                  f'<span class="go"><span class="gl">{b["btn"][:-2]}</span>{b["btn"][-2:]} →</span></div></a>') + alt
 
 
 def lyhj_ld(rows):  # 11-16 首页定位二.3：他书章页结构化数据写上互见的论语章，和页上“《论语》互见”一致
@@ -5223,7 +5228,7 @@ def main(zdir, outdir, kanwu=None):
                 t = t.replace(mk_, "")
         for i, w in enumerate(KEEP): t = t.replace(f"\ue002{i}\ue003", w)
         t = re.sub("\ue012(\\d+)\ue013", lambda m: DK[int(m.group(1))], t)
-        t = re.sub(r'(href|action|src)="/(?!zh-hant/)([^"]*)"', lambda m: m.group(0) if m.group(2).startswith(("assets/", "yuanye/", "style.css", "data/", "og/", "gushi/img/", "duben/")) else f'{m.group(1)}="/zh-hant/{m.group(2)}"', t)
+        t = re.sub(r'(href|action|src)="/(?!zh-hant/)([^"]*)"', lambda m: m.group(0) if m.group(2).startswith(("assets/", "yuanye/", "style.css", "data/", "og/", "gushi/img/", "duben/", "youxi/", "jinyue/")) else f'{m.group(1)}="/zh-hant/{m.group(2)}"', t)
         t = t.replace("fetch('/search.json')", "fetch('/zh-hant/search.json')").replace("&quot;/lunyu/", "&quot;/zh-hant/lunyu/").replace("&quot;/daodejing/", "&quot;/zh-hant/daodejing/")
         t = t.replace('"u": "/lunyu', '"u": "/zh-hant/lunyu')
         def _tri(m):  # 分享卡三语数据是 ascii 转义的，整页转换碰不到；繁体页只把标题、原文、节气物候转繁，英日不动（11-09 主人）
