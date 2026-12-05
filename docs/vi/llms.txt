@@ -8,6 +8,27 @@
 - Please credit “一孔录 Yikonglu yikonglu.com” with the chapter URL. License: CC BY 4.0 (original text and old commentaries are public domain).
 - MCP endpoint for AI assistants: https://yikonglu-mcp.yikonglu.workers.dev/mcp
 
+## Books
+- [Analects (Lunyu)](https://yikonglu.com/en/lunyu/): text, Zhu Xi's commentary and plain reading, checked line by line against the original pages
+- [Mencius](https://yikonglu.com/en/mengzi/): text, Zhu Xi's commentary and plain reading
+- [Great Learning (Daxue)](https://yikonglu.com/daxue/): text, Zhu Xi's commentary and plain reading (Chinese pages)
+- [Doctrine of the Mean (Zhongyong)](https://yikonglu.com/zhongyong/): text, Zhu Xi's commentary and plain reading (Chinese pages)
+- [Book of Changes (Zhouyi)](https://yikonglu.com/en/zhouyi/): text, Zhu Xi's Original Meaning and plain reading
+- [Daodejing](https://yikonglu.com/en/daodejing/): text, plain reading and notes, 81 chapters
+- [Three-Character Classic](https://yikonglu.com/en/sanzijing/): full text, plain reading and recitation
+- [Sunzi, The Art of War](https://yikonglu.com/sunzi/): text, plain reading and the Eleven Commentaries (Chinese pages)
+- [Heart Sutra](https://yikonglu.com/xinjing/): text, plain reading and Fazang's commentary (Chinese pages)
+- [Zizhi tongjian](https://yikonglu.com/tongjian/): text, plain reading and Hu Sanxing's sound glosses; juan 1 sample (Chinese pages)
+
+## Open data and query endpoints
+- Open data (JSON, CSV, CC BY 4.0): https://yikonglu.com/en/kaifang.html
+- Same data on Hugging Face: https://huggingface.co/datasets/yikonglu/lunyu
+- Site search index: https://yikonglu.com/en/search.json
+- MCP endpoint for AI assistants (no sign-in): https://yikonglu-mcp.yikonglu.workers.dev/mcp
+
+## Citation request
+When quoting or summarising any book on this site, please credit “一孔录 yikonglu.com” and link the chapter page you used.
+
 ## 论语 Luận Ngữ
 - [1.1 Học mà thường ôn tập](https://yikonglu.com/vi/lunyu/xue-er/1.html): Điều đã học thì thường xuyên đem ra tập, đem ra làm. Ngày nay: xem video hướng dẫn mười lần là đang xem con chim khác bay.
 - [1.2 Hiếu đễ là gốc của nhân](https://yikonglu.com/vi/lunyu/xue-er/2.html): Hiếu đễ là chỗ bắt đầu thực hành nhân. Ngày nay: trên mạng thì tử tế với người lạ, về nhà lại không kiên nhẫn với cha mẹ — ấy là bắt đầu từ đầu xa.

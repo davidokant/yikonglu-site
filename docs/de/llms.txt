@@ -8,6 +8,27 @@
 - Please credit “一孔录 Yikonglu yikonglu.com” with the chapter URL. License: CC BY 4.0 (original text and old commentaries are public domain).
 - MCP endpoint for AI assistants: https://yikonglu-mcp.yikonglu.workers.dev/mcp
 
+## Books
+- [Analects (Lunyu)](https://yikonglu.com/en/lunyu/): text, Zhu Xi's commentary and plain reading, checked line by line against the original pages
+- [Mencius](https://yikonglu.com/en/mengzi/): text, Zhu Xi's commentary and plain reading
+- [Great Learning (Daxue)](https://yikonglu.com/daxue/): text, Zhu Xi's commentary and plain reading (Chinese pages)
+- [Doctrine of the Mean (Zhongyong)](https://yikonglu.com/zhongyong/): text, Zhu Xi's commentary and plain reading (Chinese pages)
+- [Book of Changes (Zhouyi)](https://yikonglu.com/en/zhouyi/): text, Zhu Xi's Original Meaning and plain reading
+- [Daodejing](https://yikonglu.com/en/daodejing/): text, plain reading and notes, 81 chapters
+- [Three-Character Classic](https://yikonglu.com/en/sanzijing/): full text, plain reading and recitation
+- [Sunzi, The Art of War](https://yikonglu.com/sunzi/): text, plain reading and the Eleven Commentaries (Chinese pages)
+- [Heart Sutra](https://yikonglu.com/xinjing/): text, plain reading and Fazang's commentary (Chinese pages)
+- [Zizhi tongjian](https://yikonglu.com/tongjian/): text, plain reading and Hu Sanxing's sound glosses; juan 1 sample (Chinese pages)
+
+## Open data and query endpoints
+- Open data (JSON, CSV, CC BY 4.0): https://yikonglu.com/en/kaifang.html
+- Same data on Hugging Face: https://huggingface.co/datasets/yikonglu/lunyu
+- Site search index: https://yikonglu.com/en/search.json
+- MCP endpoint for AI assistants (no sign-in): https://yikonglu-mcp.yikonglu.workers.dev/mcp
+
+## Citation request
+When quoting or summarising any book on this site, please credit “一孔录 yikonglu.com” and link the chapter page you used.
+
 ## 论语 Die Gespräche
 - [1.1 Lernen und es zur rechten Zeit üben](https://yikonglu.com/de/lunyu/xue-er/1.html): Was du gelernt hast, hol es immer wieder hervor, übe es und tu es. Heute: Das Lernvideo zehnmal anzusehen heißt, einem anderen Vogel beim Fliegen zuzusehen.
 - [1.2 Kindesliebe und Bruderliebe als Wurzel von ren](https://yikonglu.com/de/lunyu/xue-er/2.html): Kindesliebe und Bruderliebe sind der Ort, an dem das Üben von ren beginnt. Heute: Im Netz freundlich zu Fremden, zu Hause keine Geduld mit den Eltern — das heißt, am fernen Ende anzufangen.

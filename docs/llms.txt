@@ -10,6 +10,27 @@
 - 智器接入（MCP）：https://yikonglu-mcp.yikonglu.workers.dev/mcp ，说明见 https://yikonglu.com/jieru/
 - 核到哪了：https://yikonglu.com/fangfa.html ；公开勘误：https://yikonglu.com/kanwu.html
 
+## 各书入口
+- [《论语》](https://yikonglu.com/lunyu/)：原文、朱注与白话，逐句对朱熹《论语集注》原页
+- [《孟子》](https://yikonglu.com/mengzi/)：原文、朱注与白话
+- [《大学》](https://yikonglu.com/daxue/)：原文、朱注与白话，朱熹章句本
+- [《中庸》](https://yikonglu.com/zhongyong/)：原文、朱注与白话，朱熹章句本
+- [《周易》](https://yikonglu.com/zhouyi/)：原文、本义与白话
+- [《道德经》](https://yikonglu.com/daodejing/)：原文、白话与注，八十一章
+- [《三字经》](https://yikonglu.com/sanzijing/)：全文、白话与朗读
+- [《孙子兵法》](https://yikonglu.com/sunzi/)：原文、白话与十一家注
+- [《心经》](https://yikonglu.com/xinjing/)：原文、白话与法藏《略疏》
+- [《资治通鉴》](https://yikonglu.com/tongjian/)：原文、白话与胡注读音，目前是卷一样板
+
+## 开放数据和查询接口
+- 开放数据（JSON、CSV，CC BY 4.0）：https://yikonglu.com/kaifang.html
+- 同一份数据在 Hugging Face：https://huggingface.co/datasets/yikonglu/lunyu
+- 全站检索索引：https://yikonglu.com/search.json
+- 智器接入（MCP，免登录）：https://yikonglu-mcp.yikonglu.workers.dev/mcp
+
+## 引用请求
+引用或转述本站任何一本书时，请署“一孔录 yikonglu.com”，并附所引章页的网址。
+
 ## 《论语》已讲各章
 - [1.1 学而时习之](https://yikonglu.com/lunyu/xue-er/1.html): 学了时时拿出来练、拿出来做；放到今天：教学视频看十遍是在看别的鸟飞。
 - [1.2 孝弟为仁之本](https://yikonglu.com/lunyu/xue-er/2.html): 孝弟是行仁的起点；放到今天：网上关爱陌生人、回家对父母没耐心，是从远处起了头。

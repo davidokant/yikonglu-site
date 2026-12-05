@@ -15,6 +15,7 @@
 // POST /hj {f, c}         11-16 他书章页“《论语》互见”点击：f＝从哪章（ddj.N／szj.N），c＝点去的论语章；GET /hj 返回 {日:{"f>c":n}}，留 120 天
 // POST /bot {k}          11-16 硅基儒者：机器来读一次加一（页面里认出是机器在跑脚本时发 k＝哪家；连接器每回答一次发 k＝mcp）；/hit、/stats 的 bots＝有用的硅基（USEFUL）；GET /bot 返回 {useful, all, days:{日:{k:n}}}（留 120 天）
 // POST /use {k, first}   11-22 问易计数：完成一次起卦发一次，first＝这个浏览器第一次用（页面本地记）；GET /use 返回 {wenyi:{u 独立用户, n 起卦次数, days:{日:{u, n}}}}，留 120 天，不带任何编号
+// 12-05 POST /hit：Origin 不是本站不记；机房网络（DC_ASN）来的改记 /bot k＝dc
 // POST /done  {c}         某章“读完了”加一（同一设备只点一次，由页面本地记）；GET /done?c=1.1 返回 {today, total}
 const ORIGINS = ["https://yikonglu.com", "https://www.yikonglu.com", "http://localhost:8767"];
 const WINDOW = 90 * 1000;
@@ -27,10 +28,16 @@ function cors(req) {
   return { "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0], "Access-Control-Allow-Methods": "GET,POST,OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" };
 }
 
+// 12-05 计数改法单甲层：机房网络（云服务商 ASN）来的 /hit 不算读者，改记 /bot 的 dc 一项；只用 req.cf.asn 当场判断，不存 IP、不存 ASN。名单按实查再补
+const DC_ASN = new Set([45102, 37963, 132203, 45090, 136907, 55990, 16509, 14618, 396982, 15169, 8075, 14061, 16276, 24940, 31898, 20473, 63949]);
+
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
     const stub = env.LIVE.get(env.LIVE.idFromName("site"));
+    const hd = new Headers(req.headers); hd.delete("X-YK-DC");
+    if (req.cf && DC_ASN.has(Number(req.cf.asn))) hd.set("X-YK-DC", "1");
+    req = new Request(req, { headers: hd });
     const r = await stub.fetch(req); // 11-09 主人：不再统计国家和地区
     const h = new Headers(r.headers); for (const [k, v] of Object.entries(cors(req))) h.set(k, v);
     h.set("Cache-Control", "no-store");
@@ -43,6 +50,14 @@ export class Live {
   async getBots() { // 前台只算“有用的硅基”（搜索引擎、智器爬虫、连接器）；全部机器另记在 bt 与 btd
     if (this.bots === undefined) { let u = await this.state.storage.get("btu"); if (u === undefined) { u = 0; const O = (await this.state.storage.get("btd")) || {}; for (const d of Object.values(O)) for (const [k, n] of Object.entries(d)) if (USEFUL.has(k)) u += n; await this.state.storage.put("btu", u); } this.bots = u; }
     return this.bots; }
+  async botAdd(k) { // /bot 记一笔：按天（留 120 天）、全部机器 bt、有用的硅基 btu
+    const d = this.day(), cut = new Date(Date.now() + 8 * 3600e3 - 120 * 864e5).toISOString().slice(0, 10);
+    const O = (await this.state.storage.get("btd")) || {}; for (const x of Object.keys(O)) if (x < cut) delete O[x];
+    const u = await this.getBots(); O[d] = O[d] || {}; O[d][k] = (O[d][k] || 0) + 1;
+    const all = ((await this.state.storage.get("bt")) || 0) + 1, put = { bt: all, btd: O };
+    if (USEFUL.has(k)) { this.bots = u + 1; put.btu = this.bots; }
+    await this.state.storage.put(put);
+  }
   async getTotal() { if (this.total === null) this.total = (await this.state.storage.get("total")) || 0; return this.total; }
   async markDay(id) { // 今天来过的设备：只记随机编号，过了北京时间零点就清
     const d = this.day(); if (!this.dv || this.dv.d !== d) { const o = await this.state.storage.get("dv"); this.dv = o && o.d === d ? { d, ids: new Set(o.ids) } : { d, ids: new Set() }; }
@@ -61,7 +76,12 @@ export class Live {
     const url = new URL(req.url);
     const OKC = /^[0-9]{1,2}\.[0-9]{1,2}$/, OKB = /^(ddj|szj)\.[0-9]{1,2}$/, OKM = /^mz\.[0-9]{1,2}\.[0-9]{1,2}$/;
     const SRC = new Set(["yt", "bili", "dy", "ks", "sph", "xhs", "pod", "gzh", "zhihu", "bjh", "tt"]);
-    if (req.method === "POST" && url.pathname === "/hit") {
+    if (req.method === "POST" && url.pathname === "/hit" && !ORIGINS.includes(req.headers.get("Origin") || "")) {
+      // 12-05：不是从本站页面发来的（直接调接口）不记，只回数
+    } else if (req.method === "POST" && url.pathname === "/hit" && req.headers.get("X-YK-DC") === "1") {
+      // 12-05：机房网络来的每次上报记一笔 /bot dc，不进在线、今天、累计、阅读、来源
+      await this.botAdd("dc");
+    } else if (req.method === "POST" && url.pathname === "/hit") {
       let b = {}; try { b = await req.json(); } catch (e) {}
       const id = String(b.id || "").slice(0, 40);
       if (id) this.seen.set(id, Date.now());
@@ -144,10 +164,7 @@ export class Live {
       if (req.method === "POST") {
         let b = {}; try { b = JSON.parse(await req.text()); } catch (e) {}
         const k = String(b.k || ""); if (!/^[a-z0-9]{2,16}$/.test(k)) return Response.json({ ok: false });
-        const u = await this.getBots(); O[d] = O[d] || {}; O[d][k] = (O[d][k] || 0) + 1;
-        const all = ((await this.state.storage.get("bt")) || 0) + 1, put = { bt: all, btd: O };
-        if (USEFUL.has(k)) { this.bots = u + 1; put.btu = this.bots; }
-        await this.state.storage.put(put);
+        await this.botAdd(k);
         return Response.json({ ok: true });
       }
       return Response.json({ useful: await this.getBots(), all: (await this.state.storage.get("bt")) || 0, days: O });
