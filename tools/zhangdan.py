@@ -54,8 +54,10 @@ def cc(k):
 
 
 def t2s(s):
-    s = FJ.t2s(zheng(s))  # 12-04 补挑错：走 fanjian（閒默认作间、乾方等护字），不再直接 OpenCC
+    s0 = zheng(s); s = FJ.t2s(s0)  # 12-04 补挑错：走 fanjian（閒默认作间、乾方等护字），不再直接 OpenCC
     for a, b in HANS_FIX: s = s.replace(a, b)
+    if len(s) == len(s0):  # 12-05 通鉴卷二：简化成扩展区字（如 緤→𫄬）字库多半没有、逐字框也对不上字数，一律留原字
+        s = "".join(b if ord(a) > 0xFFFF and ord(b) <= 0xFFFF else a for a, b in zip(s, s0))
     return s
 
 

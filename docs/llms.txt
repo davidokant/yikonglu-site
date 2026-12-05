@@ -20,7 +20,7 @@
 - [《三字经》](https://yikonglu.com/sanzijing/)：全文、白话与朗读
 - [《孙子兵法》](https://yikonglu.com/sunzi/)：原文、白话与十一家注
 - [《心经》](https://yikonglu.com/xinjing/)：原文、白话与法藏《略疏》
-- [《资治通鉴》](https://yikonglu.com/tongjian/)：原文、白话与胡注读音，目前是卷一样板
+- [《资治通鉴》](https://yikonglu.com/tongjian/)：原文、白话与胡注读音，目前有卷一、卷二
 
 ## 开放数据和查询接口
 - 开放数据（JSON、CSV，CC BY 4.0）：https://yikonglu.com/kaifang.html
