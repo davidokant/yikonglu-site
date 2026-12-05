@@ -50,7 +50,7 @@
       [
         "《资治通鉴》",
         "tongjian/",
-        "原文、白话与胡注读音，目前有卷一、卷二"
+        "原文、白话与胡注读音，目前有卷一至卷三"
       ]
     ],
     "接口": [
@@ -132,7 +132,7 @@
       [
         "Zizhi tongjian",
         "tongjian/",
-        "text, plain reading and Hu Sanxing's sound glosses; juan 1–2 so far (Chinese pages)",
+        "text, plain reading and Hu Sanxing's sound glosses; juan 1–3 so far (Chinese pages)",
         false
       ]
     ],

@@ -18,7 +18,7 @@
 - [Three-Character Classic](https://yikonglu.com/en/sanzijing/): full text, plain reading and recitation
 - [Sunzi, The Art of War](https://yikonglu.com/sunzi/): text, plain reading and the Eleven Commentaries (Chinese pages)
 - [Heart Sutra](https://yikonglu.com/xinjing/): text, plain reading and Fazang's commentary (Chinese pages)
-- [Zizhi tongjian](https://yikonglu.com/tongjian/): text, plain reading and Hu Sanxing's sound glosses; juan 1–2 so far (Chinese pages)
+- [Zizhi tongjian](https://yikonglu.com/tongjian/): text, plain reading and Hu Sanxing's sound glosses; juan 1–3 so far (Chinese pages)
 
 ## Open data and query endpoints
 - Open data (JSON, CSV, CC BY 4.0): https://yikonglu.com/en/kaifang.html
