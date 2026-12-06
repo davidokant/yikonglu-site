@@ -1,8 +1,12 @@
+/* ykrare 起：tools/yk_rare.py 生成，别手改 */
+@font-face{font-family:"YKRare";src:url(/fonts/ykrare-a.woff2) format("woff2");unicode-range:U+3444,U+3479,U+3558,U+386C,U+38A4,U+39B8,U+39D1,U+39DE,U+39F0,U+3AD6,U+3B25,U+3B93,U+3C4A,U+3CFA,U+3D0E,U+3E8D,U+4048,U+4093,U+4102,U+41FF,U+4225,U+42F2,U+4338,U+4339,U+4455,U+44CA,U+44E8,U+4576,U+4612,U+462E,U+470C,U+4723,U+4734,U+4749,U+4760,U+49DF,U+4C20,U+4C78,U+4CA1;font-display:swap}
+@font-face{font-family:"YKRare";src:url(/fonts/ykrare-b.woff2) format("woff2");unicode-range:U+203BF,U+20860,U+2239E,U+22838,U+22841,U+22FCB,U+248E5,U+2620E,U+26221,U+2653B,U+26D55,U+28051,U+284DA,U+2B359,U+2B413,U+2B4E7,U+2B5B9,U+2B5DE,U+2B5E6,U+2B5E7,U+2B6DE,U+2C288,U+2C4AE,U+2C621,U+2C64A,U+2C90A,U+2CA0E,U+2CBCE,U+2CD8D;font-display:swap}
+/* ykrare 止 */
 :root{--bg:#f2f1ea;--paper:#fbfaf5;--fg:#1f2421;--mute:#69716b;--accent:#23503f;--accent2:#8a5a2c;--gold:#9a7f45;--line:#dcded2;--shadow:0 1px 2px rgba(30,45,38,.06),0 8px 24px rgba(30,45,38,.06)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111513;--paper:#19201c;--fg:#e5e8e1;--mute:#9aa49d;--accent:#83bba0;--accent2:#d4a373;--gold:#cdb070;--line:#28312c;--shadow:none}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.9 "Noto Serif SC","Source Han Serif SC","Songti SC",serif}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.9 "Noto Serif SC","Source Han Serif SC","Songti SC","YKRare",serif}
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 .wrap{max-width:1080px;margin:0 auto;padding:0 16px}.narrow{max-width:780px}
 .top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -112,8 +116,8 @@ footer .langs a{margin-right:14px}footer .langs a.cur{color:var(--mute)}
 .rend{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);font-size:17px;line-height:1.75;color:var(--fg)}
 .yuanwen .rend+figcaption{margin-top:6px}
 @media (max-width:700px){.top nav a{margin-left:12px;font-size:15px}.lang{margin-left:10px;font-size:13px}}
-html[lang=ja] body{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
-html[lang=ko] body{font-family:"Noto Serif KR","Apple SD Gothic Neo","Malgun Gothic",serif}
+html[lang=ja] body{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho","YKRare",serif}
+html[lang=ko] body{font-family:"Noto Serif KR","Apple SD Gothic Neo","Malgun Gothic","YKRare",serif}
 html[lang=ja] .intro h1,html[lang=ko] .intro h1,html[lang=en] .intro h1,html[lang=fr] .intro h1,html[lang=es] .intro h1{letter-spacing:.2em}
 .brand{white-space:nowrap}
 .top nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px 16px}
@@ -347,7 +351,7 @@ details.fold>summary:after{content:"＋";color:var(--accent);font-size:18px;marg
 details.fold[open]>summary:after{content:"－"}
 details.fold[open]{padding-bottom:14px}
 .deep .citeit{margin-top:22px}
-html[lang=de] body,html[lang=vi] body,html[lang=id] body,html[lang=ru] body{font-family:"Noto Serif","Noto Serif SC","Source Han Serif SC",serif}
+html[lang=de] body,html[lang=vi] body,html[lang=id] body,html[lang=ru] body{font-family:"Noto Serif","Noto Serif SC","Source Han Serif SC","YKRare",serif}
 
 .dmap .spot{border-radius:10px}.dmap span.spot{cursor:default}.dmap span.spot:hover{border-color:rgba(255,255,255,.35);box-shadow:none}
 .dmap a.spot.go{border-color:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(23,33,31,.35)}.dmap a.spot.go:hover,.dmap a.spot.go:focus{border-color:#fff;background:rgba(255,255,255,.12)}
@@ -816,7 +820,7 @@ table.bybook small{display:block;font-size:.78em;line-height:1.4;color:var(--mut
 .mcal .cm{width:100%;background:#23503F;color:#F2F1EA;font-weight:700;font-size:17px;letter-spacing:.15em;padding:20px 0 8px;position:relative}
 .mcal .cm::before,.mcal .cm::after{content:"";position:absolute;top:5px;width:9px;height:9px;border-radius:50%;background:#F2F1EA;border:2px solid #23503F}
 .mcal .cm::before{left:30px}.mcal .cm::after{right:30px}
-.mcal .cd{font-size:66px;line-height:1.05;font-weight:900;color:#A23B2C;margin-top:8px!important;font-family:"Noto Serif SC",serif}
+.mcal .cd{font-size:66px;line-height:1.05;font-weight:900;color:#A23B2C;margin-top:8px!important;font-family:"Noto Serif SC","YKRare",serif}
 .mcal .cw{font-size:15px;color:#23503F;font-weight:700}
 .mcal .cl{font-size:14px;color:#A23B2C;margin-top:4px!important;letter-spacing:.05em}
 .mcal .mtxt{flex:1;min-width:0;padding:22px 290px 18px 26px;position:relative;z-index:1}
@@ -1127,4 +1131,4 @@ details.legge p.note{font-style:normal;font-size:.82em;color:var(--mute,#666)}
 .citeit.yy .yyl{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--mute);white-space:nowrap}
 .citeit.yy code{flex:1 1 280px;white-space:normal;word-break:break-all;line-height:1.8}
 .ywl{list-style:none;padding:0;margin:0}.ywl li{padding:10px 0;border-bottom:1px solid var(--line)}.ywl li p{margin:2px 0}.ywl small{color:var(--muted,#777);margin-left:4px}
-.zdan{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun-ExtB","MingLiU-ExtB","HanaMinB",serif}
+.zdan{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun-ExtB","MingLiU-ExtB","HanaMinB","YKRare",serif}

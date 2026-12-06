@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """发版前检查：python3 tools/check.py docs。有问题打印出来并以非零退出，别推。"""
-import os, re, sys, glob, subprocess
+import os, re, sys, glob, json, subprocess
 out = sys.argv[1] if len(sys.argv) > 1 else "docs"
 bad = []
 css = open(os.path.join(out, "style.css"), encoding="utf-8").read()
@@ -36,6 +36,15 @@ for f in glob.glob(os.path.join(out, "**", "*.*"), recursive=True):
             if w in mt: bad.append(f"{f} 正文含内部说法 {w!r}（规范/闸/内部词.txt）")
         for r in NB_R:
             if (m2 := r.search(mt)): bad.append(f"{f} 正文含内部说法 {m2.group()!r}")
+# 12-06 生僻字字体闸：页面里的扩展区字（扩展 A、扩展 B 及以后）都要在 /fonts/ykrare.json 字表里，否则手机上可能显示方框
+try:
+    _have = set(json.load(open(os.path.join(out, "fonts", "ykrare.json"), encoding="utf-8"))["字"])
+    _rare = re.compile("[\u3400-\u4dbf\U00020000-\U0003ffff]"); _new = set()
+    for f in glob.glob(os.path.join(out, "**", "*.*"), recursive=True):
+        if f.endswith((".html", ".json", ".txt")) and "/fonts/" not in f: _new |= set(_rare.findall(open(f, encoding="utf-8", errors="ignore").read())) - _have
+    if _new: bad.append(f"生僻字字体缺 {''.join(sorted(_new))}：跑 python3 tools/yk_rare.py docs 再重建")
+except FileNotFoundError:
+    bad.append("缺 fonts/ykrare.json：跑 python3 tools/yk_rare.py docs 再重建")
 try:
     def _sm_old():  # 11-18 起站点地图分卷：总目录 sitemap.xml＋sitemap-*.xml；旧版是单个 sitemap.xml
         ls = subprocess.run(["git", "ls-tree", "--name-only", "HEAD", out + "/"], capture_output=True, text=True).stdout.split()
