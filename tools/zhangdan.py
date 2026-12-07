@@ -354,6 +354,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         h = BM.seo_head(t, 99)  # 12-04 补挑错：标题截到句读处，不截在词中间
         if len(h) > 16:
             cut = max((i for i, ch in enumerate(h[:16]) if ch in "，、；：。？！" and i >= 5), default=None)
+            if cut is None: cut = next((i for i, ch in enumerate(h) if ch in "，、；：。？！" and 16 <= i <= 26), None)  # 12-07 修改单：前 16 字没有句读，就延到 26 字内第一个句读，不截半个词
             h = (h[:cut] if cut else h[:15]) + "…"
         return h.rstrip("，、；：")
     cover = BM.mcv(P, "", True, slug, bk); cover_s = BM.mcv(P, "", False, slug, bk)
@@ -418,11 +419,11 @@ def build_book(BM, B, L, write, P, S_IDX=None):
             zy_html = '<section class="sec sec-议"><h2><i>议</i>这一段的争议读法</h2>' + "".join(
                 f'<div class="zyi"><h3>{esc(z["t"])}</h3>' + "".join(f'<p><b>{esc(r["k"])}</b>（{esc(r["who"])}）：{esc(r["t"])}</p>' for r in z["r"])
                 + (f'<p class="note">本站取{esc(z["定"].split("（")[0])}。</p>' if z.get("定") else "") + "</div>" for z in zyl) + "</section>"
-        yw_html = ""  # 12-04 通鉴：对校本异文（_<书>/异文.json：{"句": {句id: [{宋本, 类, 出处}]}}），正文照底本不改字
+        yw_html = ""  # 12-07 “用字”异文两边都显示原字形（转简会变成同一个字）。12-04 通鉴：对校本异文（_<书>/异文.json：{"句": {句id: [{宋本, 类, 出处}]}}），正文照底本不改字
         ywl = [(s, r) for s in ss for r in (YW.get(s["id"]) or [])]
         if ywl:
             yw_html = (f'<section class="sec sec-异"><h2><i>异</i>{esc(W.get("异文题", "这一段的异文"))}</h2><ul class="ywl">' + "".join(
-                f'<li><p>{esc(Y(s["bd"]))}</p><p><b>{esc(W.get("对校名", "对校本"))}</b>：{esc(Y(r.get("宋本") or r.get("读法", "")))}<small>（{esc(r.get("类", ""))}；{esc(Y(r.get("出处", "")))}）</small></p></li>' for s, r in ywl)
+                f'<li><p>{esc((lambda t: t if r.get("类") == "用字" and not hant else Y(t))(s["bd"]))}</p><p><b>{esc(W.get("对校名", "对校本"))}</b>：{esc((lambda t: t if r.get("类") == "用字" and not hant else Y(t))(r.get("宋本") or r.get("读法", "")))}<small>（{esc(r.get("类", ""))}；{esc(Y(r.get("出处", "")))}）</small></p></li>' for s, r in ywl)
                 + f'</ul><p class="note">{esc(W.get("异文说明", "原文照底本，不据对校本改字。"))}</p></section>')
         deep = BM.ZJ.zy_section(dkey(dn), sents, zy_, [{"bh": s.get("bh", "")} for s in ss], esc, "读音照今音为准，注家音注与今字典不合的按今音。") if zy_ else ""
         zhu_all = ""
