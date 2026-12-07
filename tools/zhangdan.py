@@ -139,7 +139,9 @@ def duyin_rules(d):
     for f in duyin_rows(d):
         zi, ctx, du = f[0], f[1], f[2]; yj = f[3] if len(f) > 3 else ""
         ctxs = [x.strip() for x in re.split(r"[；;]", ctx) if x.strip()]
-        sids = {re.match(r"\d{2}\.\d{3}", x).group(0) for x in ctxs if SID.match(x)}
+        if (m3 := re.fullmatch(r"(\d{3}\.\d{3})｜(.+)", ctx.strip())):  # 12-07 通鉴读音库写“句id｜上下文”：限本句，上下文用来定位；上下文对不上（异体、跨句）就整句生效
+            ctxs = [] if m3.group(2).strip() == "整句" else [m3.group(2)]; sids = {m3.group(1)}  # “句id｜整句”：本句里该字全读这个音
+        else: sids = {re.match(r"\d{2}\.\d{3}", x).group(0) for x in ctxs if SID.match(x)}
         phr = [x for x in ctxs if not SID.match(x)]
         parts = [x.strip() for x in re.split(r"[；;]", du) if x.strip()]
         for part in parts:
@@ -180,8 +182,9 @@ def zhuyin_text(text_s, sid, rules):
         if only is not None and sid not in only: continue
         i = plain.find(w)
         hit = []
+        loose = only is not None and phr and not any(p in plain for p in phr) and plain.count(w) == 1  # 限本句而上下文对不上（异体、跨句）：本句只有这一个字才生效，多个就不猜
         while i >= 0:
-            ok = (only is not None and not phr) or (rest and not phr)
+            ok = (only is not None and not phr) or (rest and not phr) or loose
             if not ok and phr:  # 上下文短语里含本字：只在短语覆盖处生效
                 for p in phr:
                     k = plain.find(p)
