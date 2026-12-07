@@ -1511,7 +1511,8 @@ MISC_NOIDX = ("about.html", "yinsi.html", "zhichi.html", "kaifang.html", "kanwu.
 def misc_noidx(code, rel): return rel == "search.html" or (not code.startswith("zh") and rel in MISC_NOIDX)
 # 12-03 谷歌减量（主人 11-25 点卡“解冻后做减量”，改法单 评审/2026-11-20-谷歌收录下滑/改法单-减量-1203.md）：
 # 繁体全部、简繁字页 /zi/ 与人物页 /renwu/ 都 noindex,follow、移出站点地图；别的页的 hreflang 不再指向它们。页面照开，网址不变。
-def jl_noidx(code, rel): return code == "zh-Hant" or (code.startswith("zh") and rel.startswith(("zi/", "renwu/")))
+ZD_NOIDX = tuple(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "noindex.json"), encoding="utf-8"))["暂不收录"])  # 12-07 孙子、通鉴、心经暂不收录
+def jl_noidx(code, rel): return code == "zh-Hant" or (code.startswith("zh") and rel.startswith(("zi/", "renwu/") + ZD_NOIDX))
 
 def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None, head_extra="", codes=None):
     """rel：不带语种前缀的站内路径（"" 为首页）。"""

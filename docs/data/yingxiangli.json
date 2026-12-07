@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-06",
+ "updated": "2026-12-07",
  "N": 20,
  "chapters": 259,
  "score": 3.0,
@@ -519,9 +519,9 @@
  ],
  "index": {
   "bing": {
-   "indexed": 44,
+   "indexed": 70,
    "total": 10,
-   "date": "/Date(1796256000000)/"
+   "date": "/Date(1796428800000)/"
   },
   "google": {
    "indexed": 0,
@@ -533,6 +533,6 @@
   "ratio": 16.3,
   "episodes": 70,
   "segments": 2094,
-  "updated": "2026-12-05"
+  "updated": "2026-12-06"
  }
 }
