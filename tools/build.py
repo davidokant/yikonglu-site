@@ -2016,6 +2016,8 @@ def ddj_eps():
                         a, _, b = t2.partition("十"); n = (D_.get(a, 1) if a else 1) * 10 + (D_.get(b, 0) if b else 0)
                     else: n = D_.get(t2, 0)
                 chs = [str(n)]
+            if not m or re.search(r"[、，]|十.十", m.group(0) if m else k):  # 12-08：“第六、七章”“第十一十二章”猜不准，一集几章须写 chapters
+                raise SystemExit(f"章节起点.json：{k} 是一集几章，请在这条里写 \"chapters\": [\"章号\", …]")
         for c in chs: out.setdefault(c, dict(e, name=k.split("-", 2)[-1]))
     return out
 DDJ_EPS = ddj_eps()
