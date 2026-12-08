@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "N": 20,
  "chapters": 263,
- "score": 0.8,
- "share": 1.01,
+ "score": 1.2,
+ "share": 1.08,
  "platforms": [
   {
    "key": "gsc",
@@ -22,9 +22,9 @@
   {
    "key": "yt",
    "name": "YouTube",
-   "score": 0.8,
-   "share": 1.01,
-   "measured": 43,
+   "score": 2.0,
+   "share": 1.08,
+   "measured": 92,
    "partial": true
   }
  ],
@@ -56,8 +56,8 @@
   },
   {
    "week": "2026-12-07",
-   "score": 0.8,
-   "share": 1.01
+   "score": 1.2,
+   "share": 1.08
   }
  ],
  "books": [
@@ -65,13 +65,13 @@
    "key": "lunyu",
    "name": "论语",
    "chapters": 257,
-   "score": 0.8,
+   "score": 1.2,
    "platforms": [
     {
      "key": "yt",
      "name": "YouTube",
-     "score": 0.8,
-     "measured": 43,
+     "score": 2.0,
+     "measured": 92,
      "partial": true
     },
     {
@@ -131,16 +131,64 @@
      "yt": 18
     },
     {
+     "ch": "3.4",
+     "yt": 6
+    },
+    {
+     "ch": "3.5",
+     "yt": 11
+    },
+    {
+     "ch": "3.12",
+     "yt": 6
+    },
+    {
+     "ch": "3.13",
+     "yt": 8
+    },
+    {
+     "ch": "3.18",
+     "yt": 20
+    },
+    {
+     "ch": "3.19",
+     "yt": 1
+    },
+    {
+     "ch": "3.22",
+     "yt": 4
+    },
+    {
      "ch": "3.26",
      "bing": 10
+    },
+    {
+     "ch": "4.1",
+     "yt": 4
+    },
+    {
+     "ch": "4.8",
+     "yt": 8
     },
     {
      "ch": "4.17",
      "gsc": 8
     },
     {
+     "ch": "4.19",
+     "yt": 18
+    },
+    {
+     "ch": "4.20",
+     "yt": 15
+    },
+    {
      "ch": "4.21",
      "gsc": 10
+    },
+    {
+     "ch": "4.22",
+     "yt": 11
     },
     {
      "ch": "4.25",
@@ -209,9 +257,9 @@
  ],
  "index": {
   "bing": {
-   "indexed": 124,
+   "indexed": 194,
    "total": 10,
-   "date": "/Date(1796515200000)/"
+   "date": "/Date(1796601600000)/"
   },
   "google": {
    "indexed": 0,
@@ -223,6 +271,6 @@
   "ratio": 16.3,
   "episodes": 70,
   "segments": 2094,
-  "updated": "2026-12-07"
+  "updated": "2026-12-08"
  }
 }

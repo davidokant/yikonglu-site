@@ -68,6 +68,7 @@ def load(name, c=None):
     meta = _j(os.path.join(d, "书单.json"))
     for p in meta["篇章表"]:  # 12-04 通鉴：章单按“卷”（卷号、纪），统一成篇号、篇
         if "篇号" not in p and "卷号" in p: p["篇号"], p["篇"] = p["卷号"], p.get("纪") or p["卷"]
+    if c.get("至"): meta["篇章表"] = [p for p in meta["篇章表"] if str(p["篇号"]) <= str(c["至"])]  # 12-09：只建到 zhangdan.json“至”这一卷；后面卷的数据先进共享盘、争议待点时“定”是占位，网站线程准推前才把“至”往后挪（日采自动重建也就不会带上未准推的卷）
     pians = [_j(os.path.join(d, p["章单"])) for p in meta["篇章表"] if os.path.exists(os.path.join(d, p["章单"]))]
     for p in pians:
         if "篇号" not in p and "卷号" in p: p["篇号"], p["篇"] = p["卷号"], p.get("纪") or p["卷"]
