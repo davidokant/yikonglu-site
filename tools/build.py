@@ -1605,7 +1605,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
 <div class="fbrand"><img src="/assets/seal-180.png" alt="" width="36" height="36"><div><b>一孔录</b><span>{L.t("tagline")}</span></div></div>
 <p>{L.t("foot_src")}</p>
 <p class="where">{where_html(L)}</p>
-<div class="fgrp"><p><b>{L.t("grp_read")}</b><a href="{P}shumu/">{L.t("nav_books")}</a><a href="{P}zhuanti/">{L.t("nav_topics")}</a>{f'<a href="{P}#xt">《论语》星图</a><a href="{P}lunyu/guanxi/">同问异答与人物</a>' if rw else (f'<a href="{P}lunyu/guanxi/">{esc(GX.TR[L.code]["S"]["gx_h1"])}</a>' if not L.code.startswith("zh") and GXD and GX.has_lang(L.code) else "")}{f'<a href="{P}shuyuan/">题名</a>' if gs else ""}</p><p><b>{L.t("grp_check")}</b><a href="{P}search.html">{L.t("nav_search")}</a><a href="{P}kanwu.html">{L.t("nav_errata")}</a><a href="{P}lunyu/banben/">{L.t("bb_link")}</a><a href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a></p><p><b>{L.t("grp_use")}</b><a href="{P}duben.html">{L.t("db_link")}</a><a href="{P}kaifang.html">{L.t("dt_link")}</a>{f'<a href="{P}jieru/">接入智器</a>' if L.code.startswith("zh") else ""}<a href="{P}feed.xml">{L.t("feed")}</a><a href="{P}about.html">{L.t("nav_about")}</a><a href="{P}yinsi.html">{PRIVACY.get(L.code, PRIVACY["en"])[0]}</a><a href="{P}zhichi.html">{L.t("zc_link")}</a>{SY.link(L, P)}</p></div>
+<div class="fgrp"><p><b>{L.t("grp_read")}</b><a href="{P}shumu/">{L.t("nav_books")}</a>{f'<a href="{P}dufa/">怎么读</a>' if L.code.startswith("zh") else ""}<a href="{P}zhuanti/">{L.t("nav_topics")}</a>{f'<a href="{P}#xt">《论语》星图</a><a href="{P}lunyu/guanxi/">同问异答与人物</a>' if rw else (f'<a href="{P}lunyu/guanxi/">{esc(GX.TR[L.code]["S"]["gx_h1"])}</a>' if not L.code.startswith("zh") and GXD and GX.has_lang(L.code) else "")}{f'<a href="{P}shuyuan/">题名</a>' if gs else ""}</p><p><b>{L.t("grp_check")}</b><a href="{P}search.html">{L.t("nav_search")}</a><a href="{P}kanwu.html">{L.t("nav_errata")}</a><a href="{P}lunyu/banben/">{L.t("bb_link")}</a><a href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a></p><p><b>{L.t("grp_use")}</b><a href="{P}duben.html">{L.t("db_link")}</a><a href="{P}kaifang.html">{L.t("dt_link")}</a>{f'<a href="{P}jieru/">接入智器</a>' if L.code.startswith("zh") else ""}<a href="{P}feed.xml">{L.t("feed")}</a><a href="{P}about.html">{L.t("nav_about")}</a><a href="{P}yinsi.html">{PRIVACY.get(L.code, PRIVACY["en"])[0]}</a><a href="{P}zhichi.html">{L.t("zc_link")}</a>{SY.link(L, P)}</p></div>
 <p class="langs">{sw}</p>
 <p class="fcopy">© 2026 {L.t("foot_org")}</p>
 <p class="freuse">{L.t("foot_reuse", p=P)}</p>
@@ -4451,6 +4451,18 @@ const p=new URLSearchParams(location.search).get('q');if(p){{q.value=p;go()}}
 <main class="wrap narrow prose"><p>{F["intro"]}</p><h2>{F["s1h"]}</h2>{ul(F["s1"])}<h2>{F["s2h"]}</h2><ol>{"".join(f"<li>{x.replace('{p}', P)}</li>" for x in F["s2"])}</ol>
 <h2>{F["s3h"]}</h2><p>{F["s3p"]}</p>{tbl}<p>{F["s3n"]}</p><h2>{F["s4h"]}</h2>{ul(F["s4"])}<h2>{F["s5h"]}</h2>{s5}{zj_sec(L)}<h2>{F["s6h"]}</h2><p>{F["s6"].replace("{p}", P)}</p><h3>{F["log"]}</h3><ul>{logs}</ul></main>'''
     write("fangfa.html", page(L, f'{F["title"]}｜一孔录', F["sub"], "fangfa.html", body)); urls.append(f"{DOMAIN}/{L.prefix}fangfa.html")
+    if L.code.startswith("zh"):  # 12-08 主人点卡：“怎么读”一页（朱子读书法八句，配四库本《朱子语类》原页），数据 tools/dufa.json
+        DF = json.load(open(os.path.join(HERE, "dufa.json"), encoding="utf-8")); _t2s = __import__("fanjian").t2s
+        CN_ = "一二三四五六七八九十"
+        secs = "".join(f'<section class="dfsec"><h2>{CN_[n]}　{esc(it["h"])}</h2>'
+                       f'<figure class="dfimg"><a href="{IMG}/dushufa/yb/zzyl-{it["img"]}.webp" target="_blank"><img loading="lazy" src="{IMG}/dushufa/yb/zzyl-{it["img"]}.webp" width="{it["wh"][0]}" height="{it["wh"][1]}" alt="《朱子语类》四库全书本原页：{esc(_t2s(it["q"]))}"></a></figure>'
+                       f'<blockquote class="dfq">{esc(_t2s(it["q"]))}</blockquote><p><b>白话：</b>{esc(it["bh"])}</p><p><b>所以：</b>{esc(it["so"])}</p><p class="note">出处：{esc(it["src"])}</p></section>'
+                       for n, it in enumerate(DF["items"]))
+        body = (f'<div class="chhead"><div class="wrap"><h1><span class="no">{DF["sub"]}</span>{esc(DF["title"])}</h1></div></div>'
+                f'<main class="wrap narrow prose dufa"><p>{esc(DF["intro"])}</p>{secs}<p class="note">{DF["foot"].replace("{p}", P)}</p></main>'
+                '<style>.dufa .dfsec{overflow:hidden;margin:2.2em 0}.dufa .dfimg{float:right;margin:0 0 .6em 1.2em;width:min(34%,190px)}.dufa .dfimg img{width:100%;height:auto;border:1px solid #ddd5c4}'
+                '.dufa .dfq{font-size:1.25em;margin:.4em 0 .8em}</style>')
+        write("dufa/index.html", page(L, f'{DF["title"]}｜一孔录', DF["intro"][:60], "dufa/", body, codes=["zh-Hans", "zh-Hant"])); urls.append(f"{DOMAIN}/{L.prefix}dufa/")
     # 11-14 主人：问一孔并进关于页（about.html#wen），旧 /wen.html 跳过去（视频简介里写过“官网点问一孔”）
     write("wen.html", redirect_page(L, f"{L.prefix}about.html", "#wen", lang_tab(WEN, L.code)["title"]))
     # 免费读本（PDF 放 tools/root/duben/，原样拷到站点 /duben/）
