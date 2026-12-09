@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-10",
  "N": 20,
  "chapters": 263,
- "score": 1.2,
- "share": 1.08,
+ "score": 1.7,
+ "share": 1.25,
  "platforms": [
   {
    "key": "gsc",
@@ -22,9 +22,9 @@
   {
    "key": "yt",
    "name": "YouTube",
-   "score": 2.0,
-   "share": 1.08,
-   "measured": 92,
+   "score": 3.6,
+   "share": 1.25,
+   "measured": 134,
    "partial": true
   }
  ],
@@ -56,8 +56,8 @@
   },
   {
    "week": "2026-12-07",
-   "score": 1.2,
-   "share": 1.08
+   "score": 1.7,
+   "share": 1.25
   }
  ],
  "books": [
@@ -65,13 +65,13 @@
    "key": "lunyu",
    "name": "论语",
    "chapters": 257,
-   "score": 1.2,
+   "score": 1.7,
    "platforms": [
     {
      "key": "yt",
      "name": "YouTube",
-     "score": 2.0,
-     "measured": 92,
+     "score": 3.6,
+     "measured": 134,
      "partial": true
     },
     {
@@ -195,8 +195,76 @@
      "gsc": 10
     },
     {
+     "ch": "5.1",
+     "yt": 4
+    },
+    {
+     "ch": "5.6",
+     "yt": 1
+    },
+    {
+     "ch": "5.12",
+     "yt": 19
+    },
+    {
+     "ch": "5.14",
+     "yt": 20
+    },
+    {
+     "ch": "5.17",
+     "yt": 19
+    },
+    {
      "ch": "5.18",
      "bing": 5
+    },
+    {
+     "ch": "5.19",
+     "yt": 6
+    },
+    {
+     "ch": "5.23",
+     "yt": 14
+    },
+    {
+     "ch": "5.27",
+     "yt": 2
+    },
+    {
+     "ch": "6.1",
+     "yt": 20
+    },
+    {
+     "ch": "6.2",
+     "yt": 15
+    },
+    {
+     "ch": "6.3",
+     "yt": 13
+    },
+    {
+     "ch": "6.4",
+     "yt": 10
+    },
+    {
+     "ch": "6.6",
+     "yt": 9
+    },
+    {
+     "ch": "6.7",
+     "yt": 18
+    },
+    {
+     "ch": "6.9",
+     "yt": 8
+    },
+    {
+     "ch": "6.11",
+     "yt": 18
+    },
+    {
+     "ch": "6.12",
+     "yt": 15
     },
     {
      "ch": "6.15",
@@ -257,9 +325,9 @@
  ],
  "index": {
   "bing": {
-   "indexed": 194,
+   "indexed": 256,
    "total": 10,
-   "date": "/Date(1796601600000)/"
+   "date": "/Date(1796688000000)/"
   },
   "google": {
    "indexed": 0,
@@ -271,6 +339,6 @@
   "ratio": 16.3,
   "episodes": 70,
   "segments": 2094,
-  "updated": "2026-12-08"
+  "updated": "2026-12-09"
  }
 }
