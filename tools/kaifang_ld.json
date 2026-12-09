@@ -21,8 +21,8 @@
     {
       "@type": "Dataset",
       "@id": "https://yikonglu.com/kaifang.html#links",
-      "name": "一孔录《论语》可核连线表 Yikonglu Analects Verifiable Cross-reference Table",
-      "description": "《论语》的可核连线，第二版共 258 条：他书与注家明引《论语》182 条、《论语》书内互见 44 条、同问异答 32 条。每条附底本页码与核法，只收有引用文字为证的条目。Verifiable links for the Analects, 2nd edition, 258 in all: 182 explicit quotations in other classics and commentaries, 44 internal cross-references, and 32 cases of one question answered differently; each with base-edition page numbers and how to check it.",
+      "name": "一孔录可核连线表 Yikonglu Verifiable Cross-reference Table",
+      "description": "一孔录可核连线表第四版，两张表共 293 条、明引 217 条：以《论语》为中心 263 条（他书与注家明引《论语》187 条、书内互见 44 条、同问异答 32 条），书间明引 30 条（《孟子》《大学》《中庸》《周易》《三字经》彼此之间）。每条附两端底本页码与核法，只收有引用文字为证的条目。Verifiable links, 4th release, 293 in all (217 explicit quotations): 263 centred on the Analects and 30 explicit quotations among the Mencius, Great Learning, Doctrine of the Mean, Book of Changes and Three Character Classic; each with base-edition page numbers and how to check it.",
       "url": "https://yikonglu.com/kaifang.html",
       "identifier": "https://doi.org/10.5281/zenodo.24581318",
       "sameAs": ["https://doi.org/10.5281/zenodo.24581318"],

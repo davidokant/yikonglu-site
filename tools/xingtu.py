@@ -18,6 +18,10 @@ XI = {l: json.load(open(os.path.join(HERE, "i18n", f"xt-{l}.json"), encoding="ut
 def langs(): return list(XI)
 
 
+_SJP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "xingtu_shujian.json")  # 星图连线表第四版书间明引（评审/2026-11-27-星图连线表/第四版-293条-书间明引/shujian-links.json 拷来）
+SJ = json.load(open(_SJP, encoding="utf-8"))["条"] if os.path.exists(_SJP) else []
+
+
 def data(G, PIAN, pub, href, title_of, tx, X, code=None, gxtr=None, ztx=None):
     """G＝guanxi.load()；PIAN＝{"1": ("学而第一", ...)}；pub＝讲过的章；X＝lunyu_extra.load()（年历课号、场合名）。
     11-21 英日版：code＝en/ja，gxtr＝guanxi.TR[code]（人名、同问异答、关系注），XI[code]（界面、场合）；ztx(c)＝中文原文（供中文检索）。"""
@@ -134,7 +138,7 @@ def data(G, PIAN, pub, href, title_of, tx, X, code=None, gxtr=None, ztx=None):
             nt = f"{F['kind'].get(r.get('kind', ''), r.get('kind', ''))}{F.get('colon', ': ')}{F['ch'].get(str(r.get('_i')), '')}" if F else f"{r.get('kind', '')}：{r.get('txt') or r.get('note', '')}"
             edges.append([idx[cc(r["a"])], tot + ni, "o", nt]); deg[idx[cc(r["a"])]] += 1
     for ang, ni in spread(os_, lambda ni: 0.5): nodes[ni].update(x=round(112 * math.cos(ang), 1), y=round(112 * math.sin(ang), 1))
-    bg = collections.defaultdict(list)
+    bg = collections.defaultdict(list); bnode = {}
     for r in rels:
         if r["type"] == "书外互见" and cc(r["a"]) in idx: bg[r.get("book", "别的书")].append(r)
     for bi, bk in enumerate(sorted(bg, key=lambda k: -len(bg[k]))):
@@ -147,6 +151,19 @@ def data(G, PIAN, pub, href, title_of, tx, X, code=None, gxtr=None, ztx=None):
             if F: nt = f"{F['bk'].get(r.get('kind'), r.get('kind', ''))}{F.get('colon', ': ')}{xo(r) or r.get('txt') or r.get('note', '')}"
             else: nt = f"{ {'相通': '一孔录对读'}.get(r.get('kind'), r.get('kind', ''))}：{r.get('txt') or r.get('note', '')}"
             edges.append([idx[cc(r["a"])], tot + ni, "b", nt]); deg[idx[cc(r["a"])]] += 1
+        bnode[bk] = tot + ni
+    if not F and SJ:  # 12-09 主人：星图加一层“书间明引”（连线表第四版 shujian-links 30 条，孟子、大学、中庸、周易、三字经彼此之间），书框之间连线，随“别的书”按钮显示；只画明引
+        t2s = __import__("fanjian").t2s
+        def loc(bk, w):
+            if w == "程子题辞": return "程子题辞"
+            if bk == "周易": return f"系辞上传第 {w[3:]} 章" if w.startswith("xs-") else f"第 {w} 卦"
+            if bk in ("大学", "中庸"): return f"第 {w} 章"
+            if bk == "三字经": return f"第 {w} 讲"
+            return w
+        for r in SJ:
+            a, b = bnode.get(r["引用方书"]), bnode.get(r["被引书"])
+            if a is None or b is None: continue
+            edges.append([a, b, "b", f'书间明引：《{r["引用方书"]}》{loc(r["引用方书"], r["引用方位置"])}（{r["引文页码"]}）引《{r["被引书"]}》{loc(r["被引书"], r["被引位置"])}（{r["被引页码"]}）“{t2s(r["引句"])}”'])
     nlc = (X or {}).get("nlc") or {}
     def row(c):
         t = tx(c) or ""
