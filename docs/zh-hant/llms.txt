@@ -20,7 +20,7 @@
 - [《三字經》](https://yikonglu.com/sanzijing/)：全文、白話與朗讀
 - [《孫子兵法》](https://yikonglu.com/sunzi/)：原文、白話與十一家注
 - [《心經》](https://yikonglu.com/xinjing/)：原文、白話與法藏《略疏》
-- [《資治通鑑》](https://yikonglu.com/tongjian/)：原文、白話與胡注讀音，卷一至卷二十四（周紀全部，秦紀三卷，接漢紀一至十六）
+- [《資治通鑑》](https://yikonglu.com/tongjian/)：原文、白話與胡注讀音，卷一至卷二十五（周紀全部，秦紀三卷，接漢紀一至十七）
 
 ## 開放資料和查詢介面
 - 開放資料（JSON、CSV，CC BY 4.0）：https://yikonglu.com/kaifang.html
