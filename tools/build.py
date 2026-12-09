@@ -805,13 +805,20 @@ def head_fonts(code):
 HEAD_FONTS = head_fonts("zh-Hans")
 MAIL = '<picture class="mail"><source srcset="/assets/mail-dark.png" media="(prefers-color-scheme:dark)"><img src="/assets/mail.png" alt="email (image)" width="211" height="26"></picture>'
 HF_DATASET = "https://huggingface.co/datasets/yikonglu/lunyu"  # 11-27 主人建的 Hugging Face 数据集（与 /data/ 同一份）
-LINKS_DOI = "10.5281/zenodo.24581318"  # 12-09 第四版本版 DOI 10.5281/zenodo.24993045；11-27 星图连线表线程发布：《论语》可核连线表总 DOI（总指最新版；第二版本版 DOI 10.5281/zenodo.24582279）；对外只说明引条数可核，对读不算
-LINKS_DS_ZH = (f'<p><b>一孔录可核连线表</b>（2026-12-09 第四版）：两张表共 293 条，其中明引 217 条可核，每条写明引用的原话和两端底本页码。一张以《论语》为中心（263 条：《孟子》《道德经》《周易》《三字经》《中庸》等书与注家明引《论语》187 条、书内互见 44 条、同问异答 32 条）；一张是书间明引（30 条，《孟子》《大学》《中庸》《周易》《三字经》彼此之间）。'
+LINKS_DOI = "10.5281/zenodo.24581318"  # 12-09 第四版 4.1 勘误本版 DOI 10.5281/zenodo.24993702（第四版 24993045）；11-27 星图连线表线程发布：《论语》可核连线表总 DOI（总指最新版；第二版本版 DOI 10.5281/zenodo.24582279）；对外只说明引条数可核，对读不算
+LINKS_DS_ZH = (f'<p><b>一孔录可核连线表</b>（2026-12-09 第四版 4.1 勘误）：两张表共 293 条，其中明引 217 条可核，每条写明引用的原话和两端底本页码。一张以《论语》为中心（263 条：《孟子》《道德经》《周易》《三字经》《中庸》等书与注家明引《论语》187 条、书内互见 44 条、同问异答 32 条）；一张是书间明引（30 条，《孟子》《大学》《中庸》《周易》《三字经》彼此之间）。'
                f'下载：<a href="{HF_DATASET}/tree/main" rel="noopener" target="_blank">Hugging Face（lunyu-links.csv／json、shujian-links.csv／json、方法说明）</a>；'
                f'DOI：<a href="https://doi.org/{LINKS_DOI}" rel="noopener" target="_blank">{LINKS_DOI}</a>（总指最新版）。</p>'
-               f'<p class="note">引用格式：一孔录. 一孔录可核连线表（2026-12-09 第四版）[DS]. Zenodo, 2026. https://doi.org/{LINKS_DOI}</p>')
-LINKS_DS_EN = (f'<p><b>Yikonglu verifiable links table</b> (2026-12-09, fourth release): two tables, 293 links in all, 217 of them explicit quotations, each with the quoted words and the base-text pages at both ends. The Analects table has 263 (187 explicit quotations of the Analects in other classics and commentaries, 44 internal cross-references, 32 same-question pairs); the between-books table has 30 explicit quotations among the Mencius, the Great Learning, the Doctrine of the Mean, the Book of Changes and the Three Character Classic. '
+               f'<p class="note">引用格式：一孔录. 一孔录可核连线表（2026-12-09 第四版 4.1 勘误）[DS]. Zenodo, 2026. https://doi.org/{LINKS_DOI}</p>')
+LINKS_DS_EN = (f'<p><b>Yikonglu verifiable links table</b> (2026-12-09, fourth release, v4.1 erratum): two tables, 293 links in all, 217 of them explicit quotations, each with the quoted words and the base-text pages at both ends. The Analects table has 263 (187 explicit quotations of the Analects in other classics and commentaries, 44 internal cross-references, 32 same-question pairs); the between-books table has 30 explicit quotations among the Mencius, the Great Learning, the Doctrine of the Mean, the Book of Changes and the Three Character Classic. '
                f'Download on <a href="{HF_DATASET}/tree/main" rel="noopener" target="_blank">Hugging Face</a> (lunyu-links.csv/json, shujian-links.csv/json); DOI <a href="https://doi.org/{LINKS_DOI}" rel="noopener" target="_blank">{LINKS_DOI}</a> (always resolves to the latest release).</p>')
+# 12-09 智器线程：六本书各有 Zenodo 单书记录（主人已发布）与 HF 数据集；开放数据页各列一行
+SHU_DS = [("论语", "Analects", "lunyu", "24993807", "498 章"), ("孟子", "Mencius", "mengzi", "24993815", "260 章"), ("道德经", "Daodejing", "daodejing", "24993831", "81 章"),
+          ("三字经", "Three Character Classic", "sanzijing", "24993801", "38 讲"), ("大学中庸", "Great Learning and Doctrine of the Mean", "daxue-zhongyong", "24993835", "44 章"), ("周易", "Book of Changes", "zhouyi", "24993841", "101 章（64 卦＋十翼 37 章）")]
+def shu_ds_html(zh):
+    r = "".join(f'<tr><td>{"《" + a + "》" if zh else b}</td><td>{n if zh else n.split(" ")[0]}</td><td><a href="https://doi.org/10.5281/zenodo.{d}" rel="noopener" target="_blank">10.5281/zenodo.{d}</a></td><td><a href="https://huggingface.co/datasets/yikonglu/{h}" rel="noopener" target="_blank">yikonglu/{h}</a></td></tr>' for a, b, h, d, n in SHU_DS)
+    hd = ("<h2>各书逐章数据</h2><p>六部经典各有一份逐章数据：原文、分句、白话、注家引文及其底本页码、原页图地址，CC BY 4.0。每本书一个 DOI，学术引用可引到具体某本书。</p>", "书", "章数", "Zenodo DOI", "Hugging Face") if zh else ("<h2>Per-book chapter data</h2><p>Each of the six classics has its own chapter-by-chapter dataset (text, sentences, modern Chinese rendering, commentary quotations with base-edition pages, page-scan URLs; CC BY 4.0), with its own DOI.</p>", "Book", "Chapters", "Zenodo DOI", "Hugging Face")
+    return f'{hd[0]}<div class="tw"><table class="zitab"><thead><tr><th>{hd[1]}</th><th>{hd[2]}</th><th>{hd[3]}</th><th>{hd[4]}</th></tr></thead><tbody>{r}</tbody></table></div>'
 SAME_AS = ["https://www.youtube.com/@yikonglu", "https://x.com/yikonglu", "https://ko-fi.com/yikonglu", HF_DATASET]  # 各平台账号另由 PLAT_LINKS 补进（见 main 里的首页 Organization）
 # 一孔之见署名短答（智器引用，主人 11-08 定）：落点（片里落点）作首句结论，第二句说与通行读法差在哪；素材只取札记里已有的“片里落点”“常见读法”“字眼”，不另编。
 YKAN = {  # 主人 11-09 晚：署名只写“一孔之见”，不带括号解释（解释在方法页、关于页）。语种: (署名开头, 常见读法是陈述时, 常见读法里自带引号时, 常见读法是问句时, 朱注依据句开头)
@@ -1420,6 +1427,7 @@ def jieru_page(L, P):
             f'<h2 class="ph">连接器地址</h2>{cb(MCP_URL)}<p class="note">这是一个标准的 MCP 远程连接器（Streamable HTTP）。中国大陆部分网络可能连不上这个地址。</p>'
             f'<h2 class="ph">能查什么</h2><table class="jrtab"><tbody>{tb}</tbody></table>'
             '<p>《论语》底本是朱熹《论语集注》（《四部备要》本），全书 498 章；《孟子》用朱熹《孟子集注》并引赵岐注，《道德经》用王弼注本，《三字经》对王相《三字经训诂》，《大学》《中庸》用朱熹章句，《周易》用朱熹《周易本义》。分章和章号都与本站一致，只收本站已上线的内容。</p>'
+            f'<p>要整本下载，这七部经典的逐章数据（六份，《大学》《中庸》合一份）在<a href="{P}kaifang.html">开放数据页</a>，每本书有自己的 Zenodo DOI 和 Hugging Face 数据集。</p>'
             '<h2 class="ph">怎么加</h2><h3>Claude（网页版、桌面版）</h3><ol><li>打开“设置”里的“连接器”（Connectors）。</li><li>选“添加自定义连接器”，名称填“一孔录”，地址粘贴上面那一行。</li><li>回到对话，在工具菜单里打开“一孔录”，就可以问了。</li></ol>'
             f'<h3>Claude Code</h3>{cb("claude mcp add --transport http yikonglu " + MCP_URL)}'
             f'<h3>Cursor、VS Code 等支持 MCP 的工具</h3><p>在 MCP 配置里加一项，名称 <code>yikonglu</code>，类型选 HTTP，地址同上。例如：</p>{cb(js_cfg)}'
@@ -4732,7 +4740,7 @@ go.onclick=function(){{S.plan={{id:"bairi",s:Date.now()}};save();show()}};show()
     rows = "".join(f'<tr><td>{L.book(p)}</td><td><a href="/data/lunyu-{PIAN[p][1]}.json">JSON</a> · <a href="/data/lunyu-{PIAN[p][1]}.csv">CSV</a></td><td>{len(by_pian[p])}</td></tr>' for p in sorted(by_pian, key=int))
     body = f'''<div class="chhead"><div class="wrap"><h1><span class="no">{L.t("dt_sub")}</span>{L.t("dt_title")}</h1></div></div>
 <main class="wrap narrow prose"><p>{L.t("dt_p")}</p><div class="tw"><table class="zitab"><thead><tr><th>{L.t("lunyu")}</th><th>{L.t("dt_file")}</th><th>{L.t("dt_rows")}</th></tr></thead><tbody>{rows}</tbody></table></div>
-<p>{"同一份数据也在 Hugging Face：" if L.code.startswith("zh") else "The same data is on Hugging Face: "}<a href="{HF_DATASET}" rel="noopener" target="_blank">huggingface.co/datasets/yikonglu/lunyu</a></p>{LINKS_DS_ZH if L.code.startswith("zh") else LINKS_DS_EN if L.code == "en" else ""}
+<p>{"同一份数据也在 Hugging Face：" if L.code.startswith("zh") else "The same data is on Hugging Face: "}<a href="{HF_DATASET}" rel="noopener" target="_blank">huggingface.co/datasets/yikonglu/lunyu</a></p>{shu_ds_html(True) if L.code.startswith("zh") else shu_ds_html(False) if L.code == "en" else ""}{LINKS_DS_ZH if L.code.startswith("zh") else LINKS_DS_EN if L.code == "en" else ""}
 <p class="note">{L.t("dt_lic")} · <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="{P}lunyu/banben/">{L.t("bb_link")}</a></p>{kf_html(L)}</main>'''
     _kld = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kaifang_ld.json"), encoding="utf-8")).items() if k != "说明"} if L.code == "zh-Hans" else None  # 12-01 Dataset 结构化数据
     write("kaifang.html", page(L, f'{L.t("dt_title")}｜一孔录', L.t("dt_sub"), "kaifang.html", body, _kld)); urls.append(f"{DOMAIN}/{L.prefix}kaifang.html")

@@ -156,7 +156,9 @@ def data(G, PIAN, pub, href, title_of, tx, X, code=None, gxtr=None, ztx=None):
         t2s = __import__("fanjian").t2s
         def loc(bk, w):
             if w == "程子题辞": return "程子题辞"
-            if bk == "周易": return f"系辞上传第 {w[3:]} 章" if w.startswith("xs-") else f"第 {w} 卦"
+            if bk == "周易":
+                m = __import__("re").match(r"(?:xs-|系辞上传 ?)(\d+)$", w)  # 4.1 勘误起位置写“系辞上传 11”
+                return f"系辞上传第 {m.group(1)} 章" if m else f"第 {w} 卦"
             if bk in ("大学", "中庸"): return f"第 {w} 章"
             if bk == "三字经": return f"第 {w} 讲"
             return w
