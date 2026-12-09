@@ -400,8 +400,8 @@
 "2026-11-19"
 ],
 "daodejing/index.html": [
-"t:a18cd9b0e847d6e3",
-"2026-11-21"
+"t:4f8947444975a11a",
+"2026-12-09"
 ],
 "data/xingtu.json": [
 "t:e6ae8a523dc27b6f",
@@ -452,8 +452,8 @@
 "2026-11-27"
 ],
 "daxue/index.html": [
-"t:f1141e33a42a316d",
-"2026-11-22"
+"t:5384aed9a21bf544",
+"2026-12-09"
 ],
 "daxue/jing/index.html": [
 "t:e0d14c3db8a3a432",
@@ -22920,7 +22920,7 @@
 "2026-11-09"
 ],
 "kaifang.html": [
-"t:213f798a70fc46d3",
+"t:89498901897757c4",
 "2026-12-09"
 ],
 "kanwu.html": [
@@ -26192,8 +26192,8 @@
 "2026-11-15"
 ],
 "lunyu/index.html": [
-"t:b78cbda715f94192",
-"2026-11-27"
+"t:b45fe3990a0b6b00",
+"2026-12-09"
 ],
 "lunyu/ji-shi/1.html": [
 "t:66cf45702bd4fd28",
@@ -29116,8 +29116,8 @@
 "2026-11-19"
 ],
 "mengzi/index.html": [
-"t:e635b5d1b8d2d65a",
-"2026-11-21"
+"t:f79fa6c98e438348",
+"2026-12-09"
 ],
 "mengzi/jin-xin-shang/index.html": [
 "t:a86c603b885dea64",
@@ -33148,8 +33148,8 @@
 "2026-11-26"
 ],
 "sanzijing/index.html": [
-"t:be377cd834b8f197",
-"2026-11-21"
+"t:06e23026c377de60",
+"2026-12-09"
 ],
 "sanzijing/juan-1/index.html": [
 "t:2fc792739975864e",
@@ -33780,8 +33780,8 @@
 "2026-12-04"
 ],
 "sunzi/index.html": [
-"t:81567f38b8553b6d",
-"2026-12-04"
+"t:7470171564618667",
+"2026-12-09"
 ],
 "tongjian/001-01/index.html": [
 "t:4c6f691195e34164",
@@ -37656,7 +37656,7 @@
 "2026-12-09"
 ],
 "tongjian/index.html": [
-"t:0d93fae55957c6ae",
+"t:bd1389d6494a3a6b",
 "2026-12-09"
 ],
 "vi/about.html": [
@@ -40984,8 +40984,8 @@
 "2026-12-04"
 ],
 "xinjing/index.html": [
-"t:839389dcee6d3099",
-"2026-12-04"
+"t:d4c1d12f4d58c91a",
+"2026-12-09"
 ],
 "yingxiangli.html": [
 "t:8b75e469d86e2b4e",
@@ -40994,6 +40994,10 @@
 "yinsi.html": [
 "t:f57b67f6658bafd9",
 "2026-11-16"
+],
+"yuanye-chuchu.html": [
+"t:8b23f3173cf4e5fb",
+"2026-12-09"
 ],
 "zh-hant/about.html": [
 "t:d63e2f3daef6f863",
@@ -41392,8 +41396,8 @@
 "2026-11-19"
 ],
 "zh-hant/daodejing/index.html": [
-"t:1127ce55a496b6f9",
-"2026-11-21"
+"t:3fb5139aa75ad103",
+"2026-12-09"
 ],
 "zh-hant/data/xingtu.json": [
 "t:ccfbae5e5822d7ae",
@@ -41444,8 +41448,8 @@
 "2026-11-27"
 ],
 "zh-hant/daxue/index.html": [
-"t:50de5c5820b8b944",
-"2026-11-22"
+"t:611ffe5fb0e4a92f",
+"2026-12-09"
 ],
 "zh-hant/daxue/jing/index.html": [
 "t:ff1a15370347d216",
@@ -41556,7 +41560,7 @@
 "2026-11-09"
 ],
 "zh-hant/kaifang.html": [
-"t:a028b7d2b1d42cb8",
+"t:91825bdc99c09919",
 "2026-12-09"
 ],
 "zh-hant/kanwu.html": [
@@ -41800,8 +41804,8 @@
 "2026-11-15"
 ],
 "zh-hant/lunyu/index.html": [
-"t:3d79040cb34cb295",
-"2026-11-27"
+"t:d044ec2114e6d1d3",
+"2026-12-09"
 ],
 "zh-hant/lunyu/ji-shi/1.html": [
 "t:ec53033edeabf3fb",
@@ -44724,8 +44728,8 @@
 "2026-11-19"
 ],
 "zh-hant/mengzi/index.html": [
-"t:b7e9973bc23f22c2",
-"2026-11-21"
+"t:db9d25a2e1896dd7",
+"2026-12-09"
 ],
 "zh-hant/mengzi/jin-xin-shang/index.html": [
 "t:f19c2ba7e2dde59c",
@@ -45732,8 +45736,8 @@
 "2026-11-26"
 ],
 "zh-hant/sanzijing/index.html": [
-"t:641f8574cd43bd48",
-"2026-11-21"
+"t:ef7293e74bd32b7b",
+"2026-12-09"
 ],
 "zh-hant/sanzijing/juan-1/index.html": [
 "t:fada981fc5942d9a",
@@ -46364,8 +46368,8 @@
 "2026-12-04"
 ],
 "zh-hant/sunzi/index.html": [
-"t:4a4be669da592926",
-"2026-12-04"
+"t:3f50728c8be609aa",
+"2026-12-09"
 ],
 "zh-hant/tongjian/001-01/index.html": [
 "t:24def4a630832c51",
@@ -50240,7 +50244,7 @@
 "2026-12-09"
 ],
 "zh-hant/tongjian/index.html": [
-"t:58a40988b12b6d8f",
+"t:bf0cdd37f254ca2e",
 "2026-12-09"
 ],
 "zh-hant/wen.html": [
@@ -50284,8 +50288,8 @@
 "2026-12-04"
 ],
 "zh-hant/xinjing/index.html": [
-"t:e07865aa58629c9c",
-"2026-12-04"
+"t:f5d9a969f4636182",
+"2026-12-09"
 ],
 "zh-hant/yingxiangli.html": [
 "t:12e08484d67a408b",
@@ -50294,6 +50298,10 @@
 "zh-hant/yinsi.html": [
 "t:5e8cade4d4f81d0d",
 "2026-11-16"
+],
+"zh-hant/yuanye-chuchu.html": [
+"t:f33beaad778e3329",
+"2026-12-09"
 ],
 "zh-hant/zhichi.html": [
 "t:102cf02bbe9f32bc",
@@ -50448,8 +50456,8 @@
 "2026-11-22"
 ],
 "zh-hant/zhongyong/index.html": [
-"t:c00f6be6d6c0b111",
-"2026-11-22"
+"t:bcad3ece4fdfa96c",
+"2026-12-09"
 ],
 "zh-hant/zhongyong/xu.html": [
 "t:1fd155b6550d37e7",
@@ -50712,8 +50720,8 @@
 "2026-11-26"
 ],
 "zh-hant/zhouyi/index.html": [
-"t:28bf5e6a2e73e51e",
-"2026-11-21"
+"t:75901c0c0dada78c",
+"2026-12-09"
 ],
 "zh-hant/zhouyi/shang-jing/index.html": [
 "t:49c3f11f1dd53b18",
@@ -51620,8 +51628,8 @@
 "2026-11-22"
 ],
 "zhongyong/index.html": [
-"t:2c5e4bf8d804bda9",
-"2026-11-22"
+"t:e9bdceae1d092b05",
+"2026-12-09"
 ],
 "zhongyong/xu.html": [
 "t:5cf3fcc926d4bad6",
@@ -51884,8 +51892,8 @@
 "2026-11-26"
 ],
 "zhouyi/index.html": [
-"t:834b91d1102536e2",
-"2026-11-21"
+"t:bc7740339ad7cfa0",
+"2026-12-09"
 ],
 "zhouyi/shang-jing/index.html": [
 "t:261d18bcd773508b",

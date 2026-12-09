@@ -1525,6 +1525,20 @@ def misc_noidx(code, rel): return rel == "search.html" or (not code.startswith("
 ZD_NOIDX = tuple(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "noindex.json"), encoding="utf-8"))["暂不收录"])  # 12-07 孙子、通鉴、心经暂不收录
 def jl_noidx(code, rel): return code == "zh-Hant" or (code.startswith("zh") and rel.startswith(("zi/", "renwu/") + ZD_NOIDX))
 
+# 12-09 主人在“盘书格可用的底本”线程点卡“只当目录，现做出处页”：公开页“原页出处与许可”＋各书首页“这部底本”块（从书单.json“底本”生成，不另写文案）
+CHUCHU = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "yuanye_chuchu.json"), encoding="utf-8"))["行"]
+DIBEN_HOME = {"lunyu/": ("lunyu", "论语"), "mengzi/": ("mengzi", "孟子"), "daxue/": ("daxue", "大学、中庸"), "zhongyong/": ("zhongyong", "大学、中庸"), "daodejing/": ("daodejing", "道德经"),
+              "sanzijing/": ("sanzijing", "三字经"), "zhouyi/": ("zhouyi", "周易"), "sunzi/": ("sunzi", "孙子"), "tongjian/": ("tongjian", "资治通鉴"), "xinjing/": ("xinjing", "心经")}
+def diben_block(rel, pre=""):
+    k = DIBEN_HOME.get(rel[:-10] if rel.endswith("/index.html") else rel)
+    if not k: return ""
+    s = YY.shudan(k[0]); b = (s or {}).get("底本")
+    if not b: return ""
+    nm = b.get("名") or f'{b.get("作者", "")}《{b.get("书名", "")}》，{b.get("版本", "")}' + (f'（{b["出版"]}）' if b.get("出版") else "")
+    row = next((r for r in CHUCHU if r["书"] == k[1] and r["用途"] == "主底本"), None)
+    cg = row["藏馆"] if row and "藏" not in nm and not any(w in row["藏馆"] for w in ("未列", "同上", "同论语")) and row["藏馆"] != "—" else ""
+    return (f'<section class="diben"><h2>这部底本</h2><p>{esc(nm)}</p><p class="note">' + (f'藏馆：{esc(cg)}。' if cg else "")
+            + '原页从哪里来、许可标记是什么，见<a href="/' + pre + 'yuanye-chuchu.html">原页出处与许可</a>。</p></section>')
 def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None, head_extra="", codes=None):
     """rel：不带语种前缀的站内路径（"" 为首页）。"""
     if (misc_noidx(L.code, rel) or jl_noidx(L.code, rel)) and 'name="robots"' not in head_extra: head_extra = FL_NOIDX + head_extra
@@ -1535,6 +1549,9 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
     body = _strip_js_notes(body)
     url = f"{DOMAIN}/{L.prefix}{rel}"
     fp = __import__("hashlib").sha1(f"yikonglu.com|{L.code}|{rel}".encode()).hexdigest()[:12]  # 每页固定出处编号，搬走的页也带着
+    if L.code.startswith("zh") and "</main>" in body:
+        _db = diben_block(rel, L.prefix)
+        if _db: i_ = body.rfind("</main>"); body = body[:i_] + _db + body[i_:]
     yk = YY.key_of(rel, PIAN) if L.code.startswith("zh") or L.code == "en" else None
     if yk:
         _yb = (YY.block if L.code.startswith("zh") else YY.block_en)(*yk, next((x.get("headline", "") for x in ((jsonld or {}).get("@graph") or [jsonld or {}]) if isinstance(x, dict) and x.get("@type") == "Article"), ""),
@@ -4741,9 +4758,17 @@ go.onclick=function(){{S.plan={{id:"bairi",s:Date.now()}};save();show()}};show()
     body = f'''<div class="chhead"><div class="wrap"><h1><span class="no">{L.t("dt_sub")}</span>{L.t("dt_title")}</h1></div></div>
 <main class="wrap narrow prose"><p>{L.t("dt_p")}</p><div class="tw"><table class="zitab"><thead><tr><th>{L.t("lunyu")}</th><th>{L.t("dt_file")}</th><th>{L.t("dt_rows")}</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p>{"同一份数据也在 Hugging Face：" if L.code.startswith("zh") else "The same data is on Hugging Face: "}<a href="{HF_DATASET}" rel="noopener" target="_blank">huggingface.co/datasets/yikonglu/lunyu</a></p>{shu_ds_html(True) if L.code.startswith("zh") else shu_ds_html(False) if L.code == "en" else ""}{LINKS_DS_ZH if L.code.startswith("zh") else LINKS_DS_EN if L.code == "en" else ""}
-<p class="note">{L.t("dt_lic")} · <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="{P}lunyu/banben/">{L.t("bb_link")}</a></p>{kf_html(L)}</main>'''
+<p class="note">{L.t("dt_lic")} · <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license noopener" target="_blank">CC BY 4.0</a> · <a href="{P}lunyu/banben/">{L.t("bb_link")}</a>{f' · <a href="{P}yuanye-chuchu.html">原页出处与许可</a>' if L.code.startswith("zh") else ""}</p>{kf_html(L)}</main>'''
     _kld = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kaifang_ld.json"), encoding="utf-8")).items() if k != "说明"} if L.code == "zh-Hans" else None  # 12-01 Dataset 结构化数据
     write("kaifang.html", page(L, f'{L.t("dt_title")}｜一孔录', L.t("dt_sub"), "kaifang.html", body, _kld)); urls.append(f"{DOMAIN}/{L.prefix}kaifang.html")
+    if L.code.startswith("zh"):  # 12-09 原页出处与许可（只简繁）
+        _cr = "".join(f'<tr><td>《{esc(r["书"]).replace("、", "》《")}》</td><td>{esc(r["用途"])}</td><td>{esc(r["版本"])}</td><td>{esc(r["藏馆"])}</td><td>{esc(r["取得路径"])}</td><td>{esc(r["许可标记"])}</td><td>{esc(r["我们怎么用"])}</td></tr>' for r in CHUCHU)
+        _cb = (f'<div class="chhead"><div class="wrap"><h1><span class="no">每本书的原页从哪里来、能怎么用</span>原页出处与许可</h1></div></div>'
+               f'<main class="wrap prose"><p>一孔录网站和视频上的原页图，都取自公开的古籍扫描件。下表每本书一行或几行：主底本是上屏的原页，对校、对字只用来核字，不上屏。“取得路径”写扫描件所在处，“许可标记”照来源页所标。</p>'
+               f'<div class="tw"><table class="zitab"><thead><tr><th>书</th><th>用途</th><th>版本</th><th>藏馆</th><th>取得路径</th><th>许可标记</th><th>我们怎么用</th></tr></thead><tbody>{_cr}</tbody></table></div>'
+               f'<p class="note">写“待核”的是还没查清的：《道德经》四库本王弼注的扫描来源、《三字经》1831 年和刻本扫描件的来源，以及国家图书馆“商用需书面许可”的条款对 Commons 上的转存件是否适用。查清后在这里更新。</p>'
+               f'<p class="note">原页图上角的一孔印和“一孔录 yikonglu.com · 卷页”那行字，是方便读者回来核对的，转用时请保留。一孔录自己写的白话、一孔之见等文字的许可见<a href="{P}kaifang.html">开放数据</a>。发现这里写错了，请按页尾邮箱来信。</p></main>')
+        write("yuanye-chuchu.html", page(L, "原页出处与许可｜一孔录", "一孔录各书原页图的出处：底本版本、藏馆、扫描件所在处、许可标记，以及本站怎么用。", "yuanye-chuchu.html", _cb, codes=["zh-Hans", "zh-Hant"])); urls.append(f"{DOMAIN}/{L.prefix}yuanye-chuchu.html")
     # 读音索引页撤掉（11-13 主人：读者不会一个个字看下来）；旧地址转到检索页，不进站点地图。章页读音、难字字典不动
     write("zi.html", f'<!doctype html><meta charset="utf-8"><title>{L.t("search_title")}｜一孔录</title><link rel="canonical" href="{DOMAIN}/{L.prefix}search.html"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/{L.prefix}search.html"><a href="/{L.prefix}search.html">{L.t("search_title")}</a>')
     # 订阅源（Atom）
