@@ -1623,7 +1623,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
 <header class="top"><div class="wrap">
 <a href="{P}" class="brand"><img src="/assets/seal-180.png" alt="" width="30" height="30">一孔录</a>{'<span class="livep" id="livep" hidden></span>' if ANALYTICS.get("live") else ""}
 <nav><a href="{P}lunyu/" class="lynav">{lyui(L)["nav"]}</a><a href="{P}shumu/">{L.t("nav_books")}</a><a href="{P}zhuanti/">{L.t("nav_topics")}</a><a href="{P}search.html">{L.t("nav_search")}</a><a href="{P}duben.html">{NAV_DB.get(L.code, L.t("db_link"))}</a>{f'<a href="/wenyi/" class="gsnav">问易</a>' if gs else ""}
-<details class="lang more"><summary>{L.t("nav_more")}</summary><div>{"" if rw else (f'<a href="{P}lunyu/guanxi/">{esc(GX.TR[L.code]["S"]["gx_h1"])}</a>' if not L.code.startswith("zh") and GXD and GX.has_lang(L.code) else "")}{f'<a href="{P}shuyuan/">题名</a>' if gs else ""}{ZHAJI.nav_link(L, P)}<a href="{P}kanwu.html">{L.t("nav_errata")}</a><a href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a><a href="{P}kaifang.html">{L.t("dt_link")}</a>{f'<a href="{P}jieru/">接入智器</a>' if L.code.startswith("zh") else ""}<a href="{P}feed.xml">{L.t("feed")}</a><a href="{P}about.html">{L.t("nav_about")}</a><a href="{P}zhichi.html" class="zc">{L.t("zc_link")}</a></div></details>
+<details class="lang more"><summary>{L.t("nav_more")}</summary><div>{"" if rw else (f'<a href="{P}lunyu/guanxi/">{esc(GX.TR[L.code]["S"]["gx_h1"])}</a>' if not L.code.startswith("zh") and GXD and GX.has_lang(L.code) else "")}{f'<a href="{P}shuyuan/">题名</a>' if gs else ""}{ZHAJI.nav_link(L, P)}{youxi_more(L)}<a href="{P}kanwu.html">{L.t("nav_errata")}</a><a href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a><a href="{P}kaifang.html">{L.t("dt_link")}</a>{f'<a href="{P}jieru/">接入智器</a>' if L.code.startswith("zh") else ""}<a href="{P}feed.xml">{L.t("feed")}</a><a href="{P}about.html">{L.t("nav_about")}</a><a href="{P}zhichi.html" class="zc">{L.t("zc_link")}</a></div></details>
 <details class="lang"><summary><span class="lfull">{L.name}</span><span class="lshort" aria-hidden="true">{LANG_SHORT.get(L.code, L.code[:2].upper())}</span></summary><div>{sw}</div></details></nav>
 </div></header>{'<script>(function(){var l=document.querySelector(".top nav>.lang:not(.more)"),w=document.querySelector(".top .wrap");if(l&&w&&innerWidth<=700)w.style.setProperty("--lw",(l.offsetWidth+10)+"px")})()</script>' if ANALYTICS.get("live") else ""}
 {note}
@@ -2397,6 +2397,7 @@ YOUXI = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 
 
 def youxi_banner(L):  # 11-30 主人：首页顶端横幅邀请玩游戏试玩版（数据 tools/youxi.json，只出简繁中文首页）
+    if YOUXI.get("首页条幅关"): return ""  # 12-10 主人：小游戏从首页顶栏拿掉，改放“更多”里（youxi_more）
     sb = YOUXI.get("首页条幅") or {}  # 12-05 条幅换《近悦远来》，条幅下一行小字链接另一款
     b = YOUXI.get("on") and (sb.get(L.code) or YOUXI["条幅"].get(L.code))
     if not b: return ""
@@ -2408,6 +2409,11 @@ def youxi_banner(L):  # 11-30 主人：首页顶端横幅邀请玩游戏试玩�
     alt = f'<div class="yxalt"><div class="wrap"><a href="{b["另"][1]}">{b["另"][0]} →</a></div></div>' if b.get("另") else ""
     return css + (f'<a class="yxban" href="{href}"><div class="wrap"><span class="tg">{b["tag"]}</span><b>{b["t"]}</b><span class="p">{b["p"]}</span>'
                   f'<span class="go"><span class="gl">{b["btn"][:-2]}</span>{b["btn"][-2:]} →</span></div></a>') + alt
+
+
+def youxi_more(L):  # 12-10 顶栏“更多”里的小游戏入口（tools/youxi.json 更多入口；网址不加 zh-hant 前缀，游戏页只有一份）
+    if not YOUXI.get("on"): return ""
+    return "".join(f'<a href="{h}">{esc(t)}</a>' for t, h in (YOUXI.get("更多入口") or {}).get(L.code, []))
 
 
 def lyhj_ld(rows):  # 11-16 首页定位二.3：他书章页结构化数据写上互见的论语章，和页上“《论语》互见”一致
