@@ -247,6 +247,8 @@ def hy_parse(k):  # 半叶键 → (册, 页, 右左)
     m = re.match(r"(?:cw(\d+)_)?(\d+)([LR])$", k); return int(m.group(1) or 1), int(m.group(2)), m.group(3)
 def hy_ord(k): c, n, s = hy_parse(k); return (c, n, 0 if s == "R" else 1)  # 一叶先右半叶后左半叶
 CN_NUM = "〇一二三四五六七八九十"
+def cn_num(n):  # 12-10 第十一册起超过十
+    return CN_NUM[n] if n <= 10 else ("" if n < 20 else CN_NUM[n // 10]) + "十" + (CN_NUM[n % 10] if n % 10 else "")
 
 
 def yuanye_pane(ss, K, img, esc, ZK=None):
@@ -285,7 +287,7 @@ def yuanye_pane(ss, K, img, esc, ZK=None):
             hl[k].append(f'<rect class="hl" data-s="{j}" x="{r - c1 * w:.0f}" y="{t:.0f}" width="{(c1 - c0 + 1) * w:.0f}" height="{bt - t:.0f}"/>')
     out = ""
     for k in used:
-        c_, n_, s_ = hy_parse(k); nm = f'原页 {"第" + CN_NUM[c_] + "册" if c_ > 1 else ""}第 {n_} 页{"右" if s_ == "R" else "左"}半叶'
+        c_, n_, s_ = hy_parse(k); nm = f'原页 {"第" + cn_num(c_) + "册" if c_ > 1 else ""}第 {n_} 页{"右" if s_ == "R" else "左"}半叶'
         out += (f'<a class="yyp" href="{img}{k}.webp" target="_blank" data-p="{k}"><svg viewBox="0 0 {K[k]["W"]} {K[k]["H"]}" role="img" aria-label="{esc(nm)}">'
                 f'<image href="{img}{k}.webp" width="{K[k]["W"]}" height="{K[k]["H"]}"/>{"".join(hl[k])}</svg><span>{esc(nm)}</span></a>')
     return out
