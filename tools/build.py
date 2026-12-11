@@ -1678,7 +1678,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
 <div class="fbrand"><img src="/assets/seal-180.png" alt="" width="36" height="36"><div><b>一孔录</b><span>{L.t("tagline")}</span></div></div>
 <p>{L.t("foot_src")}</p>
 <p class="where">{where_html(L)}</p>
-<div class="fgrp"><p><b>{L.t("grp_read")}</b><a href="{P}shumu/">{L.t("nav_books")}</a>{f'<a href="{P}dufa/">怎么读</a>' if L.code.startswith("zh") else ""}<a href="{P}zhuanti/">{L.t("nav_topics")}</a>{f'<a href="{P}#xt">《论语》星图</a><a href="{P}lunyu/guanxi/">同问异答与人物</a>' if rw else (f'<a href="{P}lunyu/guanxi/">{esc(GX.TR[L.code]["S"]["gx_h1"])}</a>' if not L.code.startswith("zh") and GXD and GX.has_lang(L.code) else "")}{f'<a href="{P}shuyuan/">题名</a>' if gs else ""}</p><p><b>{L.t("grp_check")}</b><a href="{P}search.html">{L.t("nav_search")}</a><a href="{P}kanwu.html">{L.t("nav_errata")}</a><a href="{P}lunyu/banben/">{L.t("bb_link")}</a><a href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a></p><p><b>{L.t("grp_use")}</b><a href="{P}duben.html">{L.t("db_link")}</a><a href="{P}kaifang.html">{L.t("dt_link")}</a>{f'<a href="{P}jieru/">接入智器</a>' if L.code.startswith("zh") else ""}<a href="{P}feed.xml">{L.t("feed")}</a><a href="{P}about.html">{L.t("nav_about")}</a><a href="{P}yinsi.html">{PRIVACY.get(L.code, PRIVACY["en"])[0]}</a><a href="{P}zhichi.html">{L.t("zc_link")}</a>{SY.link(L, P)}</p></div>
+<div class="fgrp"><p><b>{L.t("grp_read")}</b><a href="{P}shumu/">{L.t("nav_books")}</a>{f'<a href="{P}dufa/">怎么读</a>' if L.code.startswith("zh") else ""}<a href="{P}zhuanti/">{L.t("nav_topics")}</a>{f'<a href="{P}lunyu/xingtu/">《论语》星图</a><a href="{P}lunyu/guanxi/">同问异答与人物</a>' if rw else (f'<a href="{P}lunyu/guanxi/">{esc(GX.TR[L.code]["S"]["gx_h1"])}</a>' if not L.code.startswith("zh") and GXD and GX.has_lang(L.code) else "")}{f'<a href="{P}shuyuan/">题名</a>' if gs else ""}</p><p><b>{L.t("grp_check")}</b><a href="{P}search.html">{L.t("nav_search")}</a><a href="{P}kanwu.html">{L.t("nav_errata")}</a><a href="{P}lunyu/banben/">{L.t("bb_link")}</a><a href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a></p><p><b>{L.t("grp_use")}</b><a href="{P}duben.html">{L.t("db_link")}</a><a href="{P}kaifang.html">{L.t("dt_link")}</a>{f'<a href="{P}jieru/">接入智器</a>' if L.code.startswith("zh") else ""}<a href="{P}feed.xml">{L.t("feed")}</a><a href="{P}about.html">{L.t("nav_about")}</a><a href="{P}yinsi.html">{PRIVACY.get(L.code, PRIVACY["en"])[0]}</a><a href="{P}zhichi.html">{L.t("zc_link")}</a>{SY.link(L, P)}</p></div>
 <p class="langs">{sw}</p>
 <p class="fcopy">© 2026 {L.t("foot_org")}</p>
 <p class="freuse">{L.t("foot_reuse", p=P)}</p>
@@ -2435,6 +2435,16 @@ HOMEPOS = {
     "id": ("Mulai dari Analek · membaca kitab klasik berdampingan dengan halaman aslinya", None, "498 bab Analek, kalimat demi kalimat dicocokkan dengan halaman tafsir Zhu Xi: teks asli, bahasa Tionghoa modern, lafal, kata-kata para penafsir, ralat terbuka. Dari Analek berlanjut ke Daodejing dan Klasik Tiga Aksara, setiap bab dirujuk silang ke Analek."),
     "ru": ("Начиная с «Лунь юя» · классика рядом с подлинными страницами", None, "Все 498 глав «Лунь юя», фраза за фразой сверенные со страницами комментария Чжу Си: оригинал, современный китайский, чтения, слова комментаторов, открытые исправления. Дальше — к «Дао дэ цзину» и «Троесловию», каждая глава со ссылками на «Лунь юй»."),
 }
+KJ_CODES = ("zh-Hans", "zh-Hant", "en", "ja")  # 12-11 主人点卡选甲“开卷”：这四种首页换新首屏；七种已 noindex 的语种照旧
+HOME_DEFER = []
+XT_PAGE_H1 = {"zh-Hans": "《论语》星图", "zh-Hant": "《論語》星圖", "en": "Analects star map", "ja": "『論語』星図"}
+XT_PAGE_DESC = {"zh-Hans": "《论语》498 章连成一张星图：本书互见、同问异答、人物、场合，以及别的书引到哪一章。拖动旋转，点星看连着哪几章。",
+                "zh-Hant": "《論語》498 章連成一張星圖：本書互見、同問異答、人物、場合，以及別的書引到哪一章。拖動旋轉，點星看連著哪幾章。",
+                "en": "All 498 chapters of the Analects as a star map: cross-references, the same question answered differently, people, settings, and where other books quote it.",
+                "ja": "『論語』498 章を一枚の星図に：本書内の互見、同じ問いへの異なる答え、人物、場面、他の書が引く章。"}
+KJ_BELOW = {"zh-Hans": {"vh": "视频", "vn": "集", "vp": "每一集讲到的句子，都能回到这里的原页上核对。", "vall": "全部平台"},
+            "en": {"vh": "Videos", "vn": "episodes", "vp": "Every line read in an episode can be checked here against the original page.", "vall": "All platforms"},
+            "ja": {"vh": "動画", "vn": "本", "vp": "動画で読んだ句は、どれもここで原頁と照らし合わせられます。", "vall": "すべての配信先"}}
 HOMEDEF = {"zh-Hans": "一孔录（Yikonglu）是以《论语》为主经、逐句对底本原页的经典讲读，其他经典各章互见《论语》。", "zh-Hant": "一孔錄（Yikonglu）是以《論語》為主經、逐句對底本原頁的經典講讀，其他經典各章互見《論語》。",
            "en": "Yikonglu (一孔录) is a reading of the Chinese classics centred on the Analects and checked line by line against the pages of the base edition; every other classic is cross-referenced to the Analects chapter by chapter."}
 
@@ -4109,7 +4119,7 @@ def build_lang(L, D, write):
         ttl = f"《论语·{pname}》逐章原文与读法｜一孔录" if L.code == "zh-Hans" else f"{L.t('lunyu')} · {L.book(p)} | 一孔录 Yikonglu"
         write(f"lunyu/{slug}/index.html", page(L, ttl, L.t("book_lead"), f"lunyu/{slug}/", body)); urls.append(f"{DOMAIN}/{L.prefix}lunyu/{slug}/")
     body = f'''<div class="chhead bk"><div class="wrap">{mcv(P, "", True)}<p class="crumb"><a href="{P}shumu/">{L.t("nav_books")}</a></p><h1><span class="no">{L.t("lunyu_sub")}</span>{L.t("lunyu")}</h1></div></div>
-<script>if(location.hash=="#xt")location.replace("{P}#xt")</script>
+<script>if(location.hash=="#xt")location.replace("{P}lunyu/xingtu/")</script>
 <main class="wrap narrow"><p class="lead">{L.t("by_chapter")}</p>{ly_links(L, D, P)}<div class="pcards lyp">{"".join(pcard(p) for p in ALLP)}</div></main>{BOOK_JS}'''
     write("lunyu/index.html", page(L, ("《论语》逐章原文与读法｜一孔录" if L.code == "zh-Hans" else f"{L.t('lunyu')} | 一孔录 Yikonglu"), L.t("by_chapter"), "lunyu/", body)); urls.append(f"{DOMAIN}/{L.prefix}lunyu/")
 
@@ -4340,8 +4350,38 @@ def build_lang(L, D, write):
 <p class="cta"><a class="btn ghost" href="{P}kanwu.html">{L.t("btn_errata")}</a><a class="btn ghost" href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a></p></section>
 </main>'''
     _hp = HOMEPOS.get(L.code) or (L.t("tagline"), None, L.t("intro"))
-    write("index.html", page(L, (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), _hp[2], "", home,
-          {"@context": "https://schema.org", "@type": "Organization", "name": "一孔录", "alternateName": "Yikonglu", "url": DOMAIN, "description": HOMEDEF.get(L.code, HOMEDEF["en"]), "logo": f"{DOMAIN}/assets/seal-180.png", "sameAs": SAME_AS + [u for _, u in PLAT_LINKS if u not in SAME_AS]}, "pg-home"))
+    _hld = {"@context": "https://schema.org", "@type": "Organization", "name": "一孔录", "alternateName": "Yikonglu", "url": DOMAIN, "description": HOMEDEF.get(L.code, HOMEDEF["en"]), "logo": f"{DOMAIN}/assets/seal-180.png", "sameAs": SAME_AS + [u for _, u in PLAT_LINKS if u not in SAME_AS]}
+    _hxt = (L.code.startswith("zh") or L.code in XT.langs()) and GX.load()
+    if _hxt:  # 12-11 首页甲“开卷”：星图从首页挪到独立页 /lunyu/xingtu/，旧链接 /#xt 由首页小脚本跳过去
+        _xtb = (f'<div class="chhead bk"><div class="wrap"><p class="crumb"><a href="{P}lunyu/">{L.t("lunyu")}</a></p><h1><span class="no">{L.t("lunyu")}</span>{XT_PAGE_H1.get(L.code, XT_PAGE_H1["en"])}</h1></div></div>'
+                f'<main class="wrap">{XT.xt_html(L, P, home=False)}</main>')
+        write("lunyu/xingtu/index.html", page(L, f'{XT_PAGE_H1.get(L.code, XT_PAGE_H1["en"])}｜一孔录', XT_PAGE_DESC.get(L.code, XT_PAGE_DESC["en"]), "lunyu/xingtu/", _xtb)); urls.append(f"{DOMAIN}/{L.prefix}lunyu/xingtu/")
+    if L.code in KJ_CODES:  # 12-11 主人点卡选甲“开卷”：首屏一页原页；十书示例句要等全站章页写完才取得到，先挂起，main 末尾再写
+        zhL = L.code.startswith("zh"); _T = lambda x: x  # 繁体页由 writer 整页转繁，这里一律写简体
+        _ne = yxl_counts(D)[2]
+        _cnt = {"lunyu": f"{n_all} 章", "mengzi": f'{len(MZ["qw"]) if MZ else ""} 章', "zhouyi": "64 卦", "daodejing": "81 章", "sanzijing": f"{len(SZJ)} 讲",
+                **{sl: f'{len(DXZY[sl]["qw"])} 章' for sl in DXZY_LIVE}, **{sl: f"{ZD_CARD[sl][0]} 段" for sl in ZD_CARD}}
+        _cnt = {k: _T(v) for k, v in _cnt.items()} if zhL else {}
+        _names = {sl: _T(zh) for _, bs in BOOK_GROUPS for sl, zh in bs} if zhL else {"lunyu": L.t("lunyu")}
+        _burl = {sl: f"{P}{ZD_URL.get(sl, sl)}/" for _, bs in BOOK_GROUPS for sl, _ in bs}
+        KV = KJ_BELOW.get(L.code, KJ_BELOW["en"])
+        _vid = (f'<section class="kjvid"><picture><source media="(max-width:700px)" type="image/webp" srcset="/assets/hero-m.webp?v={HERO_V}" width="1080" height="745"><source type="image/webp" srcset="/assets/hero-w.webp?v={HERO_V}" width="1920" height="790">'
+                f'<img src="/assets/hero-w.jpg?v={HERO_V}" alt="{"一孔录原创角色同坐长桌读《论语》" if zhL else esc(L.t("hero_alt"))}" width="1920" height="790" loading="lazy"></picture>'
+                f'<div><h2 class="kjh2">{_T(KV["vh"])}</h2><p class="n">{_ne}<small>{_T(KV["vn"])}</small></p><p>{_T(KV["vp"])}</p>'
+                f'<p class="ls"><a href="https://www.youtube.com/@yikonglu" target="_blank" rel="noopener">YouTube</a><a href="https://space.bilibili.com/18385461" target="_blank" rel="noopener">{_T("哔哩哔哩") if zhL else "Bilibili"}</a><a href="{P}about.html">{_T(KV["vall"])}</a></p></div></section>')
+        _more = [(f"{P}duben.html", NAV_DB.get(L.code, L.t("db_link"))), (f"{P}kaifang.html", L.t("dt_link"))] + ([(f"{P}jieru/", "接入智器")] if zhL else []) \
+                + [(f"{P}about.html#wen", lang_tab(WEN, L.code)["link"])] + ([(f"{P}lunyu/xingtu/", XT_PAGE_H1.get(L.code, XT_PAGE_H1["en"]))] if _hxt else []) + [(f"{P}fangfa.html", lang_tab(FANGFA, L.code)["link"])]
+        _below = (f'<div class="kjbelow"><div class="wrap">{meiri_html}{meiri_js}{MEIRI_Q_JS if meiri_html else ""}</div>{_vid}'
+                  f'<div class="wrap"><div class="kjsr"><form action="{P}search.html" role="search"><input name="q" placeholder="{esc(L.t("search_ph"))}" aria-label="{esc(L.t("nav_search"))}"><button>{L.t("nav_search")}</button></form><a href="{P}zhuanti/">{L.t("zt_title")} →</a></div>'
+                  f'<ul class="kjhy"><li><b>{L.t("p1t")}</b><span>{L.t("p1")}</span></li><li><b>{L.t("p2t")}</b><span>{L.t("p2")}</span></li><li><b>{L.t("p3t")}</b><span>{L.t("p3")}</span></li></ul>'
+                  f'<p class="kjmore">' + "".join(f'<a href="{u}">{esc(t)}</a>' for u, t in _more if t) + '</p></div></div>')
+        _top = (f'<script>if(location.hash=="#xt")location.replace("{P}lunyu/xingtu/")</script>' if _hxt else "") + '<script>document.documentElement.classList.add("kjjs")</script>'
+        HOME_DEFER.append({"L": L, "write": write, "title": (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), "desc": _hp[2], "ld": _hld, "names": _names, "counts": _cnt, "burl": _burl, "P": P,
+                           "soon": (_T(f"{n_soon} 部筹备中") if zhL else LU["soon"].format(n=n_soon).rstrip(" ›")), "shelf": f"{P}shumu/",
+                           "today": (f"{P}nianli/" if zhL and D["lx"]["nl"] else f"{P}{rel_of(lc)}"), "latest": (f"{P}{rel_of(lc)}", lc, title_of(lc)),
+                           "kwl": kw_line(kw, P) if zhL and kw else "", "top": _top, "below": _below})
+    else:
+        write("index.html", page(L, (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), _hp[2], "", home, _hld, "pg-home"))
     urls.insert(0, f"{DOMAIN}/{L.prefix}")
     about = f'''<div class="chhead"><div class="wrap"><h1><span class="no">{L.t("tagline")}</span>{L.t("about_title")}</h1></div></div>
 <main class="wrap narrow prose"><p class="about-def">{(HOMEDEF[L.code] + L.t("about_def").split("。" if L.code.startswith("zh") else ". ", 1)[1]) if L.code in HOMEDEF else L.t("about_def")}</p><p>{L.t("about_p")}</p>
@@ -5125,6 +5165,38 @@ def short_links(outdir):
 
 SHORT_404_JS = "<script>(function(){var x=location.pathname.match(/^\\/duben\\/lunyu-xueer(-hant)?\\.pdf$/);if(x){location.replace('/duben/lunyu-chongjian'+(x[1]||'')+'.pdf');return}var m=location.pathname.match(/^\\/(zh-hant\\/|en\\/|ja\\/)?lunyu\\/(\\d+)\\.(\\d+)\\/?$/),S=" + json.dumps({k: v[1] for k, v in PIAN.items()}) + ";if(m&&S[m[2]])location.replace('/'+(m[1]||'')+'lunyu/'+S[m[2]]+'/'+m[3]+'.html'+location.search+location.hash)})()</script>"
 
+def kj_post(outdir, to_hant):
+    import hashlib
+    """首页甲“开卷”：从刚写好的章页取十书示例句（原文、逐字拼音、白话、逐字框、原页图），写简繁英日四种首页与换书用的小 json。"""
+    import kjhome
+    if not HOME_DEFER: return
+    kjsrc = os.path.join(HERE, "assets", "kj"); os.makedirs(os.path.join(outdir, "assets", "kj"), exist_ok=True)
+    vh = lambda f: hashlib.md5(open(os.path.join(HERE, f), "rb").read()).hexdigest()[:8]
+    for f in ("kj.css", "kj.js"): shutil.copy(os.path.join(HERE, f), os.path.join(outdir, "assets", f))
+    used = set()
+    for h in HOME_DEFER:
+        L = h["L"]; code = L.code; src = "zh-Hans" if code == "zh-Hant" else code
+        its = kjhome.items(outdir, IMG_DIR, src, h["names"], h["counts"], warn=print, img_out=kjsrc, upre=(L.prefix if code == "zh-Hant" else None))
+        if not its or its[0]["i"] != "lunyu": sys.exit(f"首页开卷（{code}）：默认《论语》学而 1.1 取不到，停")
+        for o in its:
+            if o["g"].startswith("/assets/kj/"): used.add(o["g"][len("/assets/kj/"):])
+        U = kjhome.ui(src)
+        P = h["P"]
+        shu, first = kjhome.render(src, its, U, P, h["shelf"], h["soon"], h["burl"], h["today"], h["latest"], h["kwl"], f"/data/kj-{code}.json")
+        jt = json.dumps(its, ensure_ascii=False, separators=(",", ":"))
+        if code == "zh-Hant": jt = to_hant(jt)
+        os.makedirs(os.path.join(outdir, "data"), exist_ok=True)
+        open(os.path.join(outdir, "data", f"kj-{code}.json"), "w", encoding="utf-8").write(jt)
+        first = first.replace(f'"j":"/data/kj-{code}.json"', f'"j":"/data/kj-{code}.json?v={hashlib.md5(jt.encode()).hexdigest()[:8]}"')
+        head = (f'<link rel="preload" as="image" href="{its[0]["g"]}" fetchpriority="high"><link rel="stylesheet" href="/assets/kj.css?v={vh("kj.css")}">')
+        body = h["top"] + shu + first + f'<script src="/assets/kj.js?v={vh("kj.js")}" defer></script>' + h["below"]
+        h["write"]("index.html", page(L, h["title"], h["desc"], "", body, h["ld"], "pg-home kjsy", head_extra=head))
+    for f in os.listdir(kjsrc):  # 不再用的灰度原页图删掉（源图换了、示例句换了）
+        if f not in used: os.remove(os.path.join(kjsrc, f))
+    for f in used: shutil.copy(os.path.join(kjsrc, f), os.path.join(outdir, "assets", "kj", f))
+    HOME_DEFER.clear()
+
+
 def main(zdir, outdir, kanwu=None):
     yw = json.load(open(os.path.join(HERE, "yuanwen.json"), encoding="utf-8"))
     eps = json.load(open(os.path.join(HERE, "episodes.json"), encoding="utf-8"))
@@ -5374,6 +5446,7 @@ def main(zdir, outdir, kanwu=None):
         if "wx" in tr: PLAT_WX[code] = tr["wx"]
         ui = dict((FILL.get(code) or {}).get("ui") or {}); ui.update(EXTRA_UI.get(code, {})); ui.update(tr["ui"]); ui.update(WJ_UI.get(code, {}))
         urls += build_lang(Lang(code, ui, tr), D, writer(code))
+    kj_post(outdir, to_hant)  # 12-11 首页“开卷”：全站章页都写完了，再取十书示例句写四种首页
 
     # 站点地图里写各语种互指（只指真有的页），谷歌、必应据此把同一章的七语版本认作一组
     pre = sorted(((LANGS[k][0], LANGS[k][2]) for k in LANGS if LANGS[k][0]), key=lambda x: -len(x[0]))

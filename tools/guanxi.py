@@ -72,7 +72,7 @@ def section(G, c, P, href, short):
     row.sort(key=lambda x: ORDER.index(x[0]))
     return (f'<section class="gx" id="lian"><h2>这一章连着</h2><dl>'
             + "".join(f"<dt>{HEAD[k]}</dt><dd>{v}</dd>" for k, v in row)
-            + f'</dl><p class="gxmore"><a href="{P}#xt">全书星图</a> · <a href="{P}lunyu/guanxi/">同问异答与人物</a> · <a href="{P}duben.html">《论语》智器重建本 PDF</a></p></section>')
+            + f'</dl><p class="gxmore"><a href="{P}lunyu/xingtu/">全书星图</a> · <a href="{P}lunyu/guanxi/">同问异答与人物</a> · <a href="{P}duben.html">《论语》智器重建本 PDF</a></p></section>')
 
 
 GX_JS = r"""<script>

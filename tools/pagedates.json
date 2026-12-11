@@ -3868,8 +3868,8 @@
 "2026-11-27"
 ],
 "en/index.html": [
-"t:6e4a741f0818b87d",
-"2026-12-10"
+"t:d82dedc5c5676fb7",
+"2026-12-11"
 ],
 "en/kaifang.html": [
 "t:110491705f916aee",
@@ -5210,6 +5210,10 @@
 "en/lunyu/xiang-dang/index.html": [
 "t:e72e7567ccc74212",
 "2026-11-27"
+],
+"en/lunyu/xingtu/index.html": [
+"t:91043ba32f427a28",
+"2026-12-11"
 ],
 "en/lunyu/xue-er/1.html": [
 "t:34ff1d6a2c973a9c",
@@ -17780,7 +17784,7 @@
 "2026-11-13"
 ],
 "index.html": [
-"t:a9cbe529b908fe25",
+"t:95cd9b81687b168d",
 "2026-12-11"
 ],
 "ja/about.html": [
@@ -18148,8 +18152,8 @@
 "2026-11-27"
 ],
 "ja/index.html": [
-"t:70435d288244ec1f",
-"2026-12-10"
+"t:fede1347a7d2c82f",
+"2026-12-11"
 ],
 "ja/kaifang.html": [
 "t:09b88991d2b47dde",
@@ -19486,6 +19490,10 @@
 "ja/lunyu/xiang-dang/index.html": [
 "t:badb1e600dd75194",
 "2026-11-27"
+],
+"ja/lunyu/xingtu/index.html": [
+"t:a1dd2a82c0f442f0",
+"2026-12-11"
 ],
 "ja/lunyu/xue-er/1.html": [
 "t:a8e962df57a1c43a",
@@ -27290,6 +27298,10 @@
 "lunyu/xiang-dang/index.html": [
 "t:2deac0f5b0974514",
 "2026-11-27"
+],
+"lunyu/xingtu/index.html": [
+"t:65d3a84753130ce5",
+"2026-12-11"
 ],
 "lunyu/xuanshu.html": [
 "t:64761d7ae0866c04",
@@ -45096,7 +45108,7 @@
 "2026-11-09"
 ],
 "zh-hant/index.html": [
-"t:6e3a7870e4682de4",
+"t:96208eb9c70819f7",
 "2026-12-11"
 ],
 "zh-hant/jieru/index.html": [
@@ -46446,6 +46458,10 @@
 "zh-hant/lunyu/xiang-dang/index.html": [
 "t:c92856e161d2ac09",
 "2026-11-27"
+],
+"zh-hant/lunyu/xingtu/index.html": [
+"t:55dd6eb63083d3e6",
+"2026-12-11"
 ],
 "zh-hant/lunyu/xuanshu.html": [
 "t:262465c84bfaefbe",

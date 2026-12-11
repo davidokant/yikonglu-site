@@ -1156,3 +1156,160 @@ details.legge p.note{font-style:normal;font-size:.82em;color:var(--mute,#666)}
 .kwline b{color:var(--accent2)}
 .top nav a.kwnav{color:var(--accent2)}
 .kwmore{margin-top:12px}.kwmore summary{cursor:pointer;color:var(--accent);font-size:15px}
+
+/* ==== 12-11 全站骨架 jijian-v2（“重构网站首页”线程出）；第二批细修时再清旧规则 ==== */
+/* 极简覆盖层 v1（12-11，“重构网站首页”线程出，样张用；接在 docs/style.css 末尾）
+   只动样式，不动任何页面的 HTML。界面只留墨、纸、朱三色；只用线分隔；经文宋体，界面与白话黑体。 */
+:root{--bg:#fdfdfb;--paper:#fdfdfb;--fg:#141414;--mute:#65655f;--accent:#141414;--accent2:#65655f;--gold:#65655f;--line:#d6d6d0;--shadow:none;
+  --zhu:#a8311c;--stage:#f1f1ed;
+  --yk-serif:"Noto Serif SC","Source Han Serif SC","Songti SC","YKRare",serif;
+  --yk-sans:system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei","YKRare",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--paper:#121212;--fg:#e8e8e4;--mute:#9b9b94;--accent:#e8e8e4;--accent2:#9b9b94;--gold:#9b9b94;--line:#2c2c2a;--zhu:#d0573f;--stage:#1b1b1a}}
+:root[data-theme="dark"]{--bg:#121212;--paper:#121212;--fg:#e8e8e4;--mute:#9b9b94;--accent:#e8e8e4;--accent2:#9b9b94;--gold:#9b9b94;--line:#2c2c2a;--zhu:#d0573f;--stage:#1b1b1a}
+
+/* 一、去掉：底纹、圆角、投影、渐变头 */
+body{background:var(--bg);background-image:none;font-family:var(--yk-sans);font-size:16px;line-height:1.8}
+*,*::before,*::after{border-radius:0!important;box-shadow:none!important;text-shadow:none!important}
+.chhead,.chhead.gs{background:none;border-bottom:1px solid var(--fg);padding:16px 0 18px}
+.lystrip{background:none}
+.lystrip b{color:var(--fg)}
+
+/* 二、字：经文与书名用宋体，其余黑体 */
+.brand,h1,.chhead h1,.yuanwen blockquote,.ju,.zyju h3,.toc li a b,.toc li a,.zhushu h3,.cap b,.qian,.qb,.pcard b,.dyn,.rend,.kwo span,.kwn span,.zq,.nq{font-family:var(--yk-serif)}
+h2,h3,.sec h2,.video h2,.gist h2,.ph{font-family:var(--yk-sans);font-weight:600;letter-spacing:0}
+a{color:var(--fg);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:1px;text-underline-offset:.22em}
+a:hover{color:var(--zhu);text-decoration-color:var(--zhu)}
+.top a,.toc a,.tome,.mcv,.cvbig,.pcard,.pncard,.btn,footer a,.crumb a,aside a,.schips a,.zhushu h3 a,.bookh a,.ph a,.lystrip a{text-decoration:none}
+.q{color:inherit}
+
+/* 三、页眉：一条墨线，当前栏目朱色下划线，不用药丸 */
+.top{background:var(--bg);backdrop-filter:none;border-bottom:1px solid var(--fg)}
+@media (min-width:701px){.top .wrap{height:52px}}
+.top nav a,.top nav a.kwnav,.top nav a.gsnav{color:var(--fg);font-size:14px;background:none;padding:0;font-weight:400}
+.top nav a.lynav{background:none!important;color:var(--fg)!important;padding:0!important;border-bottom:2px solid var(--zhu);font-weight:600}
+.top nav a:hover{color:var(--zhu)}
+.lang summary{border:0;padding:0;font-size:14px}
+.lang div{border:1px solid var(--fg);background:var(--bg)}
+.livep{border:0;padding:0;font-size:12px}
+.livep:before{background:var(--zhu);animation:none;width:6px;height:6px}
+
+/* 四、章头：不要小封面的立体感，书名退成题签 */
+.chhead h1{font-size:32px;letter-spacing:.02em}
+.chhead .no,.crumb,.crumb a{color:var(--mute);letter-spacing:.06em;font-family:var(--yk-sans)}
+.mcv,.mcv.big,.cv,.tome.on .cv,.zhushu .cvbig{background:var(--bg)!important;border:1px solid var(--fg);transition:none}
+.tome:not(.on) .cv{border-color:var(--line)}
+.mcv::after,.mcv.big::after,.cv::after,.zhushu .cvbig::after,.pcard::before,.pcard::after{display:none}
+.mcv:hover,.tome.on:hover .cv,.zhushu .cvbig:hover{transform:none}
+.mcv .qian,.qian,.tome.on .qian{background:none;color:var(--fg)}
+.zhushu .qb{background:none;color:var(--fg)}
+.zhushu .qb::after{background-color:transparent}
+
+/* 五、章页：原文框一条墨线；小节标题不要方块字 */
+.yuanwen{background:none;border:0;border-top:2px solid var(--fg);border-bottom:1px solid var(--fg);padding:18px 0 14px}
+.yuanwen:before{position:static;display:block;background:none;color:var(--mute);padding:0;margin:0 0 6px;font-size:12px;letter-spacing:.2em}
+.dztools button,.dztools .ldbtn{border:1px solid var(--fg);color:var(--fg);font-size:13px}
+.dztools button[aria-pressed=true],.dztools .ldbtn[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.dztools .prog::before{display:none}
+.pillars i,.sec h2 i,.video h2 i{display:none}
+.sec h2,.video h2{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.sec p{font-size:17px;line-height:1.85}
+.sec-读 p{background:none;border-left:0;margin-left:0;padding:0}
+.gist{background:none;border:0;border-top:1px solid var(--line);padding:14px 0 0}
+.gist h2{color:var(--mute);letter-spacing:0;font-size:15px}
+.gist p{font-size:17px;line-height:1.85}
+.gist.ykan .anlab{color:var(--fg)}
+a.pg{color:var(--fg);border-color:var(--fg);text-decoration:none}
+aside li.cur a{color:var(--zhu);border-left:2px solid var(--zhu)}
+rect.hl,polygon.hl{stroke:var(--zhu)}
+
+/* 六、按钮：实心墨、空心墨线，方角 */
+.btn,.sbox button,.kwchips button.on{background:var(--fg);color:var(--bg);font-size:14px;padding:8px 18px}
+.btn.ghost{background:none;color:var(--fg);border:1px solid var(--fg)}
+.btn.yt{background:var(--fg)}
+.btn:hover{filter:none;background:var(--zhu);color:#fff}
+.sbox{border:1px solid var(--fg);background:none}
+.schips a,.kwchips button{background:none;border:0;border-bottom:1px solid var(--line);padding:0 2px}
+
+/* 七、卡片改成行：上下只隔一条细线 */
+.pcard,.pncard,.kwc,.zhushu,.zjcard,.gscard,.rtcard,.gsroute{background:none;border:0;border-top:1px solid var(--line);padding-left:0;padding-right:0}
+.pcard{padding-left:0}
+.kwrd{border:0;border-top:2px solid var(--fg);padding:10px 0}
+.kwo,.kwn{background:none;border-left:1px solid var(--line);padding-left:10px}
+.kwo span{text-decoration-color:var(--zhu)}
+.kwstats,.mailp{background:none!important;border:0!important;padding-left:0!important}
+.ph{border-left:0;padding-left:0;border-top:2px solid var(--fg);padding-top:10px;font-size:17px}
+.bar{height:2px;background:var(--line)}.bar i{background:var(--fg)}
+.toc li i.heat s{background:var(--fg);height:2px}
+
+/* 八、书架：隔板一条墨线 */
+.shrow{background:none!important;border-bottom:1px solid var(--line)}
+
+/* 九、页脚 */
+footer{background:none;border-top:1px solid var(--fg)}
+.follow{border-top:1px solid var(--line)}
+.follow img{border-color:var(--line)}
+.langbar{background:var(--fg)}
+
+/* 十、扫出来的写死色值，逐个收回三色 */
+main.chapter .yuanwen{border:0;border-top:2px solid var(--fg);border-bottom:1px solid var(--fg)}
+.yuanwen.dz blockquote .yi{background:none;border-left:1px solid var(--line);font-family:var(--yk-sans);color:var(--fg)}
+.yypane{background:var(--stage);border:1px solid var(--fg)}
+.yypane .yyp svg{border:0}
+p.kjtip{background:none!important;border:0!important;padding-left:0!important;color:var(--mute)!important}
+p.kjtip b{color:var(--mute)!important;font-weight:400}
+.sec p{padding-left:0}
+aside h3{border-bottom:1px solid var(--fg);color:var(--fg);font-family:var(--yk-sans)}
+.dyt{border-left:1px solid var(--fg)}
+.dyn{color:var(--fg)}
+a.btn.yt{background:var(--fg)!important;color:var(--bg)!important}
+.zhushu .zl a.go{background:var(--fg);color:var(--bg);padding:8px 18px}
+.zhushu .zl a.go:hover{background:var(--zhu)}
+.zhushu .zk{color:var(--mute);font-weight:400;letter-spacing:.06em}
+.hm,.hm.ok,.hm.mid,.hm.todo{background:none!important;color:var(--fg)!important;border:1px solid var(--line)!important}
+.hm.todo{color:var(--zhu)!important;border-color:var(--zhu)!important}
+.xdbar{border-left:0!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:none!important}
+.xdbar b,.xdbar button,.xdcl,.xdmv{color:var(--fg)!important}
+.xdbar i,.xdarr{background:var(--fg)!important}
+.ykmotto,.motto{color:var(--fg)!important}
+.lylinks .lya{color:var(--mute)}
+.lylinks .lyi{background:none;color:var(--fg);border:1px solid var(--fg)}
+.qo{background:none!important;border:1px solid var(--fg)}
+.kwc:target,.zb:target,.cites:target,.bbcard:target{outline:1px solid var(--zhu)}
+.ju:hover,.ju:focus{background:color-mix(in srgb,var(--zhu) 10%,transparent)}
+.pillars i,.prose i:not([class]){background:none!important;color:var(--fg)}
+.lylinks .lyi,.lylinks li:first-child .lyi{background:none!important;color:var(--fg)!important;border:1px solid var(--fg)}
+.lylinks{background:none!important}
+.yks .ykg span.n{color:var(--mute)!important}
+.mcv .qian,.mcv.big .qian,.qian{background:none!important;color:var(--fg)!important}
+
+.pcards .pcard .bar{background:var(--line)!important;height:1px}.pcards .pcard .bar i{background:var(--fg)!important;height:3px;margin-top:-1px}
+.zhushu .zl a,.nextread,.chacts a,.donebox a,.follow a,.lylinks a,.rtcard,.gsroute,.qmap a,.toc li a,.pcards a,.xdbar a.btn{text-decoration:none}
+
+/* 十一、朱色放宽（v2）：朱用在“编号、引文、入口、动作”四类，正文与大面积仍是墨 */
+/* 编号：章号、目录序号、侧栏章号、今日条 */
+.chhead .no,.crumb+.no{color:var(--zhu)}
+.toc li a em,aside li a em,.lystrip b,.zjcard .zq,.nq{color:var(--zhu);font-style:normal}
+/* 原文框：顶线与“原文”二字用朱 */
+.yuanwen,main.chapter .yuanwen{border-top-color:var(--zhu)}
+.yuanwen:before{color:var(--zhu)}
+/* 引文与一孔之见 */
+.q,.gist.ykan .anlab,.ykan .anlab{color:var(--zhu)}
+/* 原页入口 */
+a.pg{color:var(--zhu);border-color:var(--zhu)}
+a.pg:hover{background:var(--zhu);color:#fff}
+/* 主动作：实心朱；次动作仍是墨线 */
+.btn,.sbox button,.zhushu .zl a.go,.nextread,.xdbar a.btn,.xdarr{background:var(--zhu)!important;color:#fff!important}
+.btn:hover,.sbox button:hover,.zhushu .zl a.go:hover,.nextread:hover{background:var(--fg)!important}
+.btn.ghost{background:none!important;color:var(--fg)!important;border-color:var(--fg)}
+.btn.ghost:hover{color:var(--zhu)!important;border-color:var(--zhu)}
+.sbox{border-color:var(--zhu)}
+.dztools button[aria-pressed=true],.dztools .ldbtn[aria-pressed=true]{background:var(--zhu);border-color:var(--zhu);color:#fff}
+/* 勘误：读者报的署名与“改为”一侧的竖线 */
+.kwm .who{color:var(--zhu)}
+.kwn{border-left-color:var(--zhu)}
+.kwrd{border-top-color:var(--zhu)}
+/* 小标题线：节与节之间的粗线用朱，细线仍灰 */
+.ph{border-top-color:var(--zhu)}
+.bar i,.toc li i.heat s{background:var(--zhu)}
+.xdprog i,.xdprog span{background:var(--zhu)!important}
+/* ==== jijian-v2 止 ==== */
