@@ -1523,7 +1523,9 @@ def misc_noidx(code, rel): return rel == "search.html" or (not code.startswith("
 # 12-03 谷歌减量（主人 11-25 点卡“解冻后做减量”，改法单 评审/2026-11-20-谷歌收录下滑/改法单-减量-1203.md）：
 # 繁体全部、简繁字页 /zi/ 与人物页 /renwu/ 都 noindex,follow、移出站点地图；别的页的 hreflang 不再指向它们。页面照开，网址不变。
 ZD_NOIDX = tuple(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "noindex.json"), encoding="utf-8"))["暂不收录"])  # 12-07 孙子、通鉴、心经暂不收录
-def jl_noidx(code, rel): return code == "zh-Hant" or (code.startswith("zh") and rel.startswith(("zi/", "renwu/") + ZD_NOIDX))
+# 12-11 主人在收录查因线程点卡“松开冻结收残页”：韩法西德越印俄七种剩下的首页、篇目页、人物页、专题页也全部 noindex,follow、出站点地图（子图随之消失），
+# 简繁英日页的 hreflang 不再指向它们，语种切换里的这七个链接加 nofollow；页面照开，网址不变。英、日不动。
+def jl_noidx(code, rel): return code == "zh-Hant" or code in FL_NOIDX_L or (code.startswith("zh") and rel.startswith(("zi/", "renwu/") + ZD_NOIDX))
 
 # 12-09 主人在“盘书格可用的底本”线程点卡“只当目录，现做出处页”：公开页“原页出处与许可”＋各书首页“这部底本”块（从书单.json“底本”生成，不另写文案）
 CHUCHU = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "yuanye_chuchu.json"), encoding="utf-8"))["行"]
@@ -1576,7 +1578,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
     acodes = codes if jl_noidx(L.code, rel) else [k for k in codes if not jl_noidx(k, rel)]  # 12-03 减量：可收的页不再互指 noindex 页
     alt_links = "".join(f'<link rel="alternate" hreflang="{LANGS[k][2]}" href="{DOMAIN}/{LANGS[k][0]}{rel}">' for k in acodes)
     if "zh-Hans" in acodes: alt_links += f'<link rel="alternate" hreflang="x-default" href="{DOMAIN}/{rel}">'
-    sw = "".join(f'<a href="{DOMAIN}/{LANGS[k][0]}{rel if k in codes else ""}" data-lang="{k}"{" class=cur" if k == L.code else ""}>{LANGS[k][1]}</a>' for k in LANGS)
+    sw = "".join(f'<a href="{DOMAIN}/{LANGS[k][0]}{rel if k in codes else ""}" data-lang="{k}"{" class=cur" if k == L.code else ""}{" rel=nofollow" if k in FL_NOIDX_L and L.code not in FL_NOIDX_L else ""}>{LANGS[k][1]}</a>' for k in LANGS)
     gs = GUSHI_ON and L.code.startswith("zh")
     rw = RENWU_ON and L.code.startswith("zh")
     P = "/" + L.prefix
@@ -5328,7 +5330,7 @@ def main(zdir, outdir, kanwu=None):
     _n0 = len(urls); urls = [u for u in urls if not misc_noidx(*_code_rel(u))]
     print(f"  站点地图：外文杂页 noindex 移出 {_n0 - len(urls)} 条")
     _n0 = len(urls); urls = [u for u in urls if not jl_noidx(*_code_rel(u))]  # 12-03 减量，先滤再算互指，站点地图里也不指向 noindex 页
-    print(f"  站点地图：减量（繁体、字页、人物页）移出 {_n0 - len(urls)} 条")
+    print(f"  站点地图：减量（繁体、七小语种、字页、人物页）移出 {_n0 - len(urls)} 条")
     groups = {}
     for u in urls:
         hl, r = split_lang(u); groups.setdefault(r, {})[hl] = u
