@@ -317,6 +317,48 @@ def xt_gx(gx):
     return dict(gx, raw=dict(raw, rels=list(raw["rels"]) + add, stats=st))
 
 
+def kw_zhuju(dr, BM):
+    """12-11 勘误逐句：<书目录>/勘误逐句.tsv（日期、句id、类、原来、改为、勘误行范围）。返回 ({句或段id: [行]}, {(日期, 范围): 勘误页锚点})。"""
+    import csv
+    p = os.path.join(SRC, dr, "勘误逐句.tsv"); K = {}
+    if os.path.exists(p):
+        for r in csv.reader(open(p, encoding="utf-8"), delimiter="\t"):
+            if len(r) >= 6 and r[0] != "日期": K.setdefault(r[1], []).append(r)
+    A = {(r[0], r[2]): f"kw-{i}" for i, r in enumerate(BM.parse_kanwu(BM.KANWU_DEFAULT), 1)}
+    return K, A
+
+
+def kw_tag(kwl, P):
+    return (f'<p class="kwtag kwz"><span class="kwn">本段改过 {len(kwl)} 处</span>最近一次 {kwl[0][0]} · <a href="#kw">看改了什么</a> · '
+            f'<a href="{P}kanwu.html">全部勘误</a></p>')
+
+
+def _dmark(a, b, esc):
+    """两段文字标出不同处：前后相同的部分原样，中间不同的部分加 <mark>。"""
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]: i += 1
+    j = 0
+    while j < min(len(a), len(b)) - i and a[-1 - j] == b[-1 - j]: j += 1
+    f = lambda s: esc(s[:i]) + (f"<mark>{esc(s[i:len(s) - j])}</mark>" if s[i:len(s) - j] else "") + esc(s[len(s) - j:])
+    return f(a), f(b)
+
+
+def kw_sec(kwl, KWA, sent_txt, P, esc):
+    li = []
+    for r in kwl:
+        where = (f'“{esc(sent_txt[r[1]][:18])}{"…" if len(sent_txt[r[1]]) > 18 else ""}”' if r[1] in sent_txt else "本段题目" if r[2] == "段题" else "本段")
+        if r[2] == "读音":  # 原来栏写成“上下文【字】　字 旧读”：上下文挪到位置栏，原来只留旧读
+            ctx, _, old = r[3].partition("　")
+            where = esc(ctx).replace("【", "<mark>").replace("】", "</mark>"); a, b = esc(old or r[3]), esc(r[4])
+        else: a, b = _dmark(r[3], r[4], esc)
+        anc = KWA.get((r[0], r[5]))
+        li.append(f'<li class="kwc"><p class="kwm"><span class="kwd">{r[0]}</span><span class="kwt">{esc(r[2])}</span><span class="kww">{where}</span></p>'
+                  f'<div class="kwx"><p class="kwo"><small>原来</small><span>{a}</span></p><p class="kwn"><small>改为</small><span>{b}</span></p></div>'
+                  + (f'<p class="kwy"><a href="{P}kanwu.html#{anc}">这一批勘误的依据 →</a></p>' if anc else "") + "</li>")
+    return (f'<section class="sec kw kwz" id="kw"><h2><i>勘</i>这一段改过什么</h2><p class="note">错了公开改：原来怎么写、改成什么都留着。'
+            f'原文旁标“改”的句子，点开也能看。</p><ol class="kwcards" lang="zh-Hans">{"".join(li)}</ol></section>')
+
+
 def build_all(BM, L, write, P, S_IDX=None):
     urls = []
     for name, c in cfg().items():
@@ -334,6 +376,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     _kp = os.path.join(SRC, c["dir"], "原页框.json"); KU = _j(_kp) if os.path.exists(_kp) else {}
     _zp = os.path.join(SRC, c["dir"], "原页逐字框.json"); ZK = _j(_zp).get("句", {}) if os.path.exists(_zp) else {}  # 12-04 逐字原页框（开卷飞字用）：{句id: [[半叶, x, y, w, h], …]}
     _yp = os.path.join(SRC, c["dir"], "异文.json"); YW = _j(_yp).get("句", {}) if os.path.exists(_yp) else {}
+    KWZ, KWA = kw_zhuju(c["dir"], BM)  # 12-11 主人点卡勘误改版（乙）：勘误落到句，章页标“本段改过 N 处”、句旁“改”
     NOIDX = "" if is_open else '<meta name="robots" content="noindex,follow">'
     CODES = ["zh-Hans", "zh-Hant"]
     Y = (lambda s: "\ue010" + zheng(s) + "\ue011") if hant else t2s  # 繁体页底本字形（异体换正字）原样，整页转繁时不再碰
@@ -394,10 +437,12 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         ss = duan_sents(B, dn); key = f"{c.get('键', 'sz')}.{dn['id']}"; rel = rel_d(dn); url = f"{BM.DOMAIN}/{L.prefix}{rel}"
         sents = [t2s(s["bd"]) for s in ss]
         zy_ = BM.ZJ.zhuyin_book(c["dir"][1:], dkey(dn), sents)
-        rows = [{"zhu": [[Y(z.get("bd") or z["原话"]), cz(z.get("出处"))] for z in s.get("注", [])], "hj": []} for s in ss]
+        rows = [{"zhu": [[Y(z.get("bd") or z["原话"]), cz(z.get("出处"))] for z in s.get("注", [])], "hj": [],
+                 "kw": [[f'{r[2]}：原来“{r[3]}”', f'{r[0]} 改为“{r[4]}”'] for r in sorted(KWZ.get(s["id"], []), key=lambda r: r[0], reverse=True)]} for s in ss]
         text_s = "".join(sents)
         bq = f'<blockquote lang="{"zh-Hant" if hant else "zh-Hans"}" data-src="{esc(bk + " " + dn["id"] + " · 一孔录")}" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
-        ju = "".join(f'<span class="ju" id="s{j}" data-n="{j}" data-id="{s["id"]}" tabindex="0">{esc(Y(s["bd"]) if hant else sents[j - 1])}</span>' for j, s in enumerate(ss, 1))
+        kwl = sorted([r for s in ss for r in KWZ.get(s["id"], [])] + KWZ.get(dn["id"], []), key=lambda r: r[0], reverse=True)
+        ju = "".join(f'<span class="ju{" kwj" if s["id"] in KWZ else ""}" id="s{j}" data-n="{j}" data-id="{s["id"]}" tabindex="0">{esc(Y(s["bd"]) if hant else sents[j - 1])}</span>' for j, s in enumerate(ss, 1))
         cc_ = {"起": ss[0]["出处"]["起"], "止": ss[-1]["出处"]["止"]}
         pane = yuanye_pane(ss, KU, img, esc, ZK)  # 12-03 影宋本半叶图（img 空或框表没有就不出）
         cap = f"原文据{src}，底本{chuchu(cc_)}。点一句，" + ("右边原页框出这一句，" if pane else "") + f"下面看这一句的{ZM}。"
@@ -442,13 +487,13 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         body = f"""<div class="chhead bk"><div class="wrap">{cover_s}
 <p class="crumb"><a href="{P}shumu/">{L.t("nav_books")}</a> › <a href="{P}{slug}/">{bk}</a> › <a href="{P}{rel_p(p)}">{esc(pnm(p))}</a></p>
 <h1><span class="no">{bk} {dn["id"]} · {esc(pnm(p))}第 {int(dn["id"].split(".")[-1])} 段</span>{esc(ttl(dn))}</h1>
-</div></div>
+{kw_tag(kwl, P) if kwl else ""}</div></div>
 <main class="wrap chapter">
 <article>
 {fig}
 {yk_html}
 {bh_html}
-{zy_html}{yw_html}
+{zy_html}{yw_html}{kw_sec(kwl, KWA, sent_txt={s["id"]: (Y(s["bd"]) if hant else t2s(s["bd"])) for s in ss}, P=P, esc=esc) if kwl else ""}
 <div class="chacts">{BM.done_html(L, key)}</div>
 {"" if not nxt else f'<a class="nextread" href="{P}{rel_d(nxt)}">接着读下一段：{nxt["id"]}　{esc(ttl(nxt))} ›</a>'}
 <div class="deep"><div class="deephead"><h2>{L.t("ch_deep")}</h2><button type="button" class="foldall" data-o="{L.t("ch_open_all")}" data-c="{L.t("ch_close_all")}">{L.t("ch_open_all")}</button></div><p class="note">{L.t("ch_deep_note")}</p>{fold(deep)}</div>
@@ -457,7 +502,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
 </article>
 <aside><h3>{esc(pnm(p))}</h3><ol>{side}</ol></aside>
 </main><i id="rc" data-c="{key}" hidden></i>"""
-        js = BM.FOLD_JS + BM.ZJ.ZJ_JS.replace('<button data-a="img">@IMG@</button>', "").replace("@TABS@", json.dumps([["zhu", ZM]], ensure_ascii=False)).replace("@NONE@", W.get("无注", "这一句下面没有注。")).replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied")) + (BM.ZJ.KJ_JS if (zy_ or kj) else "")
+        js = BM.FOLD_JS + BM.ZJ.ZJ_JS.replace('<button data-a="img">@IMG@</button>', "").replace("@TABS@", json.dumps([["zhu", ZM]] + ([["kw", "改过"]] if kwl else []), ensure_ascii=False)).replace("@NONE@", W.get("无注", "这一句下面没有注。")).replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied")) + (BM.ZJ.KJ_JS if (zy_ or kj) else "")
         hd = ttl(dn)
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"{bk} {dn['id']} {hd}", "inLanguage": L.hreflang, "url": url,
               "author": {"@type": "Organization", "name": "一孔录", "url": BM.DOMAIN}, "about": {"@type": "Book", "name": bk}, "isBasedOn": {"@type": "Book", "name": W.get("依据", bk)}}

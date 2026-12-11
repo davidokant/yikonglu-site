@@ -783,6 +783,36 @@ def parse_gao(path, yw):
                     r.append({"zi": zi, "pos": pc, "du": du})
     return out
 
+KW_BOOKS = (("资治通鉴", "资治通鉴"), ("论语", "论语"), ("学而", "论语"), ("为政", "论语"), ("孟子", "孟子"), ("道德经", "道德经"), ("周易", "周易"), ("三字经", "三字经"),
+            ("大学", "大学中庸"), ("中庸", "大学中庸"), ("孙子", "孙子兵法"), ("心经", "心经"))
+def kw_book(r):
+    """12-11 勘误页按书筛：从“出处”“范围”两栏认书名，认不出的归“其他”。"""
+    s = r[1] + " " + r[2]
+    return next((b for k, b in KW_BOOKS if k in s), "其他")
+KW_FILTER_JS = """<script>(function(){var L=document.getElementById('kwall');if(!L)return;var q=document.getElementById('kwq'),n=document.getElementById('kwcount'),S={b:'',t:'',r:''},I=[].slice.call(L.children);
+function go(){var w=(q.value||'').trim(),c=0;I.forEach(function(x){var ok=(!S.b||x.dataset.b===S.b)&&(!S.t||x.dataset.t===S.t)&&(!S.r||x.dataset.r==='1')&&(!w||x.textContent.indexOf(w)>=0);x.hidden=!ok;if(ok)c++});n.textContent=(S.b||S.t||S.r||w)?'筛出 '+c+' 条（共 '+I.length+' 条）':'共 '+I.length+' 条，按日期倒排'}
+document.querySelectorAll('.kwchips button').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.k,v=k==='r'?'1':b.dataset.v;S[k]=S[k]===v?'':v;document.querySelectorAll('.kwchips button[data-k="'+k+'"]').forEach(function(x){x.classList.toggle('on',S[k]!==''&&x===b)});go()})});
+q.addEventListener('input',go);var h=location.hash.slice(1);if(h){var t=document.getElementById(h);if(t&&t.hidden===false)t.scrollIntoView()}go()})();</script>"""
+def kanwu_rss(kw, DOMAIN):
+    """12-11 勘误订阅源 /kanwu.xml：最近 50 条，每条链到勘误页锚点。"""
+    from email.utils import format_datetime
+    import datetime as _dt
+    it = []
+    for i, r in list(enumerate(kw, 1))[::-1][:50]:
+        d = format_datetime(_dt.datetime.strptime(r[0], "%Y-%m-%d").replace(tzinfo=_dt.timezone(_dt.timedelta(hours=8))))
+        it.append(f"<item><title>{esc(r[0] + ' ' + r[2] + '（' + r[3] + '）')}</title><link>{DOMAIN}/kanwu.html#kw-{i}</link><guid isPermaLink=\"false\">yikonglu-kanwu-{i}</guid><pubDate>{d}</pubDate>"
+                  f"<description>{esc('原来：' + r[4] + '；改为：' + r[5] + ('；依据：' + r[6] if r[6] else '') + '；勘误者：' + r[7])}</description></item>")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>一孔录公开勘误</title>'
+            f'<link>{DOMAIN}/kanwu.html</link><description>一孔录讲错、录错的地方，改了就记在这里，旧记录不删。</description><language>zh-cn</language>' + "".join(it) + "</channel></rss>\n")
+
+KW_ACT = ('<p class="kwact"><a class="btn" id="kwmail" href="#kw-mail">写信报错</a> <a class="btn ghost" href="/kanwu.xml">订阅勘误（RSS）</a></p>'
+          '<script>(function(){var a=document.getElementById("kwmail");if(a)a.href="mai"+"lto:"+["yikonglu","99"].join("")+String.fromCharCode(64)+["gmail","com"].join(".")+"?subject="+encodeURIComponent("一孔录报错")+"&body="+encodeURIComponent("哪本书、哪一章（或网址）：\\n原句：\\n我认为错在：\\n依据（书名、版本、页码）：\\n愿意署的网名（不填就不署）：\\n")})()</script>')
+def kw_reader(r): return "读者" in r[7]  # 12-11：勘误者栏写“读者挑错”等才算读者报的；“补挑错复核”“主人亲听”是自查
+def kw_line(kw, P):
+    """12-11 主人点卡勘误改版（甲）：首页首屏一行。数字口径：读者报错、核实后改的在前，自查的另计。"""
+    nr = sum(1 for r in kw if kw_reader(r)); last = max(r[0] for r in kw)
+    return (f'<p class="kwline"><a href="{P}kanwu.html">错了公开改</a>：读者报错、核实后改正 <b>{nr}</b> 条，自查改正 {len(kw) - nr} 条，'
+            f'最近一次 {int(last[5:7])} 月 {int(last[8:10])} 日 · <a href="{P}kanwu.html">看勘误 ›</a></p>')
 def parse_kanwu(path):
     rows = []
     if not os.path.exists(path): return rows
@@ -1624,7 +1654,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
 <body class="{cls}">
 <header class="top"><div class="wrap">
 <a href="{P}" class="brand"><img src="/assets/seal-180.png" alt="" width="30" height="30">一孔录</a>{'<span class="livep" id="livep" hidden></span>' if ANALYTICS.get("live") else ""}
-<nav><a href="{P}lunyu/" class="lynav">{lyui(L)["nav"]}</a><a href="{P}shumu/">{L.t("nav_books")}</a><a href="{P}zhuanti/">{L.t("nav_topics")}</a><a href="{P}search.html">{L.t("nav_search")}</a><a href="{P}duben.html">{NAV_DB.get(L.code, L.t("db_link"))}</a>{f'<a href="/wenyi/" class="gsnav">问易</a>' if gs else ""}
+<nav><a href="{P}lunyu/" class="lynav">{lyui(L)["nav"]}</a><a href="{P}shumu/">{L.t("nav_books")}</a><a href="{P}zhuanti/">{L.t("nav_topics")}</a><a href="{P}search.html">{L.t("nav_search")}</a>{f'<a href="{P}kanwu.html" class="kwnav">{L.t("nav_errata")}</a>' if L.code.startswith("zh") else ""}<a href="{P}duben.html">{NAV_DB.get(L.code, L.t("db_link"))}</a>{f'<a href="/wenyi/" class="gsnav">问易</a>' if gs else ""}
 <details class="lang more"><summary>{L.t("nav_more")}</summary><div>{"" if rw else (f'<a href="{P}lunyu/guanxi/">{esc(GX.TR[L.code]["S"]["gx_h1"])}</a>' if not L.code.startswith("zh") and GXD and GX.has_lang(L.code) else "")}{f'<a href="{P}shuyuan/">题名</a>' if gs else ""}{ZHAJI.nav_link(L, P)}{youxi_more(L)}<a href="{P}kanwu.html">{L.t("nav_errata")}</a><a href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a><a href="{P}kaifang.html">{L.t("dt_link")}</a>{f'<a href="{P}jieru/">接入智器</a>' if L.code.startswith("zh") else ""}<a href="{P}feed.xml">{L.t("feed")}</a><a href="{P}about.html">{L.t("nav_about")}</a><a href="{P}zhichi.html" class="zc">{L.t("zc_link")}</a></div></details>
 <details class="lang"><summary><span class="lfull">{L.name}</span><span class="lshort" aria-hidden="true">{LANG_SHORT.get(L.code, L.code[:2].upper())}</span></summary><div>{sw}</div></details></nav>
 </div></header>{'<script>(function(){var l=document.querySelector(".top nav>.lang:not(.more)"),w=document.querySelector(".top .wrap");if(l&&w&&innerWidth<=700)w.style.setProperty("--lw",(l.offsetWidth+10)+"px")})()</script>' if ANALYTICS.get("live") else ""}
@@ -4277,6 +4307,7 @@ def build_lang(L, D, write):
 {meiri_html}{meiri_js}{MEIRI_Q_JS if meiri_html else ""}
 {'<p class="steps" id="steps" hidden></p>' if ANALYTICS.get("live") else ""}
 <form class="sbox" action="{P}search.html"><input name="q" placeholder="{esc(L.t("search_ph"))}"><button>{L.t("nav_search")}</button></form>
+{kw_line(kw, P) if L.code.startswith("zh") and kw else ""}
 </section>
 <section class="wrap narrow shumu-home"><h2 class="ph"><a href="{P}lunyu/">{LU["h"]}</a></h2>{zhushu(True)}{shelfline}</section>
 {XT.xt_html(L, P, home=True) if (L.code.startswith("zh") or L.code in XT.langs()) and GX.load() else ""}
@@ -4319,10 +4350,25 @@ def build_lang(L, D, write):
 
     if kw:
         # 勘误条目（11-13 主人：表格太宽、格子太窄，手机看不了）：改成一条一张卡，电脑上“原来/改为”左右并排，手机上上下排
-        kcards = "".join(f'<li class="kwc"><p class="kwm"><span class="kwd">{esc(r[0])}</span><span class="kwe">{esc(r[1])} {esc(r[2])}</span><span class="kwt">{esc(r[3])}</span><span class="who">{esc(r[7])}</span></p>'
-                         f'<div class="kwx"><p class="kwo"><small>原来</small><span>{esc(r[4])}</span></p><p class="kwn"><small>改为</small><span>{esc(r[5])}</span></p></div>'
-                         + (f'<p class="kwy"><small>依据</small>{esc(r[6])}</p>' if r[6] else "") + "</li>" for r in reversed(kw))
-        ktable = f'<ol class="kwcards" lang="zh-Hans">{kcards}</ol>'
+        # 12-11 主人点卡勘误改版（丙）：每条有固定锚点 kw-N（N＝在 网站勘误.md 里的先后，只增不改），按书、按类筛，可搜，读者报的置前
+        def kcard(i, r):
+            return (f'<li class="kwc" id="kw-{i}" data-b="{kw_book(r)}" data-t="{esc(r[3])}" data-r="{1 if kw_reader(r) else 0}"><p class="kwm"><span class="kwd">{esc(r[0])}</span><span class="kwe">{esc(r[1])} {esc(r[2])}</span><span class="kwt">{esc(r[3])}</span><span class="who">{esc(r[7])}</span></p>'
+                    f'<div class="kwx"><p class="kwo"><small>原来</small><span>{esc(r[4])}</span></p><p class="kwn"><small>改为</small><span>{esc(r[5])}</span></p></div>'
+                    + (f'<p class="kwy"><small>依据</small>{esc(r[6])}</p>' if r[6] else "") + "</li>")
+        kidx = list(enumerate(kw, 1))
+        kcards = "".join(kcard(i, r) for i, r in reversed(kidx))
+        ktable = f'<ol class="kwcards" id="kwall" lang="zh-Hans">{kcards}</ol>'
+        if L.code.startswith("zh"):
+            from collections import Counter as _C
+            _bk = _C(kw_book(r) for r in kw); _tp = _C(r[3] for r in kw); _rd = [(i, r) for i, r in kidx if kw_reader(r)]
+            chip = lambda k, v, n: f'<button type="button" data-k="{k}" data-v="{esc(v)}">{esc(v)} {n}</button>'
+            kbar = ('<div class="kwbar"><input type="search" id="kwq" placeholder="搜勘误：输入字、词、人名或卷名" aria-label="搜勘误">'
+                    '<div class="kwchips"><b>书</b>' + "".join(chip("b", k, n) for k, n in _bk.most_common()) + '</div>'
+                    '<div class="kwchips"><b>类</b>' + "".join(chip("t", k, n) for k, n in _tp.most_common()) + chip("r", "读者报的", len(_rd)) + '</div>'
+                    '<p class="kwcount" id="kwcount"></p></div>')
+            krd = ('<section class="kwrd"><h2>读者报错、核实后改的</h2><p class="note">按来信先后倒排，署报错人自己定的网名。</p><ol class="kwcards">'
+                   + "".join(kcard(i, r).replace(f'id="kw-{i}"', f'id="kwr-{i}"', 1) for i, r in reversed(_rd)) + '</ol></section>') if _rd else ""
+            ktable = krd + kbar + ktable + KW_FILTER_JS
     else:
         ktable = f'<p class="empty">{L.t("errata_empty")}</p>'
     stats = ""
@@ -4333,8 +4379,9 @@ def build_lang(L, D, write):
     names = list(dict.fromkeys(r[7] for r in sorted(kw, key=lambda r: r[0]) if r[7] != "一孔录自查"))
     thanks = f'<h2>{L.t("thanks_h")}</h2>' + (f'<p>{L.t("thanks_p")}</p><p class="thanks">' + "".join(f"<span>{esc(n)}</span>" for n in names) + "</p>" if names else f'<p class="empty">{L.t("thanks_none")}</p>')
     body = f'''<div class="chhead"><div class="wrap"><h1><span class="no">{L.t("errata_sub")}</span>{L.t("errata_title")}</h1></div></div>
-<main class="wrap narrow prose"><p>{L.t("errata_p1")}</p><p>{L.t("errata_p2")}</p><p class="mailp">{MAIL}<small>{L.t("mail_note")}</small></p>{"<p class=note>" + L.t("kw_note") + "</p>" if L.t("kw_note") else ""}{stats}{ktable}{thanks}</main>'''
+<main class="wrap narrow prose"><p>{L.t("errata_p1")}</p><p>{L.t("errata_p2")}</p><p class="mailp">{MAIL}<small>{L.t("mail_note")}</small></p>{KW_ACT if L.code.startswith("zh") else ""}{"<p class=note>" + L.t("kw_note") + "</p>" if L.t("kw_note") else ""}{stats}{ktable}{thanks}</main>'''
     write("kanwu.html", page(L, f'{L.t("errata_title")}｜一孔录', L.t("errata_p1"), "kanwu.html", body.replace("</main>", (f'<p class="note"><a href="{P}gaidong.html">{"按日期看网站上全部内容改动：改动记录 →" if L.code == "zh-Hans" else "按日期看網站上全部內容改動：改動記錄 →"}</a></p></main>' if L.code.startswith("zh") else "</main>"), 1))); urls.append(f"{DOMAIN}/{L.prefix}kanwu.html")
+    if L.code == "zh-Hans" and kw: write("kanwu.xml", kanwu_rss(kw, DOMAIN))  # 12-11 勘误订阅源
     if L.code.startswith("zh"):  # 11-16 改动记录：按日期列新上的章、勘误、改读法；勘误卡片汇成勘误史（防抄：证明谁先有）
         _T = (lambda x: x) if L.code == "zh-Hans" else __import__("opencc").OpenCC("s2tw").convert
         _fs = json.load(open(os.path.join(HERE, "firstseen.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "firstseen.json")) else {}

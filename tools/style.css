@@ -1132,3 +1132,26 @@ details.legge p.note{font-style:normal;font-size:.82em;color:var(--mute,#666)}
 .citeit.yy code{flex:1 1 280px;white-space:normal;word-break:break-all;line-height:1.8}
 .ywl{list-style:none;padding:0;margin:0}.ywl li{padding:10px 0;border-bottom:1px solid var(--line)}.ywl li p{margin:2px 0}.ywl small{color:var(--muted,#777);margin-left:4px}
 .zdan{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun-ExtB","MingLiU-ExtB","HanaMinB","YKRare",serif}
+/* 12-11 勘误改版：句旁“改”、段页“本段改过”、勘误页筛选 */
+.ju.kwj{text-decoration:underline dotted color-mix(in srgb,var(--accent2) 70%,transparent);text-underline-offset:.25em}
+.ju.kwj::after{content:"改";font:600 .5em/1 system-ui,sans-serif;vertical-align:super;color:var(--accent2);margin-left:1px}
+.kwtag.kwz{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;color:var(--mute)}
+.kwtag .kwn{background:var(--accent2);color:#fff;border-radius:999px;padding:1px 10px;font-size:13px}
+.kwx mark{background:color-mix(in srgb,var(--accent2) 24%,transparent);color:inherit;border-radius:2px;padding:0 1px}
+.kwm .kww{color:var(--fg)}.kwm .kww mark{background:color-mix(in srgb,var(--accent2) 24%,transparent);color:inherit}
+.kwy a{font-size:13px;color:var(--accent)}
+.kwz .note{margin-left:0}
+.kwbar{position:sticky;top:var(--toph,52px);z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);margin:14px 0 4px}
+.kwbar input{width:100%;box-sizing:border-box;font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--fg)}
+.kwchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kwchips button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--fg);border-radius:999px;padding:2px 10px;cursor:pointer}
+.kwchips button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.kwchips b{font-size:12px;color:var(--mute);font-weight:400;align-self:center;margin-right:2px}
+.kwcount{font-size:13px;color:var(--mute);margin:6px 0 0}
+.kwrd{border:2px solid var(--accent2);border-radius:10px;padding:10px 14px;margin:16px 0}
+.kwrd h2{margin:0 0 6px;font-size:18px}
+.kwc:target{outline:2px solid var(--accent2)}
+.kwline{margin:10px 0 0;font-size:15px;text-align:center}
+.kwline a{color:var(--accent);text-decoration:none;border-bottom:1px dashed var(--accent)}
+.kwline b{color:var(--accent2)}
+.top nav a.kwnav{color:var(--accent2)}
