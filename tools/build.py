@@ -808,6 +808,17 @@ def kanwu_rss(kw, DOMAIN):
 KW_ACT = ('<p class="kwact"><a class="btn" id="kwmail" href="#kw-mail">写信报错</a> <a class="btn ghost" href="/kanwu.xml">订阅勘误（RSS）</a></p>'
           '<script>(function(){var a=document.getElementById("kwmail");if(a)a.href="mai"+"lto:"+["yikonglu","99"].join("")+String.fromCharCode(64)+["gmail","com"].join(".")+"?subject="+encodeURIComponent("一孔录报错")+"&body="+encodeURIComponent("哪本书、哪一章（或网址）：\\n原句：\\n我认为错在：\\n依据（书名、版本、页码）：\\n愿意署的网名（不填就不署）：\\n")})()</script>')
 def kw_reader(r): return "读者" in r[7]  # 12-11：勘误者栏写“读者挑错”等才算读者报的；“补挑错复核”“主人亲听”是自查
+def kw_zongzhang():
+    """12-11 主人点卡“改成只标实质”：读音按规则批量修正（代码修正、批量补注）不逐句标，勘误页记一行总账。数据 _通鉴/勘误逐句-读音总账.tsv。"""
+    import csv
+    p = os.path.join(os.path.dirname(KANWU_DEFAULT), "网站素材", "_通鉴", "勘误逐句-读音总账.tsv")
+    if not os.path.exists(p): return ""
+    from collections import Counter
+    c = Counter(r[0] for r in list(csv.reader(open(p, encoding="utf-8"), delimiter="\t"))[1:] if r)
+    if not c: return ""
+    seg = "、".join(f"{int(d[5:7])} 月 {int(d[8:10])} 日 {n:,} 处" for d, n in sorted(c.items()))
+    return (f'<p class="kwstats">《资治通鉴》读音按规则批量修正（读音程序修正、整批补注与统一读法），共 {sum(c.values()):,} 处：{seg}。'
+            '这些不在段页逐句标“改”，各批的说明见下面同日的读音条。</p>')
 def kw_line(kw, P):
     """12-11 主人点卡勘误改版（甲）：首页首屏一行。数字口径：读者报错、核实后改的在前，自查的另计。"""
     nr = sum(1 for r in kw if kw_reader(r)); last = max(r[0] for r in kw)
@@ -4381,7 +4392,7 @@ def build_lang(L, D, write):
     names = list(dict.fromkeys(r[7] for r in sorted(kw, key=lambda r: r[0]) if r[7] != "一孔录自查"))
     thanks = f'<h2>{L.t("thanks_h")}</h2>' + (f'<p>{L.t("thanks_p")}</p><p class="thanks">' + "".join(f"<span>{esc(n)}</span>" for n in names) + "</p>" if names else f'<p class="empty">{L.t("thanks_none")}</p>')
     body = f'''<div class="chhead"><div class="wrap"><h1><span class="no">{L.t("errata_sub")}</span>{L.t("errata_title")}</h1></div></div>
-<main class="wrap narrow prose"><p>{L.t("errata_p1")}</p><p>{L.t("errata_p2")}</p><p class="mailp">{MAIL}<small>{L.t("mail_note")}</small></p>{KW_ACT if L.code.startswith("zh") else ""}{"<p class=note>" + L.t("kw_note") + "</p>" if L.t("kw_note") else ""}{stats}{ktable}{thanks}</main>'''
+<main class="wrap narrow prose"><p>{L.t("errata_p1")}</p><p>{L.t("errata_p2")}</p><p class="mailp">{MAIL}<small>{L.t("mail_note")}</small></p>{KW_ACT if L.code.startswith("zh") else ""}{"<p class=note>" + L.t("kw_note") + "</p>" if L.t("kw_note") else ""}{stats}{kw_zongzhang() if L.code.startswith("zh") else ""}{ktable}{thanks}</main>'''
     write("kanwu.html", page(L, f'{L.t("errata_title")}｜一孔录', L.t("errata_p1"), "kanwu.html", body.replace("</main>", (f'<p class="note"><a href="{P}gaidong.html">{"按日期看网站上全部内容改动：改动记录 →" if L.code == "zh-Hans" else "按日期看網站上全部內容改動：改動記錄 →"}</a></p></main>' if L.code.startswith("zh") else "</main>"), 1))); urls.append(f"{DOMAIN}/{L.prefix}kanwu.html")
     if L.code == "zh-Hans" and kw: write("kanwu.xml", kanwu_rss(kw, DOMAIN))  # 12-11 勘误订阅源
     if L.code.startswith("zh"):  # 11-16 改动记录：按日期列新上的章、勘误、改读法；勘误卡片汇成勘误史（防抄：证明谁先有）
