@@ -356,7 +356,9 @@ def kw_sec(kwl, KWA, sent_txt, P, esc):
                   f'<div class="kwx"><p class="kwo"><small>原来</small><span>{a}</span></p><p class="kwn"><small>改为</small><span>{b}</span></p></div>'
                   + (f'<p class="kwy"><a href="{P}kanwu.html#{anc}">这一批勘误的依据 →</a></p>' if anc else "") + "</li>")
     return (f'<section class="sec kw kwz" id="kw"><h2><i>勘</i>这一段改过什么</h2><p class="note">错了公开改：原来怎么写、改成什么都留着。'
-            f'原文旁标“改”的句子，点开也能看。</p><ol class="kwcards" lang="zh-Hans">{"".join(li)}</ol></section>')
+            f'原文旁标“改”的句子，点开也能看。</p><ol class="kwcards" lang="zh-Hans">{"".join(li[:8])}</ol>'
+            + (f'<details class="kwmore"><summary>还有 {len(li) - 8} 处，展开看</summary><ol class="kwcards" lang="zh-Hans" start="9">{"".join(li[8:])}</ol></details>' if len(li) > 8 else "")
+            + '</section>')
 
 
 def build_all(BM, L, write, P, S_IDX=None):

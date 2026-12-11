@@ -1155,3 +1155,4 @@ details.legge p.note{font-style:normal;font-size:.82em;color:var(--mute,#666)}
 .kwline a{color:var(--accent);text-decoration:none;border-bottom:1px dashed var(--accent)}
 .kwline b{color:var(--accent2)}
 .top nav a.kwnav{color:var(--accent2)}
+.kwmore{margin-top:12px}.kwmore summary{cursor:pointer;color:var(--accent);font-size:15px}
