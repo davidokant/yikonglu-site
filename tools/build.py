@@ -1555,7 +1555,9 @@ def misc_noidx(code, rel): return rel == "search.html" or (not code.startswith("
 ZD_NOIDX = tuple(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "noindex.json"), encoding="utf-8"))["暂不收录"])  # 12-07 孙子、通鉴、心经暂不收录
 # 12-11 主人在收录查因线程点卡“松开冻结收残页”：韩法西德越印俄七种剩下的首页、篇目页、人物页、专题页也全部 noindex,follow、出站点地图（子图随之消失），
 # 简繁英日页的 hreflang 不再指向它们，语种切换里的这七个链接加 nofollow；页面照开，网址不变。英、日不动。
-def jl_noidx(code, rel): return code == "zh-Hant" or code in FL_NOIDX_L or (code.startswith("zh") and rel.startswith(("zi/", "renwu/") + ZD_NOIDX))
+# 12-11 主人经 Duet 转来“只收英日道德经、三字经”：英、日两种的道德经、三字经页还是初稿（译文短、模板重复多），设 noindex、出站点地图；论语、周易、孟子英日照常
+FL_NOIDX_EJ = ("daodejing/", "sanzijing/")
+def jl_noidx(code, rel): return code == "zh-Hant" or code in FL_NOIDX_L or (code.startswith("zh") and rel.startswith(("zi/", "renwu/") + ZD_NOIDX)) or (code in ("en", "ja") and rel.startswith(FL_NOIDX_EJ))
 
 # 12-09 主人在“盘书格可用的底本”线程点卡“只当目录，现做出处页”：公开页“原页出处与许可”＋各书首页“这部底本”块（从书单.json“底本”生成，不另写文案）
 CHUCHU = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "yuanye_chuchu.json"), encoding="utf-8"))["行"]
