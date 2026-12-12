@@ -30,6 +30,7 @@ CSS = """<style>
 .zj-list{list-style:none;padding:0}.zj-list li{border-bottom:1px solid var(--line,#ddd);padding:1em 0}
 .zj-list a{text-decoration:none}.zj-list b{font-size:1.1em;display:block;margin:.2em 0}
 .zj-list .jl{display:block;line-height:1.8;margin:.3em 0}.zj-list small{color:var(--muted,#666)}
+.zj-body h3{font-size:1em;margin:1.2em 0 .5em}.zj-yw p:first-of-type{font-size:1.1em}
 </style>"""
 
 COPY_JS = """<script>(function(){document.querySelectorAll('.zj-cite button').forEach(function(b){b.addEventListener('click',function(){var t=b.parentNode.querySelector('.ct').textContent;var ok=function(){var o=b.textContent;b.textContent='已复制';setTimeout(function(){b.textContent=o},1500)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){});else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(a)}})})})();</script>"""
@@ -94,15 +95,71 @@ def build(L, write, page, P, href, DOMAIN, MAIL, outdir, all_ch):
         if doi: ld["sameAs"] = f"https://doi.org/{doi}"
         write(rel + "index.html", page(L, f'{x["title"]}｜一孔札记 {x["id"]}｜一孔录', x["jielun"], rel, body, jsonld=ld, codes=["zh-Hans"]))
         urls.append(url)
+    jj = load_jj()
+    for x in jj:
+        urls.append(_jj_page(x, L, write, page, P, href, DOMAIN, outdir, all_ch))
     lis = "".join(f'<li><a href="{P}zhaji/{x["no"]}/"><small>{esc(x["id"])} · {esc(x.get("date") or "首发日待定")} · {esc(x.get("status", "已发"))}</small><b>{esc(x["title"])}</b></a><span class="jl">{esc(x["jielun"])}</span></li>'
                   for x in sorted(items, key=lambda y: y["no"], reverse=True))
     body = f'''{CSS}<div class="chhead"><div class="wrap"><h1><span class="no">栏目</span>一孔札记</h1></div></div>
 <main class="wrap narrow"><p class="lead">{esc(D.get("列表说明", ""))}</p>
 <ul class="zj-list">{lis}</ul>
+{_jj_list(jj, P)}
 <p class="note">每条都写明查过哪些书、哪些没查；查到前人已经说过，就改署“前人已发，一孔录补证”，记入勘误。来信请到<a href="{P}wen.html">来信：勘误与荐书</a>。</p></main>'''
     write("zhaji/index.html", page(L, "一孔札记：一孔录在古籍原页里读出的新东西｜一孔录", D.get("列表说明", ""), "zhaji/", body, codes=["zh-Hans"]))
     urls.append(f"{DOMAIN}/zhaji/")
     return urls
+
+
+CFG_JJ = os.path.join(HERE, "zhaji_jj.json")
+
+
+def load_jj():
+    """儒家经济学札记（公众号已发，照定稿誊入；见 zhaji_jj_import.py）。"""
+    if not os.path.exists(CFG_JJ): return []
+    return json.load(open(CFG_JJ, encoding="utf-8")).get("篇", [])
+
+
+def _jj_line(l, href, all_ch):
+    m = re.match(r"^(原页与逐句讲读：)(yikonglu\.com)(/[^?\s]+)(\?\S*)?$", l)
+    if m: return f'<p>{m.group(1)}<a href="{esc(m.group(3))}">{m.group(2)}{esc(m.group(3))}</a></p>'
+    if l == "前人怎么说：": return f"<h3>{esc(l)}</h3>"
+    return f"<p>{_link_ch(esc(l), href, all_ch)}</p>"
+
+
+def _jj_page(x, L, write, page, P, href, DOMAIN, outdir, all_ch):
+    no = x["no"]; rel = f"zhaji/jingji/{no}/"; url = f"{DOMAIN}/{rel}"
+    os.makedirs(os.path.join(outdir, rel), exist_ok=True)
+    for im in x["imgs"]:
+        for fn in (im["img"] + ".webp", im["img"] + "-s.webp"):
+            shutil.copy(os.path.join(HERE, "zhaji", "jj", fn), os.path.join(outdir, rel, fn))
+    figs = "".join(f'<figure class="zj-fig"><a href="{im["img"]}.webp" target="_blank" rel="noopener"><img src="{im["img"]}-s.webp" width="{im["w"]}" height="{im["h"]}" alt="{esc(im["cap"])}" loading="lazy"></a><figcaption>{esc(im["cap"])}点图看大图。</figcaption></figure>' for im in x["imgs"])
+    secs = ""
+    for sc in x["secs"]:
+        if sc["h"] == "朱熹怎么注": secs += figs
+        cls = " zj-yw" if sc["h"] == "原文" else ""
+        secs += f'<section class="zj-sec zj-body{cls}"><h2>{esc(sc["h"])}</h2>' + "".join(_jj_line(l, href, all_ch) for l in sc["p"]) + "</section>"
+    chs = "、".join(f'<a href="{href(c)}">{c}</a>' for c in x["chapters"])
+    body = f'''{CSS}<div class="chhead"><div class="wrap"><p class="crumb"><a href="{P}zhaji/">一孔札记</a> › <a href="{P}zhaji/#jingji">儒家经济学札记</a> › {esc(no)}</p>
+<h1>{esc(x["title"])}</h1>
+<p class="zj-meta">儒家经济学札记 <b>{esc(no)}</b> · 首发 <b>{esc(x["date"])}</b>（一孔录公众号） · 署名 <b>一孔录</b> · 本章 {chs}</p></div></div>
+<main class="wrap narrow zhaji">
+<p class="zj-jl">{esc(x["zhaiyao"])}</p>
+{secs}
+<section class="zj-sec"><p class="note">本文采用 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license noopener" target="_blank">CC BY 4.0</a> 许可，转载请署名“一孔录”并附本页网址。发现错处或前人已经说过，请<a href="{P}wen.html">来信</a>。</p></section>
+</main>'''
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": x["title"], "inLanguage": "zh-Hans", "url": url, "datePublished": x["date"],
+          "author": {"@type": "Organization", "name": "一孔录", "url": DOMAIN}, "publisher": {"@type": "Organization", "name": "一孔录", "url": DOMAIN},
+          "license": "https://creativecommons.org/licenses/by/4.0/", "abstract": x["zhaiyao"], "about": {"@type": "Book", "name": "论语"},
+          "image": f"{url}{x['imgs'][0]['img']}-s.webp" if x["imgs"] else None}
+    write(rel + "index.html", page(L, f'{x["title"]}｜儒家经济学札记｜一孔录', x["zhaiyao"], rel, body, jsonld={k: v for k, v in ld.items() if v}, codes=["zh-Hans"]))
+    return url
+
+
+def _jj_list(jj, P):
+    if not jj: return ""
+    lis = "".join(f'<li><a href="{P}zhaji/jingji/{x["no"]}/"><small>{esc(x["no"])} · {esc(x["date"])} · 本章 {esc("、".join(x["chapters"]))}</small><b>{esc(x["title"])}</b></a><span class="jl">{esc(x["zhaiyao"])}</span></li>'
+                  for x in sorted(jj, key=lambda y: y["no"], reverse=True))
+    return f'<h2 id="jingji" style="margin-top:2em">儒家经济学札记</h2><p class="note">拿哈耶克的眼光重读《论语》朱注，每篇一章，对着原页讲，先在一孔录公众号发出，这里收全文。</p><ul class="zj-list">{lis}</ul>'
 
 
 def pub_items():
@@ -118,8 +175,10 @@ def footer_line(L, c, P):
     """章页末行：本章若是某篇札记讨论的章，就链过去（只简体）。"""
     if L.code != "zh-Hans": return ""
     xs = [x for x in pub_items() if c in x.get("chapters", [])]
-    if not xs: return ""
+    js = [x for x in load_jj() if c in x.get("chapters", [])]
+    if not xs and not js: return ""
     def one(x):
         other = "、".join(k for k in x["chapters"] if k != c)
         return f'<a href="{P}zhaji/{x["no"]}/">{esc(x["id"])} {esc(x["title"].split("：")[0])}</a>' + (f"（与 {other} 连读）" if other else "")
-    return '<p class="note zjline">本章有一孔札记：' + "；".join(one(x) for x in xs) + "</p>"
+    parts = [one(x) for x in xs] + [f'<a href="{P}zhaji/jingji/{x["no"]}/">儒家经济学札记 {esc(x["no"])} {esc(x["title"].split("：")[0])}</a>' for x in js]
+    return '<p class="note zjline">本章有一孔札记：' + "；".join(parts) + "</p>"

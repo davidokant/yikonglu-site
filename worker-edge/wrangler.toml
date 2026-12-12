@@ -11,3 +11,8 @@ routes = [
 [[services]]
 binding = "LIVE"
 service = "yikonglu-live"
+
+# 12-12 读本下载前留的邮箱（不验真），存私有冷备桶 duzhe-youxiang/ 前缀
+[[r2_buckets]]
+binding = "DY"
+bucket_name = "yikonglu-lengbei"

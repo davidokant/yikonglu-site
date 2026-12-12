@@ -1668,7 +1668,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
 <header class="top"><div class="wrap">
 <a href="{P}" class="brand"><img src="/assets/seal-180.png" alt="" width="30" height="30">一孔录</a>{'<span class="livep" id="livep" hidden></span>' if ANALYTICS.get("live") else ""}
 <nav><a href="{P}lunyu/" class="lynav">{lyui(L)["nav"]}</a><a href="{P}shumu/">{L.t("nav_books")}</a><a href="{P}zhuanti/">{L.t("nav_topics")}</a><a href="{P}search.html">{L.t("nav_search")}</a>{f'<a href="{P}kanwu.html" class="kwnav">{L.t("nav_errata")}</a>' if L.code.startswith("zh") else ""}<a href="{P}duben.html">{NAV_DB.get(L.code, L.t("db_link"))}</a>{f'<a href="/wenyi/" class="gsnav">问易</a>' if gs else ""}
-<details class="lang more"><summary>{L.t("nav_more")}</summary><div>{"" if rw else (f'<a href="{P}lunyu/guanxi/">{esc(GX.TR[L.code]["S"]["gx_h1"])}</a>' if not L.code.startswith("zh") and GXD and GX.has_lang(L.code) else "")}{f'<a href="{P}shuyuan/">题名</a>' if gs else ""}{ZHAJI.nav_link(L, P)}{youxi_more(L)}<a href="{P}kanwu.html">{L.t("nav_errata")}</a><a href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a><a href="{P}kaifang.html">{L.t("dt_link")}</a>{f'<a href="{P}jieru/">接入智器</a>' if L.code.startswith("zh") else ""}<a href="{P}feed.xml">{L.t("feed")}</a><a href="{P}about.html">{L.t("nav_about")}</a><a href="{P}zhichi.html" class="zc">{L.t("zc_link")}</a></div></details>
+<details class="lang more"><summary>{L.t("nav_more")}</summary><div>{"" if rw else (f'<a href="{P}lunyu/guanxi/">{esc(GX.TR[L.code]["S"]["gx_h1"])}</a>' if not L.code.startswith("zh") and GXD and GX.has_lang(L.code) else "")}{f'<a href="{P}shuyuan/">题名</a>' if gs else ""}{ZHAJI.nav_link(L, P)}{youxi_more(L, P)}<a href="{P}kanwu.html">{L.t("nav_errata")}</a><a href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a><a href="{P}kaifang.html">{L.t("dt_link")}</a>{f'<a href="{P}jieru/">接入智器</a>' if L.code.startswith("zh") else ""}<a href="{P}feed.xml">{L.t("feed")}</a><a href="{P}about.html">{L.t("nav_about")}</a><a href="{P}zhichi.html" class="zc">{L.t("zc_link")}</a></div></details>
 <details class="lang"><summary><span class="lfull">{L.name}</span><span class="lshort" aria-hidden="true">{LANG_SHORT.get(L.code, L.code[:2].upper())}</span></summary><div>{sw}</div></details></nav>
 </div></header>{'<script>(function(){var l=document.querySelector(".top nav>.lang:not(.more)"),w=document.querySelector(".top .wrap");if(l&&w&&innerWidth<=700)w.style.setProperty("--lw",(l.offsetWidth+10)+"px")})()</script>' if ANALYTICS.get("live") else ""}
 {note}
@@ -2466,9 +2466,28 @@ def youxi_banner(L):  # 11-30 主人：首页顶端横幅邀请玩游戏试玩�
                   f'<span class="go"><span class="gl">{b["btn"][:-2]}</span>{b["btn"][-2:]} →</span></div></a>') + alt
 
 
-def youxi_more(L):  # 12-10 顶栏“更多”里的小游戏入口（tools/youxi.json 更多入口；网址不加 zh-hant 前缀，游戏页只有一份）
-    if not YOUXI.get("on"): return ""
-    return "".join(f'<a href="{h}">{esc(t)}</a>' for t, h in (YOUXI.get("更多入口") or {}).get(L.code, []))
+def youxi_more(L, P="/"):  # 12-10 顶栏“更多”里的小游戏入口；12-12 主人：两个合成一个“小游戏”类目，点进 /xiaoyouxi/ 再挑
+    if not YOUXI.get("on") or not (YOUXI.get("更多入口") or {}).get(L.code): return ""
+    return f'<a href="{P}xiaoyouxi/">{"小遊戲" if L.code == "zh-Hant" else "小游戏"}</a>'
+
+
+# 12-12 主人：下载读本前留邮箱的框，填了就出下载按钮，不验真；邮箱经边缘 Worker /api/dy 存 R2 私有桶，只用于更新提醒。本机记过一次就不再问。
+DY_GATE = """<div id="dyg" class="dyg" hidden><div class="dygb" role="dialog" aria-modal="true" aria-labelledby="dygh"><p id="dygh" class="dygh"></p><form><input type="email" required autocomplete="email" maxlength="120"><button type="submit" class="btn"></button></form><p class="dygd" hidden><a class="btn" download></a></p><p class="note dygn"></p><button type="button" class="dygx" aria-label="close">×</button></div></div>
+<style>.dyg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}.dyg[hidden]{display:none}.dygb{position:relative;background:var(--bg,#fbf8f1);color:var(--fg,#222);border:1px solid var(--fg,#222);max-width:420px;width:100%;padding:22px 20px 16px}.dygh{font-size:1.1em;margin:0 0 .8em}.dyg form{display:flex;gap:8px;flex-wrap:wrap}.dyg input{flex:1 1 200px;min-width:0;font:inherit;padding:8px 10px;border:1px solid #999;background:#fff}.dygd{margin:.9em 0 0}.dygn{margin:.9em 0 0;font-size:13px}.dygx{position:absolute;top:4px;right:8px;background:none;border:0;font-size:22px;cursor:pointer;color:inherit}</style>
+<script>(function(){var T={"zh-Hans":["留个邮箱，就能下载","显示下载","下载","邮箱只用来发读本更新和新书上线的提醒，信里都能退订，不给别人。"],"zh-Hant":["留個郵箱，就能下載","顯示下載","下載","郵箱只用來發讀本更新和新書上線的提醒，信裡都能退訂，不給別人。"],"ja":["メールアドレスを入れるとダウンロードできます","ダウンロードを表示","ダウンロード","更新と新刊のお知らせにだけ使います。いつでも配信停止でき、第三者には渡しません。"],"en":["Leave your email to download","Show download","Download","We only use it to tell you about updates and new books. Every email has an unsubscribe link; we never share it."]},t=T["__L__"]||T.en,G=document.getElementById("dyg");if(!G)return;var f=G.querySelector("form"),I=f.querySelector("input"),D=G.querySelector(".dygd"),A=D.querySelector("a"),cur="";G.querySelector(".dygh").textContent=t[0];f.querySelector("button").textContent=t[1];G.querySelector(".dygn").textContent=t[3];
+function ok(){try{return localStorage.getItem("yk_dy")}catch(e){return 1}}function close(){G.hidden=true}
+G.querySelector(".dygx").onclick=close;G.addEventListener("click",function(e){if(e.target===G)close()});document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="/duben/"][href$=".pdf"]');if(!a||G.contains(a)||ok())return;e.preventDefault();cur=a.getAttribute("href");A.href=cur;A.setAttribute("download","");A.textContent=t[2]+" "+cur.split("/").pop();D.hidden=true;f.hidden=false;G.hidden=false;setTimeout(function(){I.focus()},30)});
+f.addEventListener("submit",function(e){e.preventDefault();var v=I.value.trim();if(!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(v)){I.reportValidity&&I.reportValidity();return}try{fetch("/api/dy",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({e:v,f:cur.split("/").pop(),l:"__L__"})}).catch(function(){})}catch(x){}try{localStorage.setItem("yk_dy",String(Date.now()))}catch(x){}f.hidden=true;D.hidden=false;A.focus()});
+A.addEventListener("click",function(){setTimeout(close,300)})})();</script>"""
+
+
+def youxi_hub(L, P):  # 12-12 小游戏类目页：列出“更多入口”里的游戏（网址不加 zh-hant 前缀，游戏页只有一份）
+    gs = (YOUXI.get("更多入口") or {}).get(L.code, [])
+    desc = {"/jinyue/": (YOUXI.get("近悦远来") or {}).get("摘要", ""), "/youxi/": YOUXI.get("摘要", "")}
+    li = "".join(f'<li><a href="{h}"><b>{esc(t)}</b></a><p>{esc(desc.get(h, ""))}</p></li>' for t, h in gs)
+    return (f'<div class="chhead"><div class="wrap"><h1><span class="no">试玩版 · 这是游戏，不是史实</span>小游戏</h1></div></div>'
+            f'<main class="wrap narrow"><ul class="yxhub">{li}</ul></main>')
 
 
 def lyhj_ld(rows):  # 11-16 首页定位二.3：他书章页结构化数据写上互见的论语章，和页上“《论语》互见”一致
@@ -4356,6 +4375,8 @@ def build_lang(L, D, write):
         _xtb = (f'<div class="chhead bk"><div class="wrap"><p class="crumb"><a href="{P}lunyu/">{L.t("lunyu")}</a></p><h1><span class="no">{L.t("lunyu")}</span>{XT_PAGE_H1.get(L.code, XT_PAGE_H1["en"])}</h1></div></div>'
                 f'<main class="wrap">{XT.xt_html(L, P, home=False)}</main>')
         write("lunyu/xingtu/index.html", page(L, f'{XT_PAGE_H1.get(L.code, XT_PAGE_H1["en"])}｜一孔录', XT_PAGE_DESC.get(L.code, XT_PAGE_DESC["en"]), "lunyu/xingtu/", _xtb)); urls.append(f"{DOMAIN}/{L.prefix}lunyu/xingtu/")
+    if L.code.startswith("zh") and YOUXI.get("on") and (YOUXI.get("更多入口") or {}).get(L.code):
+        write("xiaoyouxi/index.html", page(L, "小游戏｜一孔录", "一孔录的小游戏试玩版：周游列国、治城招人，玩着读孔门。这是游戏，不是史实。", "xiaoyouxi/", youxi_hub(L, P))); urls.append(f"{DOMAIN}/{L.prefix}xiaoyouxi/")
     if L.code in KJ_CODES:  # 12-11 主人点卡选甲“开卷”：首屏一页原页；十书示例句要等全站章页写完才取得到，先挂起，main 末尾再写
         zhL = L.code.startswith("zh"); _T = lambda x: x  # 繁体页由 writer 整页转繁，这里一律写简体
         _ne = yxl_counts(D)[2]
@@ -4625,7 +4646,7 @@ const p=new URLSearchParams(location.search).get('q');if(p){{q.value=p;go()}}
                    f'<ul class="duben shelf">{"".join(db_item(*it) for it in items)}</ul></section>' for kt, kw, kh, items in DB_KINDS)
     wx = ""  # 主人 11-08：删“公众号回复读本领取”——到公众号还是回这条链接，绕圈
     body = f'''<div class="chhead"><div class="wrap"><h1><span class="no">{L.t("db_sub")}</span>{L.t("db_title")}</h1></div></div>
-<main class="wrap narrow prose"><p>{L.t("db_p")}</p>{rows}{wx}<p class="note">{L.t("db_note")} <a href="{P}kanwu.html">{L.t("nav_errata")}</a></p></main>'''
+<main class="wrap narrow prose"><p>{L.t("db_p")}</p>{rows}{wx}<p class="note">{L.t("db_note")} <a href="{P}kanwu.html">{L.t("nav_errata")}</a></p></main>{DY_GATE.replace("__L__", L.code)}'''
     write("duben.html", page(L, f'{L.t("db_title")}｜一孔录', L.t("db_sub"), "duben.html", body)); urls.append(f"{DOMAIN}/{L.prefix}duben.html")
     # 读本总页地址固定为 /duben.html（11-08 发布线程定，各平台简介指这里）；/duben/ 只做跳转，免得有人敲成目录 404
     write("duben/index.html", f'<!doctype html><meta charset="utf-8"><title>{L.t("db_title")}</title><link rel="canonical" href="{DOMAIN}/{L.prefix}duben.html"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/{L.prefix}duben.html"><a href="/{L.prefix}duben.html">{L.t("db_title")}</a>')

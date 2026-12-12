@@ -109,7 +109,7 @@
 @media (prefers-reduced-motion:reduce){.kjsy *{transition:none!important;animation:none!important}}
 .kjjr b:empty{display:none}
 @media (max-width:760px){
-  .kjsy .top nav>a[href$="search.html"],.kjsy .top nav>a.kwnav{display:inline}
+  .kjsy .top nav>a.lynav,.kjsy .top nav>a[href$="shumu/"],.kjsy .top nav>a[href$="search.html"]{display:inline}
   .kjsy .top .lfull{display:none}.kjsy .top .lshort{display:inline}
   .kjsy .top .livep{display:none}
 }
@@ -136,3 +136,12 @@
 }
 html[lang="en"] .kjcl,html[lang="en"] .kjref b{font-family:Georgia,"Times New Roman",serif;letter-spacing:0}
 html[lang="en"] .kjh1{letter-spacing:.04em}
+.kjxd{color:var(--zhu)}.kjxd b{color:var(--zhu)}
+/* 12-12 主人：手机首页太贴边 */
+@media (max-width:760px){
+  .kjsy .wrap,.kjsy .top .wrap{padding-left:20px;padding-right:20px}
+  .kjtx ruby{min-width:1.2em}
+  .kjshu a:first-child{padding-left:0}
+}
+@media (max-width:380px){.kjtx .kjs{font-size:17px}.kjsy .top nav{gap:0 10px}}
+.kjxdtop{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--zhu);font-size:15px;line-height:1.5;text-decoration:none;order:0}.kjxdtop b{margin:0 6px}

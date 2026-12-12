@@ -12,6 +12,20 @@ export default {
   async fetch(req, env, ctx) {
     ctx.passThroughOnException();
     // 11-24 神马站长登记的是 www.yikonglu.com，而 www 由 GitHub Pages 301 到裸域，验证跟不过去：站长验证文件直接给 200（主人点卡）；11-24 裸域站点经 GitHub Pages 也验不过，裸域同样由 Worker 直接给
+    // 12-12 读本下载前留邮箱（不验真）：POST /api/dy {e, f, l}，每条一个对象存 R2 私有桶 duzhe-youxiang/<日期>/<邮箱哈希>.json，只供日后发更新提醒；无读取接口
+    if (req.method === "POST" && new URL(req.url).pathname === "/api/dy") {
+      try {
+        const t = await req.text(); if (t.length > 600) return new Response("too long", { status: 413 });
+        const b = JSON.parse(t), e = String(b.e || "").trim().toLowerCase().slice(0, 120);
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return new Response("bad", { status: 400 });
+        if (env.DY) {
+          const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(e)))].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 20);
+          const d = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+          ctx.waitUntil(env.DY.put("duzhe-youxiang/" + d + "/" + h + ".json", JSON.stringify({ e, f: String(b.f || "").slice(0, 80), l: String(b.l || "").slice(0, 12), t: new Date().toISOString() }), { httpMetadata: { contentType: "application/json" } }));
+        }
+        return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+      } catch (x) { return new Response("bad", { status: 400 }); }
+    }
     try { const v = new URL(req.url); if (v.pathname === "/shenma-site-verification.txt" && VERIFY[v.hostname]) return new Response(VERIFY[v.hostname], { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache" } }); } catch (e) {}
     try {
       const u = new URL(req.url), ua = (req.headers.get("user-agent") || "").toLowerCase();

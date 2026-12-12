@@ -1313,3 +1313,6 @@ a.pg:hover{background:var(--zhu);color:#fff}
 .bar i,.toc li i.heat s{background:var(--zhu)}
 .xdprog i,.xdprog span{background:var(--zhu)!important}
 /* ==== jijian-v2 止 ==== */
+/* 12-12 骨架补：章页点句浮出的卡是悬浮层，要有底色和边框（骨架把它当成了行内卡片） */
+.zjcard{background:var(--bg);border:1px solid var(--fg);padding:10px 12px 12px}
+.yxhub{list-style:none;padding:0;margin:20px 0}.yxhub li{border-top:1px solid var(--line);padding:16px 0}.yxhub b{font-size:20px}.yxhub p{margin:6px 0 0;color:var(--mute)}

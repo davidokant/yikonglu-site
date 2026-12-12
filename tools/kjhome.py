@@ -182,16 +182,16 @@ def items(docs, img_root, code, names, counts, to_hant=None, warn=print, img_out
 UI = {
     "zh-Hans": {"h1": '<span class="kjb">一孔录：</span>从《论语》开始 · 对着原页读经典', "cl": "别信讲解的人，包括我们。原页在这里，您自己翻。", "cl2": "每句白话标着底本页码，点开即原页；错了公开改。",
                 "play": "照朗读的节奏走一遍", "walk": "逐字走一遍", "stop": "停", "go": "读这一章 →", "cite": "引用这一句", "hint": "点原页上任何一个字，看它的读音。",
-                "ok": "已复制：", "no": "没复制成，请手动抄：", "fmt": "《{b}》{r}：“{t}”。底本：{s}。一孔录 {u}", "today": "今日《论语》", "latest": "最新一章", "shelf": "书架 →", "nav": "十本书",
+                "ok": "已复制：", "no": "没复制成，请手动抄：", "fmt": "《{b}》{r}：“{t}”。底本：{s}。一孔录 {u}", "today": "今日《论语》", "latest": "最新一章", "shelf": "书架 →", "nav": "十本书", "ml": "本书目录 →", "xd": "接着读",
                 "al": "《{b}》原页：{s}"},
     "en": {"h1": '<span class="kjb">一孔录 Yikonglu: </span>Start with the Analects · read the classics against their original pages', "cl": "Don’t take any commentator’s word for it, ours included. The original page is right here; turn it yourself.",
            "cl2": "Every line carries its base-edition page; open it and the page is there. Mistakes are corrected in public.", "play": "Follow the reading aloud", "walk": "Walk through it", "stop": "Stop",
            "go": "Read this chapter →", "cite": "Cite this", "hint": "Tap any character on the page to see its reading.", "ok": "Copied: ", "no": "Couldn’t copy; please copy by hand: ",
-           "fmt": "{b} {r}: “{t}”. Base edition: {s}. Yikonglu {u}", "today": "Today’s Analects", "latest": "Latest chapter", "shelf": "Bookshelf →", "nav": "Books", "al": "{b}, original page: {s}"},
+           "fmt": "{b} {r}: “{t}”. Base edition: {s}. Yikonglu {u}", "today": "Today’s Analects", "latest": "Latest chapter", "shelf": "Bookshelf →", "nav": "Books", "ml": "Contents →", "xd": "Continue reading", "al": "{b}, original page: {s}"},
     "ja": {"h1": '<span class="kjb">一孔録：</span>『論語』から読む · 原本の頁と照らして古典を読む', "cl": "解説する人を鵜呑みにしないでください。私たちも含めて。原頁はここにあります。ご自分でめくってください。",
            "cl2": "一句ごとに底本の頁を示し、開けばその原頁。誤りは公開で直します。", "play": "朗読の拍子でたどる", "walk": "一字ずつたどる", "stop": "止める",
            "go": "この章を読む →", "cite": "この句を引用", "hint": "原頁の字をどれか押すと、読みが出ます。", "ok": "コピーしました：", "no": "コピーできませんでした。手で写してください：",
-           "fmt": "『{b}』{r}：「{t}」。底本：{s}。一孔録 {u}", "today": "今日の『論語』", "latest": "最新の章", "shelf": "書架 →", "nav": "書名", "al": "『{b}』原頁：{s}"},
+           "fmt": "『{b}』{r}：「{t}」。底本：{s}。一孔録 {u}", "today": "今日の『論語』", "latest": "最新の章", "shelf": "書架 →", "nav": "書名", "ml": "目次 →", "xd": "続きを読む", "al": "『{b}』原頁：{s}"},
 }
 
 
@@ -235,14 +235,14 @@ def render(code, its, U, P, shelf_url, soon, book_urls, today_url, latest, kwl, 
         tx += f'<p class="kjs" data-s="{si}">{y}</p>'
     bh = f'<span data-s="a">{e(d["tr"])}</span>' if d.get("tr") else "".join(f'<span data-s="{i}">{e(s.get("y") or "")}</span>' for i, s in enumerate(d["ss"]))
     lang = "zh-Hant" if code != "zh-Hans" else "zh-Hans"
-    jr = f'<p class="kjjr"><a id="kjtd" href="{today_url}">{e(U["today"])}<b></b>→</a>' + (f'<a href="{latest[0]}">{e(U["latest"])}<b>{e(latest[1])}</b>{e(latest[2])} →</a>' if latest else "") + "</p>"
-    cfg = {"d": d, "j": json_url, "u": {x: U[x] for x in ("play", "walk", "stop", "hint", "ok", "no")} | {"cite": U["fmt"]}}
+    jr = f'<p class="kjjr"><a id="kjxd" class="kjxd" href="#" hidden></a><a id="kjtd" href="{today_url}">{e(U["today"])}<b></b>→</a>' + (f'<a href="{latest[0]}">{e(U["latest"])}<b>{e(latest[1])}</b>{e(latest[2])} →</a>' if latest else "") + "</p>"
+    cfg = {"d": d, "j": json_url, "u": {x: U[x] for x in ("play", "walk", "stop", "hint", "ok", "no", "xd")} | {"cite": U["fmt"]}}
     first = (f'<section class="kj wrap" id="kj"><div class="kjpg" id="kjpg">{svg}</div><div class="kjrd">'
              f'<h1 class="kjh1">{U["h1"]}</h1><p class="kjcl">{e(U["cl"])}</p><p class="kjcl2">{e(U["cl2"])}</p>'
              f'<p class="kjref"><b id="kjr">{e(d["r"])}</b><span id="kjs" lang="zh">{e(d["s"])}</span></p>'
              f'<div class="kjtx" id="kjtx" lang="{lang}">{tx}</div><p class="kjbh" id="kjbh"{"" if code.startswith("zh") else " lang=" + code}>{bh}</p><p class="kjzi" id="kjzi">{e(U["hint"])}</p>'
              f'<p class="kjact"><button type="button" class="kjbtn" id="kjplay"><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg><span>{e(U["play"] if d.get("a") else U["walk"])}</span></button>'
-             f'<a class="kjlk" id="kjgo" href="{e(d["u"])}">{e(U["go"])}</a><button type="button" class="kjlk" id="kjcite">{e(U["cite"])}</button></p>'
+             f'<a class="kjlk" id="kjgo" href="{e(d["u"])}">{e(U["go"])}</a><button type="button" class="kjlk" id="kjcite">{e(U["cite"])}</button><a class="kjlk" id="kjml" href="{e(book_urls.get(d["i"], d["u"]))}">{e(U["ml"])}</a></p>'
              f'{jr}{kwl}</div></section>'
              '<script type="application/json" id="kjd">' + json.dumps(cfg, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>")
     return shu, first

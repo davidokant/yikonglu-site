@@ -100,6 +100,7 @@
     var go = function () {
       var o = data.filter(function (x) { return x.i === id; })[0]; if (!o) { location.href = a.href; return; }
       Array.prototype.forEach.call(bar.querySelectorAll('a[data-i]'), function (b) { var on = b.dataset.i === id; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      $('kjml').href = a.href;
       setItem(o, true); if (!RM) tmr = setTimeout(run, 350);
     };
     if (data) go(); else fetch(cfg.j).then(function (r) { return r.json(); }).then(function (d) { data = d; go(); }, function () { location.href = a.href; });
@@ -122,6 +123,9 @@
   });
   // 今日《论语》：首屏下面年历模块取好课后，把章号带上来
   D.addEventListener('ykmeiri', function () { var M = $('meiri'), a = $('kjtd'); if (!M || !a) return; var c = M.getAttribute('data-c'), h = M.querySelector('.mc'); if (c && h) { a.href = h.href; a.querySelector('b').textContent = c; } });
+  // 接着读：本机阅读记录（xudu.js 记在 yk_xd），有就在首屏给一条
+  try { var X = JSON.parse(localStorage.getItem('yk_xd') || 'null'), L = null; for (var b in (X && X.b) || {}) { var l = X.b[b].last; if (l && l.p && (!L || l.ts > L.ts)) L = l; }
+    if (L) { var xa = $('kjxd'); xa.href = L.p; xa.innerHTML = esc(U.xd) + '<b>' + esc(L.no || '') + '</b>' + esc(L.ti || '') + ' →'; xa.hidden = false; var h1 = document.querySelector('.kjh1'); if (h1) { h1.parentNode.insertBefore(xa, h1); xa.className = 'kjxd kjxdtop'; } } } catch (e) { }
   // 进页自动走第一句一遍，然后停；读者一碰就停
   var tch = function () { if (playing && !au) stop(); };
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { addEventListener(ev, tch, { once: true, passive: true }); });
