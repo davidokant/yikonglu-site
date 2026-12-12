@@ -4740,7 +4740,7 @@ def build_lang(L, D, write):
         _h = L.code == "zh-Hant"; _c = lambda a, b: b if _h else a
         xq = (f'<section class="xqbox"><h2 class="ph">{_c("一孔录原页书房（知识星球）", "一孔錄原頁書房（知識星球）")}</h2>'
               f'<p>{_c("一孔录自己的星球，放整理好的原页底本、专属读本和每周答问；视频和网站的讲读一直免费。", "一孔錄自己的星球，放整理好的原頁底本、專屬讀本和每週答問；影片和網站的講讀一直免費。")}</p>'
-              f'<p><b>{_c("星球里现有", "星球裡現有")} {int(XQ["count"])} {_c("份整理好的原页底本：", "份整理好的原頁底本：")}</b></p><ul>' + "".join(f"<li>{esc(x)}</li>" for x in XQ["items"]) + "</ul>"
+              f'<p><b>{_c("星球里现有", "星球裡現有")} {int(XQ["count"])} {_c("份整理好的底本和读本：", "份整理好的底本和讀本：")}</b></p><ul>' + "".join(f"<li>{esc(x)}</li>" for x in XQ["items"]) + "</ul>"
               f'<div class="xqjoin"><p><a class="btn" href="{esc(XQ["join_url"])}" target="_blank" rel="noopener">{_c("加入星球", "加入星球")} →</a></p><img class="xqqr" src="/assets/xingqiu-duben-qr.png" alt="{_c("星球二维码", "星球二維碼")}" width="140" height="140" loading="lazy"></div>'
               f'<p class="note">{_c("年费以星球页面为准。资源仅供成员个人学习。", "年費以星球頁面為準。資源僅供成員個人學習。")}</p></section>'
               '<style>.xqbox{border:1px solid var(--fg,#222);padding:14px 18px;margin:1.2em 0 2em}.xqbox h2{margin-top:0}.xqjoin{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.xqqr{width:140px;height:140px;border:1px solid #ddd}</style>')
