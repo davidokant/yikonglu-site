@@ -250,5 +250,5 @@ def build(L, D, G, write, page, P, rel_of, title_of, split_ju, DOMAIN):
     jb = hero("一孔录原创角色", "书院里的人") + f'<main class="wrap narrow gsmain"><p class="lead">书院里常驻的六个人，都是一孔录原创角色，由智器主持，读法以“一孔之见”为准。点进去看各人的身份、本领，和在哪些章出场；想跟着一个人读，去<a href="{P}zhuanti/">专题</a>里的“跟着一个人读”。</p><div class="gscards">{cards}</div></main>'
     write("shuyuan/juese.html", page(L, "一孔录原创角色｜一孔录", "片里书院常驻的六个原创角色：身份、本领与出场章句。", "shuyuan/juese.html", jb, ld("一孔录原创角色", U("shuyuan/juese.html"), "一孔录视频里的原创人物", [p["名"] for p in G["ppl"]]), "pg-gushi")); urls.append(U("shuyuan/juese.html"))
     body = SY.hub(P, f"/gushi/img/ditu/world-{v}.jpg" if T else mapimg, len(G["ppl"]), nowtxt)
-    write("shuyuan/index.html", page(L, "题名：免费的管读懂，题名管留名｜一孔录", "题名只做一件事：2027 年元旦起，书友把名字和一句题记题在《论语》年历的某一天上。一孔录的内容永远免费。", "shuyuan/", body, ld("题名", U("shuyuan/"), "一孔录题名：在《论语》年历上题名"), "pg-gushi", og_img=(f"gushi/img/ditu/world-{v}.jpg" if T else (mapimg or "").lstrip("/")) or None)); urls.append(U("shuyuan/"))
+    write("shuyuan/index.html", page(L, "题名：免费的管读懂，题名管留名｜一孔录", "题名只做一件事：2027 年元旦起，书友把名字和一句题记题在《论语》年历的某一天上。一孔录的片子、原文和白话永远免费。", "shuyuan/", body, ld("题名", U("shuyuan/"), "一孔录题名：在《论语》年历上题名"), "pg-gushi", og_img=(f"gushi/img/ditu/world-{v}.jpg" if T else (mapimg or "").lstrip("/")) or None)); urls.append(U("shuyuan/"))
     return urls

@@ -13,7 +13,7 @@ KOFI = "https://ko-fi.com/s/97c7197047"  # 11-16 Ko-fi 题名商品（主人上�
 
 # 11-16 主人点卡：书院先开“题名”，入院页整页换成题名（文案 评审/2026-11-16-书院题名开卖/入院页-题名-文案-v1.1.md）；旧权益表、书友圈、院落学籍撤下
 TM_ZH = dict(title="题名", sub="把名字题在《论语》年历的一天上", motto="免费的，管读懂；题名，管留名。",
-             p1="一孔录的片子、原文、白话、读本、年历，永远免费，谁都能读，不会因为收费变薄。题名不卖内容，只做一件事：让愿意出一份力的书友，把名字题在《论语》年历的某一天上。",
+             p1="一孔录的片子、原文、白话、年历，永远免费，谁都能读，不会因为收费变薄。题名不卖内容，只做一件事：让愿意出一份力的书友，把名字题在《论语》年历的某一天上。",
              btn="我想题一天", done="已记下，谢谢。", cnt="已有 {n} 位书友想题一天")
 TM_EN = dict(title="Name a Day", sub="Put your name on one day of the 2027 Analects calendar", motto="The free side helps you understand; naming a day keeps your name.",
              p1="Everything on Yikonglu stays free for everyone: the videos, the text, the plain renderings, the readers and the calendar. Naming a day sells no content. It does one thing: readers who want to support the work can put their name on one day of the Analects calendar.",
@@ -75,7 +75,7 @@ def hub(P, mapimg, n_ppl, nowtxt):
     return f'''<div class="syhero"><img src="{mapimg}" alt="" width="2000" height="1150"><div class="wrap"><span class="ov">一孔录</span><h1>题名</h1>
 <p class="symotto">{T["motto"]}</p><p class="syhbtn"><a class="btn" href="{P}shuyuan/ruyuan.html">在年历上题一天 ›</a><a class="btn ghost" href="{P}nianli/">看《论语》年历</a></p></div></div>
 <main class="wrap narrow gsmain shuyuan">
-<p class="lead">一孔录的片子、原文、白话、读本、年历永远免费。题名不卖内容，只做一件事：2027 年元旦起，一孔录按年历每天读一章《论语》，愿意出一份力的书友，可以把名字和一句不超过 20 字的题记，题在年历的某一天上，那一天的年历页、章页和公众号文末都会写上。<a href="{P}shuyuan/ruyuan.html">看题名怎么题 ›</a></p>
+<p class="lead">一孔录的片子、原文、白话、年历永远免费。题名不卖内容，只做一件事：2027 年元旦起，一孔录按年历每天读一章《论语》，愿意出一份力的书友，可以把名字和一句不超过 20 字的题记，题在年历的某一天上，那一天的年历页、章页和公众号文末都会写上。<a href="{P}shuyuan/ruyuan.html">看题名怎么题 ›</a></p>
 <h2 class="ph">片里的人和地方</h2>
 <div class="sydeep"><a href="{P}shuyuan/juese.html"><b>一孔录原创角色</b><span>{n_ppl} 位片里常驻书院的人：身份、本领、在哪些章出场 ›</span></a><a href="{P}shuyuan/ditu/"><b>经典世界地图</b><span>片里的世界，一层层点到书区{nowtxt} ›</span></a></div>
 </main>'''
