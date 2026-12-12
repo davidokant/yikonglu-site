@@ -180,19 +180,24 @@ def items(docs, img_root, code, names, counts, to_hant=None, warn=print, img_out
 
 
 UI = {
-    "zh-Hans": {"h1": '<span class="kjb">一孔录：</span>从《论语》开始 · 对着原页读经典', "cl": "别信讲解的人，包括我们。原页在这里，您自己翻。", "cl2": "每句白话标着底本页码，点开即原页；错了公开改。",
+    "zh-Hans": {"h1": '<span class="kjb">一孔录：</span>点原页上的字，听它怎么读；朗读时一字一字走，注家原话直达原页', "cl": "别信讲解的人，包括我们。原页在这里，您自己翻。", "cl2": "每句白话标着底本页码，点开即原页；错了公开改。",
                 "play": "照朗读的节奏走一遍", "walk": "逐字走一遍", "stop": "停", "go": "读这一章 →", "cite": "引用这一句", "hint": "点原页上任何一个字，看它的读音。",
                 "ok": "已复制：", "no": "没复制成，请手动抄：", "fmt": "《{b}》{r}：“{t}”。底本：{s}。一孔录 {u}", "today": "今日《论语》", "latest": "最新一章", "shelf": "书架 →", "nav": "十本书", "ml": "本书目录 →", "xd": "接着读",
                 "al": "《{b}》原页：{s}"},
-    "en": {"h1": '<span class="kjb">一孔录 Yikonglu: </span>Start with the Analects · read the classics against their original pages', "cl": "Don’t take any commentator’s word for it, ours included. The original page is right here; turn it yourself.",
+    "en": {"h1": '<span class="kjb">一孔录 Yikonglu: </span>Tap a character on the original page to hear how it is read; follow the reading aloud character by character; every commentator’s words lead straight to their original page', "cl": "Don’t take any commentator’s word for it, ours included. The original page is right here; turn it yourself.",
            "cl2": "Every line carries its base-edition page; open it and the page is there. Mistakes are corrected in public.", "play": "Follow the reading aloud", "walk": "Walk through it", "stop": "Stop",
            "go": "Read this chapter →", "cite": "Cite this", "hint": "Tap any character on the page to see its reading.", "ok": "Copied: ", "no": "Couldn’t copy; please copy by hand: ",
            "fmt": "{b} {r}: “{t}”. Base edition: {s}. Yikonglu {u}", "today": "Today’s Analects", "latest": "Latest chapter", "shelf": "Bookshelf →", "nav": "Books", "ml": "Contents →", "xd": "Continue reading", "al": "{b}, original page: {s}"},
-    "ja": {"h1": '<span class="kjb">一孔録：</span>『論語』から読む · 原本の頁と照らして古典を読む', "cl": "解説する人を鵜呑みにしないでください。私たちも含めて。原頁はここにあります。ご自分でめくってください。",
+    "ja": {"h1": '<span class="kjb">一孔録：</span>原頁の字を押せば読みが聞こえる。朗読は一字ずつ進み、注釈者の言葉はそのまま原頁へ', "cl": "解説する人を鵜呑みにしないでください。私たちも含めて。原頁はここにあります。ご自分でめくってください。",
            "cl2": "一句ごとに底本の頁を示し、開けばその原頁。誤りは公開で直します。", "play": "朗読の拍子でたどる", "walk": "一字ずつたどる", "stop": "止める",
            "go": "この章を読む →", "cite": "この句を引用", "hint": "原頁の字をどれか押すと、読みが出ます。", "ok": "コピーしました：", "no": "コピーできませんでした。手で写してください：",
            "fmt": "『{b}』{r}：「{t}」。底本：{s}。一孔録 {u}", "today": "今日の『論語』", "latest": "最新の章", "shelf": "書架 →", "nav": "書名", "ml": "目次 →", "xd": "続きを読む", "al": "『{b}』原頁：{s}"},
 }
+
+
+# 12-12 网站工具化：首页原页下一行工具入口（简繁）
+GJ_ROW = [("查一句", "出自哪本书哪一章", "search.html"), ("查一字", "读音与原页字形", "zi/"), ("看关系", "《论语》星图", "lunyu/xingtu/"),
+          ("对原页", "注家原话在哪一页", "yuanye-chuchu.html"), ("引用与下载", "开放数据与引用格式", "kaifang.html"), ("接入智器", "连接器与接口", "jieru/")]
 
 
 def ui(code, to_hant=None):
@@ -244,5 +249,7 @@ def render(code, its, U, P, shelf_url, soon, book_urls, today_url, latest, kwl, 
              f'<p class="kjact"><button type="button" class="kjbtn" id="kjplay"><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg><span>{e(U["play"] if d.get("a") else U["walk"])}</span></button>'
              f'<a class="kjlk" id="kjgo" href="{e(d["u"])}">{e(U["go"])}</a><button type="button" class="kjlk" id="kjcite">{e(U["cite"])}</button><a class="kjlk" id="kjml" href="{e(book_urls.get(d["i"], d["u"]))}">{e(U["ml"])}</a></p>'
              f'{jr}{kwl}</div></section>'
+             + (('<nav class="kjgj wrap" aria-label="工具">' + "".join(f'<a href="{P}{h}"><b>{t}</b><span>{x}</span></a>' for t, x, h in GJ_ROW) + f'<a class="kjgjall" href="{P}gongju/">全部工具 →</a></nav>') if code == "zh-Hans" else "")
+             +
              '<script type="application/json" id="kjd">' + json.dumps(cfg, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>")
     return shu, first

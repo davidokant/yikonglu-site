@@ -1316,3 +1316,17 @@ a.pg:hover{background:var(--zhu);color:#fff}
 /* 12-12 骨架补：章页点句浮出的卡是悬浮层，要有底色和边框（骨架把它当成了行内卡片） */
 .zjcard{background:var(--bg);border:1px solid var(--fg);padding:10px 12px 12px}
 .yxhub{list-style:none;padding:0;margin:20px 0}.yxhub li{border-top:1px solid var(--line);padding:16px 0}.yxhub b{font-size:20px}.yxhub p{margin:6px 0 0;color:var(--mute)}
+/* 网站工具化 12-12：顶栏六项；手机只露 书目、工具、检索，勘误与数据挪进“更多” */
+.top .more a.mvonly{display:none}
+.brand .bsub{font-size:11px;font-weight:400;color:var(--mute);margin-left:.6em;letter-spacing:.04em;white-space:nowrap}
+@media (max-width:760px){.top nav>a:not(.nvbk):not(.nvgj):not(.nvss){display:none}.top .more a.mvonly{display:block}.brand .bsub{display:none}}
+.chhead .mtline{margin:0 0 6px;font-size:13px;letter-spacing:.06em;color:var(--mute)}
+.about-gj{font-size:1.12em;line-height:1.8;border-left:3px solid var(--zhu);padding-left:14px}.about-gj a{white-space:nowrap;margin-left:.4em}
+.gjtab th[scope=row]{white-space:nowrap;text-align:left}.gjtab td a{white-space:nowrap}
+/* 12-12 勘误页锚点：手机上筛选条不吸顶（原先约 300px 高，把跳到的那条盖住）；桌面留出筛选条高度 */
+.kwc{scroll-margin-top:calc(var(--toph,52px) + var(--kwbh,170px) + 10px)}
+@media (max-width:700px){.kwbar{position:static}.kwc{scroll-margin-top:calc(var(--toph,52px) + 12px)}}
+/* 12-12 日课、专题路线的下一章 */
+.rtbox{margin:14px 0 6px}.rtbox .rtnote{margin:0 0 4px;font-size:13px;color:var(--mute)}.rtbox .rtdone{margin:0 0 6px;font-weight:600}
+.rtbox a.rttm,.rtbox a.rtback{display:inline-block;margin-right:14px;font-size:14px;color:var(--accent)}
+a.rtbook{display:block;margin-top:6px;font-size:14px;color:var(--mute);background:none;border:0;padding:0}

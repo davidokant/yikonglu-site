@@ -1,3 +1,4 @@
+import re
 """一孔书院入院页 /shuyuan/ruyuan.html：11-16 起只讲“题名”（旧会员权益、书友圈、院落学籍已撤）。
 简体全文，繁体由简体转；外文页一律出英文摘要。11-16 主人：“我想题一天”意向按钮去掉（付款按钮已上）。
 文案源：评审/2026-11-16-书院题名开卖/入院页-题名-文案-v1.1.md。"""
@@ -69,13 +70,20 @@ def build(L, write, page, live, DOMAIN):
 def link(L, P):
     return f'<a href="{P}shuyuan/ruyuan.html" class="sylink">{LINK["zh"] if L.code.startswith("zh") else LINK["en"]}</a>'
 
+# 12-12 主人：原创动画人物先从网站收起（素材与代码留着，以后放子页面再用）。True＝收起：题名页不出世界地图大图与“片里的人和地方”
+RW_SHOU = True
+
 def hub(P, mapimg, n_ppl, nowtxt):
     """11-16 主人点卡：书院先开题名；首页页首句与入院页一致，介绍压成一段指向入院页；院落、学籍、书友圈雏形撤下（书友圈留到每周读满四天过 300 人）。"""
     T = TM_ZH
-    return f'''<div class="syhero"><img src="{mapimg}" alt="" width="2000" height="1150"><div class="wrap"><span class="ov">一孔录</span><h1>题名</h1>
+    h = f'''<div class="syhero"><img src="{mapimg}" alt="" width="2000" height="1150"><div class="wrap"><span class="ov">一孔录</span><h1>题名</h1>
 <p class="symotto">{T["motto"]}</p><p class="syhbtn"><a class="btn" href="{P}shuyuan/ruyuan.html">在年历上题一天 ›</a><a class="btn ghost" href="{P}nianli/">看《论语》年历</a></p></div></div>
 <main class="wrap narrow gsmain shuyuan">
 <p class="lead">一孔录的片子、原文、白话、年历永远免费。题名不卖内容，只做一件事：2027 年元旦起，一孔录按年历每天读一章《论语》，愿意出一份力的书友，可以把名字和一句不超过 20 字的题记，题在年历的某一天上，那一天的年历页、章页和公众号文末都会写上。<a href="{P}shuyuan/ruyuan.html">看题名怎么题 ›</a></p>
 <h2 class="ph">片里的人和地方</h2>
 <div class="sydeep"><a href="{P}shuyuan/juese.html"><b>一孔录原创角色</b><span>{n_ppl} 位片里常驻书院的人：身份、本领、在哪些章出场 ›</span></a><a href="{P}shuyuan/ditu/"><b>经典世界地图</b><span>片里的世界，一层层点到书区{nowtxt} ›</span></a></div>
 </main>'''
+    if RW_SHOU:
+        h = re.sub(r'<h2 class="ph">片里的人和地方</h2>.*?(?=</main>)', '', h, flags=re.S)
+        h = re.sub(r'<img src="[^"]*" alt="" width="2000" height="1150">', '', h, count=1)
+    return h
