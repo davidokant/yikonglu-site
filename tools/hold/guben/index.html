@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>古本地图：读经典之前，先找对那本书｜一孔录</title>
-<meta name="description" content="一孔录《古本地图》：沿一条河排开常读的经典，每一处告诉您该找哪个古本、凭什么认它、原页长什么样。第一段六部：周易、尚书、诗经、孙子兵法、道德经、论语。">
+<meta name="description" content="一孔录《古本地图》：沿一条河排开常读的经典，每一处告诉您该找哪个古本、凭什么认它、原页长什么样。第一段六部：周易、尚书、诗经、孙子兵法、道德经、论语；第二段六部：左传、墨子、孟子、庄子、楚辞、荀子。">
 <link rel="canonical" href="https://yikonglu.com/guben/">
 <link rel="icon" href="/assets/favicon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -39,7 +39,7 @@ header.top span{font-size:12.5px;color:var(--soft);border:1px solid var(--line);
 .river button:focus-visible,.plate:focus-visible,.go:focus-visible{outline:2px solid var(--zhu);outline-offset:2px}
 .flow{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .row{display:flex;gap:14px;width:max-content;padding:6px 0;animation:drift 80s linear infinite}
-.row a{flex:none;height:180px;border:1px solid var(--line);overflow:hidden;transition:transform .25s,border-color .25s}.row a:hover{transform:translateY(-4px);border-color:var(--zhu)}@media (max-width:760px){.row a{height:120px}}
+.row a{flex:none;height:180px;border:1px solid var(--line);overflow:hidden;transition:transform .25s,border-color .25s}.row a:hover{transform:translateY(-4px);border-color:var(--zhu)}
 .row img{height:100%;width:auto;max-width:none}
 .river.paused .row,.flow:hover .row{animation-play-state:paused}
 @keyframes drift{to{transform:translateX(-50%)}}
@@ -91,9 +91,12 @@ footer{margin:34px 0 46px;font-size:12.5px;color:var(--soft)}
 @media(max-width:520px){
   .bk{grid-template-columns:minmax(0,1fr);padding:18px 16px 16px;gap:16px}
   .bk figure{max-width:230px}
-  .row a{height:160px}
+  .row a{height:120px}
 }
 
+.map figure>img{width:100%;height:auto}
+.seghd{font-family:var(--display);font-size:22px;margin:40px 0 18px;padding-top:14px;border-top:1px solid var(--line)}
+.seghd small{font-size:13px;color:var(--soft);margin-left:12px;font-family:inherit;font-weight:400}
 /* 五段进度 */
 .stages{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 30px}
 .stages li{font-size:13px;color:var(--soft);border:1px solid var(--line);padding:3px 12px;white-space:nowrap}
@@ -124,7 +127,7 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
 
 <header class="top">
   <b><a href="/" style="color:inherit;text-decoration:none">一孔录</a><i>·</i>古本地图</b>
-  <span>第一段 · 全图五段，每周上一段</span>
+  <span>已上两段 12 部 · 全图五段三十部</span>
 </header>
 
 <div class="lead">
@@ -134,12 +137,12 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
 </div>
 
 <ol class="stages" aria-label="全图五段的进度">
-  <li class="on">第一段 源头 · 6 部已上</li><li>第二段 出山</li><li>第三段 平川</li><li>第四段 城郭</li><li>第五段 入海</li>
+  <li class="on">第一段 源头 · 6 部</li><li class="on">第二段 出山 · 6 部</li><li>第三段 平川</li><li>第四段 城郭</li><li>第五段 入海</li>
 </ol>
 
 <div class="river" id="river">
   <div class="bar">
-    <h2>原页之河<small>这 24 页都来自下面 6 部古本，点一页去看那部书</small></h2>
+    <h2>原页之河<small>这 48 页都来自下面 12 部古本，点一页去看那部书</small></h2>
     <button type="button" id="hold" aria-pressed="false">停一停</button>
   </div>
   <div class="flow"><div class="row" id="row">
@@ -149,27 +152,52 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
     <a href="#sunzi"><img src="img/sunzi.jpg" alt="孙子兵法样页第 1 页" loading="lazy"></a>
     <a href="#laozi"><img src="img/laozi.jpg" alt="道德经样页第 1 页" loading="lazy"></a>
     <a href="#lunyu"><img src="img/lunyu.jpg" alt="论语样页第 1 页" loading="lazy"></a>
+    <a href="#zuozhuan"><img src="img/zuozhuan.jpg" alt="左传样页第 1 页" loading="lazy"></a>
+    <a href="#mozi"><img src="img/mozi.jpg" alt="墨子样页第 1 页" loading="lazy"></a>
+    <a href="#mengzi"><img src="img/mengzi.jpg" alt="孟子样页第 1 页" loading="lazy"></a>
+    <a href="#zhuangzi"><img src="img/zhuangzi.jpg" alt="庄子样页第 1 页" loading="lazy"></a>
+    <a href="#chuci"><img src="img/chuci.jpg" alt="楚辞样页第 1 页" loading="lazy"></a>
+    <a href="#xunzi"><img src="img/xunzi.jpg" alt="荀子样页第 1 页" loading="lazy"></a>
     <a href="#zhouyi"><img src="img/zhouyi-2.jpg" alt="周易样页第 2 页" loading="lazy"></a>
     <a href="#shangshu"><img src="img/shangshu-2.jpg" alt="尚书样页第 2 页" loading="lazy"></a>
     <a href="#shijing"><img src="img/shijing-2.jpg" alt="诗经样页第 2 页" loading="lazy"></a>
     <a href="#sunzi"><img src="img/sunzi-2.jpg" alt="孙子兵法样页第 2 页" loading="lazy"></a>
     <a href="#laozi"><img src="img/laozi-2.jpg" alt="道德经样页第 2 页" loading="lazy"></a>
     <a href="#lunyu"><img src="img/lunyu-2.jpg" alt="论语样页第 2 页" loading="lazy"></a>
+    <a href="#zuozhuan"><img src="img/zuozhuan-2.jpg" alt="左传样页第 2 页" loading="lazy"></a>
+    <a href="#mozi"><img src="img/mozi-2.jpg" alt="墨子样页第 2 页" loading="lazy"></a>
+    <a href="#mengzi"><img src="img/mengzi-2.jpg" alt="孟子样页第 2 页" loading="lazy"></a>
+    <a href="#zhuangzi"><img src="img/zhuangzi-2.jpg" alt="庄子样页第 2 页" loading="lazy"></a>
+    <a href="#chuci"><img src="img/chuci-2.jpg" alt="楚辞样页第 2 页" loading="lazy"></a>
+    <a href="#xunzi"><img src="img/xunzi-2.jpg" alt="荀子样页第 2 页" loading="lazy"></a>
     <a href="#zhouyi"><img src="img/zhouyi-3.jpg" alt="周易样页第 3 页" loading="lazy"></a>
     <a href="#shangshu"><img src="img/shangshu-3.jpg" alt="尚书样页第 3 页" loading="lazy"></a>
     <a href="#shijing"><img src="img/shijing-3.jpg" alt="诗经样页第 3 页" loading="lazy"></a>
     <a href="#sunzi"><img src="img/sunzi-3.jpg" alt="孙子兵法样页第 3 页" loading="lazy"></a>
     <a href="#laozi"><img src="img/laozi-3.jpg" alt="道德经样页第 3 页" loading="lazy"></a>
     <a href="#lunyu"><img src="img/lunyu-3.jpg" alt="论语样页第 3 页" loading="lazy"></a>
+    <a href="#zuozhuan"><img src="img/zuozhuan-3.jpg" alt="左传样页第 3 页" loading="lazy"></a>
+    <a href="#mozi"><img src="img/mozi-3.jpg" alt="墨子样页第 3 页" loading="lazy"></a>
+    <a href="#mengzi"><img src="img/mengzi-3.jpg" alt="孟子样页第 3 页" loading="lazy"></a>
+    <a href="#zhuangzi"><img src="img/zhuangzi-3.jpg" alt="庄子样页第 3 页" loading="lazy"></a>
+    <a href="#chuci"><img src="img/chuci-3.jpg" alt="楚辞样页第 3 页" loading="lazy"></a>
+    <a href="#xunzi"><img src="img/xunzi-3.jpg" alt="荀子样页第 3 页" loading="lazy"></a>
     <a href="#zhouyi"><img src="img/zhouyi-4.jpg" alt="周易样页第 4 页" loading="lazy"></a>
     <a href="#shangshu"><img src="img/shangshu-4.jpg" alt="尚书样页第 4 页" loading="lazy"></a>
     <a href="#shijing"><img src="img/shijing-4.jpg" alt="诗经样页第 4 页" loading="lazy"></a>
     <a href="#sunzi"><img src="img/sunzi-4.jpg" alt="孙子兵法样页第 4 页" loading="lazy"></a>
     <a href="#laozi"><img src="img/laozi-4.jpg" alt="道德经样页第 4 页" loading="lazy"></a>
     <a href="#lunyu"><img src="img/lunyu-4.jpg" alt="论语样页第 4 页" loading="lazy"></a>
+    <a href="#zuozhuan"><img src="img/zuozhuan-4.jpg" alt="左传样页第 4 页" loading="lazy"></a>
+    <a href="#mozi"><img src="img/mozi-4.jpg" alt="墨子样页第 4 页" loading="lazy"></a>
+    <a href="#mengzi"><img src="img/mengzi-4.jpg" alt="孟子样页第 4 页" loading="lazy"></a>
+    <a href="#zhuangzi"><img src="img/zhuangzi-4.jpg" alt="庄子样页第 4 页" loading="lazy"></a>
+    <a href="#chuci"><img src="img/chuci-4.jpg" alt="楚辞样页第 4 页" loading="lazy"></a>
+    <a href="#xunzi"><img src="img/xunzi-4.jpg" alt="荀子样页第 4 页" loading="lazy"></a>
   </div></div>
 </div>
 
+<h2 class="seghd" id="seg1">第一段　源头<small>周易、尚书、诗经、孙子兵法、道德经、论语</small></h2>
 <div class="main">
 
   <div class="map">
@@ -186,7 +214,7 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
       <a class="plate" href="#laozi" style="left:62.5%;top:80%"><b>老子</b><em>春秋战国间</em></a>
       <a class="plate" href="#lunyu" style="left:66.5%;top:90.5%"><b>论语</b><em>战国初编定</em></a>
     </figure>
-    <figcaption>书河图第一段，源头。河往下流，书按成书先后落在两岸，年代取通行说法，几部书的成书年代学界有不同看法。全图五段、三十部，往后每周顺河添一段。</figcaption>
+    <figcaption>书河图第一段，源头。河往下流，书按成书先后落在两岸，年代取通行说法，几部书的成书年代学界有不同看法。全图五段、三十部，往后顺河添段。</figcaption>
   </div>
 
   <div class="cards">
@@ -201,7 +229,7 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
         <dl>
           <div><dt>册数</dt><dd>共 7 册</dd></div>
           <div><dt>来历</dt><dd>馆方著录：红叶山文库旧藏</dd></div>
-          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
         </dl>
         <div class="acts"><a class="go" href="/zhouyi/">在一孔录对着原页读</a><a class="go alt" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
       </div>
@@ -217,7 +245,7 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
         <dl>
           <div><dt>册数</dt><dd>共 5 册</dd></div>
           <div><dt>来历</dt><dd>馆方著录：昌平坂学问所旧藏</dd></div>
-          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
         </dl>
         <div class="acts"><a class="go" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
       </div>
@@ -233,7 +261,7 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
         <dl>
           <div><dt>册数</dt><dd>共 16 册</dd></div>
           <div><dt>来历</dt><dd>馆方著录：昌平坂学问所旧藏</dd></div>
-          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
         </dl>
         <div class="acts"><a class="go" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
       </div>
@@ -249,7 +277,7 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
         <dl>
           <div><dt>册数</dt><dd>共 14 册（《孙子》三卷在第 1、第 2 册）</dd></div>
           <div><dt>来历</dt><dd>馆方著录：昌平坂学问所旧藏，明陆深旧藏</dd></div>
-          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
         </dl>
         <div class="acts"><a class="go" href="/sunzi/">在一孔录对着原页读</a><a class="go alt" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
       </div>
@@ -265,7 +293,7 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
         <dl>
           <div><dt>册数</dt><dd>共 2 册（上篇、下篇）</dd></div>
           <div><dt>来历</dt><dd>馆方著录：林家（大学头）旧藏</dd></div>
-          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
         </dl>
         <div class="acts"><a class="go" href="/daodejing/">在一孔录对着原页读</a><a class="go alt" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
       </div>
@@ -281,7 +309,7 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
         <dl>
           <div><dt>册数</dt><dd>共 14 册（《论语》占 7 册）</dd></div>
           <div><dt>来历</dt><dd>馆方著录：林家（大学头）旧藏</dd></div>
-          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
         </dl>
         <div class="acts"><a class="go" href="/lunyu/">在一孔录对着原页读</a><a class="go alt" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
       </div>
@@ -290,8 +318,129 @@ dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;
   </div>
 </div>
 
+<h2 class="seghd" id="seg2">第二段　出山<small>左传、墨子、孟子、庄子、楚辞、荀子</small></h2>
+<div class="main">
+
+  <div class="map">
+    <figure>
+      <img src="img/shuhe-2.jpg" alt="书河图第二段：河出山，经山寺、拱桥、六角亭、村舍、码头、烽火台六处落点" width="1100" height="1663">
+      <svg viewBox="0 0 1000 1512" preserveAspectRatio="none" aria-hidden="true">
+        <g stroke="#b3261e" stroke-width="2.4" fill="none"><line x1="255" y1="152" x2="560" y2="170"/><line x1="614" y1="400" x2="330" y2="420"/><line x1="693" y1="609" x2="420" y2="640"/><line x1="275" y1="844" x2="600" y2="830"/><line x1="601" y1="1112" x2="300" y2="1090"/><line x1="268" y1="1289" x2="600" y2="1320"/></g>
+        <g fill="#b3261e" stroke="#fff" stroke-width="3"><circle cx="255" cy="152" r="9"/><circle cx="614" cy="400" r="9"/><circle cx="693" cy="609" r="9"/><circle cx="275" cy="844" r="9"/><circle cx="601" cy="1112" r="9"/><circle cx="268" cy="1289" r="9"/></g>
+      </svg>
+      <a class="plate" href="#zuozhuan" style="left:56%;top:11.2%"><b>左传</b><em>战国</em></a>
+      <a class="plate" href="#mozi" style="left:33%;top:27.8%"><b>墨子</b><em>战国</em></a>
+      <a class="plate" href="#mengzi" style="left:42%;top:42.3%"><b>孟子</b><em>战国</em></a>
+      <a class="plate" href="#zhuangzi" style="left:60%;top:54.9%"><b>庄子</b><em>战国</em></a>
+      <a class="plate" href="#chuci" style="left:30%;top:72.1%"><b>楚辞</b><em>战国至汉</em></a>
+      <a class="plate" href="#xunzi" style="left:60%;top:87.3%"><b>荀子</b><em>战国末</em></a>
+    </figure>
+    <figcaption>书河图第二段，出山。接着第一段往下流，六部书依次是左传、墨子、孟子、庄子、楚辞、荀子，年代取通行说法。全图五段、三十部，往后顺河添段。</figcaption>
+  </div>
+
+  <div class="cards">
+
+    <article class="bk" id="zuozhuan">
+      <figure data-pages="[[&quot;img/zuozhuan.jpg&quot;, &quot;卷首：“春秋经传集解隐公第一　杜氏注”，下接“惠公元妃孟子”。国立公文書館所蔵。&quot;], [&quot;img/zuozhuan-2.jpg&quot;, &quot;“是以隐公立而奉之。”下接经：“元年春，王正月。”国立公文書館所蔵。&quot;], [&quot;img/zuozhuan-3.jpg&quot;, &quot;经：“三月，公及邾仪父盟于蔑。夏五月，郑伯克段于鄢。”国立公文書館所蔵。&quot;], [&quot;img/zuozhuan-4.jpg&quot;, &quot;经：“九月，及宋人盟于宿。冬十有二月，祭伯来。公子益师卒。”国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/zuozhuan.jpg" alt="春秋经传集解隐公第一卷首原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/zuozhuan.jpg" alt="左传样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/zuozhuan-2.jpg" alt="左传样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/zuozhuan-3.jpg" alt="左传样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/zuozhuan-4.jpg" alt="左传样页第 4 页" loading="lazy"></button></div><figcaption>卷首：“春秋经传集解隐公第一　杜氏注”，下接“惠公元妃孟子”。国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">战国</div>
+        <h3>左传<small>十三经</small></h3>
+        <p class="pick">找杜预《春秋经传集解》的明嘉靖覆宋刻本</p>
+        <p class="why">《左传》跟着《春秋》的经文走。这一部把经、传和晋人杜预的注排在一起，附陆德明音义。卷首题“春秋经传集解隐公第一　杜氏注”，从鲁隐公讲起，天头留着前人密密的手批。馆方著录：明嘉靖刊，三十卷，覆宋岳珂本。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 15 册</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：昌平坂学问所旧藏</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+    <article class="bk" id="mozi">
+      <figure data-pages="[[&quot;img/mozi.jpg&quot;, &quot;“墨子卷之一　亲士第一”：“入国而不存其士，则亡国矣。”国立公文書館所蔵。&quot;], [&quot;img/mozi-2.jpg&quot;, &quot;“是故君子自难而易彼，众人自易而难彼。”国立公文書館所蔵。&quot;], [&quot;img/mozi-3.jpg&quot;, &quot;“故曰：归国宝，不若献贤而进士。”国立公文書館所蔵。&quot;], [&quot;img/mozi-4.jpg&quot;, &quot;“故江河不恶小谷之满己也，故能大。”国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/mozi.jpg" alt="墨子卷之一亲士第一原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/mozi.jpg" alt="墨子样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/mozi-2.jpg" alt="墨子样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/mozi-3.jpg" alt="墨子样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/mozi-4.jpg" alt="墨子样页第 4 页" loading="lazy"></button></div><figcaption>“墨子卷之一　亲士第一”：“入国而不存其士，则亡国矣。”国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">战国</div>
+        <h3>墨子<small>诸子</small></h3>
+        <p class="pick">找毕沅校注本：《墨子》天保六年（1835）刻本</p>
+        <p class="why">清人毕沅校注的本子。这一部是日本天保六年照经训堂本翻刻的，卷首题“墨子卷之一”，从《亲士》讲起，正文下夹双行小注，字旁有日文训点。馆方著录：十六卷，覆清经训堂本，毕沅校。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 5 册</dd></div>
+          <div><dt>来历</dt><dd>馆方未著录旧藏者</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+    <article class="bk" id="mengzi">
+      <figure data-pages="[[&quot;img/mengzi.jpg&quot;, &quot;“孟子卷第一　梁惠王章句上　朱熹集注”：“孟子见梁惠王。”国立公文書館所蔵。&quot;], [&quot;img/mengzi-2.jpg&quot;, &quot;接上页：“上下交征利而国危矣。”国立公文書館所蔵。&quot;], [&quot;img/mengzi-3.jpg&quot;, &quot;“未有仁而遗其亲者也，未有义而后其君者也。”国立公文書館所蔵。&quot;], [&quot;img/mengzi-4.jpg&quot;, &quot;“王亦曰仁义而已矣，何必曰利。”下接朱注。国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/mengzi.jpg" alt="孟子卷第一梁惠王章句上原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/mengzi.jpg" alt="孟子样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/mengzi-2.jpg" alt="孟子样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/mengzi-3.jpg" alt="孟子样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/mengzi-4.jpg" alt="孟子样页第 4 页" loading="lazy"></button></div><figcaption>“孟子卷第一　梁惠王章句上　朱熹集注”：“孟子见梁惠王。”国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">战国</div>
+        <h3>孟子<small>十三经</small></h3>
+        <p class="pick">找朱熹《四书集注》元延祐刻本，和第一段的《论语》是同一部</p>
+        <p class="why">朱熹《孟子集注》十四卷，在这部元延祐本的第 10 至第 14 册。卷首题“孟子卷第一　朱熹集注　梁惠王章句上”，开篇就是“王何必曰利”。馆方著录：元延祐年间（1314—1320）赵凤仪刊。一孔录网站上逐章对读用的是《四部备要》本朱注。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 14 册（《孟子》占 5 册）</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：林家（大学头）旧藏</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="/mengzi/">在一孔录对着原页读</a><a class="go alt" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+    <article class="bk" id="zhuangzi">
+      <figure data-pages="[[&quot;img/zhuangzi.jpg&quot;, &quot;“南华真经卷第一　郭象子玄注　陆德明音义”，“庄子内篇逍遥游第一”。国立公文書館所蔵。&quot;], [&quot;img/zhuangzi-2.jpg&quot;, &quot;“怒而飞，其翼若垂天之云。”版心上方是“世德堂刊”。国立公文書館所蔵。&quot;], [&quot;img/zhuangzi-3.jpg&quot;, &quot;“是鸟也，海运则将徙于南冥。南冥者，天池也。”国立公文書館所蔵。&quot;], [&quot;img/zhuangzi-4.jpg&quot;, &quot;“野马也，尘埃也，生物之以息相吹也。”国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/zhuangzi.jpg" alt="南华真经卷第一逍遥游原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/zhuangzi.jpg" alt="庄子样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/zhuangzi-2.jpg" alt="庄子样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/zhuangzi-3.jpg" alt="庄子样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/zhuangzi-4.jpg" alt="庄子样页第 4 页" loading="lazy"></button></div><figcaption>“南华真经卷第一　郭象子玄注　陆德明音义”，“庄子内篇逍遥游第一”。国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">战国</div>
+        <h3>庄子<small>诸子</small></h3>
+        <p class="pick">找郭象注本：《南华真经》明世德堂刻本</p>
+        <p class="why">《庄子》又叫《南华真经》。这一部是晋人郭象的注、唐人陆德明的音义，卷首题“南华真经卷第一　郭象子玄注　陆德明音义”，版心上方刻着“世德堂刊”，页上有前人的朱笔句读。馆方著录：明世德堂刊，十卷，缺卷八。整册里的卷八（庚桑楚、徐无鬼、则阳三篇）取同馆藏《纂图互注南华真经》明初刻本补配，单作一册，首页写明。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 9 册，卷八另补 1 册</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：林家（大学头）旧藏</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+    <article class="bk" id="chuci">
+      <figure data-pages="[[&quot;img/chuci.jpg&quot;, &quot;“楚辞卷第一　朱子集注　离骚经第一”，题解起：“离骚经者，屈原之所作也。”国立公文書館所蔵。&quot;], [&quot;img/chuci-2.jpg&quot;, &quot;题解接上页：“遂赴汨罗之渊，自沉而死。”国立公文書館所蔵。&quot;], [&quot;img/chuci-3.jpg&quot;, &quot;题解末段。国立公文書館所蔵。&quot;], [&quot;img/chuci-4.jpg&quot;, &quot;《离骚》开篇：“帝高阳之苗裔兮，朕皇考曰伯庸。”国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/chuci.jpg" alt="楚辞集注卷第一离骚经原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/chuci.jpg" alt="楚辞样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/chuci-2.jpg" alt="楚辞样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/chuci-3.jpg" alt="楚辞样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/chuci-4.jpg" alt="楚辞样页第 4 页" loading="lazy"></button></div><figcaption>“楚辞卷第一　朱子集注　离骚经第一”，题解起：“离骚经者，屈原之所作也。”国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">战国至汉</div>
+        <h3>楚辞<small>文集</small></h3>
+        <p class="pick">找朱熹《楚辞集注》元天历三年（1330）刻本</p>
+        <p class="why">朱熹的《楚辞集注》。卷首题“楚辞卷第一　朱子集注　离骚经第一”，先是朱熹写的题解，再是《离骚》正文，页上有前人的朱笔圈点。馆方著录：元天历三年陈忠甫刊，八卷，附《辩证》二卷、《后语》六卷。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 4 册</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：昌平坂学问所旧藏</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+    <article class="bk" id="xunzi">
+      <figure data-pages="[[&quot;img/xunzi.jpg&quot;, &quot;“纂图互注荀子卷第一”，“劝学篇第一”：“君子曰：学不可以已。”国立公文書館所蔵。&quot;], [&quot;img/xunzi-2.jpg&quot;, &quot;“吾尝终日而思矣，不如须臾之所学也；吾尝跂而望矣，不如登高之博见也。”国立公文書館所蔵。&quot;], [&quot;img/xunzi-3.jpg&quot;, &quot;“西方有木焉，名曰射干……”“蓬生麻中，不扶而直。”国立公文書館所蔵。&quot;], [&quot;img/xunzi-4.jpg&quot;, &quot;“积土成山，风雨兴焉；积水成渊，蛟龙生焉。”“故不积蹞步，无以至千里。”蹞，今本多作“跬”。国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/xunzi.jpg" alt="纂图互注荀子卷第一劝学篇原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/xunzi.jpg" alt="荀子样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/xunzi-2.jpg" alt="荀子样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/xunzi-3.jpg" alt="荀子样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/xunzi-4.jpg" alt="荀子样页第 4 页" loading="lazy"></button></div><figcaption>“纂图互注荀子卷第一”，“劝学篇第一”：“君子曰：学不可以已。”国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">战国末</div>
+        <h3>荀子<small>诸子</small></h3>
+        <p class="pick">找杨倞注本：《纂图互注荀子》元末刻本</p>
+        <p class="why">唐人杨倞的注本。卷首题“纂图互注荀子卷第一　唐大理评事杨倞注”，从《劝学》讲起，页上有朱笔句读，首页盖着几方藏书印。馆方著录：元末刊，明代修版，二十卷。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 5 册</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：昌平坂学问所旧藏</dd></div>
+          <div><dt>整册</dt><dd>切边校平、加了书签的整册放在一孔录下载页，口令和逐册翻阅指引在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+  </div>
+</div>
+
 <section class="note">
-  <div><h2>怎么核的</h2><p>6 部都逐条对着馆藏目录与影像核过：书名、册数、版本著录。孙子、道德经、论语三部与新补的周易、尚书、诗经三部，核对日都是 2026 年 12 月 12 日。“馆方著录”几个字后面的内容照抄馆方目录，小编没有另作鉴定。</p></div>
+  <div><h2>怎么核的</h2><p>12 部都逐条对着馆藏目录与影像核过：书名、册数、版本著录，核对日都是 2026 年 12 月 12 日。“馆方著录”几个字后面的内容照抄馆方目录，小编没有另作鉴定。</p></div>
   <div><h2>图从哪来</h2><p>原页图的出处写在每张图下面。图只切了边、校了平，没有修字。</p></div>
   <div><h2>发现错处</h2><p>哪一条对不上原页，请告诉我们，勘误会公开写在这一页。</p></div>
 </section>
