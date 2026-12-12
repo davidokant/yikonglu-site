@@ -185,6 +185,7 @@ def build(L, D, X, write, page, P, href, ctitle, tx, pubset, PIAN, DOMAIN, zidia
         first, last = X["nl"][0], X["nl"][-1]
         body = f'''<div class="chhead"><div class="wrap"><p class="crumb"><a href="{P}lunyu/">《论语》</a></p><h1><span class="no">一年读完一遍 · 每天一课</span>《论语》年历</h1></div></div>
 <main class="wrap narrow nianli"><p class="lead">《论语》全书 498 章，排成 365 课。1 月 1 日读第 1 课“{esc(first["q"])}”，12 月 31 日读第 365 课“{esc(last["q"])}”。年年同一天读同一章，哪天开始都行：从那天那一课读起，读满一年正好一轮。</p>
+<div class="nlpdf"><p><b>一天一课，365 课读完一部《论语》，年年同一天读同一章。</b></p><p><a class="btn" href="/nianli/lunyu-nianli.pdf" download>下载《论语》年历 PDF</a> <span class="note">常年版 · 横版 A4，可打印 · 27 页 · 约 3 MB</span></p></div>
 <div class="nlsub"><p><a class="btn" href="webcal://yikonglu.com{P}nianli/lunyu.ics">订阅到手机日历</a> <a class="btn ghost" href="{P}nianli/lunyu.ics" download>下载日历文件</a></p>
 <p class="note">2027 年 1 月 1 日起，日历里每天一条：章号、题目、原句和章页链接，年年循环。苹果手机和 Mac：点“订阅到手机日历”，再点“订阅”。谷歌日历：在电脑上打开 calendar.google.com，左边“其他日历”点“＋”，选“通过网址添加”，粘贴 <code>https://yikonglu.com{P}nianli/lunyu.ics</code>；加好后，登录同一个谷歌账号的安卓手机也会出现。</p></div>
 <p class="note">首页的“今日《论语》”每天按这张表读一课。一课多是一章，短章两三章并成一课，只在同一篇里并。闰年 2 月 29 日不排新课，做补读日。教师节、孔子诞辰另有加读一章，不挪正课。</p>
