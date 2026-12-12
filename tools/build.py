@@ -4479,7 +4479,8 @@ def build_lang(L, D, write):
                 f'<p class="ls"><a href="https://www.youtube.com/@yikonglu" target="_blank" rel="noopener">YouTube</a><a href="https://space.bilibili.com/18385461" target="_blank" rel="noopener">{_T("哔哩哔哩") if zhL else "Bilibili"}</a><a href="{P}about.html">{_T(KV["vall"])}</a></p></div></section>')
         _more = ([(f"{P}nianli/", "《论语》年历 PDF")] if zhL and os.path.exists(os.path.join(HERE, "root", "nianli", "lunyu-nianli.pdf")) else []) + [(f"{P}duben.html", NAV_DB.get(L.code, L.t("db_link"))), (f"{P}kaifang.html", L.t("dt_link"))] + ([(f"{P}jieru/", "接入智器")] if zhL else []) \
                 + [(f"{P}about.html#wen", lang_tab(WEN, L.code)["link"])] + ([(f"{P}lunyu/xingtu/", XT_PAGE_H1.get(L.code, XT_PAGE_H1["en"]))] if _hxt else []) + [(f"{P}fangfa.html", lang_tab(FANGFA, L.code)["link"])]
-        _below = (f'<div class="kjbelow"><div class="wrap">{meiri_html}{meiri_js}{MEIRI_Q_JS if meiri_html else ""}</div>{_vid}'
+        _lyjr = f'{meiri_html}{meiri_js}{MEIRI_Q_JS if meiri_html else ""}'  # 12-12 主人：今日《论语》不放首页，挪进《论语》目录页
+        _below = (f'<div class="kjbelow"><div class="wrap">{"" if zhL else _lyjr}</div>{_vid}'
                   f'<div class="wrap">' + ("" if zhL else f'<div class="kjsr"><form action="{P}search.html" role="search"><input name="q" placeholder="{esc(L.t("search_ph"))}" aria-label="{esc(L.t("nav_search"))}"><button>{L.t("nav_search")}</button></form><a href="{P}zhuanti/">{L.t("zt_title")} →</a></div>'
                   f'<ul class="kjhy"><li><b>{L.t("p1t")}</b><span>{L.t("p1")}</span></li><li><b>{L.t("p2t")}</b><span>{L.t("p2")}</span></li><li><b>{L.t("p3t")}</b><span>{L.t("p3")}</span></li></ul>') +
                   f'<p class="kjmore">' + "".join(f'<a href="{u}">{esc(t)}</a>' for u, t in _more if t) + '</p></div></div>')
@@ -4487,7 +4488,7 @@ def build_lang(L, D, write):
         HOME_DEFER.append({"L": L, "write": write, "title": (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), "desc": _hp[2], "ld": _hld, "names": _names, "counts": _cnt, "burl": _burl, "P": P,
                            "soon": (_T(f"{n_soon} 部筹备中") if zhL else LU["soon"].format(n=n_soon).rstrip(" ›")), "shelf": f"{P}shumu/",
                            "today": (f"{P}nianli/" if zhL and D["lx"]["nl"] else f"{P}{rel_of(lc)}"), "latest": (f"{P}{rel_of(lc)}", lc, title_of(lc)),
-                           "kwl": kw_line(kw, P) if zhL and kw else "", "top": _top, "below": _below})
+                           "kwl": kw_line(kw, P) if zhL and kw else "", "top": _top, "below": _below, "lyjr": _lyjr if zhL else ""})
     else:
         write("index.html", page(L, (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), _hp[2], "", home, _hld, "pg-home"))
     urls.insert(0, f"{DOMAIN}/{L.prefix}")
@@ -5311,8 +5312,19 @@ def kj_post(outdir, to_hant):
         open(os.path.join(outdir, "data", f"kj-{code}.json"), "w", encoding="utf-8").write(jt)
         first = first.replace(f'"j":"/data/kj-{code}.json"', f'"j":"/data/kj-{code}.json?v={hashlib.md5(jt.encode()).hexdigest()[:8]}"')
         head = (f'<link rel="preload" as="image" href="{its[0]["g"]}" fetchpriority="high"><link rel="stylesheet" href="/assets/kj.css?v={vh("kj.css")}">')
-        body = h["top"] + (kjhome.tool_hero(P) if code.startswith("zh") else "") + shu + first + f'<script src="/assets/kj.js?v={vh("kj.js")}" defer></script>' + h["below"]
+        def _thumb(g):  # 原页之河缩图：高 360（两倍屏），webp
+            fn = g.rsplit("/", 1)[1]; out = os.path.join(outdir, "assets", "kj", "r-" + fn)
+            if not os.path.exists(out):
+                from PIL import Image as _I
+                im = _I.open(os.path.join(kjsrc, fn)); im.thumbnail((10000, 360)); im.save(out, "WEBP", quality=72)
+            return "/assets/kj/r-" + fn
+        _rv = kjhome.river(its, P, {"lunyu": "论语", "mengzi": "孟子", "daxue": "大学", "zhongyong": "中庸", "zhouyi": "周易", "daodejing": "道德经", "sunzi": "孙子兵法", "zizhi": "资治通鉴", "xinjing": "心经", "sanzijing": "三字经"}, _thumb) if code.startswith("zh") else ""
+        body = h["top"] + (kjhome.tool_hero(P) if code.startswith("zh") else "") + _rv + shu + first + f'<script src="/assets/kj.js?v={vh("kj.js")}" defer></script>' + h["below"]
         h["write"]("index.html", page(L, h["title"], h["desc"], "", body, h["ld"], "pg-home kjsy", head_extra=head))
+        if h.get("lyjr"):  # 今日《论语》插进《论语》目录页正文最前（目录页先写好了，这里补进去；繁体照写页时一样整段转繁）
+            _lp = os.path.join(outdir, L.prefix, "lunyu", "index.html"); _lh = open(_lp, encoding="utf-8").read()
+            _blk = '<div class="lyjr">' + (to_hant(h["lyjr"]) if code == "zh-Hant" else h["lyjr"]) + '</div>'
+            if '<main class="wrap narrow">' in _lh: open(_lp, "w", encoding="utf-8").write(_lh.replace('<main class="wrap narrow">', '<main class="wrap narrow">' + _blk, 1))
     for f in os.listdir(kjsrc):  # 不再用的灰度原页图删掉（源图换了、示例句换了）
         if f not in used: os.remove(os.path.join(kjsrc, f))
     for f in used: shutil.copy(os.path.join(kjsrc, f), os.path.join(outdir, "assets", "kj", f))

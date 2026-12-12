@@ -213,6 +213,18 @@ def tool_hero(P):
             f'</div></section>')
 
 
+def river(its, P, names, thumb):
+    """12-12 主人：首页要“原页之河”（学日本国立公文书馆首页）。两行原页缩图反向慢移，悬停、出屏、点“停一停”都停；系统设了减少动效就不动。thumb(g)→缩图网址。"""
+    def a(o):
+        nm = names.get(o["i"], o["i"])
+        return f'<a href="{o["u"]}" title="《{nm}》原页"><img src="{thumb(o["g"])}" alt="《{nm}》原页" loading="lazy" height="180"></a>'
+    r1 = "".join(a(o) for o in its); r2 = "".join(a(o) for o in its[::-1][1:] + its[-1:])
+    return (f'<section class="kjriver" id="kjriver"><div class="wrap kjrvbar"><h2>原页之河<small>十部书的底本原页，点一页去读那一章</small></h2><button type="button" id="kjpz">停一停</button></div>'
+            f'<div class="kjflow"><div class="kjrow">{r1 * 3}</div></div><div class="kjflow"><div class="kjrow b">{r2 * 3}</div></div></section>'
+            '<script>(function(){var R=document.getElementById("kjriver"),B=document.getElementById("kjpz");if(!R)return;B.onclick=function(){var p=R.classList.toggle("paused");B.textContent=p?"接着流":"停一停"};'
+            'if("IntersectionObserver" in window)new IntersectionObserver(function(es){es.forEach(function(e){R.classList.toggle("off",!e.isIntersecting)})}).observe(R)})()</script>')
+
+
 def ui(code, to_hant=None):
     if code == "zh-Hant":
         return {k: (to_hant(v) if to_hant else v) for k, v in UI["zh-Hans"].items()}
