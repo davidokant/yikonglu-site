@@ -209,3 +209,10 @@ html[lang="en"] .kjh1{letter-spacing:.04em}
 @keyframes kjdrift{to{transform:translateX(-33.333%)}}
 @media (prefers-reduced-motion:reduce){.kjrow{animation:none}.kjrvbar button{display:none}}
 @media (max-width:760px){.kjriver{padding-top:32px}.kjrvbar h2 small{display:none}.kjrow a{height:120px}.kjrow{gap:10px}}
+/* 12-12 点读局部放大：一块方形放大镜跟着当前字走（同一张图换取景，不另下载）；减少动效时不滑动 */
+.kjpg{position:relative}
+.kjlens{position:absolute;left:0;top:0;z-index:3;pointer-events:none;background:var(--bg);border:2px solid var(--zhu);transition:transform .22s ease-out;will-change:transform}
+.kjlens[hidden]{display:none}
+.kjlens svg{display:block;width:100%;height:100%}
+.kjlcur{fill:none;stroke:var(--zhu);stroke-width:2;vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion:reduce){.kjlens{transition:none}}

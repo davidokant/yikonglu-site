@@ -9,6 +9,11 @@
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var host = $('kjpg'), svg = host.querySelector('svg'), img = svg.querySelector('image'), gt = svg.querySelector('.kjt'), cur = svg.querySelector('.kjcur');
   var gh = D.createElementNS(NS, 'g'); svg.appendChild(gh);
+  // 12-12 主人：点读配局部放大。原页旁浮一块放大镜，跟着当前字走；只换 viewBox，图是同一张，不另下载
+  var LZ = D.createElement('div'); LZ.className = 'kjlens'; LZ.setAttribute('aria-hidden', 'true'); LZ.hidden = true;
+  var lsv = D.createElementNS(NS, 'svg'); lsv.setAttribute('preserveAspectRatio', 'xMidYMid slice'); var limg = D.createElementNS(NS, 'image'); lsv.appendChild(limg);
+  var lcur = D.createElementNS(NS, 'rect'); lcur.setAttribute('class', 'kjlcur'); lsv.appendChild(lcur); LZ.appendChild(lsv); host.appendChild(LZ);
+  var tv = null;
   var tx = $('kjtx'), bh = $('kjbh'), zi = $('kjzi'), play = $('kjplay'), bar = $('kjshu');
   var it = null, ch = [], vb = null, raf = 0, af = 0, tmr = 0, k = -1, playing = false, au = null, mob = false, data = null;
   function el(n, a, p) { var e = D.createElementNS(NS, n); for (var x in a) e.setAttribute(x, a[x]); if (p) p.appendChild(e); return e; }
@@ -29,16 +34,28 @@
     return [x, y, w, h];
   }
   function to(v, jump) {
-    cancelAnimationFrame(raf); var f = vb;
+    cancelAnimationFrame(raf); var f = vb; tv = v;
     if (jump || RM || !f) { vb = v; svg.setAttribute('viewBox', v.join(' ')); return; }
     var t0 = performance.now();
     (function st(n) { var p = Math.min(1, (n - t0) / 420), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; vb = f.map(function (a, i) { return a + (v[i] - a) * e; }); svg.setAttribute('viewBox', vb.join(' ')); if (p < 1) raf = requestAnimationFrame(st); })(t0);
   }
   function box(j) {
     var c = ch[j];
-    if (!c || !c.b) { cur.setAttribute('visibility', 'hidden'); return; }
+    if (!c || !c.b) { cur.setAttribute('visibility', 'hidden'); LZ.hidden = true; return; }
     cur.setAttribute('x', c.b[0]); cur.setAttribute('y', c.b[1]); cur.setAttribute('width', c.b[2]); cur.setAttribute('height', c.b[3]); cur.setAttribute('visibility', 'visible');
     if (mob && vb) { var b = c.b; if (b[1] < vb[1] || b[1] + b[3] > vb[1] + vb[3] * .86 || b[0] < vb[0] || b[0] + b[2] > vb[0] + vb[2]) to(win(j)); }
+    lens(c.b);
+  }
+  function lens(b) {
+    var v = tv || vb; if (!v || mob) return;  // 手机上原页本来就是跟字走的近景，不再叠放大镜
+    var hw = host.clientWidth, hh = host.clientHeight, s = Math.min(hw / v[2], hh / v[3]), ox = (hw - v[2] * s) / 2, oy = (hh - v[3] * s) / 2;
+    var cx = ox + (b[0] + b[2] / 2 - v[0]) * s, cy = oy + (b[1] + b[3] / 2 - v[1]) * s, L = 196, g = 14;
+    var sd = Math.max(b[2], b[3]) * 2.4, lx = cx + b[2] * s / 2 + g; if (lx + L > hw) lx = cx - b[2] * s / 2 - g - L;
+    var ly = Math.max(0, Math.min(hh - L, cy - L / 2));
+    limg.setAttribute('href', it.g); limg.setAttribute('width', it.W); limg.setAttribute('height', it.H);
+    lsv.setAttribute('viewBox', [b[0] + b[2] / 2 - sd / 2, b[1] + b[3] / 2 - sd / 2, sd, sd].join(' '));
+    lcur.setAttribute('x', b[0]); lcur.setAttribute('y', b[1]); lcur.setAttribute('width', b[2]); lcur.setAttribute('height', b[3]);
+    LZ.style.transform = 'translate(' + Math.round(lx) + 'px,' + Math.round(ly) + 'px)'; LZ.style.width = LZ.style.height = L + 'px'; LZ.hidden = false;
   }
   function mark(j) {
     var c = ch[j], si = c ? c.s : -1;
