@@ -4473,15 +4473,15 @@ def build_lang(L, D, write):
         _names = {sl: _T(zh) for _, bs in BOOK_GROUPS for sl, zh in bs} if zhL else {"lunyu": L.t("lunyu")}
         _burl = {sl: f"{P}{ZD_URL.get(sl, sl)}/" for _, bs in BOOK_GROUPS for sl, _ in bs}
         KV = KJ_BELOW.get(L.code, KJ_BELOW["en"])
-        _vid = (f'<section class="kjvid"><picture><source media="(max-width:700px)" type="image/webp" srcset="/assets/hero-m.webp?v={HERO_V}" width="1080" height="745"><source type="image/webp" srcset="/assets/hero-w.webp?v={HERO_V}" width="1920" height="790">'
-                f'<img src="/assets/hero-w.jpg?v={HERO_V}" alt="{"一孔录原创角色同坐长桌读《论语》" if zhL else esc(L.t("hero_alt"))}" width="1920" height="790" loading="lazy"></picture>'
+        _vid = (f'<section class="kjvid{" noimg" if RW_SHOU else ""}">' + ("" if RW_SHOU else f'<picture><source media="(max-width:700px)" type="image/webp" srcset="/assets/hero-m.webp?v={HERO_V}" width="1080" height="745"><source type="image/webp" srcset="/assets/hero-w.webp?v={HERO_V}" width="1920" height="790">'
+                f'<img src="/assets/hero-w.jpg?v={HERO_V}" alt="{"一孔录原创角色同坐长桌读《论语》" if zhL else esc(L.t("hero_alt"))}" width="1920" height="790" loading="lazy"></picture>') +
                 f'<div><h2 class="kjh2">{_T(KV["vh"])}</h2><p class="n">{_ne}<small>{_T(KV["vn"])}</small></p><p>{_T(KV["vp"])}</p>'
                 f'<p class="ls"><a href="https://www.youtube.com/@yikonglu" target="_blank" rel="noopener">YouTube</a><a href="https://space.bilibili.com/18385461" target="_blank" rel="noopener">{_T("哔哩哔哩") if zhL else "Bilibili"}</a><a href="{P}about.html">{_T(KV["vall"])}</a></p></div></section>')
         _more = ([(f"{P}nianli/", "《论语》年历 PDF")] if zhL and os.path.exists(os.path.join(HERE, "root", "nianli", "lunyu-nianli.pdf")) else []) + [(f"{P}duben.html", NAV_DB.get(L.code, L.t("db_link"))), (f"{P}kaifang.html", L.t("dt_link"))] + ([(f"{P}jieru/", "接入智器")] if zhL else []) \
                 + [(f"{P}about.html#wen", lang_tab(WEN, L.code)["link"])] + ([(f"{P}lunyu/xingtu/", XT_PAGE_H1.get(L.code, XT_PAGE_H1["en"]))] if _hxt else []) + [(f"{P}fangfa.html", lang_tab(FANGFA, L.code)["link"])]
         _below = (f'<div class="kjbelow"><div class="wrap">{meiri_html}{meiri_js}{MEIRI_Q_JS if meiri_html else ""}</div>{_vid}'
-                  f'<div class="wrap"><div class="kjsr"><form action="{P}search.html" role="search"><input name="q" placeholder="{esc(L.t("search_ph"))}" aria-label="{esc(L.t("nav_search"))}"><button>{L.t("nav_search")}</button></form><a href="{P}zhuanti/">{L.t("zt_title")} →</a></div>'
-                  f'<ul class="kjhy"><li><b>{L.t("p1t")}</b><span>{L.t("p1")}</span></li><li><b>{L.t("p2t")}</b><span>{L.t("p2")}</span></li><li><b>{L.t("p3t")}</b><span>{L.t("p3")}</span></li></ul>'
+                  f'<div class="wrap">' + ("" if zhL else f'<div class="kjsr"><form action="{P}search.html" role="search"><input name="q" placeholder="{esc(L.t("search_ph"))}" aria-label="{esc(L.t("nav_search"))}"><button>{L.t("nav_search")}</button></form><a href="{P}zhuanti/">{L.t("zt_title")} →</a></div>'
+                  f'<ul class="kjhy"><li><b>{L.t("p1t")}</b><span>{L.t("p1")}</span></li><li><b>{L.t("p2t")}</b><span>{L.t("p2")}</span></li><li><b>{L.t("p3t")}</b><span>{L.t("p3")}</span></li></ul>') +
                   f'<p class="kjmore">' + "".join(f'<a href="{u}">{esc(t)}</a>' for u, t in _more if t) + '</p></div></div>')
         _top = (f'<script>if(location.hash=="#xt")location.replace("{P}lunyu/xingtu/")</script>' if _hxt else "") + '<script>document.documentElement.classList.add("kjjs")</script>'
         HOME_DEFER.append({"L": L, "write": write, "title": (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), "desc": _hp[2], "ld": _hld, "names": _names, "counts": _cnt, "burl": _burl, "P": P,
@@ -5311,7 +5311,7 @@ def kj_post(outdir, to_hant):
         open(os.path.join(outdir, "data", f"kj-{code}.json"), "w", encoding="utf-8").write(jt)
         first = first.replace(f'"j":"/data/kj-{code}.json"', f'"j":"/data/kj-{code}.json?v={hashlib.md5(jt.encode()).hexdigest()[:8]}"')
         head = (f'<link rel="preload" as="image" href="{its[0]["g"]}" fetchpriority="high"><link rel="stylesheet" href="/assets/kj.css?v={vh("kj.css")}">')
-        body = h["top"] + shu + first + f'<script src="/assets/kj.js?v={vh("kj.js")}" defer></script>' + h["below"]
+        body = h["top"] + (kjhome.tool_hero(P) if code.startswith("zh") else "") + shu + first + f'<script src="/assets/kj.js?v={vh("kj.js")}" defer></script>' + h["below"]
         h["write"]("index.html", page(L, h["title"], h["desc"], "", body, h["ld"], "pg-home kjsy", head_extra=head))
     for f in os.listdir(kjsrc):  # 不再用的灰度原页图删掉（源图换了、示例句换了）
         if f not in used: os.remove(os.path.join(kjsrc, f))

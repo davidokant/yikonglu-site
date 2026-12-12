@@ -153,3 +153,42 @@ html[lang="en"] .kjh1{letter-spacing:.04em}
 .kjgj a:hover b{color:var(--zhu)}
 .kjgj a.kjgjall{border-right:0;align-self:center;font-size:14px;color:var(--zhu);white-space:nowrap}
 @media (max-width:760px){.kjgj{grid-template-columns:repeat(3,1fr)}.kjgj a{border-right:0;border-bottom:1px solid var(--line);padding-left:0}.kjgj a.kjgjall{grid-column:1/-1;border-bottom:0;padding:10px 0}}
+/* 12-12 主人：首页要工具感、要空旷。首屏＝一句话＋大检索框＋六件工具；原页逐字框挪到下面当“试一试” */
+.kjgj{display:none}
+.kjhero{padding:88px 0 72px;border-bottom:1px solid var(--line)}
+.kjhero .wrap{max-width:980px}
+.kjhh{margin:0 0 40px;font:700 34px/1.5 var(--kjserif);letter-spacing:.04em;text-wrap:balance}
+.kjq0{display:flex;border:2px solid var(--fg);background:var(--bg);max-width:760px}
+.kjq0 input{flex:1;min-width:0;border:0;background:none;font:400 19px/1 var(--kjsans);padding:20px 22px;color:var(--fg);outline:none}
+.kjq0 input::placeholder{color:var(--mute)}
+.kjq0 button{border:0;background:var(--zhu);color:#fff;font:700 18px/1 var(--kjsans);padding:0 34px;cursor:pointer;letter-spacing:.2em}
+.kjq0:focus-within{border-color:var(--zhu)}
+.kjex{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 26px;margin:20px 0 0;font-size:15px}
+.kjex span{color:var(--mute);font-size:13px;letter-spacing:.2em}
+.kjex a{text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+.kjex a small{margin-left:6px;font-size:12px;color:var(--mute)}
+.kjtools{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:72px;border-top:1px solid var(--fg)}
+.kjtools a{display:block;padding:26px 28px 28px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+.kjtools a b{display:block;font:700 20px/1.3 var(--kjserif);letter-spacing:.06em}
+.kjtools a span{display:block;margin-top:8px;font-size:14px;color:var(--mute)}
+.kjtools a:hover b{color:var(--zhu)}
+.kjtools a::before{content:"";display:block;width:18px;height:3px;background:var(--zhu);margin-bottom:16px}
+.kjall{margin:22px 0 0;font-size:14px}.kjall a{color:var(--zhu);text-decoration:none}
+.kjtry{margin:0;font-size:13px;letter-spacing:.2em;color:var(--zhu)}
+.kjsy .kjshu{margin-top:56px}
+.kjsy .kj{padding-top:40px;padding-bottom:56px;gap:56px}
+.kjsy .kjrd{gap:16px}
+.kjsy .kjbh{line-height:1.9}
+.kjvid.noimg{display:block;grid-template-columns:none}.kjvid.noimg div{border-left:0;padding-left:0}
+@media (max-width:760px){
+  .kjhero{padding:44px 0 40px}
+  .kjhh{font-size:19px;margin-bottom:26px;letter-spacing:.02em}
+  .kjq0 input{font-size:16px;padding:15px 14px}.kjq0 button{padding:0 20px;font-size:16px}
+  .kjex{gap:8px 18px;font-size:14px}
+  .kjtools{grid-template-columns:repeat(2,1fr);margin-top:40px}
+  .kjtools a{padding:18px 14px 20px 0}.kjtools a b{font-size:17px}.kjtools a span{font-size:13px}.kjtools a::before{margin-bottom:10px}
+  .kjsy .kjshu{margin-top:32px}
+}
+.kjvid.noimg>div{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:10px 28px;padding:36px max(44px,calc((100% - 1192px) / 2))}
+.kjvid.noimg .kjh2{margin:0}
+@media (max-width:760px){.kjvid.noimg>div{padding:28px 20px}}

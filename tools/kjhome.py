@@ -200,6 +200,19 @@ GJ_ROW = [("查一句", "出自哪本书哪一章", "search.html"), ("查一字"
           ("对原页", "注家原话在哪一页", "yuanye-chuchu.html"), ("引用与下载", "开放数据与引用格式", "kaifang.html"), ("接入智器", "连接器与接口", "jieru/")]
 
 
+def tool_hero(P):
+    """12-12 主人：首页要有工具感、留白多、拿掉对外主张句。首屏先给一个大检索框和六件工具，原页逐字框放下面当“试一试”。只简繁（繁体整页转）。"""
+    ex = [("举一反三", "成语"), ("1.1", "章号"), ("學而時習之", "繁体也行"), ("仁", "一个字")]
+    chips = "".join(f'<a href="{P}search.html?q={q}">{q}<small>{t}</small></a>' for q, t in ex)
+    tools = "".join(f'<a href="{P}{h}"><b>{t}</b><span>{x}</span></a>' for t, x, h in GJ_ROW)
+    return (f'<section class="kjhero"><div class="wrap">'
+            f'<h1 class="kjhh">点原页上的字，听它怎么读；<br>朗读时一字一字走，注家原话直达原页</h1>'
+            f'<form class="kjq0" action="{P}search.html" role="search"><input name="q" placeholder="输入一句话、一个字、成语或章号" aria-label="检索" autocomplete="off"><button>查</button></form>'
+            f'<p class="kjex"><span>试试</span>{chips}</p>'
+            f'<nav class="kjtools" aria-label="工具">{tools}</nav><p class="kjall"><a href="{P}gongju/">全部 12 件工具 →</a></p>'
+            f'</div></section>')
+
+
 def ui(code, to_hant=None):
     if code == "zh-Hant":
         return {k: (to_hant(v) if to_hant else v) for k, v in UI["zh-Hans"].items()}
@@ -243,13 +256,12 @@ def render(code, its, U, P, shelf_url, soon, book_urls, today_url, latest, kwl, 
     jr = f'<p class="kjjr"><a id="kjxd" class="kjxd" href="#" hidden></a><a id="kjtd" href="{today_url}">{e(U["today"])}<b></b>→</a>' + (f'<a href="{latest[0]}">{e(U["latest"])}<b>{e(latest[1])}</b>{e(latest[2])} →</a>' if latest else "") + "</p>"
     cfg = {"d": d, "j": json_url, "u": {x: U[x] for x in ("play", "walk", "stop", "hint", "ok", "no", "xd")} | {"cite": U["fmt"]}}
     first = (f'<section class="kj wrap" id="kj"><div class="kjpg" id="kjpg">{svg}</div><div class="kjrd">'
-             f'<h1 class="kjh1">{U["h1"]}</h1><p class="kjcl">{e(U["cl"])}</p><p class="kjcl2">{e(U["cl2"])}</p>'
+             + ('<p class="kjtry">试一试 · 原页逐字框</p>' if code == "zh-Hans" else f'<h1 class="kjh1">{U["h1"]}</h1><p class="kjcl">{e(U["cl"])}</p><p class="kjcl2">{e(U["cl2"])}</p>') +
              f'<p class="kjref"><b id="kjr">{e(d["r"])}</b><span id="kjs" lang="zh">{e(d["s"])}</span></p>'
              f'<div class="kjtx" id="kjtx" lang="{lang}">{tx}</div><p class="kjbh" id="kjbh"{"" if code.startswith("zh") else " lang=" + code}>{bh}</p><p class="kjzi" id="kjzi">{e(U["hint"])}</p>'
              f'<p class="kjact"><button type="button" class="kjbtn" id="kjplay"><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg><span>{e(U["play"] if d.get("a") else U["walk"])}</span></button>'
              f'<a class="kjlk" id="kjgo" href="{e(d["u"])}">{e(U["go"])}</a><button type="button" class="kjlk" id="kjcite">{e(U["cite"])}</button><a class="kjlk" id="kjml" href="{e(book_urls.get(d["i"], d["u"]))}">{e(U["ml"])}</a></p>'
              f'{jr}{kwl}</div></section>'
-             + (('<nav class="kjgj wrap" aria-label="工具">' + "".join(f'<a href="{P}{h}"><b>{t}</b><span>{x}</span></a>' for t, x, h in GJ_ROW) + f'<a class="kjgjall" href="{P}gongju/">全部工具 →</a></nav>') if code == "zh-Hans" else "")
-             +
+
              '<script type="application/json" id="kjd">' + json.dumps(cfg, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>")
     return shu, first
