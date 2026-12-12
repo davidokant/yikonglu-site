@@ -1,0 +1,13 @@
+# 古本整册口令下载页：只接 /guben/xiazai*，其余路径不经此 Worker
+name = "yikonglu-guben"
+main = "index.js"
+compatibility_date = "2025-09-01"
+workers_dev = false
+routes = [
+  { pattern = "yikonglu.com/guben/xiazai*", zone_name = "yikonglu.com" },
+  { pattern = "www.yikonglu.com/guben/xiazai*", zone_name = "yikonglu.com" }
+]
+
+[[r2_buckets]]
+binding = "GB"
+bucket_name = "yikonglu-guben"
