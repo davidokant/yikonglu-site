@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>古本地图：读经典之前，先找对那本书｜一孔录</title>
+<meta name="description" content="一孔录《古本地图》：沿一条河排开常读的经典，每一处告诉您该找哪个古本、凭什么认它、原页长什么样。第一段六部：周易、尚书、诗经、孙子兵法、道德经、论语。">
+<link rel="canonical" href="https://yikonglu.com/guben/">
+<link rel="icon" href="/assets/favicon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  /* 版式：桌面左边一条固定的河，右边书卡顺河往下排；手机上河在上、书卡在下。单一明色主题（纸本）。 */
+  --paper:#f7f3e8; --card:#fffdf7; --ink:#1f1a17; --soft:#6b6257; --line:#d9d0bd; --zhu:#b3261e;
+  --display:"Noto Serif SC","Songti SC","SimSun",serif; --body:"Noto Serif SC","Songti SC","SimSun",serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+header.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:18px 0 14px;border-bottom:1px solid var(--ink)}
+header.top b{font-weight:900;font-size:17px;letter-spacing:.2em;white-space:nowrap}
+header.top b i{font-style:normal;color:var(--zhu);margin:0 .45em;font-weight:400}
+header.top span{font-size:12.5px;color:var(--soft);border:1px solid var(--line);border-radius:99px;padding:1px 12px;white-space:nowrap}
+
+.lead{padding:34px 0 26px;max-width:40em}
+.lead h1{font-family:var(--display);font-size:clamp(30px,5.2vw,46px);font-weight:900;line-height:1.3;letter-spacing:.04em;text-wrap:balance}
+.lead p{margin-top:14px;font-size:16px;color:#3d362f}
+.lead p.say{margin-top:10px;color:var(--zhu);font-size:15px}
+
+/* 原页之河 */
+.river{margin:0 0 34px}
+.river .bar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.river h2{font-size:14.5px;font-weight:600;letter-spacing:.3em}
+.river h2 small{font-weight:400;color:var(--soft);letter-spacing:.04em;margin-left:12px;font-size:12.5px}
+.river button{font:inherit;font-size:12.5px;color:var(--soft);background:none;border:1px solid var(--line);padding:3px 12px;cursor:pointer;white-space:nowrap}
+.river button:focus-visible,.plate:focus-visible,.go:focus-visible{outline:2px solid var(--zhu);outline-offset:2px}
+.flow{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.row{display:flex;gap:14px;width:max-content;padding:6px 0;animation:drift 80s linear infinite}
+.row a{flex:none;height:180px;border:1px solid var(--line);overflow:hidden;transition:transform .25s,border-color .25s}.row a:hover{transform:translateY(-4px);border-color:var(--zhu)}@media (max-width:760px){.row a{height:120px}}
+.row img{height:100%;width:auto;max-width:none}
+.river.paused .row,.flow:hover .row{animation-play-state:paused}
+@keyframes drift{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.row{animation:none}}
+
+/* 河与书卡 */
+.main{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:44px;align-items:start}
+.map{position:sticky;top:14px}
+.map figure{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 2px 14px rgba(60,40,20,.18)}
+.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.plate{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:row-reverse;gap:3px;align-items:flex-start;background:rgba(255,253,247,.96);border:1.5px solid var(--ink);border-radius:6px;padding:6px 7px 7px;text-decoration:none;box-shadow:2px 3px 0 rgba(60,40,20,.25)}
+.plate b{writing-mode:vertical-rl;font-family:var(--display);font-weight:900;font-size:clamp(15px,4.4vw,19px);letter-spacing:.12em;line-height:1.1}
+.plate em{writing-mode:vertical-rl;font-style:normal;color:var(--zhu);font-size:10.5px;letter-spacing:.05em;line-height:1.1;margin-top:2px}
+.plate:hover,.plate.on{background:var(--zhu);border-color:var(--zhu)}
+.plate:hover b,.plate:hover em,.plate.on b,.plate.on em{color:#fff}
+.map figcaption{font-size:12.5px;color:var(--soft);margin-top:10px;line-height:1.65}
+
+.cards{display:flex;flex-direction:column;gap:26px;min-width:0}
+.bk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 24px 20px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;scroll-margin-top:16px}
+.bk:target{border-color:var(--zhu)}
+.bk figure{min-width:0}
+.bk figure img{border-radius:4px;box-shadow:0 1px 6px rgba(60,40,20,.25);width:100%}
+.bk figcaption{font-size:11.5px;color:var(--soft);line-height:1.55;margin-top:8px}
+.bk .txt{min-width:0}
+.bk .era{font-size:12.5px;color:var(--zhu);letter-spacing:.14em}
+.bk h3{font-family:var(--display);font-size:28px;font-weight:900;letter-spacing:.1em;line-height:1.3;margin-top:2px}
+.bk h3 small{font-size:12.5px;font-weight:400;color:var(--soft);letter-spacing:.08em;margin-left:10px;border:1px solid var(--line);border-radius:99px;padding:1px 10px;vertical-align:middle;white-space:nowrap}
+.bk .pick{font-size:17px;font-weight:600;margin-top:10px;line-height:1.6}
+.bk p.why{font-size:14.5px;color:#3d362f;margin-top:6px}
+.bk dl{margin-top:12px;border-top:1px solid var(--line);font-size:14px}
+.bk dl div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.bk dt{color:var(--soft)}
+.bk dd{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bk .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.go{font-size:14px;text-decoration:none;border:1.5px solid var(--ink);border-radius:6px;padding:5px 16px;letter-spacing:.06em;background:var(--ink);color:#fff}
+.go.alt{background:none;color:var(--ink)}
+.go:hover{background:var(--zhu);border-color:var(--zhu);color:#fff}
+
+section.note{margin:56px 0 0;padding-top:18px;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+section.note h2{font-size:15px;font-weight:900;letter-spacing:.16em;margin-bottom:6px}
+section.note p{font-size:13.5px;color:#3d362f;line-height:1.75}
+footer{margin:34px 0 46px;font-size:12.5px;color:var(--soft)}
+
+@media(max-width:860px){
+  .main{grid-template-columns:minmax(0,1fr);gap:30px}
+  .map{position:static;max-width:520px;margin:0 auto;width:100%}
+  section.note{grid-template-columns:minmax(0,1fr);gap:18px}
+}
+@media(max-width:520px){
+  .bk{grid-template-columns:minmax(0,1fr);padding:18px 16px 16px;gap:16px}
+  .bk figure{max-width:230px}
+  .row a{height:160px}
+}
+
+/* 五段进度 */
+.stages{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 30px}
+.stages li{font-size:13px;color:var(--soft);border:1px solid var(--line);padding:3px 12px;white-space:nowrap}
+.stages li.on{color:#fff;background:var(--zhu);border-color:var(--zhu)}
+/* 样页放大 */
+.bk figure button{all:unset;display:block;cursor:zoom-in;width:100%}
+.bk figure button:focus-visible{outline:2px solid var(--zhu);outline-offset:2px}
+.bk figure .hint{display:block;font-size:11.5px;color:var(--zhu);margin-top:6px;letter-spacing:.08em}
+dialog.lb{border:none;padding:0;background:transparent;max-width:100vw;max-height:100vh;margin:auto}
+dialog.lb::backdrop{background:rgba(31,26,23,.86)}
+dialog.lb figure{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px}
+dialog.lb img{max-height:84vh;max-width:94vw;width:auto;border-radius:4px}
+dialog.lb figcaption{color:#f7f3e8;font-size:13px;text-align:center;max-width:40em;line-height:1.6}
+.bk .thumbs{display:flex;gap:6px;margin-top:8px}
+.bk .thumbs button{flex:1 1 0;min-width:0;border-radius:3px;overflow:hidden;opacity:.82}
+.bk .thumbs button:hover,.bk .thumbs button:focus-visible{opacity:1}
+.bk .thumbs img{aspect-ratio:3/4;object-fit:cover;object-position:top;box-shadow:none;border:1px solid var(--line);border-radius:3px}
+.row{animation-duration:240s}
+dialog.lb .nav{display:flex;align-items:center;gap:14px;color:#f7f3e8;font-size:13px;font-variant-numeric:tabular-nums}
+dialog.lb .nav button{font:inherit;font-size:13px;color:#f7f3e8;background:none;border:1px solid #f7f3e8;border-radius:99px;padding:2px 16px;cursor:pointer}
+dialog.lb .nav button[disabled]{opacity:.35;cursor:default}
+dialog.lb img{max-height:78vh}
+dialog.lb form button{font:inherit;font-size:13px;color:#f7f3e8;background:none;border:1px solid #f7f3e8;border-radius:99px;padding:2px 16px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <b><a href="/" style="color:inherit;text-decoration:none">一孔录</a><i>·</i>古本地图</b>
+  <span>第一段 · 全图五段，每周上一段</span>
+</header>
+
+<div class="lead">
+  <h1>读经典之前，先找对那本书</h1>
+  <p>同一部《论语》，世上有几十种本子。这张图沿一条河排开常读的经典，每一处落点告诉您：该找哪个古本，凭什么认它，原页长什么样。每部放了卷首四页，可以点开翻。想接着读，在一孔录对着原页读；想要整册，到原页书房拿。</p>
+  <p class="say">别信讲解的人，包括我们。原页在这里，您自己翻。</p>
+</div>
+
+<ol class="stages" aria-label="全图五段的进度">
+  <li class="on">第一段 源头 · 6 部已上</li><li>第二段 出山</li><li>第三段 平川</li><li>第四段 城郭</li><li>第五段 入海</li>
+</ol>
+
+<div class="river" id="river">
+  <div class="bar">
+    <h2>原页之河<small>这 24 页都来自下面 6 部古本，点一页去看那部书</small></h2>
+    <button type="button" id="hold" aria-pressed="false">停一停</button>
+  </div>
+  <div class="flow"><div class="row" id="row">
+    <a href="#zhouyi"><img src="img/zhouyi.jpg" alt="周易样页第 1 页" loading="lazy"></a>
+    <a href="#shangshu"><img src="img/shangshu.jpg" alt="尚书样页第 1 页" loading="lazy"></a>
+    <a href="#shijing"><img src="img/shijing.jpg" alt="诗经样页第 1 页" loading="lazy"></a>
+    <a href="#sunzi"><img src="img/sunzi.jpg" alt="孙子兵法样页第 1 页" loading="lazy"></a>
+    <a href="#laozi"><img src="img/laozi.jpg" alt="道德经样页第 1 页" loading="lazy"></a>
+    <a href="#lunyu"><img src="img/lunyu.jpg" alt="论语样页第 1 页" loading="lazy"></a>
+    <a href="#zhouyi"><img src="img/zhouyi-2.jpg" alt="周易样页第 2 页" loading="lazy"></a>
+    <a href="#shangshu"><img src="img/shangshu-2.jpg" alt="尚书样页第 2 页" loading="lazy"></a>
+    <a href="#shijing"><img src="img/shijing-2.jpg" alt="诗经样页第 2 页" loading="lazy"></a>
+    <a href="#sunzi"><img src="img/sunzi-2.jpg" alt="孙子兵法样页第 2 页" loading="lazy"></a>
+    <a href="#laozi"><img src="img/laozi-2.jpg" alt="道德经样页第 2 页" loading="lazy"></a>
+    <a href="#lunyu"><img src="img/lunyu-2.jpg" alt="论语样页第 2 页" loading="lazy"></a>
+    <a href="#zhouyi"><img src="img/zhouyi-3.jpg" alt="周易样页第 3 页" loading="lazy"></a>
+    <a href="#shangshu"><img src="img/shangshu-3.jpg" alt="尚书样页第 3 页" loading="lazy"></a>
+    <a href="#shijing"><img src="img/shijing-3.jpg" alt="诗经样页第 3 页" loading="lazy"></a>
+    <a href="#sunzi"><img src="img/sunzi-3.jpg" alt="孙子兵法样页第 3 页" loading="lazy"></a>
+    <a href="#laozi"><img src="img/laozi-3.jpg" alt="道德经样页第 3 页" loading="lazy"></a>
+    <a href="#lunyu"><img src="img/lunyu-3.jpg" alt="论语样页第 3 页" loading="lazy"></a>
+    <a href="#zhouyi"><img src="img/zhouyi-4.jpg" alt="周易样页第 4 页" loading="lazy"></a>
+    <a href="#shangshu"><img src="img/shangshu-4.jpg" alt="尚书样页第 4 页" loading="lazy"></a>
+    <a href="#shijing"><img src="img/shijing-4.jpg" alt="诗经样页第 4 页" loading="lazy"></a>
+    <a href="#sunzi"><img src="img/sunzi-4.jpg" alt="孙子兵法样页第 4 页" loading="lazy"></a>
+    <a href="#laozi"><img src="img/laozi-4.jpg" alt="道德经样页第 4 页" loading="lazy"></a>
+    <a href="#lunyu"><img src="img/lunyu-4.jpg" alt="论语样页第 4 页" loading="lazy"></a>
+  </div></div>
+</div>
+
+<div class="main">
+
+  <div class="map">
+    <figure>
+      <img src="img/shuhe-1.jpg" alt="白描淡彩的书河图第一段：河从雪山流下，沿岸六处落点" width="1100" height="1955">
+      <svg viewBox="0 0 1000 1778" preserveAspectRatio="none" aria-hidden="true">
+        <g stroke="#b3261e" stroke-width="2.4" fill="none"><line x1="335" y1="466" x2="500" y2="382"/><line x1="320" y1="743" x2="455" y2="685"/><line x1="400" y1="1067" x2="555" y2="969"/><line x1="715" y1="1106" x2="870" y2="969"/><line x1="300" y1="1431" x2="625" y2="1422"/><line x1="455" y1="1627" x2="665" y2="1609"/></g>
+        <g fill="#b3261e" stroke="#fff" stroke-width="3"><circle cx="335" cy="466" r="9"/><circle cx="320" cy="743" r="9"/><circle cx="400" cy="1067" r="9"/><circle cx="715" cy="1106" r="9"/><circle cx="300" cy="1431" r="9"/><circle cx="455" cy="1627" r="9"/></g>
+      </svg>
+      <a class="plate" href="#zhouyi" style="left:50%;top:21.5%"><b>周易</b><em>西周</em></a>
+      <a class="plate" href="#shangshu" style="left:45.5%;top:38.5%"><b>尚书</b><em>西周至战国</em></a>
+      <a class="plate" href="#shijing" style="left:55.5%;top:54.5%"><b>诗经</b><em>西周至春秋</em></a>
+      <a class="plate" href="#sunzi" style="left:87%;top:54.5%"><b>孙子</b><em>春秋末</em></a>
+      <a class="plate" href="#laozi" style="left:62.5%;top:80%"><b>老子</b><em>春秋战国间</em></a>
+      <a class="plate" href="#lunyu" style="left:66.5%;top:90.5%"><b>论语</b><em>战国初编定</em></a>
+    </figure>
+    <figcaption>书河图第一段，源头。河往下流，书按成书先后落在两岸，年代取通行说法，几部书的成书年代学界有不同看法。全图五段、三十部，往后每周顺河添一段。</figcaption>
+  </div>
+
+  <div class="cards">
+
+    <article class="bk" id="zhouyi">
+      <figure data-pages="[[&quot;img/zhouyi.jpg&quot;, &quot;卷一首页：“周易上经程朱先生传义附录卷之一”，乾卦。国立公文書館所蔵。&quot;], [&quot;img/zhouyi-2.jpg&quot;, &quot;乾卦卦辞下，《本义》之后接“程氏附录”“朱氏附录”，两家的话排在一处。国立公文書館所蔵。&quot;], [&quot;img/zhouyi-3.jpg&quot;, &quot;接上页，乾卦下的附录。国立公文書館所蔵。&quot;], [&quot;img/zhouyi-4.jpg&quot;, &quot;接上页，乾卦下的附录。国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/zhouyi.jpg" alt="周易程朱先生传义附录卷一首页原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/zhouyi.jpg" alt="周易样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/zhouyi-2.jpg" alt="周易样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/zhouyi-3.jpg" alt="周易样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/zhouyi-4.jpg" alt="周易样页第 4 页" loading="lazy"></button></div><figcaption>卷一首页：“周易上经程朱先生传义附录卷之一”，乾卦。国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">西周</div>
+        <h3>周易<small>十三经</small></h3>
+        <p class="pick">找程颐、朱熹两家合在一起的元刻本：《周易程朱先生传义附录》元至正九年（1349）刻本</p>
+        <p class="why">程颐的《易传》和朱熹的《本义》排在同一部里，一卦之下两家的话挨着看。卷一首页题“周易上经程朱先生传义附录卷之一”，署“后学天台董楷纂集”。馆方著录：竹坪书堂刊，十五卷，附《朱子易图说》一卷；每半叶十二行、行二十二字，黑口，序末有“竹坪书堂新刊”。一孔录网站上逐卦读的是朱熹《周易本义》（宋咸淳吴革刻本）。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 7 册</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：红叶山文库旧藏</dd></div>
+          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="/zhouyi/">在一孔录对着原页读</a><a class="go alt" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+    <article class="bk" id="shangshu">
+      <figure data-pages="[[&quot;img/shangshu.jpg&quot;, &quot;卷首：“书　朱子订定蔡氏集传　鄱阳邹季友音释”，下接孔安国序。国立公文書館所蔵。&quot;], [&quot;img/shangshu-2.jpg&quot;, &quot;孔安国《尚书序》：“先君孔子生于周末，睹史籍之烦文……”国立公文書館所蔵。&quot;], [&quot;img/shangshu-3.jpg&quot;, &quot;接上页：“……坟典，断自唐虞以下，讫于周。”国立公文書館所蔵。&quot;], [&quot;img/shangshu-4.jpg&quot;, &quot;接上页：“济南伏生，年过九十，失其本经，口以传授。”国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/shangshu.jpg" alt="书集传音释卷首原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/shangshu.jpg" alt="尚书样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/shangshu-2.jpg" alt="尚书样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/shangshu-3.jpg" alt="尚书样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/shangshu-4.jpg" alt="尚书样页第 4 页" loading="lazy"></button></div><figcaption>卷首：“书　朱子订定蔡氏集传　鄱阳邹季友音释”，下接孔安国序。国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">西周至战国</div>
+        <h3>尚书<small>十三经</small></h3>
+        <p class="pick">找蔡沈《书集传》的元刻本：《书集传音释》元至正十一年（1351）刻本</p>
+        <p class="why">蔡沈的《书集传》，加上邹季友的音释。卷首题“朱子订定蔡氏集传”“鄱阳邹季友音释”，页上有前人的朱笔句读。馆方著录：德星书堂刊，六卷，附《尚书纂图》一卷。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 5 册</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：昌平坂学问所旧藏</dd></div>
+          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+    <article class="bk" id="shijing">
+      <figure data-pages="[[&quot;img/shijing.jpg&quot;, &quot;卷一首页：“诗卷之一　朱熹集传　国风一”。国立公文書館所蔵。&quot;], [&quot;img/shijing-2.jpg&quot;, &quot;“周南一之一”，朱熹先讲“周南”这个名字的来历。国立公文書館所蔵。&quot;], [&quot;img/shijing-3.jpg&quot;, &quot;接上页，讲周南、召南。国立公文書館所蔵。&quot;], [&quot;img/shijing-4.jpg&quot;, &quot;《关雎》首章：“关关雎鸠，在河之洲。窈窕淑女，君子好逑。”国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/shijing.jpg" alt="诗集传卷一首页原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/shijing.jpg" alt="诗经样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/shijing-2.jpg" alt="诗经样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/shijing-3.jpg" alt="诗经样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/shijing-4.jpg" alt="诗经样页第 4 页" loading="lazy"></button></div><figcaption>卷一首页：“诗卷之一　朱熹集传　国风一”。国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">西周至春秋</div>
+        <h3>诗经<small>十三经</small></h3>
+        <p class="pick">找朱熹《诗集传》明正统司礼监刻本</p>
+        <p class="why">朱熹的《诗集传》。这一部字大行疏，卷一首页题“诗卷之一　朱熹集传”，从“国风一”讲起。馆方著录：明正统司礼监刊，二十卷，附图一卷、《诗序辨说》一卷。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 16 册</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：昌平坂学问所旧藏</dd></div>
+          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+    <article class="bk" id="sunzi">
+      <figure data-pages="[[&quot;img/sunzi.jpg&quot;, &quot;“武经七书卷之一　孙子卷上　始计第一”。国立公文書館所蔵。&quot;], [&quot;img/sunzi-2.jpg&quot;, &quot;《始计》：“凡此五者，将莫不闻，知之者胜，不知者不胜。”国立公文書館所蔵。&quot;], [&quot;img/sunzi-3.jpg&quot;, &quot;《始计》篇末，接“作战第二”：“孙子曰：凡用兵之法，驰车千驷……”国立公文書館所蔵。&quot;], [&quot;img/sunzi-4.jpg&quot;, &quot;《作战》：“故兵闻拙速，未睹巧之久也。”国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/sunzi.jpg" alt="孙子卷上始计第一原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/sunzi.jpg" alt="孙子兵法样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/sunzi-2.jpg" alt="孙子兵法样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/sunzi-3.jpg" alt="孙子兵法样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/sunzi-4.jpg" alt="孙子兵法样页第 4 页" loading="lazy"></button></div><figcaption>“武经七书卷之一　孙子卷上　始计第一”。国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">春秋末</div>
+        <h3>孙子兵法<small>诸子</small></h3>
+        <p class="pick">找《武经七书》明嘉靖刻本</p>
+        <p class="why">七部兵书合刻，《孙子》排在最前，三卷。这一部正文大字，夹双行小注，页上留着前人的朱笔圈点。一孔录网站上逐段读的是十一家注本。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 14 册（《孙子》三卷在第 1、第 2 册）</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：昌平坂学问所旧藏，明陆深旧藏</dd></div>
+          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="/sunzi/">在一孔录对着原页读</a><a class="go alt" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+    <article class="bk" id="laozi">
+      <figure data-pages="[[&quot;img/laozi.jpg&quot;, &quot;“老子道德真经卷一　魏山阳王弼注　唐苏州陆德明音义　日本南总宇惠考订”。国立公文書館所蔵。&quot;], [&quot;img/laozi-2.jpg&quot;, &quot;上篇一章：“道可道，非常道；名可名，非常名。”页眉是考订者的校语。国立公文書館所蔵。&quot;], [&quot;img/laozi-3.jpg&quot;, &quot;接上页：“故常无欲，以观其妙；常有欲，以观其徼。”国立公文書館所蔵。&quot;], [&quot;img/laozi-4.jpg&quot;, &quot;二章：“天下皆知美之为美，斯恶已。”国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/laozi.jpg" alt="老子道德真经卷一首页原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/laozi.jpg" alt="道德经样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/laozi-2.jpg" alt="道德经样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/laozi-3.jpg" alt="道德经样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/laozi-4.jpg" alt="道德经样页第 4 页" loading="lazy"></button></div><figcaption>“老子道德真经卷一　魏山阳王弼注　唐苏州陆德明音义　日本南总宇惠考订”。国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">春秋战国间</div>
+        <h3>道德经<small>道藏</small></h3>
+        <p class="pick">找王弼注本：《老子道德真经》明和七年（1770）刻本</p>
+        <p class="why">今天通行的《道德经》文本出自王弼注本。这一部是日本刻本，宇佐美惠（号灊水）考订，卷首署“日本南总宇惠”，附陆德明音义，字旁有日文训点。一孔录网站上逐章读的是四库本王弼注。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 2 册（上篇、下篇）</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：林家（大学头）旧藏</dd></div>
+          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="/daodejing/">在一孔录对着原页读</a><a class="go alt" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+    <article class="bk" id="lunyu">
+      <figure data-pages="[[&quot;img/lunyu.jpg&quot;, &quot;“论语卷第一　学而第一　朱熹集注”。国立公文書館所蔵。&quot;], [&quot;img/lunyu-2.jpg&quot;, &quot;“有朋自远方来，不亦乐乎？人不知而不愠，不亦君子乎？”国立公文書館所蔵。&quot;], [&quot;img/lunyu-3.jpg&quot;, &quot;“有子曰：其为人也孝弟，而好犯上者鲜矣……君子务本，本立而道生。”国立公文書館所蔵。&quot;], [&quot;img/lunyu-4.jpg&quot;, &quot;接上页，“其为仁之本与”一句下的朱注。国立公文書館所蔵。&quot;]]"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/lunyu.jpg" alt="论语卷第一学而第一原页" loading="lazy"></button><div class="thumbs"><button type="button" class="zoom" data-i="0" aria-label="放大看第 1 页"><img src="img/lunyu.jpg" alt="论语样页第 1 页" loading="lazy"></button><button type="button" class="zoom" data-i="1" aria-label="放大看第 2 页"><img src="img/lunyu-2.jpg" alt="论语样页第 2 页" loading="lazy"></button><button type="button" class="zoom" data-i="2" aria-label="放大看第 3 页"><img src="img/lunyu-3.jpg" alt="论语样页第 3 页" loading="lazy"></button><button type="button" class="zoom" data-i="3" aria-label="放大看第 4 页"><img src="img/lunyu-4.jpg" alt="论语样页第 4 页" loading="lazy"></button></div><figcaption>“论语卷第一　学而第一　朱熹集注”。国立公文書館所蔵。<span class="hint">卷首 4 页，点图放大接着翻</span></figcaption></figure>
+      <div class="txt">
+        <div class="era">战国初编定</div>
+        <h3>论语<small>十三经</small></h3>
+        <p class="pick">找朱熹《四书集注》元延祐刻本</p>
+        <p class="why">朱熹的注是元明清三代读《论语》的通行读法，一孔录逐章对的也是朱注。馆方著录这一部为元延祐年间（1314—1320）赵凤仪刊。《论语集注》十卷在第 3 至第 9 册。一孔录网站上逐章对读用的是《四部备要》本朱注。</p>
+        <dl>
+          <div><dt>册数</dt><dd>共 14 册（《论语》占 7 册）</dd></div>
+          <div><dt>来历</dt><dd>馆方著录：林家（大学头）旧藏</dd></div>
+          <div><dt>整册</dt><dd>逐册目录与翻阅指引放在原页书房</dd></div>
+        </dl>
+        <div class="acts"><a class="go" href="/lunyu/">在一孔录对着原页读</a><a class="go alt" href="https://t.zsxq.com/J5E95">到原页书房拿整册</a></div>
+      </div>
+    </article>
+
+  </div>
+</div>
+
+<section class="note">
+  <div><h2>怎么核的</h2><p>6 部都逐条对着馆藏目录与影像核过：书名、册数、版本著录。孙子、道德经、论语三部与新补的周易、尚书、诗经三部，核对日都是 2026 年 12 月 12 日。“馆方著录”几个字后面的内容照抄馆方目录，小编没有另作鉴定。</p></div>
+  <div><h2>图从哪来</h2><p>原页图的出处写在每张图下面。图只切了边、校了平，没有修字。</p></div>
+  <div><h2>发现错处</h2><p>哪一条对不上原页，请告诉我们，勘误会公开写在这一页。</p></div>
+</section>
+
+<footer>一孔录 · 从《论语》开始，对着原页读经典</footer>
+</div>
+
+<dialog class="lb" id="lb"><figure><img id="lbimg" alt=""><figcaption id="lbcap"></figcaption><div class="nav"><button type="button" id="lbprev">上一页</button><span id="lbno"></span><button type="button" id="lbnext">下一页</button></div><form method="dialog"><button>合上</button></form></figure></dialog>
+
+<script>
+(function(){
+  var river=document.getElementById('river'),btn=document.getElementById('hold'),row=document.getElementById('row');
+  row.innerHTML+=row.innerHTML; // 接成一圈，首尾无缝
+  btn.addEventListener('click',function(){var p=river.classList.toggle('paused');btn.textContent=p?'接着流':'停一停';btn.setAttribute('aria-pressed',p?'true':'false');});
+  var plates=[].slice.call(document.querySelectorAll('.plate'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){plates.forEach(function(p){p.classList.toggle('on',p.getAttribute('href')==='#'+en.target.id);});}});},{rootMargin:'-40% 0px -50% 0px'});
+    [].forEach.call(document.querySelectorAll('.bk'),function(b){io.observe(b);});
+  }
+  var lb=document.getElementById('lb'),li=document.getElementById('lbimg'),lc=document.getElementById('lbcap'),ln=document.getElementById('lbno'),lp=document.getElementById('lbprev'),lx=document.getElementById('lbnext'),pg=[],cur=0;
+  function show(i){cur=i;li.src=pg[i][0];li.alt=pg[i][1];lc.textContent=pg[i][1];ln.textContent='第 '+(i+1)+' 页，共 '+pg.length+' 页';lp.disabled=i===0;lx.disabled=i===pg.length-1;}
+  [].forEach.call(document.querySelectorAll('.zoom'),function(z){z.addEventListener('click',function(){pg=JSON.parse(z.closest('figure').getAttribute('data-pages'));show(+z.getAttribute('data-i'));if(lb.showModal&&!lb.open)lb.showModal();});});
+  lp.addEventListener('click',function(){if(cur>0)show(cur-1);});
+  lx.addEventListener('click',function(){if(cur<pg.length-1)show(cur+1);});
+  lb.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'&&cur<pg.length-1)show(cur+1);if(ev.key==='ArrowLeft'&&cur>0)show(cur-1);});
+  lb.addEventListener('click',function(ev){if(ev.target===lb)lb.close();});
+})();
+</script>
+</body>
+</html>
