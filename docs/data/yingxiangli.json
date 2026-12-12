@@ -1,10 +1,17 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-13",
  "N": 20,
  "chapters": 263,
- "score": 2.5,
- "share": 1.25,
+ "score": 2.8,
+ "share": 1.22,
  "platforms": [
+  {
+   "key": "yt",
+   "name": "YouTube",
+   "score": 7.0,
+   "share": 1.22,
+   "measured": 263
+  },
   {
    "key": "gsc",
    "name": "谷歌",
@@ -18,14 +25,6 @@
    "score": 1.2,
    "share": null,
    "measured": 7
-  },
-  {
-   "key": "yt",
-   "name": "YouTube",
-   "score": 6.1,
-   "share": 1.25,
-   "measured": 226,
-   "partial": true
   }
  ],
  "history": [
@@ -56,8 +55,8 @@
   },
   {
    "week": "2026-12-07",
-   "score": 2.5,
-   "share": 1.25
+   "score": 2.8,
+   "share": 1.22
   }
  ],
  "books": [
@@ -65,14 +64,14 @@
    "key": "lunyu",
    "name": "论语",
    "chapters": 257,
-   "score": 2.6,
+   "score": 2.8,
    "platforms": [
     {
      "key": "yt",
      "name": "YouTube",
-     "score": 6.2,
-     "measured": 226,
-     "partial": true
+     "score": 7.0,
+     "measured": 257,
+     "partial": false
     },
     {
      "key": "gsc",
@@ -397,6 +396,50 @@
     {
      "ch": "9.20",
      "yt": 17
+    },
+    {
+     "ch": "9.26",
+     "yt": 8
+    },
+    {
+     "ch": "9.27",
+     "yt": 6
+    },
+    {
+     "ch": "9.29",
+     "yt": 13
+    },
+    {
+     "ch": "9.30",
+     "yt": 19
+    },
+    {
+     "ch": "10.3",
+     "yt": 13
+    },
+    {
+     "ch": "10.4",
+     "yt": 17
+    },
+    {
+     "ch": "10.8",
+     "yt": 18
+    },
+    {
+     "ch": "10.14",
+     "yt": 12
+    },
+    {
+     "ch": "11.1",
+     "yt": 4
+    },
+    {
+     "ch": "11.3",
+     "yt": 18
+    },
+    {
+     "ch": "11.5",
+     "yt": 6
     }
    ]
   },
@@ -404,14 +447,14 @@
    "key": "ddj",
    "name": "道德经",
    "chapters": 6,
-   "score": 0.0,
+   "score": 2.1,
    "platforms": [
     {
      "key": "yt",
      "name": "YouTube",
-     "score": 0.0,
-     "measured": 0,
-     "partial": true
+     "score": 6.4,
+     "measured": 6,
+     "partial": false
     },
     {
      "key": "gsc",
@@ -428,7 +471,12 @@
      "partial": false
     }
    ],
-   "found": []
+   "found": [
+    {
+     "ch": "ddj.3",
+     "yt": 4
+    }
+   ]
   },
   {
    "key": "szj",
@@ -441,9 +489,9 @@
  ],
  "index": {
   "bing": {
-   "indexed": 384,
+   "indexed": 457,
    "total": 3,
-   "date": "/Date(1796860800000)/"
+   "date": "/Date(1796947200000)/"
   },
   "google": {
    "indexed": 0,
@@ -455,6 +503,6 @@
   "ratio": 16.3,
   "episodes": 70,
   "segments": 2094,
-  "updated": "2026-12-11"
+  "updated": "2026-12-12"
  }
 }
