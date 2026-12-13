@@ -83,6 +83,7 @@ HANT_PROTECT = ["范祖禹", "范氏", "游酢", "游氏", "坐如尸", "尸", "
 _HANT_CC = []
 # 11-17 主人同意：已发视频有内容错，在章页视频下公开一行勘误（只中文页；全部勘误仍记在 数据/网站勘误.md、勘误页）
 VID_KW = {
+ "13.18": "勘误：本片 11:44 说刑诉法这条“根就在这一章”，说过头了。立法说明给的理由是维系家庭关系，并没有说出自《论语》；把它看作“父子相隐”的回响，是部分学者的看法。",  # 12-13 全站审查：12-12 勘误已入 网站勘误.md，章页漏了；句子照外参编导线程勘误稿（主人 12-12 发布线程亲打）
  "9.5": "勘误：本片 4:55 起“言天若欲丧此文……言必不能违天害己也”一段，仍是朱熹《论语集注》所引马融（马氏）的话，不是朱熹自己说的；见《四部备要》本第 119 页“马氏曰”。",
 }
 def vid_kw(L, c):
@@ -1323,7 +1324,9 @@ def hd3_load(D, today):
     json.dump(zq, open(HD3_ZQ, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
     rd = {}
     for r in D["kw"]:
-        if kw_reader(r) and re.fullmatch(r"\d+\.\d+", r[2] or ""): rd.setdefault(r[2], []).append(r)
+        # 12-13 全站审查：位置栏写成“13.18（视频 11:44）”的也认（以前只认纯章号，子路 13.18 来信勘误章页显示“暂无”）
+        _m = re.match(r"(\d+\.\d+)(?![\d.])", r[2] or "")
+        if kw_reader(r) and _m and (r[1].startswith("网站论语") or r[1].startswith("视频 论语") or "论语" in r[1]): rd.setdefault(_m.group(1), []).append(r)
     return {"yk": yk, "zq": {c: (v[1], v[2]) for c, v in zq.items()}, "rd": rd}
 
 def hd3_date(d, base): return "11-16 以前" if base else d
@@ -4100,7 +4103,7 @@ def build_lang(L, D, write):
             _three = ('<div class="hd3">'
                       + (f'<p class="hd3yk"><b>一孔审片版</b><span>{_yk3[-1][0]} 一孔看过本章视频、定版' + (f'（视频' + (f'第 {esc(_yk3[-1][1])} 版' if _yk3[-1][1] else "") + '）' if _yk3[-1][1] else '') + (f'；此前另有 {len(_yk3) - 1} 次定版' if len(_yk3) > 1 else "") + '</span></p>' if _yk3
                          else '<p class="hd3yk no"><b>一孔审片版</b><span>还没有定版记录，有了再标，不往前补日期</span></p>')
-                      + (f'<p><b>读者报错后改过</b><span>' + "；".join(f'{esc(r[0])} 读者报“{esc(r[4])}”，改为“{esc(r[5])}”' for r in _rd3) + f'，<a href="{P}kanwu.html">见勘误页</a></span></p>' if _rd3
+                      + (f'<p><b>读者报错后改过</b><span>' + "；".join((f'{esc(r[0])} 读者来信指出本章视频一处{esc(r[3])}有误，更正写在视频下方' if r[1].startswith("视频") else f'{esc(r[0])} 读者报“{esc(r[4])}”，改为“{esc(r[5])}”') for r in _rd3) + f'，<a href="{P}kanwu.html">见勘误页</a></span></p>' if _rd3
                          else f'<p class="no"><b>读者报错后改过</b><span>暂无。看到错处请写信，改过会署您的网名（经您同意）</span></p>')
                       + '</div>')
             citeit = (f'<details class="hedui-d"><summary>这一页的内容从哪来</summary><section class="hedui" id="hedui"><h2>本章内容的出处</h2>{_three}<ul>{"".join(_li)}</ul>'
