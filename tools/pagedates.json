@@ -11664,7 +11664,7 @@
 "2026-11-13"
 ],
 "fangfa.html": [
-"t:992d23cd2f0049b3",
+"t:12b9096abcc80637",
 "2026-12-13"
 ],
 "feed.xml": [
@@ -27884,8 +27884,8 @@
 "2026-12-12"
 ],
 "lunyu/zi-lu/18.html": [
-"t:00987274d84037fe",
-"2026-12-12"
+"t:5cd7430f0a718f3a",
+"2026-12-13"
 ],
 "lunyu/zi-lu/19.html": [
 "t:72151d44b24a79f7",
@@ -45044,7 +45044,7 @@
 "2026-12-08"
 ],
 "zh-hant/fangfa.html": [
-"t:3c85410549d57077",
+"t:4367bf339a9343db",
 "2026-12-13"
 ],
 "zh-hant/feed.xml": [
@@ -47052,8 +47052,8 @@
 "2026-12-12"
 ],
 "zh-hant/lunyu/zi-lu/18.html": [
-"t:8dd9df2a4b25ae6a",
-"2026-12-12"
+"t:9e30e2e04d915c35",
+"2026-12-13"
 ],
 "zh-hant/lunyu/zi-lu/19.html": [
 "t:254fa13900195423",
@@ -58192,24 +58192,24 @@
 "2026-11-13"
 ],
 "zh-hant/zi/index.html": [
-"t:02ee23cda3d60d57",
-"2026-11-27"
+"t:a4fefddc16aa2152",
+"2026-12-13"
 ],
 "zh-hant/zi/三-san1/index.html": [
-"t:2310972092ec7236",
-"2026-11-15"
+"t:0e7cab9c3f6d3d5b",
+"2026-12-13"
 ],
 "zh-hant/zi/上-shang/index.html": [
-"t:89e4a23d909b1b81",
-"2026-11-16"
+"t:7ab0bab297f4cb29",
+"2026-12-13"
 ],
 "zh-hant/zi/与-yu2/index.html": [
-"t:30ae06a486eeaa84",
-"2026-11-16"
+"t:bc7e4c84da2ecfb5",
+"2026-12-13"
 ],
 "zh-hant/zi/与-yu4/index.html": [
-"t:d6f8c3b87750eab7",
-"2026-11-16"
+"t:7b9a738c337d8e92",
+"2026-12-13"
 ],
 "zh-hant/zi/丧-sang/index.html": [
 "t:baccfd3b1e58e528",
@@ -58220,36 +58220,36 @@
 "2026-11-16"
 ],
 "zh-hant/zi/为-wei/index.html": [
-"t:d77aaf10018a003b",
-"2026-11-23"
+"t:6e6e9f73022e7186",
+"2026-12-13"
 ],
 "zh-hant/zi/乐-le/index.html": [
-"t:2f1fa91134ca29d0",
-"2026-11-20"
+"t:5e319f6e53478500",
+"2026-12-13"
 ],
 "zh-hant/zi/乐-yue/index.html": [
-"t:ac38c7da6cf3df7d",
-"2026-11-16"
+"t:e163ce8edc74df8d",
+"2026-12-13"
 ],
 "zh-hant/zi/乘-sheng/index.html": [
 "t:75f5c332b8ac1f50",
 "2026-11-16"
 ],
 "zh-hant/zi/习-xi/index.html": [
-"t:b6e3faaf67f35e32",
-"2026-11-15"
+"t:68f0547f0d2d3a98",
+"2026-12-13"
 ],
 "zh-hant/zi/事-shi/index.html": [
-"t:b4eb38e5704c622d",
-"2026-11-16"
+"t:fe2a09b93966c52e",
+"2026-12-13"
 ],
 "zh-hant/zi/亡-wu/index.html": [
 "t:b0e6d5ff662486d8",
 "2026-11-16"
 ],
 "zh-hant/zi/亲-qin/index.html": [
-"t:c10dead3eee5a7ab",
-"2026-11-15"
+"t:d7094910ec8fa475",
+"2026-12-13"
 ],
 "zh-hant/zi/亵-xie/index.html": [
 "t:1b11497c87f574cf",
@@ -58260,16 +58260,16 @@
 "2026-11-16"
 ],
 "zh-hant/zi/仁-ren/index.html": [
-"t:e79db06dc4b11734",
-"2026-11-16"
+"t:999a946c8f2fca45",
+"2026-12-13"
 ],
 "zh-hant/zi/从-cong/index.html": [
-"t:37e28a3dba7f3e8e",
-"2026-11-20"
+"t:1cfe1c4d0b72cc57",
+"2026-12-13"
 ],
 "zh-hant/zi/伐-fa/index.html": [
-"t:98aed07ca8f04e25",
-"2026-11-16"
+"t:8f4a7aade0438ae5",
+"2026-12-13"
 ],
 "zh-hant/zi/优-you/index.html": [
 "t:288fdb88ddb7997f",
@@ -58280,8 +58280,8 @@
 "2026-11-16"
 ],
 "zh-hant/zi/作-zuo/index.html": [
-"t:9b14764fa97c626e",
-"2026-11-16"
+"t:dfad5712732249ea",
+"2026-12-13"
 ],
 "zh-hant/zi/佞-ning/index.html": [
 "t:581318f093508b8c",
@@ -58300,12 +58300,12 @@
 "2026-11-16"
 ],
 "zh-hant/zi/信-xin/index.html": [
-"t:5911d0c20f056b3a",
-"2026-11-16"
+"t:39152f2c63f04f86",
+"2026-12-13"
 ],
 "zh-hant/zi/俭-jian/index.html": [
-"t:2048c982445ac61f",
-"2026-11-16"
+"t:965f4fc2d97285e9",
+"2026-12-13"
 ],
 "zh-hant/zi/偃-yan/index.html": [
 "t:0793c5f0f7f4182b",
@@ -58320,20 +58320,20 @@
 "2026-11-27"
 ],
 "zh-hant/zi/兴-xing/index.html": [
-"t:454b397661d8067d",
-"2026-11-16"
+"t:5359aa0f8c498166",
+"2026-12-13"
 ],
 "zh-hant/zi/冕-mian/index.html": [
-"t:14c60fb8d82dd30a",
-"2026-11-16"
+"t:1d73009fdac9484d",
+"2026-12-13"
 ],
 "zh-hant/zi/厉-li/index.html": [
-"t:284e43b014098769",
-"2026-11-16"
+"t:20ccc62094becc7c",
+"2026-12-13"
 ],
 "zh-hant/zi/去-qu/index.html": [
-"t:398f54f0f532e8ba",
-"2026-11-27"
+"t:7215169ab6c5390e",
+"2026-12-13"
 ],
 "zh-hant/zi/叶-she/index.html": [
 "t:8441b820be16e29f",
@@ -58344,24 +58344,24 @@
 "2026-11-16"
 ],
 "zh-hant/zi/固-gu/index.html": [
-"t:3b08d308785d66a0",
-"2026-11-16"
+"t:746a4c4d5d0c9f21",
+"2026-12-13"
 ],
 "zh-hant/zi/处-chu/index.html": [
 "t:866752093ef1e998",
 "2026-11-16"
 ],
 "zh-hant/zi/复-fu/index.html": [
-"t:ca2db7531be1a4a8",
-"2026-11-16"
+"t:908d24c80acd22bf",
+"2026-12-13"
 ],
 "zh-hant/zi/大-tai/index.html": [
 "t:d723c6c9fedc5a2f",
 "2026-11-16"
 ],
 "zh-hant/zi/夫-fu2/index.html": [
-"t:88c8af2bd433377d",
-"2026-11-16"
+"t:561529187f8356f5",
+"2026-12-13"
 ],
 "zh-hant/zi/女-ru/index.html": [
 "t:14fb40359c9e6127",
@@ -58380,32 +58380,32 @@
 "2026-11-16"
 ],
 "zh-hant/zi/居-ju/index.html": [
-"t:3006f3f60504756c",
-"2026-11-15"
+"t:ed8937bc20204813",
+"2026-12-13"
 ],
 "zh-hant/zi/已-yi/index.html": [
-"t:14feffa1a78a402b",
-"2026-11-16"
+"t:99b6898a01aee492",
+"2026-12-13"
 ],
 "zh-hant/zi/弟-ti/index.html": [
 "t:a2e869d35504dcab",
 "2026-11-16"
 ],
 "zh-hant/zi/归-gui/index.html": [
-"t:da96953bf75cbeef",
-"2026-11-16"
+"t:ed00d4bd12c29040",
+"2026-12-13"
 ],
 "zh-hant/zi/德-de/index.html": [
-"t:05487ae5e1e50f8f",
-"2026-11-16"
+"t:de3696b15d276340",
+"2026-12-13"
 ],
 "zh-hant/zi/怀-huai/index.html": [
-"t:33792064639d3a80",
-"2026-11-16"
+"t:6980da9163b2f4ce",
+"2026-12-13"
 ],
 "zh-hant/zi/恭-gong/index.html": [
-"t:821b93089135010a",
-"2026-11-15"
+"t:60cfe844dd00b584",
+"2026-12-13"
 ],
 "zh-hant/zi/恶-wu4/index.html": [
 "t:32ad61c0c4ef30b3",
@@ -58420,40 +58420,40 @@
 "2026-11-16"
 ],
 "zh-hant/zi/文-wen/index.html": [
-"t:02e062fde6e328d6",
-"2026-11-15"
+"t:740eec3420bb4a8b",
+"2026-12-13"
 ],
 "zh-hant/zi/方-fang/index.html": [
-"t:cd9b521d5c1289d3",
-"2026-11-16"
+"t:cd696e31a0fe9b37",
+"2026-12-13"
 ],
 "zh-hant/zi/易-yi/index.html": [
-"t:0a63ede90a8156eb",
-"2026-11-16"
+"t:ec67e37a77f05435",
+"2026-12-13"
 ],
 "zh-hant/zi/朝-chao/index.html": [
-"t:81c589d3b30c5b4f",
-"2026-11-16"
+"t:7aab40d99e96b451",
+"2026-12-13"
 ],
 "zh-hant/zi/朝-zhao/index.html": [
 "t:e81f5b1ac074f524",
 "2026-11-16"
 ],
 "zh-hant/zi/末-mo/index.html": [
-"t:0c4f4596a821bcc5",
-"2026-11-16"
+"t:20d58c566b900330",
+"2026-12-13"
 ],
 "zh-hant/zi/比-bi/index.html": [
-"t:ca2b43fbe75d53cd",
-"2026-11-20"
+"t:1feb3107607adfe8",
+"2026-12-13"
 ],
 "zh-hant/zi/没-mo/index.html": [
 "t:2bf95f21e11d07a6",
 "2026-11-16"
 ],
 "zh-hant/zi/由-you/index.html": [
-"t:c94f68e0f94b0168",
-"2026-11-16"
+"t:383e46e54116ea24",
+"2026-12-13"
 ],
 "zh-hant/zi/相-xiang/index.html": [
 "t:72ad4add2882b2ca",
@@ -58468,44 +58468,44 @@
 "2026-11-16"
 ],
 "zh-hant/zi/知-zhi1/index.html": [
-"t:2cb89be46bc9251d",
-"2026-11-16"
+"t:a94b04cf41eff253",
+"2026-12-13"
 ],
 "zh-hant/zi/知-zhi4/index.html": [
 "t:4baf5f36769cb3f8",
 "2026-11-16"
 ],
 "zh-hant/zi/礼-li/index.html": [
-"t:10b90656f00b1727",
-"2026-11-15"
+"t:132164e05687fd6b",
+"2026-12-13"
 ],
 "zh-hant/zi/笃-du/index.html": [
 "t:217c1ece6a0c22ef",
 "2026-11-16"
 ],
 "zh-hant/zi/罔-wang/index.html": [
-"t:d88d58a8e25ebb32",
-"2026-11-15"
+"t:0eae509990513be2",
+"2026-12-13"
 ],
 "zh-hant/zi/肆-si/index.html": [
 "t:3588a84301655569",
 "2026-11-16"
 ],
 "zh-hant/zi/臧-zang/index.html": [
-"t:34775fa0a2c51ba8",
-"2026-11-16"
+"t:db73310c013bfd8a",
+"2026-12-13"
 ],
 "zh-hant/zi/致-zhi/index.html": [
-"t:7746aad6999389a7",
-"2026-11-16"
+"t:4641c42e73d36d30",
+"2026-12-13"
 ],
 "zh-hant/zi/舍-she/index.html": [
 "t:ccf1110250c4b5ca",
 "2026-11-16"
 ],
 "zh-hant/zi/行-xing/index.html": [
-"t:488c9c6107f16ed0",
-"2026-11-20"
+"t:89484c1fff87ef6f",
+"2026-12-13"
 ],
 "zh-hant/zi/衣-yi4/index.html": [
 "t:f66974c630fa06c3",
@@ -58520,8 +58520,8 @@
 "2026-11-27"
 ],
 "zh-hant/zi/识-zhi/index.html": [
-"t:bab5ea2f630f9758",
-"2026-11-16"
+"t:42f58f3cc77fd4ab",
+"2026-12-13"
 ],
 "zh-hant/zi/语-yu4/index.html": [
 "t:6df0fa59718ed6c2",
@@ -58544,8 +58544,8 @@
 "2026-11-16"
 ],
 "zh-hant/zi/近-jin/index.html": [
-"t:bfbf50c2940ed7e9",
-"2026-11-16"
+"t:a704cf086e4e86b0",
+"2026-12-13"
 ],
 "zh-hant/zi/远-yuan4/index.html": [
 "t:2ddbce31cf23a3de",
@@ -58556,40 +58556,40 @@
 "2026-11-27"
 ],
 "zh-hant/zi/道-dao4/index.html": [
-"t:6d27c7968141b923",
-"2026-11-27"
+"t:f55f828bd0ef3d61",
+"2026-12-13"
 ],
 "zh-hant/zi/量-liang/index.html": [
 "t:fe9a55d039212451",
 "2026-11-16"
 ],
 "zh-hant/zi/长-zhang3/index.html": [
-"t:3b2ece93424406c2",
-"2026-11-27"
+"t:8b68c4c6b1bf2c0c",
+"2026-12-13"
 ],
 "zh-hant/zi/间-jian/index.html": [
 "t:431706cdc65578f6",
 "2026-11-16"
 ],
 "zh-hant/zi/陈-chen/index.html": [
-"t:f8101c9b31678b65",
-"2026-11-27"
+"t:73179eb81df75910",
+"2026-12-13"
 ],
 "zh-hant/zi/食-si/index.html": [
 "t:b6ca2177e0014541",
 "2026-11-27"
 ],
 "zh-hant/zi/饭-fan/index.html": [
-"t:4293966814721e77",
-"2026-11-16"
+"t:4f9c74a708a1805c",
+"2026-12-13"
 ],
 "zh-hant/zi/鲜-xian/index.html": [
 "t:b4c29e26e29886d1",
 "2026-11-16"
 ],
 "zh-hant/zi/齐-zhai/index.html": [
-"t:7667af0e88e2d951",
-"2026-11-16"
+"t:4546b05296f1f8bc",
+"2026-12-13"
 ],
 "zh-hant/zi/齐-zi/index.html": [
 "t:ea3ae085ec7ce0ca",
@@ -59420,24 +59420,24 @@
 "2026-11-13"
 ],
 "zi/index.html": [
-"t:01461f697bca7011",
-"2026-11-27"
+"t:6d32bbce7460af86",
+"2026-12-13"
 ],
 "zi/三-san1/index.html": [
-"t:1a58b92778f42abe",
-"2026-11-15"
+"t:ea379e1ad7abd83e",
+"2026-12-13"
 ],
 "zi/上-shang/index.html": [
-"t:8bd475d68abfec8c",
-"2026-11-16"
+"t:7c56b903b39c0e65",
+"2026-12-13"
 ],
 "zi/与-yu2/index.html": [
-"t:1874bcb4afcebe76",
-"2026-11-16"
+"t:7ecdd0a3107d013e",
+"2026-12-13"
 ],
 "zi/与-yu4/index.html": [
-"t:f324bfa9e058fa9d",
-"2026-11-16"
+"t:6fbf9fe4f9b6f5ef",
+"2026-12-13"
 ],
 "zi/丧-sang/index.html": [
 "t:6c2b59f0a3d6ece9",
@@ -59448,36 +59448,36 @@
 "2026-11-16"
 ],
 "zi/为-wei/index.html": [
-"t:0508701f1cd15412",
-"2026-11-23"
+"t:94722b7f66cef7d8",
+"2026-12-13"
 ],
 "zi/乐-le/index.html": [
-"t:2fa2d51191857351",
-"2026-11-20"
+"t:0fae75f76d8076ca",
+"2026-12-13"
 ],
 "zi/乐-yue/index.html": [
-"t:4157088246e6eea3",
-"2026-11-16"
+"t:96959b8f84e19335",
+"2026-12-13"
 ],
 "zi/乘-sheng/index.html": [
 "t:5080b7be0860e0f8",
 "2026-11-16"
 ],
 "zi/习-xi/index.html": [
-"t:df1298df83397b8e",
-"2026-11-15"
+"t:bb190f7a1c013e13",
+"2026-12-13"
 ],
 "zi/事-shi/index.html": [
-"t:c64989063bcc4587",
-"2026-11-16"
+"t:f098d3b7f5482380",
+"2026-12-13"
 ],
 "zi/亡-wu/index.html": [
 "t:0890872d70b516c1",
 "2026-11-16"
 ],
 "zi/亲-qin/index.html": [
-"t:95d10ef2f2336267",
-"2026-11-15"
+"t:cfbdfb2239f930f9",
+"2026-12-13"
 ],
 "zi/亵-xie/index.html": [
 "t:6e10c239dd2ddad6",
@@ -59488,16 +59488,16 @@
 "2026-11-16"
 ],
 "zi/仁-ren/index.html": [
-"t:a98751536fc0ebcd",
-"2026-11-16"
+"t:928795bd91ada8f5",
+"2026-12-13"
 ],
 "zi/从-cong/index.html": [
-"t:fafe91b883c22038",
-"2026-11-20"
+"t:b7b464b9b5153ac3",
+"2026-12-13"
 ],
 "zi/伐-fa/index.html": [
-"t:38e2d06ec979b8e0",
-"2026-11-16"
+"t:92b382c337d2162b",
+"2026-12-13"
 ],
 "zi/优-you/index.html": [
 "t:b5c1d1ede82a1f94",
@@ -59508,8 +59508,8 @@
 "2026-11-16"
 ],
 "zi/作-zuo/index.html": [
-"t:6e856797118cc9e3",
-"2026-11-16"
+"t:697a856a588fa1dc",
+"2026-12-13"
 ],
 "zi/佞-ning/index.html": [
 "t:92a6c9cff8bc819a",
@@ -59528,12 +59528,12 @@
 "2026-11-16"
 ],
 "zi/信-xin/index.html": [
-"t:b9d92ee3d0c31470",
-"2026-11-16"
+"t:5ca96957647e0864",
+"2026-12-13"
 ],
 "zi/俭-jian/index.html": [
-"t:c90c5198d053c552",
-"2026-11-16"
+"t:21cc1cb559e74454",
+"2026-12-13"
 ],
 "zi/偃-yan/index.html": [
 "t:70123e70dcc82ec3",
@@ -59548,20 +59548,20 @@
 "2026-11-27"
 ],
 "zi/兴-xing/index.html": [
-"t:2f6e1e808eb83bf4",
-"2026-11-16"
+"t:840c55da81e72ed1",
+"2026-12-13"
 ],
 "zi/冕-mian/index.html": [
-"t:63771415a64258b6",
-"2026-11-16"
+"t:2d50fc37e4e4cbd7",
+"2026-12-13"
 ],
 "zi/厉-li/index.html": [
-"t:1eb6fef2d881afe4",
-"2026-11-16"
+"t:99852daa1969c51d",
+"2026-12-13"
 ],
 "zi/去-qu/index.html": [
-"t:d7504d3a65e50f28",
-"2026-11-27"
+"t:84c30c48444de239",
+"2026-12-13"
 ],
 "zi/叶-she/index.html": [
 "t:dafd087e8aa64ff0",
@@ -59572,24 +59572,24 @@
 "2026-11-16"
 ],
 "zi/固-gu/index.html": [
-"t:d4c934fc57f638aa",
-"2026-11-16"
+"t:58fff08868f18f86",
+"2026-12-13"
 ],
 "zi/处-chu/index.html": [
 "t:3b7e05bc2074cc92",
 "2026-11-16"
 ],
 "zi/复-fu/index.html": [
-"t:b7b51ad26aa80090",
-"2026-11-16"
+"t:cb7956909b5ba296",
+"2026-12-13"
 ],
 "zi/大-tai/index.html": [
 "t:2c5682c3e14e75f0",
 "2026-11-16"
 ],
 "zi/夫-fu2/index.html": [
-"t:0944d576749ae7fa",
-"2026-11-16"
+"t:c3ce946d170da111",
+"2026-12-13"
 ],
 "zi/女-ru/index.html": [
 "t:d924b190c09982ce",
@@ -59608,32 +59608,32 @@
 "2026-11-16"
 ],
 "zi/居-ju/index.html": [
-"t:55e546e8785229a7",
-"2026-11-15"
+"t:dcec0e03c1875cf3",
+"2026-12-13"
 ],
 "zi/已-yi/index.html": [
-"t:368cbdc6172ef5ff",
-"2026-11-16"
+"t:f42a5f1634b93303",
+"2026-12-13"
 ],
 "zi/弟-ti/index.html": [
 "t:dcc543c96348d182",
 "2026-11-16"
 ],
 "zi/归-gui/index.html": [
-"t:9de929780b7e12a8",
-"2026-11-16"
+"t:2cd0b40a8cc5d035",
+"2026-12-13"
 ],
 "zi/德-de/index.html": [
-"t:2cad214188c039ec",
-"2026-11-16"
+"t:bf8ce77504c4428e",
+"2026-12-13"
 ],
 "zi/怀-huai/index.html": [
-"t:76bf3ccaaff8d211",
-"2026-11-16"
+"t:abb903e72b65e3cb",
+"2026-12-13"
 ],
 "zi/恭-gong/index.html": [
-"t:4c765c6652ec65de",
-"2026-11-15"
+"t:eadc15e78ad3579d",
+"2026-12-13"
 ],
 "zi/恶-wu4/index.html": [
 "t:303f39872a5e8585",
@@ -59648,40 +59648,40 @@
 "2026-11-16"
 ],
 "zi/文-wen/index.html": [
-"t:64fe1a4fc7ab4ed2",
-"2026-11-15"
+"t:31e0974ffcd62091",
+"2026-12-13"
 ],
 "zi/方-fang/index.html": [
-"t:22ee75543fa40efa",
-"2026-11-16"
+"t:7164578f2ba7b64c",
+"2026-12-13"
 ],
 "zi/易-yi/index.html": [
-"t:037fb4aeae122b93",
-"2026-11-16"
+"t:4906ff2b54c4de05",
+"2026-12-13"
 ],
 "zi/朝-chao/index.html": [
-"t:e0d6b11cbf489ed5",
-"2026-11-16"
+"t:347789b3fc048ecf",
+"2026-12-13"
 ],
 "zi/朝-zhao/index.html": [
 "t:5eab74b8e31b06b8",
 "2026-11-21"
 ],
 "zi/末-mo/index.html": [
-"t:71a10963ae4c4982",
-"2026-11-16"
+"t:136e62fd5caf4365",
+"2026-12-13"
 ],
 "zi/比-bi/index.html": [
-"t:4bb44832a304cbc1",
-"2026-11-20"
+"t:ca453183d0d24add",
+"2026-12-13"
 ],
 "zi/没-mo/index.html": [
 "t:41ead9bf2e29f3ae",
 "2026-11-16"
 ],
 "zi/由-you/index.html": [
-"t:277f7492231e4f12",
-"2026-11-16"
+"t:f834f21364babdf9",
+"2026-12-13"
 ],
 "zi/相-xiang/index.html": [
 "t:7256aa79756426f8",
@@ -59696,44 +59696,44 @@
 "2026-11-16"
 ],
 "zi/知-zhi1/index.html": [
-"t:84f047f8249ffbc3",
-"2026-11-16"
+"t:1dbe618f6f8776ff",
+"2026-12-13"
 ],
 "zi/知-zhi4/index.html": [
 "t:2096d39fabc4c744",
 "2026-11-16"
 ],
 "zi/礼-li/index.html": [
-"t:cd1fac0d9a66dc7e",
-"2026-11-15"
+"t:bf0d1f3f4dff8807",
+"2026-12-13"
 ],
 "zi/笃-du/index.html": [
 "t:7909983764b5bac8",
 "2026-11-16"
 ],
 "zi/罔-wang/index.html": [
-"t:28c72bb0ef270090",
-"2026-11-15"
+"t:7c865b211d39960e",
+"2026-12-13"
 ],
 "zi/肆-si/index.html": [
 "t:fb1cded73e62b6cd",
 "2026-11-16"
 ],
 "zi/臧-zang/index.html": [
-"t:79e85cbeabddd41d",
-"2026-11-16"
+"t:2530a1936e107761",
+"2026-12-13"
 ],
 "zi/致-zhi/index.html": [
-"t:d74dbde2ff186a65",
-"2026-11-16"
+"t:367b3d4f38a1260f",
+"2026-12-13"
 ],
 "zi/舍-she/index.html": [
 "t:fbfc39adc16dada7",
 "2026-11-16"
 ],
 "zi/行-xing/index.html": [
-"t:600cf038e6c3780d",
-"2026-11-20"
+"t:5a57e23047bc9c9f",
+"2026-12-13"
 ],
 "zi/衣-yi4/index.html": [
 "t:0724d1727354b282",
@@ -59748,8 +59748,8 @@
 "2026-11-27"
 ],
 "zi/识-zhi/index.html": [
-"t:0bf5ac5abf33af37",
-"2026-11-16"
+"t:a86d8b40c7fc8d01",
+"2026-12-13"
 ],
 "zi/语-yu4/index.html": [
 "t:7bfe6cf58f0daf2c",
@@ -59772,8 +59772,8 @@
 "2026-11-16"
 ],
 "zi/近-jin/index.html": [
-"t:c944ffe82f4e3b8a",
-"2026-11-16"
+"t:32f0eb8f16533155",
+"2026-12-13"
 ],
 "zi/远-yuan4/index.html": [
 "t:2cc3f6f4098fca9a",
@@ -59784,40 +59784,40 @@
 "2026-11-27"
 ],
 "zi/道-dao4/index.html": [
-"t:8cad4717254a918a",
-"2026-11-27"
+"t:d25190caf81a486e",
+"2026-12-13"
 ],
 "zi/量-liang/index.html": [
 "t:b07cee656fa96f34",
 "2026-11-16"
 ],
 "zi/长-zhang3/index.html": [
-"t:0c46ce1c0b5cd27d",
-"2026-11-27"
+"t:99be524c072bbdf7",
+"2026-12-13"
 ],
 "zi/间-jian/index.html": [
 "t:c373e31cd53e9758",
 "2026-11-16"
 ],
 "zi/陈-chen/index.html": [
-"t:2ed00069e6860fb3",
-"2026-11-27"
+"t:b248f713273e3948",
+"2026-12-13"
 ],
 "zi/食-si/index.html": [
 "t:a8531437b5950e53",
 "2026-11-27"
 ],
 "zi/饭-fan/index.html": [
-"t:fe4554d8848e7498",
-"2026-11-16"
+"t:0f7c72c63de6e33b",
+"2026-12-13"
 ],
 "zi/鲜-xian/index.html": [
 "t:46f41c9bc26918d6",
 "2026-11-16"
 ],
 "zi/齐-zhai/index.html": [
-"t:e9c5287cd15d6f2e",
-"2026-11-16"
+"t:a1a76c6d7cf03f6d",
+"2026-12-13"
 ],
 "zi/齐-zi/index.html": [
 "t:37a7cc218547a6d3",
