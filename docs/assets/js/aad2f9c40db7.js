@@ -1,9 +1,19 @@
 (function(){
 function cov(){var L=[],es=document.querySelectorAll("body *");for(var i=0;i<es.length;i++){var e=es[i],p=getComputedStyle(e).position;if(p!=="fixed"&&p!=="sticky")continue;if(e.closest("#ywk,#jubar"))continue;var r=e.getBoundingClientRect();if(r.height<=0||r.width<innerWidth*.4||r.top<-2||r.bottom>innerHeight*.75)continue;L.push(r)}
 L.sort(function(a,b){return a.top-b.top});var m=0;for(var j=0;j<L.length;j++)if(L[j].top<=m+4&&L[j].bottom>m)m=L[j].bottom;return m}
-function go(fl){var h=decodeURIComponent(location.hash.slice(1));if(!/^s\d+$/.test(h))return;var t=document.getElementById(h);if(!t)return;
-t.scrollIntoView({block:"start"});var r=t.getBoundingClientRect();window.scrollBy(0,r.top-cov()-12);if(fl){t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit")}}
-if(/^#s\d+$/.test(location.hash)){if("scrollRestoration" in history)history.scrollRestoration="manual";go(1);addEventListener("load",function(){go(0);setTimeout(function(){go(0)},450)})}
+function toT(t,fl,c){for(var e=t;e;e=e.parentElement)if(e.tagName==="DETAILS"&&!e.open)e.open=true;
+t.scrollIntoView({block:"start"});var r=t.getBoundingClientRect();window.scrollBy(0,r.top-cov()-12);if(fl){c=c||"hit";t.classList.remove(c);void t.offsetWidth;t.classList.add(c)}}
+window.ykToT=function(t){toT(t,0)};
+function go(fl){var h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}if(!h||!/^[\w-]+$/.test(h))return;var t=document.getElementById(h);if(!t)return;toT(t,fl&&/^s\d+$/.test(h))}
+/* 12-14 全站审查第二批 A06：任何锚点都按页头实高对齐、展开所在折叠区；C04：检索结果带 ?k=（命中的字）&w=y|x，进章就定位到那一句或那一行注 */
+var sp=new URLSearchParams(location.search),K=sp.get("k"),W=sp.get("w")||"y",kt=null;
+function nz(s){return(s||"").toLowerCase().replace(/[\s\u3000-\u303f\uff00-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65“”‘’·•…—,;:!?'"()\[\]{}<>《》〈〉「」『』]/g,"")}
+function loc(){if(!K)return null;var kk=nz(K);if(!kk)return null;
+if(W==="y"){var J=document.querySelectorAll("main .ju"),s="",o=[];for(var i=0;i<J.length;i++){o.push(s.length);s+=nz(J[i].textContent)}var x=s.indexOf(kk);if(x>=0){for(var j=J.length-1;j>=0;j--)if(o[j]<=x)return J[j]}}
+var S=["main details.cites tr","main details tr","main blockquote","main p","main li","main td"];for(var a=0;a<S.length;a++){var es=document.querySelectorAll(S[a]);for(var b=0;b<es.length;b++)if(es[b].closest("#szi,.sres")==null&&nz(es[b].textContent).indexOf(kk)>=0)return es[b]}return null}
+function goK(fl){if(!kt)kt=loc();if(kt)toT(kt,fl,kt.classList.contains("ju")?"hit":"hitx")}
+if(K&&!location.hash){if("scrollRestoration" in history)history.scrollRestoration="manual";goK(1);addEventListener("load",function(){goK(0);setTimeout(function(){goK(0)},450)})}
+else if(location.hash.length>1){if("scrollRestoration" in history)history.scrollRestoration="manual";go(1);addEventListener("load",function(){go(0);setTimeout(function(){go(0)},450)})}
 addEventListener("hashchange",function(){go(1)});
 var fine=matchMedia("(pointer:fine)").matches;document.addEventListener("keydown",function(e){if(!fine||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented)return;var a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;var w=document.getElementById("ywk");if(w&&!w.hidden)return;
 var k=e.key==="ArrowLeft"?"prev":e.key==="ArrowRight"?"next":"";if(!k)return;var l=document.querySelector("a.pncard."+k);if(l){e.preventDefault();l.click()}});

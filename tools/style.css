@@ -1437,3 +1437,16 @@ html.yylbon .ykdb,html.yylbon .ykdbf,html.yylbon .ykdbo{display:none!important}
 .zhpage .zhft{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 .zhpage .zhdel summary{cursor:pointer;color:var(--mute)}
 .zhpage .zhdel input{font:inherit;padding:6px 8px;border:1px solid var(--line);margin:6px 8px 6px 0}
+/* 12-14 全站审查第二批：检索进章定位的注释行闪一下；检索分批、退路 */
+.hitx{animation:juhit 2s ease-out}tr.hitx>td{animation:juhit 2s ease-out}
+@media (prefers-reduced-motion:reduce){.hitx,tr.hitx>td{animation:none;background:color-mix(in srgb,var(--zhu) 14%,transparent)}}
+.smr{text-align:center;margin:14px 0}.sty{margin-top:-4px}.salt{margin:.4em 0}ul.salt{padding-left:1.2em}ul.salt li{margin:.3em 0}
+/* 12-14 全站审查第二批 D01、D02：手机上表格改一条一块（字段名＋值）；工具表名称与示例在前 */
+@media (max-width:700px){.tw:has(table.mrec){overflow:visible}table.mrec,table.mrec tbody{display:block;width:auto;min-width:0}table.mrec thead{display:none}
+table.mrec tr{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:0 0 10px}
+table.mrec th,table.mrec td{display:block;border:0;padding:2px 0;width:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left}
+table.mrec th{font-size:1.05em;font-weight:600}table.mrec td[data-h]::before{content:attr(data-h) "：";color:var(--mute,#777);font-size:.85em}
+table.gjtab td.gjx{order:-1;margin:2px 0 4px}table.gjtab th{order:-2}
+table.mrec tr>*{width:auto!important;max-width:100%;align-self:stretch;box-sizing:border-box}table.mrec th[scope=row],table.mrec td,table.mrec td a{white-space:normal!important}}
+/* D09：开放数据等页表外的长链接可断行，320 宽不横移 */
+main p,main li{overflow-wrap:break-word}main p a,main li a,main p code,main li code{overflow-wrap:anywhere}

@@ -143,6 +143,7 @@
     const cut = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
     const setFocus = (i, turn) => {
       focus = i; fset = i >= 0 ? new Set(adj[i].map(e => e.j).concat(i)) : null; card.textContent = '';
+      if (i >= 0 && N[i].k === 'c' && touched) { try { const u = new URL(location.href); u.searchParams.set('c', N[i].id); history.replaceState(null, '', u); } catch (e) {} }  // 12-14 全站审查第二批 G02：选中的章写进网址 ?c=章号
       if (i < 0) { card.append(el('h4', { text: U.pick }), el('p', { text: U.stat.replace('{total}', st.total).replace('{h}', st.stats['互见']).replace('{q}', st.stats['同问异答']).replace('{p}', st.stats['人物']).replace('{o}', st.stats['场合']).replace('{b}', st.stats['书外互见']).replace('{y}', st.stats['异文']).replace('{z}', st.stats['争议']) })); yawHome = yaw; return; }
       const n = N[i]; if (turn && (n.x || n.y)) turnTo(n); else { yawHome = yaw; swayT = 0; }
       if (n.k === 'c') {
@@ -187,7 +188,9 @@
       if (hit) setFocus(hit.i, true); else { setFocus(-1); card.textContent = ''; card.append(el('h4', { text: U.nf }), el('p', { text: U.nfh })); }
     };
     q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); find(); } });
-    resize(); pitch = defPitch(); setFocus(RM ? HOME : -1, false);
+    resize(); pitch = defPitch();
+    const C0 = new URLSearchParams(location.search).get('c'), CI = C0 ? N.findIndex(n => n.k === 'c' && n.id === C0) : -1;
+    if (CI >= 0) { touched = true; intro = 1; setFocus(CI, true); } else setFocus(RM ? HOME : -1, false);
     if (RM) yaw = yawHome = Math.PI / 2 - Math.atan2(N[HOME].y, N[HOME].x);
     addEventListener('resize', () => { const w = W; resize(); if (w !== W) pitch = defPitch(); if (!running) draw(); });
     whenVisible(root, () => { visible = true; kick(); }, () => visible = false, .05);

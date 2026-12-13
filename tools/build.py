@@ -7,7 +7,7 @@
 语种：zh-Hans（根目录）、zh-Hant（/zh-hant/，OpenCC 自动转台湾用字）、en（/en/）。
 用法：python3 tools/build.py <读法札记目录> docs
 """
-import json, re, sys, html, os, shutil, datetime, glob, csv, io, contextlib
+import json, re, sys, html, os, shutil, datetime, glob, csv, io, contextlib, urllib.parse
 import og as OG
 import gushi as GS
 import renwu as RW
@@ -270,7 +270,7 @@ LC_UI = {  # 一页两层：上半给普通读者，下半给细读核对的读�
  "zh-Hans": {"ch_gist": "这一章讲什么", "ch_deep": "想深究？查证区", "ch_deep_note": "注家原话、不同版本、古书原页、读音和勘误都在这里，一条没删，点开才显示。", "ch_open_all": "全部展开", "ch_close_all": "全部收起",
    "cta_db_p": "《论语》年历：一天一课，365 课读完一部《论语》，年年同一天读同一章。PDF，能打印。", "cta_wen_p": "发现错处，写信告诉我们，勘误公开；想看下一本读什么书，也来信说。",
    "h_motto": "一章一章，把经典原文读明白。", "h_intro": "每章先给原文、白话和一句话读懂，配一段视频；想细读的，往下有注家原话、底本原页和公开勘误，句句可核。",
-   "h_start": "今日共读一章", "h_latest": "最新一章", "h_read": "读这一章", "h_recent": "最近讲的", "h_deep_h": "给研究者", "h_deep_p": "一孔录讲过的每一句，都能在这里核。"},
+   "h_start": "今日共读一章", "h_latest": "最近公开讲读", "h_read": "读这一章", "h_recent": "最近讲的", "h_deep_h": "给研究者", "h_deep_p": "一孔录讲过的每一句，都能在这里核。"},
  "en": {"ch_gist": "What this chapter says", "ch_deep": "Close reading and checking", "ch_deep_note": "For readers who want to go deeper or check our work: key words in the commentary, what other commentators say, textual variants, the commentaries in their own words with facsimile pages, pronunciation and corrections. Tap a heading to open it.", "ch_open_all": "Open all", "ch_close_all": "Close all",
    "cta_db_p": "New: the whole Analects as one connected book, 498 chapters and 931 checked links. PDF in English, Japanese or Chinese.", "cta_wen_p": "Found a mistake? Write to us and we correct it in public. Tell us which book you would like us to read next, too.",
    "h_motto": "Reading the classics, one chapter at a time.", "h_intro": "Each chapter starts with the original, a plain rendering and a one-line summary, with a short video. Further down, for close readers: the commentators' own words, facsimile pages and a public errata log.",
@@ -791,8 +791,11 @@ def kw_book(r):
     s = r[1] + " " + r[2]
     return next((b for k, b in KW_BOOKS if k in s), "其他")
 KW_FILTER_JS = """<script>(function(){var L=document.getElementById('kwall');if(!L)return;var q=document.getElementById('kwq'),n=document.getElementById('kwcount'),S={b:'',t:'',r:''},I=[].slice.call(L.children);
-function go(){var w=(q.value||'').trim(),c=0;I.forEach(function(x){var ok=(!S.b||x.dataset.b===S.b)&&(!S.t||x.dataset.t===S.t)&&(!S.r||x.dataset.r==='1')&&(!w||x.textContent.indexOf(w)>=0);x.hidden=!ok;if(ok)c++});n.textContent=(S.b||S.t||S.r||w)?'筛出 '+c+' 条（共 '+I.length+' 条）':'共 '+I.length+' 条，按日期倒排'}
-document.querySelectorAll('.kwchips button').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.k,v=k==='r'?'1':b.dataset.v;S[k]=S[k]===v?'':v;document.querySelectorAll('.kwchips button[data-k="'+k+'"]').forEach(function(x){x.classList.toggle('on',S[k]!==''&&x===b)});go()})});
+function go(){var w=(q.value||'').trim(),c=0;I.forEach(function(x){var ok=(!S.b||x.dataset.b===S.b)&&(!S.t||x.dataset.t===S.t)&&(!S.r||x.dataset.r==='1')&&(!w||x.textContent.indexOf(w)>=0);x.hidden=!ok;if(ok)c++});n.textContent=(S.b||S.t||S.r||w)?'筛出 '+c+' 条（共 '+I.length+' 条）':'共 '+I.length+' 条，按日期倒排';
+var p=new URLSearchParams();if(S.b)p.set('b',S.b);if(S.t)p.set('t',S.t);if(S.r)p.set('r','1');if(w)p.set('q',w);var s=p.toString();try{history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}catch(e){}}
+function mark(){document.querySelectorAll('.kwchips button').forEach(function(x){var k=x.dataset.k,v=k==='r'?'1':x.dataset.v;x.classList.toggle('on',S[k]!==''&&S[k]===v)})}
+document.querySelectorAll('.kwchips button').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.k,v=k==='r'?'1':b.dataset.v;S[k]=S[k]===v?'':v;mark();go()})});
+var u=new URLSearchParams(location.search);S.b=u.get('b')||'';S.t=u.get('t')||'';S.r=u.get('r')?'1':'';if(u.get('q'))q.value=u.get('q');mark();
 q.addEventListener('input',go);var h=location.hash.slice(1);if(h){var t=document.getElementById(h);if(t&&t.hidden===false)t.scrollIntoView()}go()})();</script>"""
 def kanwu_rss(kw, DOMAIN):
     """12-11 勘误订阅源 /kanwu.xml：最近 50 条，每条链到勘误页锚点。"""
@@ -858,7 +861,7 @@ LINKS_DS_EN = (f'<p><b>Yikonglu verifiable links table</b> (2026-12-09, fourth r
                f'Download on <a href="{HF_DATASET}/tree/main" rel="noopener" target="_blank">Hugging Face</a> (lunyu-links.csv/json, shujian-links.csv/json); DOI <a href="https://doi.org/{LINKS_DOI}" rel="noopener" target="_blank">{LINKS_DOI}</a> (always resolves to the latest release).</p>')
 # 12-09 智器线程：六本书各有 Zenodo 单书记录（主人已发布）与 HF 数据集；开放数据页各列一行
 SHU_DS = [("论语", "Analects", "lunyu", "24993807", "498 章"), ("孟子", "Mencius", "mengzi", "24993815", "260 章"), ("道德经", "Daodejing", "daodejing", "24993831", "81 章"),
-          ("三字经", "Three Character Classic", "sanzijing", "24993801", "38 讲"), ("大学中庸", "Great Learning and Doctrine of the Mean", "daxue-zhongyong", "24993835", "44 章"), ("周易", "Book of Changes", "zhouyi", "24993841", "101 章（64 卦＋十翼 37 章）")]
+          ("三字经", "Three Character Classic", "sanzijing", "24993801", "38 讲（全书 39 讲，第 18 讲“画一条轴”是串讲，没有原文）"), ("大学中庸", "Great Learning and Doctrine of the Mean", "daxue-zhongyong", "24993835", "44 章"), ("周易", "Book of Changes", "zhouyi", "24993841", "101 章（64 卦＋十翼 37 章）")]
 def shu_ds_html(zh):
     r = "".join(f'<tr><td>{"《" + a + "》" if zh else b}</td><td>{n if zh else n.split(" ")[0]}</td><td><a href="https://doi.org/10.5281/zenodo.{d}" rel="noopener" target="_blank">10.5281/zenodo.{d}</a></td><td><a href="https://huggingface.co/datasets/yikonglu/{h}" rel="noopener" target="_blank">yikonglu/{h}</a></td></tr>' for a, b, h, d, n in SHU_DS)
     hd = ("<h2>各书逐章数据</h2><p>六部经典各有一份逐章数据：原文、分句、白话、注家引文及其底本页码、原页图地址，CC BY 4.0。每本书一个 DOI，学术引用可引到具体某本书。</p>", "书", "章数", "Zenodo DOI", "Hugging Face") if zh else ("<h2>Per-book chapter data</h2><p>Each of the six classics has its own chapter-by-chapter dataset (text, sentences, modern Chinese rendering, commentary quotations with base-edition pages, page-scan URLs; CC BY 4.0), with its own DOI.</p>", "Book", "Chapters", "Zenodo DOI", "Hugging Face")
@@ -931,7 +934,7 @@ document.addEventListener('click',function(e){D().forEach(function(d){if(!d.cont
 document.addEventListener('keydown',function(e){if(e.key==='Escape')D().forEach(function(d){d.removeAttribute('open')})});
 document.querySelectorAll('details.lang').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)D().forEach(function(x){if(x!==d)x.removeAttribute('open')})})})})();
 (function(){var P=document.documentElement.lang,K='yk_lang';try{var s=localStorage.getItem(K)}catch(e){var s=null}
-document.querySelectorAll('[data-lang]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem(K,a.dataset.lang)}catch(e){}})});
+document.querySelectorAll('[data-lang]').forEach(function(a){a.addEventListener('click',function(e){try{localStorage.setItem(K,a.dataset.lang)}catch(x){}if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;var h=location.hash&&/^#s\\d+$/.test(location.hash)?location.hash:'';if(a.dataset.to){e.preventDefault();location.href=a.dataset.to+h}else if(a.dataset.nz){e.preventDefault();location.href=a.href.split('?')[0]+'?nz=1'}else if(h&&a.href.indexOf('#')<0&&!/\\/$/.test(a.href)){e.preventDefault();location.href=a.href+h}})});(function(){if(!/[?&]nz=1/.test(location.search))return;var m={'zh-Hans':'这一页暂无简体版，已带您到首页。','zh-Hant':'這一頁暫無繁體版，已帶您到首頁。',en:'This page is not available in English yet; here is the home page.',ja:'このページの日本語版はまだありません。トップページです。',ko:'이 페이지는 아직 한국어판이 없어 첫 페이지로 왔습니다.',fr:'Cette page n’existe pas encore en français ; voici l’accueil.',es:'Esta página aún no está en español; esta es la portada.',de:'Diese Seite gibt es noch nicht auf Deutsch; hier ist die Startseite.',vi:'Trang này chưa có bản tiếng Việt; đây là trang chủ.',id:'Halaman ini belum tersedia dalam bahasa Indonesia; ini beranda.',ru:'Этой страницы пока нет на русском; это главная.'}[P]||'';if(!m)return;var b=document.createElement('div');b.className='langbar';b.innerHTML='<span></span><button aria-label="close">×</button>';b.firstChild.textContent=m;b.querySelector('button').onclick=function(){b.remove()};document.body.prepend(b);try{history.replaceState(null,'',location.pathname+location.hash)}catch(x){}})();
 if(s)return;var n=(navigator.language||'').toLowerCase(),w=null;
 var c2=n.slice(0,2);if(c2=='in')c2='id';if(['en','ja','ko','fr','es','de','vi','id','ru'].indexOf(c2)>=0)w=c2;else if(n.startsWith('zh')&&/tw|hk|mo|hant/.test(n))w='zh-Hant';else if(n.startsWith('zh'))w='zh-Hans';
 if(!w||w===P)return;var a=document.querySelector('link[hreflang="'+w+'"]');if(!a)return;
@@ -1459,7 +1462,7 @@ def he_zhujia(h, fq, lab="诸家怎么说"):  # 11-20 主人：“诸家分歧�
     return h[:k] + f'<section class="sec sec-说"><h2><i>说</i>{lab}{tag}</h2>{fq}{zb}</section>' + h[k:]
 def fold(h):  # 下半各节收成可点开的 <details>；锚点跳进来时由 FOLD_JS 自动展开
     return FOLD_RE.sub(lambda m: f'<details class="sec fold {m.group(1)}"{m.group(2)}><summary><h2>{m.group(3)}</h2></summary>{m.group(4)}</details>', h)
-FOLD_JS = """<script>(function(){function op(){var h=decodeURIComponent(location.hash.slice(1));if(!h)return;var e=document.getElementById(h);if(!e)return;var d=e.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest("details")}setTimeout(function(){e.scrollIntoView()},0)}addEventListener("hashchange",op);op();document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(a&&a.getAttribute("href")==location.hash)op()});var b=document.querySelector(".foldall");if(b)b.onclick=function(){var ds=document.querySelectorAll(".deep details.fold"),o=[].some.call(ds,function(d){return!d.open});[].forEach.call(ds,function(d){d.open=o});b.textContent=o?b.dataset.c:b.dataset.o}})();</script>"""
+FOLD_JS = """<script>(function(){function op(){var h=decodeURIComponent(location.hash.slice(1));if(!h)return;var e=document.getElementById(h);if(!e)return;var d=e.closest("details");while(d){d.open=true;d=d.parentElement&&d.parentElement.closest("details")}setTimeout(function(){if(window.ykToT)window.ykToT(e);else e.scrollIntoView()},0)}addEventListener("hashchange",op);op();document.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(a&&a.getAttribute("href")==location.hash)op()});var b=document.querySelector(".foldall");if(b)b.onclick=function(){var ds=document.querySelectorAll(".deep details.fold"),o=[].some.call(ds,function(d){return!d.open});[].forEach.call(ds,function(d){d.open=o});b.textContent=o?b.dataset.c:b.dataset.o}})();</script>"""
 def cta_html(L, P):  # 上半末尾：免费读本、问一孔两张卡
     W = lang_tab(WEN, L.code)
     return (f'<div class="ctas"><a href="{P}duben.html"><b>{L.t("db_link")}</b><span>{L.t("cta_db_p")}</span></a>'
@@ -1604,6 +1607,10 @@ def jl_noidx(code, rel): return code == "zh-Hant" or code in FL_NOIDX_L or (code
 
 # 12-09 主人在“盘书格可用的底本”线程点卡“只当目录，现做出处页”：公开页“原页出处与许可”＋各书首页“这部底本”块（从书单.json“底本”生成，不另写文案）
 CHUCHU = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "yuanye_chuchu.json"), encoding="utf-8"))["行"]
+# 12-14 A08：原页来源记录里（数据/网站素材/_原页来源/）已核过的 Commons 文件页；取得路径里含左边这串就给直链
+CHUCHU_URL = {"四部備要_四書集注——論語.pdf": "https://commons.wikimedia.org/wiki/File:四部備要_四書集注——論語.pdf",
+              "NLC892-CBM0444-368570": "https://commons.wikimedia.org/wiki/File:NLC892-CBM0444-368570_經典釋文_三十卷_通志堂清刻本_第17冊.pdf",
+              "SSID-13146346": "https://commons.wikimedia.org/wiki/File:SSID-13146346_知不足齋_第7集_論語義疏敘_卷1-2.pdf"}
 DIBEN_HOME = {"lunyu/": ("lunyu", "论语"), "mengzi/": ("mengzi", "孟子"), "daxue/": ("daxue", "大学、中庸"), "zhongyong/": ("zhongyong", "大学、中庸"), "daodejing/": ("daodejing", "道德经"),
               "sanzijing/": ("sanzijing", "三字经"), "zhouyi/": ("zhouyi", "周易"), "sunzi/": ("sunzi", "孙子"), "tongjian/": ("tongjian", "资治通鉴"), "xinjing/": ("xinjing", "心经")}
 def diben_block(rel, pre=""):
@@ -1658,9 +1665,19 @@ addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);if(
 NAVK_JS = r"""<script>(function(){
 function cov(){var L=[],es=document.querySelectorAll("body *");for(var i=0;i<es.length;i++){var e=es[i],p=getComputedStyle(e).position;if(p!=="fixed"&&p!=="sticky")continue;if(e.closest("#ywk,#jubar"))continue;var r=e.getBoundingClientRect();if(r.height<=0||r.width<innerWidth*.4||r.top<-2||r.bottom>innerHeight*.75)continue;L.push(r)}
 L.sort(function(a,b){return a.top-b.top});var m=0;for(var j=0;j<L.length;j++)if(L[j].top<=m+4&&L[j].bottom>m)m=L[j].bottom;return m}
-function go(fl){var h=decodeURIComponent(location.hash.slice(1));if(!/^s\d+$/.test(h))return;var t=document.getElementById(h);if(!t)return;
-t.scrollIntoView({block:"start"});var r=t.getBoundingClientRect();window.scrollBy(0,r.top-cov()-12);if(fl){t.classList.remove("hit");void t.offsetWidth;t.classList.add("hit")}}
-if(/^#s\d+$/.test(location.hash)){if("scrollRestoration" in history)history.scrollRestoration="manual";go(1);addEventListener("load",function(){go(0);setTimeout(function(){go(0)},450)})}
+function toT(t,fl,c){for(var e=t;e;e=e.parentElement)if(e.tagName==="DETAILS"&&!e.open)e.open=true;
+t.scrollIntoView({block:"start"});var r=t.getBoundingClientRect();window.scrollBy(0,r.top-cov()-12);if(fl){c=c||"hit";t.classList.remove(c);void t.offsetWidth;t.classList.add(c)}}
+window.ykToT=function(t){toT(t,0)};
+function go(fl){var h="";try{h=decodeURIComponent(location.hash.slice(1))}catch(e){}if(!h||!/^[\w-]+$/.test(h))return;var t=document.getElementById(h);if(!t)return;toT(t,fl&&/^s\d+$/.test(h))}
+/* 12-14 全站审查第二批 A06：任何锚点都按页头实高对齐、展开所在折叠区；C04：检索结果带 ?k=（命中的字）&w=y|x，进章就定位到那一句或那一行注 */
+var sp=new URLSearchParams(location.search),K=sp.get("k"),W=sp.get("w")||"y",kt=null;
+function nz(s){return(s||"").toLowerCase().replace(/[\s\u3000-\u303f\uff00-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65“”‘’·•…—,;:!?'"()\[\]{}<>《》〈〉「」『』]/g,"")}
+function loc(){if(!K)return null;var kk=nz(K);if(!kk)return null;
+if(W==="y"){var J=document.querySelectorAll("main .ju"),s="",o=[];for(var i=0;i<J.length;i++){o.push(s.length);s+=nz(J[i].textContent)}var x=s.indexOf(kk);if(x>=0){for(var j=J.length-1;j>=0;j--)if(o[j]<=x)return J[j]}}
+var S=["main details.cites tr","main details tr","main blockquote","main p","main li","main td"];for(var a=0;a<S.length;a++){var es=document.querySelectorAll(S[a]);for(var b=0;b<es.length;b++)if(es[b].closest("#szi,.sres")==null&&nz(es[b].textContent).indexOf(kk)>=0)return es[b]}return null}
+function goK(fl){if(!kt)kt=loc();if(kt)toT(kt,fl,kt.classList.contains("ju")?"hit":"hitx")}
+if(K&&!location.hash){if("scrollRestoration" in history)history.scrollRestoration="manual";goK(1);addEventListener("load",function(){goK(0);setTimeout(function(){goK(0)},450)})}
+else if(location.hash.length>1){if("scrollRestoration" in history)history.scrollRestoration="manual";go(1);addEventListener("load",function(){go(0);setTimeout(function(){go(0)},450)})}
 addEventListener("hashchange",function(){go(1)});
 var fine=matchMedia("(pointer:fine)").matches;document.addEventListener("keydown",function(e){if(!fine||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented)return;var a=document.activeElement;if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;var w=document.getElementById("ywk");if(w&&!w.hidden)return;
 var k=e.key==="ArrowLeft"?"prev":e.key==="ArrowRight"?"next":"";if(!k)return;var l=document.querySelector("a.pncard."+k);if(l){e.preventDefault();l.click()}});
@@ -1714,7 +1731,10 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
     acodes = codes if jl_noidx(L.code, rel) else [k for k in codes if not jl_noidx(k, rel)]  # 12-03 减量：可收的页不再互指 noindex 页
     alt_links = "".join(f'<link rel="alternate" hreflang="{LANGS[k][2]}" href="{DOMAIN}/{LANGS[k][0]}{rel}">' for k in acodes)
     if "zh-Hans" in acodes: alt_links += f'<link rel="alternate" hreflang="x-default" href="{DOMAIN}/{rel}">'
-    sw = "".join(f'<a href="{DOMAIN}/{LANGS[k][0]}{rel if k in codes else ""}" data-lang="{k}"{" class=cur" if k == L.code else ""}{" rel=nofollow" if k in FL_NOIDX_L and L.code not in FL_NOIDX_L else ""}>{LANGS[k][1]}</a>' for k in LANGS)
+    # 12-14 全站审查第二批 E01（主人点卡“点击时带到同一章，链接照旧”）：href、nofollow 不动；七小语种章页不在互指里但页面在，加 data-to 由脚本带过去；没有该语种页的加 data-nz，到首页提示
+    _has = lambda k: k in codes or (k in FL_NOIDX_L and re.fullmatch(r"lunyu/[a-z-]+/\d+\.html", rel))
+    sw = "".join(f'<a href="{DOMAIN}/{LANGS[k][0]}{rel if k in codes else ""}" data-lang="{k}"{" class=cur" if k == L.code else ""}{" rel=nofollow" if k in FL_NOIDX_L and L.code not in FL_NOIDX_L else ""}'
+                 f'{(f" data-to=/{LANGS[k][0]}{rel}" if rel and k not in codes and _has(k) else (" data-nz=1" if rel and not _has(k) and rel != "404.html" else ""))}>{LANGS[k][1]}</a>' for k in LANGS)
     gs = GUSHI_ON and L.code.startswith("zh")
     rw = RENWU_ON and L.code.startswith("zh")
     P = "/" + L.prefix
@@ -2598,36 +2618,78 @@ def _t2s_map(idx):
             if len(t) == 1 and t != ch: m[t] = ch
     _T2S_CACHE["m"] = m; return m
 def search_js(L, P, idx):
+    # 12-14 全站审查第二批（改法单-第二批-v1 一节 C01—C07）：书名加原句、正文先于注、章号精确与“提及”、进章定位 ?k=、分批 50 条与筛选写进网址、零结果给退路
     CY = json.load(open(os.path.join(HERE, "chengyu.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "chengyu.json")) else {}
     cy = {k: v for k, v in CY.items() if not k.startswith("_")}
-    lab = {"zh-Hans": ["章号", "成语出处", "成语另见", "正文", "题目", "白话与注", "成语化用", "全部", "通假关联", "同"], "zh-Hant": ["章號", "成語出處", "成語另見", "正文", "題目", "白話與注", "成語化用", "全部", "通假關聯", "同"]}.get(L.code, ["Chapter", "Idiom source", "Idiom, also", "Text", "Title", "Notes", "Idiom, adapted", "All", "Variant character", " = "])
+    ZH = L.code.startswith("zh")
+    lab = {"zh-Hans": ["章号", "成语出处", "成语另见", "正文", "题目", "白话或注释提及", "成语化用", "全部", "通假关联", "同", "注释提及"], "zh-Hant": ["章號", "成語出處", "成語另見", "正文", "題目", "白話或注釋提及", "成語化用", "全部", "通假關聯", "同", "注釋提及"]}.get(L.code, ["Chapter", "Idiom source", "Idiom, also", "Text", "Title", "Notes", "Idiom, adapted", "All", "Variant character", " = ", "Mentioned in notes"])
+    UI = {"zh-Hans": {"more": "再看 50 条", "cur": "当前 A / 全部 B", "ty": {"c": "章号与成语", "y": "正文", "t": "题目", "x": "白话与注"}, "none": "可以试试：", "q2": "去掉问句，查“X”", "pian": "《论语·X》目录", "jiang": "《三字经》第 X 讲", "near": "本站底本作“X”", "zh": ""},
+          "zh-Hant": {"more": "再看 50 條", "cur": "當前 A / 全部 B", "ty": {"c": "章號與成語", "y": "正文", "t": "題目", "x": "白話與注"}, "none": "可以試試：", "q2": "去掉問句，查“X”", "pian": "《論語·X》目錄", "jiang": "《三字經》第 X 講", "near": "本站底本作“X”", "zh": ""},
+          "en": {"more": "Show 50 more", "cur": "Showing A of B", "ty": {"c": "Chapter no.", "y": "Text", "t": "Title", "x": "Notes"}, "none": "Try:", "q2": "X", "pian": "X", "jiang": "X", "near": "X", "zh": "Search the Chinese original across the whole site"},
+          "ja": {"more": "さらに 50 件", "cur": "B 件中 A 件", "ty": {"c": "章番号", "y": "本文", "t": "題", "x": "訳と注"}, "none": "こちらもどうぞ：", "q2": "X", "pian": "X", "jiang": "X", "near": "X", "zh": "中国語の原文でサイト全体を検索"}}
+    ui = UI.get(L.code) or dict(UI["en"], zh="")
     TJ = {k: v for k, v in json.load(open(os.path.join(HERE, "tongjia.json"), encoding="utf-8")).items() if not k.startswith("_")} if os.path.exists(os.path.join(HERE, "tongjia.json")) else {}  # 12-13 功能第一批：通假与常见误记
-    return ("let D=null;const q=document.getElementById('q'),R=document.getElementById('res');"
-            "const TS=" + json.dumps(_t2s_map(idx), ensure_ascii=False, separators=(",", ":")) + ",CY=" + json.dumps(cy, ensure_ascii=False, separators=(",", ":")) + ",LB=" + json.dumps(lab, ensure_ascii=False) + ",BKN=" + json.dumps({"lunyu": "论语", "mengzi": "孟子", "daodejing": "道德经", "sanzijing": "三字经", "zhouyi": "周易", "daxue": "大学", "zhongyong": "中庸", "tongjian": "资治通鉴", "sunzi": "孙子兵法", "xinjing": "心经"} if L.code.startswith("zh") else {}, ensure_ascii=False) + ",TJ=" + json.dumps(TJ, ensure_ascii=False, separators=(",", ":")) + ",ZI=" + json.dumps(P + "zi/" if L.code.startswith("zh") else "") + ";"
-            r"""const E=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const N=s=>Array.from((s||'').toLowerCase().replace(/(\d)\s*[．.:：·]\s*(\d)/g,'$1.$2').replace(/[\s　-〿＀-／：-＠［-｀｛-･“”‘’·•…—,;:!?'"()\[\]{}<>《》〈〉「」『』]/g,'').replace(/\.(?!\d)|(^|[^\d])\./g,'$1')).map(c=>TS[c]||c).join('');
+    BKN = ({"lunyu": "论语", "mengzi": "孟子", "daodejing": "道德经", "sanzijing": "三字经", "zhouyi": "周易", "daxue": "大学", "zhongyong": "中庸", "tongjian": "资治通鉴", "sunzi": "孙子兵法", "xinjing": "心经"} if ZH
+           else {"lunyu": "論語", "daodejing": "道徳経", "sanzijing": "三字経"} if L.code == "ja"
+           else {"lunyu": "Analects", "daodejing": "Daodejing", "sanzijing": "Three Character Classic"})  # E03：英日筛选栏用书名，不露 daodejing、threecharacterclassic
+    BOOKS = [["资治通鉴", "资治通鉴"], ["通鉴", "资治通鉴"], ["孙子兵法", "孙子兵法"], ["孙子", "孙子兵法"], ["道德经", "道德经"], ["老子", "道德经"], ["三字经", "三字经"], ["论语", "论语"], ["孟子", "孟子"], ["大学", "大学"], ["中庸", "中庸"], ["周易", "周易"], ["易经", "周易"], ["心经", "心经"]] if ZH else []
+    PI = {v[0]: v[1] for v in PIAN.values()} if ZH else {}
+    SN = L.t("search_n", n="N")
+    TJN = "原句沒找到，按通假找到 N 章" if "hant" in L.code.lower() else "原句没找到，按通假找到 N 章" if ZH else SN
+    J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    head = ("let D=null;const q=document.getElementById('q'),R=document.getElementById('res');"
+            "const TS=" + J(_t2s_map(idx)) + ",CY=" + J(cy) + ",LB=" + J(lab) + ",BKN=" + J(BKN) + ",TJ=" + J(TJ) + ",ZI=" + J(P + "zi/" if ZH else "")
+            + ",UI=" + J(ui) + ",BOOKS0=" + J(BOOKS) + ",PI0=" + J(PI) + ",SN=" + J(SN) + ",TJN=" + J(TJN) + ",NONE=" + J("<p class=empty>" + L.t("search_none") + "</p>") + ",PX=" + J(P) + ",ZH=" + J(ZH) + ";")
+    return head + r"""const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),U=encodeURIComponent;
+const C0=s=>(s||'').toLowerCase().replace(/(\d)\s*[．.:：·]\s*(\d)/g,'$1.$2').replace(/[\s　-〿＀-／：-＠［-｀｛-･“”‘’·•…—,;:!?'"()\[\]{}<>《》〈〉「」『』]/g,'').replace(/\.(?!\d)|(^|[^\d])\./g,'$1'),N=s=>Array.from(C0(s)).map(c=>TS[c]||c).join('');
+const RAW=(src,kk)=>{const i=N(src).indexOf(kk);return i<0?kk:C0(src).substr(i,kk.length)};
 const BK=c=>{const m=N(c).match(/^[^\d第]*/);return m?m[0]:''},NU=c=>(N(c).match(/\d+/g)||[]).map(Number).join('.');
+const BOOKS=BOOKS0.map(x=>[N(x[0]),x[1]]),PI={};for(const k in PI0)PI[N(k)]=PI0[k];const LY=BKN.lunyu||'论语';
 function cut(s,k){const i=s.toLowerCase().indexOf(k.toLowerCase());if(i<0)return E(s.slice(0,60))+(s.length>60?'…':'');const a=Math.max(0,i-24);return(a?'…':'')+E(s.slice(a,i))+'<mark>'+E(k)+'</mark>'+E(s.slice(i+k.length,i+k.length+36))+'…'}
-function li(d,tag,k,src){return '<li><a href="'+d.u+'"><em>'+d.c+'</em><b>'+E(d.t)+' <small class="stag">'+tag+'</small></b><span>'+cut(src,k)+'</span></a></li>'}
-async function go(){const k=q.value.trim();if(!k){R.innerHTML='';return}
-if(!D){try{D=await (await fetch('"""
-            + P + r"""search.json')).json();D.forEach(d=>{d._y=N(d.y);d._t=N(d.t);d._x=N(d.x);d._b=BKN[(d.u.replace(/^\/(zh-hant|en|ja|ko|fr|es|de|vi|id|ru)\//,'/').split('/')[1])]||BK(d.c)||'论语';d._n=NU(d.c.replace(/^[^\d]*第?/,''))})}catch(e){R.textContent='…';return}}
-history.replaceState(null,'','?q='+encodeURIComponent(k));document.querySelectorAll('.top .lang:not(.more) a[href], .langs a[href]').forEach(function(x){x.href=x.href.split('?')[0]+'?q='+encodeURIComponent(k)});
-const kn=N(k),out=[],seen=new Set(),add=(d,tag,src)=>{if(seen.has(d.u))return;seen.add(d.u);out.push({b:d._b,h:li(d,tag,k,src)})};
-const m=kn.match(/^([^\d]*?)(\d+(?:\.\d+)?)$/);
-if(m){const bk=m[1].replace(/^第/,''),nu=m[2].split('.').map(Number).join('.');D.filter(d=>d._n===nu&&(!bk||d._b.startsWith(bk)||bk.startsWith(d._b))).sort((a,b)=>(a._b==='论语'?0:1)-(b._b==='论语'?0:1)).forEach(d=>add(d,LB[0],d.y))}
-for(const w in CY){const nw=N(w);if(nw!==kn&&!(kn.length>=4&&nw.indexOf(kn)===0))continue;const v=CY[w];[[v.主,v.关系==='化自'?LB[6]:LB[1]]].concat((v.另见||[]).map(c=>[c,LB[2]])).forEach(([c,tag])=>{const d=D.find(x=>x.c===c&&x.u.indexOf('/lunyu/')>=0)||D.find(x=>x.c===c);if(d)add(d,tag,d.y)})}
-if(kn){D.forEach(d=>{if(d._y.includes(kn))add(d,LB[3],d.y)});D.forEach(d=>{if(d._t.includes(kn))add(d,LB[4],d.t)});D.forEach(d=>{if(d._x.includes(kn))add(d,LB[5],d.x)})}
-let tj=[],tl=[];{let kt=kn;for(const a in TJ){const na=N(a);if(kt.includes(na)){kt=kt.split(na).join(N(TJ[a].o));tl.push(TJ[a].o+LB[9]+a+'（'+TJ[a].src.replace(/^朱注/,'朱注')+'）')}}if(kt!==kn)D.forEach(d=>{if(!seen.has(d.u)&&d._y.includes(kt)){seen.add(d.u);tj.push(li(d,LB[8],k,d.y))}})}
-const bks=[];out.forEach(o=>{if(bks.indexOf(o.b)<0)bks.push(o.b)});bks.sort((a,b)=>(a==='论语'?0:1)-(b==='论语'?0:1));const so=[];bks.forEach(b=>out.forEach(o=>{if(o.b===b)so.push(o)}));
-const bar=bks.length>1?'<p class="sbk"><button type="button" data-b="" class="on">'+LB[7]+' '+out.length+'</button>'+bks.map(b=>'<button type="button" data-b="'+E(b)+'">'+E(b)+' '+out.filter(o=>o.b===b).length+'</button>').join('')+'</p>':'';
-const tjh=tj.length?'<h3 class="stj">'+LB[8]+'：'+E(tl.join('；'))+'</h3><ol class="toc">'+tj.join('')+'</ol>':'';
-R.innerHTML='<div id="szi"></div>'+(out.length?'<p class="lead">'+"""
-            + json.dumps(L.t("search_n", n="N")) + ".replace('N',out.length)+'</p>'+bar+'<ol class=\"toc sres\">'+so.map(o=>o.h.replace('<li>','<li data-b=\"'+E(o.b)+'\">')).join('')+'</ol>':(tj.length?'<p class=\"lead\">'+" + json.dumps("原句沒找到，按通假找到 N 章" if "hant" in L.code.lower() else "原句没找到，按通假找到 N 章" if L.code.startswith("zh") else L.t("search_n", n="N")) + ".replace('N',tj.length)+'</p>':" + json.dumps("<p class=empty>" + L.t("search_none") + "</p>") + "))+tjh;"
-            r"""
-if(ZI&&Array.from(k).length===1){fetch(ZI).then(r=>r.text()).then(h=>{const z=document.getElementById('szi');if(!z||q.value.trim()!==k)return;const d=new DOMParser().parseFromString(h,'text/html'),cs=[];d.querySelectorAll('main a[href*="/zi/"]').forEach(a=>{const b=a.querySelector('b');if(b&&N(b.textContent)===kn)cs.push('<a href="'+a.getAttribute('href')+'"><b>'+E(b.textContent)+'</b> '+E((a.querySelector('span')||{}).textContent||'')+' · '+E((a.querySelector('small')||{}).textContent||'')+' ›</a>')});if(cs.length)z.innerHTML='<p class="szi">'+cs.join('')+'</p>'}).catch(()=>{})}}
-R.addEventListener('click',e=>{const b=e.target.closest('.sbk button');if(!b)return;R.querySelectorAll('.sbk button').forEach(x=>x.classList.toggle('on',x===b));R.querySelectorAll('ol.sres>li').forEach(l=>{l.hidden=!!b.dataset.b&&l.dataset.b!==b.dataset.b})});
-const p=new URLSearchParams(location.search).get('q');if(p){q.value=p;go()}""")
+function li(d,tag,k,src,w){const h=d.u+(w&&k&&w!=='t'?'?k='+U(k)+'&w='+w:'');return '<li><a href="'+h+'"><em>'+d.c+'</em><b>'+E(d.t)+' <small class="stag">'+tag+'</small></b><span>'+cut(src,k)+'</span></a></li>'}
+function find(k){const kn=N(k),out=[],seen=new Set(),add=(d,tag,src,r,w,kk)=>{if(seen.has(d.u))return;seen.add(d.u);out.push({b:d._b,r:r,t:w||'c',h:li(d,tag,(w==='y'||w==='x')?RAW(src,kk||kn):(kk||k),src,w)})};
+const m=kn.match(/^([^\d]*?)(\d+(?:\.\d+)?)$/);let nu='';
+if(m){const bk=m[1].replace(/^第/,'');nu=m[2].split('.').map(Number).join('.');D.filter(d=>d._n===nu&&(!bk||N(d._b).startsWith(bk)||bk.startsWith(N(d._b))||d._b.startsWith(bk))).sort((a,b)=>(a._b===LY?0:1)-(b._b===LY?0:1)).forEach(d=>add(d,LB[0],d.y,1))}
+for(const w in CY){const nw=N(w);if(nw!==kn&&!(kn.length>=4&&nw.indexOf(kn)===0))continue;const v=CY[w];[[v.主,v.关系==='化自'?LB[6]:LB[1]]].concat((v.另见||[]).map(c=>[c,LB[2]])).forEach(([c,tag])=>{const d=D.find(x=>x.c===c&&x.u.indexOf('/lunyu/')>=0)||D.find(x=>x.c===c);if(d)add(d,tag,d.y,0)})}
+if(kn&&!m){let bb='',rest='';for(const [nm,b] of BOOKS){if(nm&&kn.startsWith(nm)&&kn.length>nm.length){bb=b;rest=kn.slice(nm.length);break}}
+ const full=D.filter(d=>d._y.includes(kn));full.forEach(d=>add(d,LB[3],d.y,2,'y'));
+ if(rest&&!full.length){D.forEach(d=>{if(d._b===bb&&d._y.includes(rest))add(d,LB[3],d.y,2,'y',rest)});D.forEach(d=>{if(d._b===bb&&d._t.includes(rest))add(d,LB[4],d.t,3,'t',rest)});D.forEach(d=>{if(d._b===bb&&d._x.includes(rest))add(d,LB[5],d.x,4,'x',rest)})}
+ D.forEach(d=>{if(d._t.includes(kn))add(d,LB[4],d.t,3,'t')});D.forEach(d=>{if(d._x.includes(kn))add(d,LB[5],d.x,4,'x')})}
+if(m){const re=new RegExp('(^|[^\\d.])'+nu.replace(/\./g,'\\.')+'(?![\\d]|\\.\\d)');D.forEach(d=>{if(re.test(d._x))add(d,LB[10],d.x,5,'x',nu)})}
+const tj=[],tl=[];if(!m){let kt=kn;for(const a in TJ){const na=N(a);if(kt.includes(na)){kt=kt.split(na).join(N(TJ[a].o));tl.push(TJ[a].o+LB[9]+a+'（'+TJ[a].src+'）')}}if(kt!==kn)D.forEach(d=>{if(!seen.has(d.u)&&d._y.includes(kt)){seen.add(d.u);tj.push(li(d,LB[8],RAW(d.y,kt),d.y,'y'))}})}
+out.forEach((o,i)=>o.i=i);out.sort((a,b)=>a.r-b.r||(a.b===LY?0:1)-(b.b===LY?0:1)||a.i-b.i);return {kn:kn,out:out,tj:tj,tl:tl}}
+const CN='〇一二三四五六七八九';function cnum(s){if(/^\d+$/.test(s))return +s;let n=0,t=0;for(const c of s){const v=CN.indexOf(c);if(v>=0)t=v;else if(c==='十'){n+=(t||1)*10;t=0}else return 0}return n+t}
+function alt(k){const s=[],kn=N(k);
+ let k2=k.trim().replace(/[？?。！!\s]+$/,'');for(let i=0;i<3;i++)k2=k2.replace(/(到底|究竟)?(是)?(什么|啥|甚么)意思(呢|啊|呀)?$|的意思$|是什么$|出自(哪里|哪儿|何处|哪|哪本书|哪一章)$|的出处$|出处$|怎么理解$|怎么读$|[？?]$/,'').trim();
+ if(k2&&k2!==k.trim()){const r=find(k2);if(r.out.length||r.tj.length)s.push('<a href="?q='+U(k2)+'">'+E(UI.q2.replace('X',k2))+'</a>（'+(r.out.length+r.tj.length)+'）')}
+ const pm=kn.replace(/^论语/,'').replace(/篇$/,'').replace(/第[一二三四五六七八九十]+$/,'').replace(/篇$/,'');if(PI[pm])s.push('<a href="'+PX+'lunyu/'+PI[pm]+'/">'+E(UI.pian.replace('X',pm))+'</a>');
+ const jm=kn.match(/^三字经第?([0-9一二三四五六七八九十]+)讲?$/);if(jm){const n=cnum(jm[1]);if(n>=1&&n<=39)s.push('<a href="'+PX+'sanzijing/'+n+'.html">'+E(UI.jiang.replace('X',n))+'</a>')}
+ if(ZH&&kn.length>=4){let c=0;for(const d of D){const y=d._y,L=kn.length;for(let i=0;i+L<=y.length&&c<5;i++){let x=0;for(let j=0;j<L&&x<2;j++)if(y[i+j]!==kn[j])x++;if(x===1){c++;s.push('<a href="'+d.u+'?k='+U(y.substr(i,L))+'&w=y">'+E(d.c)+'</a> '+E(UI.near.replace('X',y.substr(i,L))));break}}if(c>=5)break}}
+ if(!ZH&&UI.zh)s.push('<a href="/search.html?q='+U(k)+'">'+E(UI.zh)+' ›</a>');
+ return s}
+let S={k:'',r:null,b:'',t:'',n:50};
+function setUrl(){const p=new URLSearchParams();p.set('q',S.k);if(S.b)p.set('b',S.b);if(S.t)p.set('t',S.t);if(S.n>50)p.set('n',S.n);history.replaceState(null,'','?'+p.toString());document.querySelectorAll('.top .lang:not(.more) a[href], .langs a[href]').forEach(function(x){x.href=x.href.split('?')[0]+'?q='+U(S.k)})}
+function plural(s,n){return(!ZH&&n===1)?s.replace('chapters','chapter'):s}
+function render(){const r=S.r,out=r.out;if(S.b&&!out.some(o=>o.b===S.b))S.b='';const fb=out.filter(o=>!S.b||o.b===S.b);if(S.t&&!fb.some(o=>o.t===S.t))S.t='';const f=fb.filter(o=>!S.t||o.t===S.t);
+ const bks=[];out.forEach(o=>{if(bks.indexOf(o.b)<0)bks.push(o.b)});bks.sort((a,b)=>(a===LY?0:1)-(b===LY?0:1));
+ const tys=['c','y','t','x'].filter(t=>fb.some(o=>o.t===t));
+ const bar=bks.length>1?'<p class="sbk">'+'<button type="button" data-b=""'+(S.b?'':' class="on"')+'>'+LB[7]+' '+out.length+'</button>'+bks.map(b=>'<button type="button" data-b="'+E(b)+'"'+(S.b===b?' class="on"':'')+'>'+E(b)+' '+out.filter(o=>o.b===b).length+'</button>').join('')+'</p>':'';
+ const tbar=tys.length>1?'<p class="sbk sty">'+'<button type="button" data-t=""'+(S.t?'':' class="on"')+'>'+LB[7]+' '+fb.length+'</button>'+tys.map(t=>'<button type="button" data-t="'+t+'"'+(S.t===t?' class="on"':'')+'>'+E(UI.ty[t])+' '+fb.filter(o=>o.t===t).length+'</button>').join('')+'</p>':'';
+ const tjh=r.tj.length?'<h3 class="stj">'+LB[8]+'：'+E(r.tl.join('；'))+'</h3><ol class="toc">'+r.tj.join('')+'</ol>':'';
+ let h='<div id="szi"></div>';
+ if(out.length){const lead=(S.b||S.t)?UI.cur.replace('A',f.length).replace('B',out.length):plural(SN,out.length).replace('N',out.length);
+  h+='<p class="lead">'+lead+'</p>'+bar+tbar+'<ol class="toc sres">'+f.slice(0,S.n).map(o=>o.h).join('')+'</ol>'+(f.length>S.n?'<p class="smr"><button type="button" class="btn" data-more="1">'+E(UI.more)+'（'+(f.length-S.n)+'）</button></p>':'')+tjh}
+ else if(r.tj.length)h+='<p class="lead">'+TJN.replace('N',r.tj.length)+'</p>'+tjh;
+ else{const a=alt(S.k);h+=NONE+(a.length?'<p class="salt">'+E(UI.none)+'</p><ul class="salt">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'')}
+ R.innerHTML=h;setUrl();zi()}
+function zi(){const k=S.k,kn=N(k);if(!ZI||Array.from(k).length!==1)return;fetch(ZI).then(r=>r.text()).then(h=>{const z=document.getElementById('szi');if(!z||S.k!==k)return;const d=new DOMParser().parseFromString(h,'text/html'),cs=[];d.querySelectorAll('main a[href*="/zi/"]').forEach(a=>{const b=a.querySelector('b');if(b&&N(b.textContent)===kn)cs.push('<a href="'+a.getAttribute('href')+'"><b>'+E(b.textContent)+'</b> '+E((a.querySelector('span')||{}).textContent||'')+' · '+E((a.querySelector('small')||{}).textContent||'')+' ›</a>')});if(cs.length)z.innerHTML='<p class="szi">'+cs.join('')+'</p>'}).catch(()=>{})}
+async function load(){if(D)return true;try{D=await (await fetch('""" + P + r"""search.json')).json();D.forEach(d=>{d._y=N(d.y);d._t=N(d.t);d._x=N(d.x);d._b=BKN[(d.u.replace(/^\/(zh-hant|en|ja|ko|fr|es|de|vi|id|ru)\//,'/').split('/')[1])]||BK(d.c)||LY;d._n=NU(d.c.replace(/^[^\d]*第?/,''))});return true}catch(e){R.textContent='…';return false}}
+async function go(keep){const k=q.value.trim();if(!k){R.innerHTML='';return}if(!await load())return;if(!keep){S.b='';S.t='';S.n=50}S.k=k;S.r=find(k);render()}
+R.addEventListener('click',e=>{const b=e.target.closest('.sbk button');if(b){if('b' in b.dataset){S.b=b.dataset.b;S.t=''}else S.t=b.dataset.t;S.n=50;render();return}
+ if(e.target.closest('[data-more]')){S.n+=50;render();return}
+ const a=e.target.closest('ol a');if(a)try{sessionStorage.setItem('yk_sy',JSON.stringify({u:location.search,y:scrollY}))}catch(x){}});
+(async()=>{const sp=new URLSearchParams(location.search),p=sp.get('q');if(!p)return;q.value=p;S.b=sp.get('b')||'';S.t=sp.get('t')||'';S.n=Math.max(50,+sp.get('n')||50);await go(true);
+ try{const v=JSON.parse(sessionStorage.getItem('yk_sy')||'null');if(v&&v.u===location.search){if('scrollRestoration' in history)history.scrollRestoration='manual';scrollTo(0,v.y)}}catch(x){}})();"""
 
 
 def youxi_more(L, P="/"):  # 12-10 顶栏“更多”里的小游戏入口；12-12 主人：两个合成一个“小游戏”类目，点进 /xiaoyouxi/ 再挑
@@ -2649,7 +2711,7 @@ A.addEventListener("click",function(){setTimeout(close,300)})})();</script>"""
 # 12-12 网站工具化：/gongju/ 工具总页（简繁；繁体由 writer 整页转）。每件一行：名称｜给它什么｜它给你什么｜例子
 GONGJU = [
     ("原页逐字框", "《论语》一章", "底本原页上每个字一个框：点字出读音，朗读时一字一字走", "lunyu/xue-er/1.html", "学而第一章"),
-    ("注家页码直达原页", "注家的一句原话", "这句话在底本第几卷第几叶，点开就是那一页原页", "lunyu/xue-er/1.html#hedui", "1.1 引文核对"),
+    ("注家页码直达原页", "注家的一句原话", "这句话在底本第几卷第几叶，点开就是那一页原页", "lunyu/xue-er/1.html#zb-zhuxi", "1.1 引文核对"),
     ("读音表", "一章", "每个字的拼音；多音字取哪个音、依据哪家", "lunyu/xue-er/1.html#duyin", "1.1 读音"),
     ("星图", "《论语》一章", "它连着哪几章：本书互见、同问异答、人物、场合，以及别的书引到这一章", "lunyu/xingtu/", "《论语》星图"),
     ("同问异答与人物", "一个弟子或一个问题", "他跟孔子说过什么；同一个问题，孔子对不同的人怎么答", "lunyu/guanxi/", "同问异答与人物"),
@@ -2662,10 +2724,11 @@ GONGJU = [
     ("课本十二章带读", "给老师、家长、中文学校", "课本里的《论语》十二章：原文、读音、翻译、朱熹注与讨论题", "daidu/", "十二章带读"),
 ]
 def gongju_page(L, P):
-    rows = "".join(f'<tr><th scope="row">{n}</th><td>{a}</td><td>{b}</td><td><a href="{h if h.startswith("http") else P + h}"{" rel=\'noopener\' target=\'_blank\'" if h.startswith("http") else ""}>{x} →</a></td></tr>' for n, a, b, h, x in GONGJU)
+    # 12-14 全站审查第二批 D01：手机（≤700px）每个工具一块，名称、可点示例在前，“给它什么”“它给你什么”在下（CSS .mrec，td 带 data-h）
+    rows = "".join(f'<tr><th scope="row">{n}</th><td data-h="给它什么">{a}</td><td data-h="它给你什么">{b}</td><td class="gjx"><a href="{h if h.startswith("http") else P + h}"{" rel=\'noopener\' target=\'_blank\'" if h.startswith("http") else ""}>{x} →</a></td></tr>' for n, a, b, h, x in GONGJU)
     return (f'<div class="chhead"><div class="wrap">{MT(L)}<h1><span class="no">给它一句话、一个字、一个人</span>工具</h1></div></div>'
             f'<main class="wrap prose"><p class="about-gj">给一句话，告诉你在哪本书哪一页；给一个字，告诉你怎么读、原页上长什么样；给《论语》里一个人，告诉你他跟孔子说过什么。</p>'
-            f'<div class="tw"><table class="zitab gjtab"><thead><tr><th>名称</th><th>给它什么</th><th>它给你什么</th><th>例子</th></tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<div class="tw"><table class="zitab gjtab mrec"><thead><tr><th>名称</th><th>给它什么</th><th>它给你什么</th><th>例子</th></tr></thead><tbody>{rows}</tbody></table></div>'
             f'<p class="note">这些工具都不用注册。原页从哪里来、能怎么用，见<a href="{P}yuanye-chuchu.html">原页出处与许可</a>；文字许可见<a href="{P}kaifang.html">开放数据</a>。</p></main>')
 
 
@@ -4651,6 +4714,7 @@ def build_lang(L, D, write):
                 f'<div id="zhanghao"><noscript>{"要開啟 JavaScript 才能登入。" if _zh else "要打开 JavaScript 才能登录。"}</noscript></div></main>')
         write("zhanghao/index.html", page(L, f"{_zt}｜一孔录", _zi, "zhanghao/", body))
 
+    kbar_top = ""
     if kw:
         # 勘误条目（11-13 主人：表格太宽、格子太窄，手机看不了）：改成一条一张卡，电脑上“原来/改为”左右并排，手机上上下排
         # 12-11 主人点卡勘误改版（丙）：每条有固定锚点 kw-N（N＝在 网站勘误.md 里的先后，只增不改），按书、按类筛，可搜，读者报的置前
@@ -4672,7 +4736,9 @@ def build_lang(L, D, write):
                     '<script>(function(){var b=document.querySelector(".kwbar");if(!b)return;function f(){document.documentElement.style.setProperty("--kwbh",(getComputedStyle(b).position==="sticky"?b.offsetHeight:0)+"px")}f();addEventListener("resize",f);if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)setTimeout(function(){t.scrollIntoView()},60)}})()</script>')
             krd = ('<section class="kwrd"><h2>读者报错、核实后改的</h2><p class="note">按来信先后倒排，署报错人自己定的网名。</p><ol class="kwcards">'
                    + "".join(kcard(i, r).replace(f'id="kw-{i}"', f'id="kwr-{i}"', 1) for i, r in reversed(_rd)) + '</ol></section>') if _rd else ""
-            ktable = krd + kbar + ktable + KW_FILTER_JS
+            # 12-14 全站审查第二批 B06：筛选栏与检索框移到列表前（原先手机 390 宽在第 3729 像素），筛完点“看筛出的”跳到列表
+            kbar_top = kbar.replace('<p class="kwcount" id="kwcount"></p></div>', '<p class="kwcount"><span id="kwcount"></span> <a href="#kwall">看列表 ↓</a></p></div>')
+            ktable = krd + ktable + KW_FILTER_JS
     else:
         ktable = f'<p class="empty">{L.t("errata_empty")}</p>'
     stats = ""
@@ -4685,7 +4751,7 @@ def build_lang(L, D, write):
     thanks = f'<h2>{L.t("thanks_h")}</h2>' + (f'<p>{L.t("thanks_p")}</p><p class="thanks">' + "".join(f"<span>{esc(n)}</span>" for n in names) + "</p>" if names
               else (f'<p>{_nr} 处是读者指出的，来信的读者没有留网名。谢谢指正。</p>' if L.code.startswith("zh") else f'<p>{_nr} corrections came from readers, who left no name. Thank you.</p>') if _nr else f'<p class="empty">{L.t("thanks_none")}</p>')
     body = f'''<div class="chhead"><div class="wrap"><h1><span class="no">{L.t("errata_sub")}</span>{L.t("errata_title")}</h1></div></div>
-<main class="wrap narrow prose"><p>{L.t("errata_p1")}</p><p>{L.t("errata_p2")}</p><p class="mailp">{MAIL}<small>{L.t("mail_note")}</small></p>{KW_ACT if L.code.startswith("zh") else ""}{"<p class=note>" + L.t("kw_note") + "</p>" if L.t("kw_note") else ""}{stats}{kw_zongzhang() if L.code.startswith("zh") else ""}{ktable}{thanks}</main>'''
+<main class="wrap narrow prose"><p>{L.t("errata_p1")}</p><p>{L.t("errata_p2")}</p><p class="mailp">{MAIL}<small>{L.t("mail_note")}</small></p>{KW_ACT if L.code.startswith("zh") else ""}{"<p class=note>" + L.t("kw_note") + "</p>" if L.t("kw_note") else ""}{stats}{kbar_top}{kw_zongzhang() if L.code.startswith("zh") else ""}{ktable}{thanks}</main>'''
     write("kanwu.html", page(L, f'{L.t("errata_title")}｜一孔录', L.t("errata_p1"), "kanwu.html", body.replace("</main>", (f'<p class="note"><a href="{P}gaidong.html">{"按日期看网站上全部内容改动：改动记录 →" if L.code == "zh-Hans" else "按日期看網站上全部內容改動：改動記錄 →"}</a></p></main>' if L.code.startswith("zh") else "</main>"), 1))); urls.append(f"{DOMAIN}/{L.prefix}kanwu.html")
     if L.code == "zh-Hans" and kw: write("kanwu.xml", kanwu_rss(kw, DOMAIN))  # 12-11 勘误订阅源
     if L.code.startswith("zh"):  # 11-16 改动记录：按日期列新上的章、勘误、改读法；勘误卡片汇成勘误史（防抄：证明谁先有）
@@ -4734,8 +4800,15 @@ def build_lang(L, D, write):
                   '<script>(function(){try{var L=((JSON.parse(localStorage.getItem("yk_xd")||"{}").b||{}).lunyu||{}).last}catch(e){return}if(!L||!L.p)return;var p=document.getElementById("slast");'
                   'p.innerHTML=' + json.dumps(SW("上次读到") + ("：" if zhS or L.code == "ja" else ": ")) + '+\'<a href="\'+L.p+\'">\'+(L.no||L.c).replace(/[<>&]/g,"")+(L.ti?" "+L.ti.replace(/[<>&]/g,""):"")+\' →</a>\';p.hidden=false})();'
                   '(function(){var q=document.getElementById("q"),M=document.querySelector(".smore");if(!q||!M)return;function t(){M.hidden=!!new URLSearchParams(location.search).get("q")}t();window.addEventListener("popstate",t);document.querySelector(".sbox").addEventListener("submit",function(){setTimeout(function(){M.hidden=!!q.value.trim()},0)})})();</script>')
+    # 12-14 全站审查第二批 E02：外文检索页写清能搜哪几本书，别的书请用中文原文查全站
+    _sb = sorted({d["u"].split("/")[2] for d in search_idx if d["u"].count("/") > 2}) if not L.code.startswith("zh") else []
+    _sn = {"en": {"lunyu": "Analects", "daodejing": "Daodejing", "sanzijing": "Three Character Classic"}, "ja": {"lunyu": "論語", "daodejing": "道徳経", "sanzijing": "三字経"}}.get(L.code, {"lunyu": "Analects", "daodejing": "Daodejing", "sanzijing": "Three Character Classic"})
+    _bks = [_sn.get(b, b) for b in ("lunyu", "daodejing", "sanzijing") if b in _sb]
+    s_scope = ("" if L.code.startswith("zh") or not _bks else
+               (f'<p class="note sscope">この言語で検索できるのは{"・".join("『" + b + "』" for b in _bks)}です。ほかの書は<a href="/search.html">中国語の原文でサイト全体を検索</a>してください。</p>' if L.code == "ja" else
+                f'<p class="note sscope">Searchable in this language: {", ".join(_bks)}. For the other books, <a href="/search.html">search the Chinese original across the whole site</a>.</p>'))
     body = f'''<div class="chhead"><div class="wrap"><h1><span class="no">{L.t("search_sub")}</span>{L.t("search_title")}</h1></div></div>
-<main class="wrap narrow"><form class="sbox" onsubmit="go();return false"><input id="q" placeholder="{esc(L.t("search_ph2"))}"><button>{L.t("nav_search")}</button></form>{s_extra}<div id="res"></div>{s_more}</main>
+<main class="wrap narrow"><form class="sbox" onsubmit="go();return false"><input id="q" placeholder="{esc(L.t("search_ph2"))}"><button>{L.t("nav_search")}</button></form>{s_scope}{s_extra}<div id="res"></div>{s_more}</main>
 <script>
 {search_js(L, P, search_idx)}
 </script>'''
@@ -4784,11 +4857,16 @@ def build_lang(L, D, write):
         def _chg(bk):
             t = _dc.get(bk)
             return F["chg"].format(e=t[0], s=t[1], c=t[2], r=round(100 * t[2] / t[1], 1)) if t and t[1] else F["chg0"]
+        # 12-14 全站审查第二批 B07：“已讲”拆三行：有讲读文字、视频已审片定版（定版记录）、已有公开视频（章数＋集数）；数字都由数据算，不手写
+        _ly_vch = sum(1 for c in pub if c in D["ch2ep"] and D["ch2ep"][c][0] in _ly_vid)
+        _dbn = {"论语": len((D.get("hd3") or {}).get("yk") or {}), "道德经": len(_ddj_v), "三字经": 0}
+        _vch = {"论语": _ly_vch, "道德经": len(_ddj_v), "三字经": 0}
         _rows = [[f"{n}{un}" for b, u, n, un, pg, done, nv, hj in BK], [f"{pg}{F['u_ye']}" for b, u, n, un, pg, done, nv, hj in BK],
-                 [f"{done}{un}" for b, u, n, un, pg, done, nv, hj in BK], [f"{nv}{F['u_ji']}" for b, u, n, un, pg, done, nv, hj in BK],
+                 [f"{done}{un}" for b, u, n, un, pg, done, nv, hj in BK], [f"{_dbn[b]}{un}" for b, u, n, un, pg, done, nv, hj in BK],
+                 [f"{_vch[b]}{un}" + (f"<br><small>{nv}{F['u_ji']}</small>" if nv else "") for b, u, n, un, pg, done, nv, hj in BK],
                  [F["lyhj_main"] if hj is None else F["lyhj"].format(n=hj) for b, u, n, un, pg, done, nv, hj in BK], [_chg(b) for b, *_ in BK]]
         s5 += ('<table class="num bybook"><thead><tr><th></th>' + "".join(f'<th><a href="{P if (L.code.startswith("zh") or u == "lunyu/" or (u == "daodejing/" and L.code in DDJ_FL) or (u == "sanzijing/" and L.code in SZJ_FL)) else "/"}{u}">{F.get("bn", [x[0] for x in BK])[i]}</a></th>' for i, (b, u, *_) in enumerate(BK)) + "</tr></thead><tbody>"
-               + "".join(f'<tr><th scope="row">{h}</th>' + "".join(f"<td>{v}</td>" for v in r) + "</tr>" for h, r in zip(F["bth"], _rows))
+               + "".join(f'<tr><th scope="row">{h}</th>' + "".join(f"<td>{v}</td>" for v in r) + "</tr>" for h, r in zip(F["bth"][:2] + ({"zh-Hans": ["有讲读文字", "视频已审片定版", "已有公开视频"], "zh-Hant": ["有講讀文字", "視頻已審片定版", "已有公開視頻"], "ja": ["講読の文章あり", "動画を審査・確定", "公開済みの動画"]}.get(L.code) or ["With a written reading", "Video reviewed and finalised", "Video published"]) + F["bth"][4:], _rows))
                + "</tbody></table>")
         if DC: s5 += f'<p><small>{F["s5c"].format(d=DC.get("updated", ""))}</small></p>'
         if "ect" in F and CT_NUM[0]: s5 += f'<p>{F["ect"].format(n=CT_NUM[0])}</p><p>{F["chk"].format(n=CT_NUM[1])}</p>'  # 11-23 主人放行（对手调研三改之三）：错误记录条数、自动检查项数，生成时现算
@@ -5136,10 +5214,20 @@ go.onclick=function(){{S.plan={{id:"bairi",s:Date.now()}};save();show()}};show()
     _kld = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kaifang_ld.json"), encoding="utf-8")).items() if k != "说明"} if L.code == "zh-Hans" else None  # 12-01 Dataset 结构化数据
     write("kaifang.html", page(L, f'{L.t("dt_title")}｜一孔录', L.t("dt_sub"), "kaifang.html", body, _kld)); urls.append(f"{DOMAIN}/{L.prefix}kaifang.html")
     if L.code.startswith("zh"):  # 12-09 原页出处与许可（只简繁）
-        _cr = "".join(f'<tr><td>《{esc(r["书"]).replace("、", "》《")}》</td><td>{esc(r["用途"])}</td><td>{esc(r["版本"])}</td><td>{esc(r["藏馆"])}</td><td>{esc(r["取得路径"])}</td><td>{esc(r["许可标记"])}</td><td>{esc(r["我们怎么用"])}</td></tr>' for r in CHUCHU)
+        # 12-14 全站审查第二批 D02＋A08：手机改多行记录（字段名＋值）；“取得路径”给直链：已记下的 Commons 文件页直链，其余 Commons、archive.org 编号给站内搜索链，写“待核”的照写，不编
+        def _lk(s):
+            s0 = s or ""
+            for k_, u_ in CHUCHU_URL.items():
+                if k_ in s0: return f'{esc(s0)} <a href="{esc(u_)}" rel="noopener" target="_blank">文件页 ›</a>'
+            m_ = re.search(r"Commons[：:\s]+([A-Za-z]{2,5}[-\w]*\d[-\w]*)", s0)
+            if m_: return f'{esc(s0)} <a href="https://commons.wikimedia.org/w/index.php?search={urllib.parse.quote(m_.group(1))}&amp;ns6=1" rel="noopener" target="_blank">在 Commons 查这个编号 ›</a>'
+            m_ = re.search(r"archive\.org\s+([\w-]+?)-?\*?$", s0)
+            if m_: return f'{esc(s0)} <a href="https://archive.org/search?query={urllib.parse.quote(m_.group(1))}" rel="noopener" target="_blank">在 archive.org 查 ›</a>'
+            return esc(s0)
+        _cr = "".join(f'<tr><th scope="row">《{esc(r["书"]).replace("、", "》《")}》</th><td data-h="用途">{esc(r["用途"])}</td><td data-h="版本">{esc(r["版本"])}</td><td data-h="藏馆">{esc(r["藏馆"])}</td><td data-h="取得路径">{_lk(r["取得路径"])}</td><td data-h="许可标记">{esc(r["许可标记"])}</td><td data-h="我们怎么用">{esc(r["我们怎么用"])}</td></tr>' for r in CHUCHU)
         _cb = (f'<div class="chhead"><div class="wrap">{MT(L)}<h1><span class="no">每本书的原页从哪里来、能怎么用</span>原页出处与许可</h1></div></div>'
                f'<main class="wrap prose"><p>一孔录网站和视频上的原页图，都取自公开的古籍扫描件。下表每本书一行或几行：主底本是上屏的原页，对校、对字只用来核字，不上屏。“取得路径”写扫描件所在处，“许可标记”照来源页所标。</p>'
-               f'<div class="tw"><table class="zitab"><thead><tr><th>书</th><th>用途</th><th>版本</th><th>藏馆</th><th>取得路径</th><th>许可标记</th><th>我们怎么用</th></tr></thead><tbody>{_cr}</tbody></table></div>'
+               f'<div class="tw"><table class="zitab mrec"><thead><tr><th>书</th><th>用途</th><th>版本</th><th>藏馆</th><th>取得路径</th><th>许可标记</th><th>我们怎么用</th></tr></thead><tbody>{_cr}</tbody></table></div>'
                f'<p class="note">写“待核”的是还没查清的：《道德经》四库本王弼注的扫描来源、《三字经》1831 年和刻本扫描件的来源，以及国家图书馆“商用需书面许可”的条款对 Commons 上的转存件是否适用。查清后在这里更新。</p>'
                f'<p class="note">原页图上角的一孔印和“一孔录 yikonglu.com · 卷页”那行字，是方便读者回来核对的，转用时请保留。一孔录自己写的白话、一孔之见等文字的许可见<a href="{P}kaifang.html">开放数据</a>。发现这里写错了，请按页尾邮箱来信。</p></main>')
         write("yuanye-chuchu.html", page(L, "原页出处与许可｜一孔录", "一孔录各书原页图的出处：底本版本、藏馆、扫描件所在处、许可标记，以及本站怎么用。", "yuanye-chuchu.html", _cb, codes=["zh-Hans", "zh-Hant"])); urls.append(f"{DOMAIN}/{L.prefix}yuanye-chuchu.html")

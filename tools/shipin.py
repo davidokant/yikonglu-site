@@ -81,6 +81,11 @@ def mmss(t):
     return f"{t // 60}:{t % 60:02d}"
 
 
+def _bv(u):
+    m = re.search(r"bvid=(BV\w+)", u or "")
+    return m.group(1) if m else ""
+
+
 def build(docs, nn, out_root=None):
     out_root = out_root or docs
     Q = json.load(open(QIDIAN, encoding="utf-8"))
@@ -107,7 +112,8 @@ def build(docs, nn, out_root=None):
              f'<blockquote class="spyw" lang="zh-Hans">{p["ju"]}</blockquote>' if p["ju"] else "",
              f'<p class="spbai">{p["bai"]}</p>' if p["bai"] else "",
              '<p class="spgo">'
-             + (f'<a class="spt" href="https://www.youtube.com/watch?v={yt}&amp;t={t}s" data-t="{t}">这段在视频第 {mmss(t)} ›</a>' if yt else "")
+             + (f'<span class="sptw">这段在视频第 {mmss(t)}：</span><a class="spt" data-p="yt" href="https://www.youtube.com/watch?v={yt}&amp;t={t}s" data-t="{t}">YouTube ›</a>' if yt else "")
+             + (f'<a class="spt" data-p="bl" href="https://www.bilibili.com/video/{_bv(bl0)}/?t={t}" data-t="{t}">哔哩哔哩 ›</a>' if _bv(bl0) else "")  # 12-14 全站审查第二批 G04：每段两个平台都给带时间的链接（同一定版片，秒数相同）
              + f'<a href="{href[c]}#s1">读整章 ›</a></p>',
              "</div>", p["pane"], "</div>"]
         if p["ykan"]: b.append(f'<div class="spykan"><p>{p["ykan"]}</p></div>')
@@ -138,13 +144,15 @@ try{var S=JSON.parse(localStorage.getItem('yk_xd')||'{}'),b=S.b&&S.b.lunyu,L=b&&
 var V=document.querySelector('#kan .vcov');
 function useBl(){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var cn=/^Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$|^PRC$/.test(z),k='';try{k=localStorage.getItem('yk_vp')||''}catch(e){}return k?k==='bl':cn}
 function src(base,bl,t){var u=base.replace(/([?&])(start|t|autoplay)=[^&]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&/,'?');return u+(u.indexOf('?')<0?'?':'&')+(bl?'autoplay=1&t=':'autoplay=1&start=')+(t||0)}
-function play(t){var f=document.getElementById('vplayer');if(f){var bl=/bilibili/.test(f.src);f.src=src(bl?f.dataset.bl:f.dataset.yt,bl,t);return}if(!V)return;var bl2=!!V.dataset.bl&&useBl();f=document.createElement('iframe');f.id='vplayer';f.allowFullscreen=true;f.setAttribute('allow','autoplay; fullscreen');f.dataset.yt=V.dataset.yt||'';f.dataset.bl=V.dataset.bl||'';f.src=src(bl2?f.dataset.bl:f.dataset.yt,bl2,t);V.replaceWith(f);V=null}
+function play(t,pl){var f=document.getElementById('vplayer');if(f){var bl=pl?pl==='bl'&&!!f.dataset.bl:/bilibili/.test(f.src);f.src=src(bl?f.dataset.bl:f.dataset.yt,bl,t);return}if(!V)return;var bl2=!!V.dataset.bl&&(pl?pl==='bl':useBl());f=document.createElement('iframe');f.id='vplayer';f.allowFullscreen=true;f.setAttribute('allow','autoplay; fullscreen');f.dataset.yt=V.dataset.yt||'';f.dataset.bl=V.dataset.bl||'';f.src=src(bl2?f.dataset.bl:f.dataset.yt,bl2,t);V.replaceWith(f);V=null}
 if(V)V.addEventListener('click',function(){play(0)});
-var W=document.getElementById('vswap');if(W){if(useBl())W.textContent='播放不了？换 YouTube';W.addEventListener('click',function(){var nb=!useBl();try{localStorage.setItem('yk_vp',nb?'bl':'yt')}catch(e){}W.textContent=nb?'播放不了？换 YouTube':'播放不了？换哔哩哔哩';var f=document.getElementById('vplayer');if(f)f.src=src(nb?f.dataset.bl:f.dataset.yt,nb,0)})}
-document.querySelectorAll('a.spt').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();document.getElementById('kan').scrollIntoView({behavior:'smooth'});play(+a.dataset.t)})})
+var W=document.getElementById('vswap');if(W){if(useBl())W.textContent='播放不了？换 YouTube';W.addEventListener('click',function(){var nb=!useBl();try{localStorage.setItem('yk_vp',nb?'bl':'yt')}catch(e){}W.textContent=nb?'播放不了？换 YouTube':'播放不了？换哔哩哔哩';var f=document.getElementById('vplayer');if(f)f.src=src(nb?f.dataset.bl:f.dataset.yt,nb,0);if(window.ykSpMk)window.ykSpMk()})}
+function mk(){var b=useBl();window.ykSpMk=mk;document.querySelectorAll('a.spt').forEach(function(a){a.classList.toggle('cur',(a.dataset.p==='bl')===b)})}mk();
+document.querySelectorAll('a.spt').forEach(function(a){a.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();try{localStorage.setItem('yk_vp',a.dataset.p)}catch(x){}mk();if(W)W.textContent=a.dataset.p==='bl'?'播放不了？换 YouTube':'播放不了？换哔哩哔哩';document.getElementById('kan').scrollIntoView({behavior:'smooth'});play(+a.dataset.t,a.dataset.p)})})
 })();</script>"""
     css = ("<style>.shipin .sphead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:8px 0 20px}.shipin .sphead .crumb{flex-basis:100%;margin:0}.shipin .sphead h1{margin:0;flex:1}.shipin .sphead h1 .no{display:block;font-size:.5em;color:var(--mute);font-weight:400;letter-spacing:.04em}"
            ".shipin .spch{margin:28px 0;padding-top:20px;border-top:1px solid var(--line)}.shipin .spch h2{font-size:1.2rem}.shipin .spch h2 .no{color:var(--mute);font-weight:400;margin-right:.6em;font-size:.85em}"
+           ".shipin .spgo .sptw{color:var(--mute);margin-right:.3em}.shipin .spgo a.spt{margin-right:12px}.shipin .spgo a.spt.cur{font-weight:600}"
            ".shipin .spyw{font-size:1.25rem;line-height:2.1;margin:0 0 10px;border:0;padding:0}.shipin .spbai{color:var(--fg);margin:0 0 8px}.shipin .spgo a{margin-right:16px}"
            ".shipin .spykan{background:var(--stage,#f3f3ef);padding:10px 14px;margin:12px 0}.shipin .sprel b{font-weight:400;color:var(--mute);margin-right:.6em}.shipin .spcite b{display:block;font-weight:400;color:var(--mute)}"
            ".shipin .spfoot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}"

@@ -484,7 +484,7 @@
 "2026-11-08"
 ],
 "de/fangfa.html": [
-"t:aba677dac6d546d4",
+"t:a4fadbf636c38da9",
 "2026-12-13"
 ],
 "de/feed.xml": [
@@ -3392,8 +3392,8 @@
 "2026-12-04"
 ],
 "de/search.html": [
-"t:e43dbeb2ed6896ef",
-"2026-12-12"
+"t:23ccbbec324f1ef1",
+"2026-12-13"
 ],
 "de/search.json": [
 "t:5a944c4a1040ea0b",
@@ -3860,7 +3860,7 @@
 "2026-12-13"
 ],
 "en/fangfa.html": [
-"t:c86a8e911a40b7a3",
+"t:0abe07368367f4cc",
 "2026-12-13"
 ],
 "en/feed.xml": [
@@ -8060,8 +8060,8 @@
 "2026-11-19"
 ],
 "en/search.html": [
-"t:a573dc7e13e06cdb",
-"2026-12-12"
+"t:ce6d4fc7450de851",
+"2026-12-13"
 ],
 "en/search.json": [
 "t:b219da64e89d1a53",
@@ -8656,7 +8656,7 @@
 "2026-11-14"
 ],
 "es/fangfa.html": [
-"t:fb8e93acdd7a5834",
+"t:53b635abaf0338e6",
 "2026-12-13"
 ],
 "es/feed.xml": [
@@ -11564,8 +11564,8 @@
 "2026-12-04"
 ],
 "es/search.html": [
-"t:e43dbeb2ed6896ef",
-"2026-12-12"
+"t:23ccbbec324f1ef1",
+"2026-12-13"
 ],
 "es/search.json": [
 "t:175ae1c6307a8b21",
@@ -11664,7 +11664,7 @@
 "2026-11-13"
 ],
 "fangfa.html": [
-"t:e12fcd58a3867994",
+"t:7c907ee6978bb8c9",
 "2026-12-13"
 ],
 "feed.xml": [
@@ -11688,7 +11688,7 @@
 "2026-11-14"
 ],
 "fr/fangfa.html": [
-"t:f4a43b2c53e95787",
+"t:7309166bcaf6c9ee",
 "2026-12-13"
 ],
 "fr/feed.xml": [
@@ -14596,8 +14596,8 @@
 "2026-12-04"
 ],
 "fr/search.html": [
-"t:e43dbeb2ed6896ef",
-"2026-12-12"
+"t:23ccbbec324f1ef1",
+"2026-12-13"
 ],
 "fr/search.json": [
 "t:6d5aaaf4c6067b58",
@@ -14780,7 +14780,7 @@
 "2026-11-08"
 ],
 "id/fangfa.html": [
-"t:209e5fcc3f73b0c1",
+"t:4c533255b17cc177",
 "2026-12-13"
 ],
 "id/feed.xml": [
@@ -17688,8 +17688,8 @@
 "2026-12-04"
 ],
 "id/search.html": [
-"t:e43dbeb2ed6896ef",
-"2026-12-12"
+"t:23ccbbec324f1ef1",
+"2026-12-13"
 ],
 "id/search.json": [
 "t:f2e9a0720380e5e7",
@@ -17788,7 +17788,7 @@
 "2026-11-13"
 ],
 "index.html": [
-"t:49141958daf0adf0",
+"t:7205173ef85cd058",
 "2026-12-13"
 ],
 "ja/about.html": [
@@ -18148,7 +18148,7 @@
 "2026-11-14"
 ],
 "ja/fangfa.html": [
-"t:d8aa36152f7ee639",
+"t:874e28ba2e9b622f",
 "2026-12-13"
 ],
 "ja/feed.xml": [
@@ -22344,8 +22344,8 @@
 "2026-11-19"
 ],
 "ja/search.html": [
-"t:e43dbeb2ed6896ef",
-"2026-12-12"
+"t:bcecfc874fba1361",
+"2026-12-13"
 ],
 "ja/search.json": [
 "t:f4b8ad82aecc2172",
@@ -22932,11 +22932,11 @@
 "2026-11-09"
 ],
 "kaifang.html": [
-"t:89498901897757c4",
-"2026-12-09"
+"t:ecfa9c28e36f0784",
+"2026-12-13"
 ],
 "kanwu.html": [
-"t:15bb2ba22b22ebc7",
+"t:505b3dca83f27bd2",
 "2026-12-13"
 ],
 "kanwu.xml": [
@@ -22960,7 +22960,7 @@
 "2026-11-14"
 ],
 "ko/fangfa.html": [
-"t:4a0e7aba976b3ab9",
+"t:236e3f88f924ecf6",
 "2026-12-13"
 ],
 "ko/feed.xml": [
@@ -25868,8 +25868,8 @@
 "2026-12-04"
 ],
 "ko/search.html": [
-"t:e43dbeb2ed6896ef",
-"2026-12-12"
+"t:23ccbbec324f1ef1",
+"2026-12-13"
 ],
 "ko/search.json": [
 "t:8720f62ff4dd0bf1",
@@ -30004,7 +30004,7 @@
 "2026-11-08"
 ],
 "ru/fangfa.html": [
-"t:430c14858b302d8f",
+"t:95f07e047d87d857",
 "2026-12-13"
 ],
 "ru/feed.xml": [
@@ -32912,8 +32912,8 @@
 "2026-12-04"
 ],
 "ru/search.html": [
-"t:e43dbeb2ed6896ef",
-"2026-12-12"
+"t:23ccbbec324f1ef1",
+"2026-12-13"
 ],
 "ru/search.json": [
 "t:fe9b948b451e0f46",
@@ -41240,7 +41240,7 @@
 "2026-11-08"
 ],
 "vi/fangfa.html": [
-"t:1e482e5f7e548d77",
+"t:c739272d893c46ee",
 "2026-12-13"
 ],
 "vi/feed.xml": [
@@ -44148,8 +44148,8 @@
 "2026-12-04"
 ],
 "vi/search.html": [
-"t:e43dbeb2ed6896ef",
-"2026-12-12"
+"t:23ccbbec324f1ef1",
+"2026-12-13"
 ],
 "vi/search.json": [
 "t:12c53120c32314ca",
@@ -44564,8 +44564,8 @@
 "2026-12-13"
 ],
 "yuanye-chuchu.html": [
-"t:8b23f3173cf4e5fb",
-"2026-12-09"
+"t:e55c9d7aa6db7c14",
+"2026-12-13"
 ],
 "zh-hant/about.html": [
 "t:b4bbd19425f1700f",
@@ -45044,7 +45044,7 @@
 "2026-12-08"
 ],
 "zh-hant/fangfa.html": [
-"t:648264232ae26690",
+"t:b36960174879a9bd",
 "2026-12-13"
 ],
 "zh-hant/feed.xml": [
@@ -45120,7 +45120,7 @@
 "2026-11-09"
 ],
 "zh-hant/index.html": [
-"t:c8c561064a8cb7c8",
+"t:f3aa8e309bb23ff1",
 "2026-12-13"
 ],
 "zh-hant/jieru/index.html": [
@@ -45132,11 +45132,11 @@
 "2026-11-09"
 ],
 "zh-hant/kaifang.html": [
-"t:91825bdc99c09919",
-"2026-12-09"
+"t:33d86cce811185ab",
+"2026-12-13"
 ],
 "zh-hant/kanwu.html": [
-"t:7398f2e16e126fee",
+"t:01075b51fed594bb",
 "2026-12-13"
 ],
 "zh-hant/llms.txt": [
@@ -57424,8 +57424,8 @@
 "2026-12-13"
 ],
 "zh-hant/yuanye-chuchu.html": [
-"t:f33beaad778e3329",
-"2026-12-09"
+"t:1c0fe32074866e62",
+"2026-12-13"
 ],
 "zh-hant/zhanghao/index.html": [
 "t:ccece9edb7da4e7f",
