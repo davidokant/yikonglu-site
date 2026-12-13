@@ -77,7 +77,7 @@
 .kjhy{margin:0;padding:18px 0;border-bottom:1px solid var(--line);list-style:none}
 .kjhy li{padding:6px 0;display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px}
 .kjhy b{font:900 16px/1.5 var(--kjserif)}.kjhy span{color:var(--mute)}
-.kjmore{display:flex;flex-wrap:wrap;gap:8px 28px;padding:18px 0 26px;margin:0}
+.kjmore{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;padding:6px 0 30px;margin:0}
 .kjmore a{border-bottom:1px solid var(--fg)}
 .kjsy .follow{background:none;border-top:1px solid var(--fg)}
 .kjsy .btn{border-radius:0;box-shadow:none}
@@ -155,7 +155,7 @@ html[lang="en"] .kjh1{letter-spacing:.04em}
 @media (max-width:760px){.kjgj{grid-template-columns:repeat(3,1fr)}.kjgj a{border-right:0;border-bottom:1px solid var(--line);padding-left:0}.kjgj a.kjgjall{grid-column:1/-1;border-bottom:0;padding:10px 0}}
 /* 12-12 主人：首页要工具感、要空旷。首屏＝一句话＋大检索框＋六件工具；原页逐字框挪到下面当“试一试” */
 .kjgj{display:none}
-.kjhero{padding:56px 0 56px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kjhero{padding:56px 0 56px;border-top:1px solid var(--line)}
 .kjhero .wrap{max-width:980px}
 .kjhh{margin:0 0 28px;font:700 26px/1.5 var(--kjserif);letter-spacing:.04em;text-wrap:balance}
 .kjq0{display:flex;border:2px solid var(--fg);background:var(--bg);max-width:760px}
@@ -175,7 +175,7 @@ html[lang="en"] .kjh1{letter-spacing:.04em}
 .kjtools a::before{content:"";display:block;width:18px;height:3px;background:var(--zhu);margin-bottom:16px}
 .kjall{margin:22px 0 0;font-size:14px}.kjall a{color:var(--zhu);text-decoration:none}
 .kjtry{margin:0;font-size:13px;letter-spacing:.2em;color:var(--zhu)}
-.kjsy .kjshu{margin-top:56px}
+.kjsy .kjshu{margin-top:0}
 .kjsy .kj{padding-top:40px;padding-bottom:56px;gap:56px}
 .kjsy .kjrd{gap:16px}
 .kjsy .kjbh{line-height:1.9}
@@ -187,7 +187,7 @@ html[lang="en"] .kjh1{letter-spacing:.04em}
   .kjex{gap:8px 18px;font-size:14px}
   .kjtools{grid-template-columns:repeat(2,1fr);margin-top:40px}
   .kjtools a{padding:18px 14px 20px 0}.kjtools a b{font-size:17px}.kjtools a span{font-size:13px}.kjtools a::before{margin-bottom:10px}
-  .kjsy .kjshu{margin-top:32px}
+  .kjsy .kjshu{margin-top:0}
 }
 .kjvid.noimg>div{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:10px 28px;padding:36px max(44px,calc((100% - 1192px) / 2))}
 .kjvid.noimg .kjh2{margin:0}
@@ -211,3 +211,6 @@ html[lang="en"] .kjh1{letter-spacing:.04em}
 @media (max-width:760px){.kjriver{padding-top:32px}.kjrvbar h2 small{display:none}.kjrow a{height:120px}.kjrow{gap:10px}}
 /* 12-12 点读局部放大：一块方形放大镜跟着当前字走（同一张图换取景，不另下载）；减少动效时不滑动 */
 .kjpg{position:relative}
+
+/* 12-13 主人：页脚链接居中、分栏线删到最少（首页只留河下一条、页脚一条） */
+.kjvid.noimg{border:0}.kjvid.noimg>div{justify-content:center;text-align:center}.kjsy .follow{border-top:0;margin-top:0}
