@@ -484,7 +484,7 @@
 "2026-11-08"
 ],
 "de/fangfa.html": [
-"t:95615178d6b19eef",
+"t:aba677dac6d546d4",
 "2026-12-13"
 ],
 "de/feed.xml": [
@@ -3860,7 +3860,7 @@
 "2026-12-13"
 ],
 "en/fangfa.html": [
-"t:6f55ec7ef0f52c48",
+"t:c86a8e911a40b7a3",
 "2026-12-13"
 ],
 "en/feed.xml": [
@@ -3868,7 +3868,7 @@
 "2026-11-27"
 ],
 "en/index.html": [
-"t:e769b2d26b7ace5b",
+"t:8aca02d29265a494",
 "2026-12-13"
 ],
 "en/kaifang.html": [
@@ -8656,7 +8656,7 @@
 "2026-11-14"
 ],
 "es/fangfa.html": [
-"t:f1d35a88df16307f",
+"t:fb8e93acdd7a5834",
 "2026-12-13"
 ],
 "es/feed.xml": [
@@ -11664,7 +11664,7 @@
 "2026-11-13"
 ],
 "fangfa.html": [
-"t:222818be23c35b8c",
+"t:992d23cd2f0049b3",
 "2026-12-13"
 ],
 "feed.xml": [
@@ -11688,7 +11688,7 @@
 "2026-11-14"
 ],
 "fr/fangfa.html": [
-"t:d2ea06f54159c3c6",
+"t:f4a43b2c53e95787",
 "2026-12-13"
 ],
 "fr/feed.xml": [
@@ -14780,7 +14780,7 @@
 "2026-11-08"
 ],
 "id/fangfa.html": [
-"t:8fc68376673714d8",
+"t:209e5fcc3f73b0c1",
 "2026-12-13"
 ],
 "id/feed.xml": [
@@ -17788,7 +17788,7 @@
 "2026-11-13"
 ],
 "index.html": [
-"t:e0e488a7c3f1bdc9",
+"t:abf5112d34a8a285",
 "2026-12-13"
 ],
 "ja/about.html": [
@@ -18148,7 +18148,7 @@
 "2026-11-14"
 ],
 "ja/fangfa.html": [
-"t:e43f3447fe02cc64",
+"t:d8aa36152f7ee639",
 "2026-12-13"
 ],
 "ja/feed.xml": [
@@ -18156,7 +18156,7 @@
 "2026-11-27"
 ],
 "ja/index.html": [
-"t:bd22ad27ad137707",
+"t:00d7d8ecc07528f0",
 "2026-12-13"
 ],
 "ja/kaifang.html": [
@@ -22960,7 +22960,7 @@
 "2026-11-14"
 ],
 "ko/fangfa.html": [
-"t:e3e7fc95bb858274",
+"t:4a0e7aba976b3ab9",
 "2026-12-13"
 ],
 "ko/feed.xml": [
@@ -25972,7 +25972,7 @@
 "2026-12-10"
 ],
 "lunyu/ba-yi/1.html": [
-"t:ff01be2080c15b58",
+"t:46f0ca54a291b07e",
 "2026-12-13"
 ],
 "lunyu/ba-yi/10.html": [
@@ -26016,7 +26016,7 @@
 "2026-12-12"
 ],
 "lunyu/ba-yi/2.html": [
-"t:6607ca4d17d6a385",
+"t:655aec5187b22be4",
 "2026-12-13"
 ],
 "lunyu/ba-yi/20.html": [
@@ -26048,11 +26048,11 @@
 "2026-12-12"
 ],
 "lunyu/ba-yi/3.html": [
-"t:d27d1cac8625174a",
+"t:97949a9470c2727f",
 "2026-12-13"
 ],
 "lunyu/ba-yi/4.html": [
-"t:6fd32e897d8af206",
+"t:13acfb9cc0be6241",
 "2026-12-13"
 ],
 "lunyu/ba-yi/5.html": [
@@ -30004,7 +30004,7 @@
 "2026-11-08"
 ],
 "ru/fangfa.html": [
-"t:8cc7d700d7eef448",
+"t:430c14858b302d8f",
 "2026-12-13"
 ],
 "ru/feed.xml": [
@@ -41240,7 +41240,7 @@
 "2026-11-08"
 ],
 "vi/fangfa.html": [
-"t:6a58241c08b1fe7a",
+"t:1e482e5f7e548d77",
 "2026-12-13"
 ],
 "vi/feed.xml": [
@@ -45044,7 +45044,7 @@
 "2026-12-08"
 ],
 "zh-hant/fangfa.html": [
-"t:2d86c59787d6f459",
+"t:3c85410549d57077",
 "2026-12-13"
 ],
 "zh-hant/feed.xml": [
@@ -45120,7 +45120,7 @@
 "2026-11-09"
 ],
 "zh-hant/index.html": [
-"t:4a4e80d409ad5bf2",
+"t:d2912ea3f2d1474a",
 "2026-12-13"
 ],
 "zh-hant/jieru/index.html": [
@@ -45144,7 +45144,7 @@
 "2026-12-10"
 ],
 "zh-hant/lunyu/ba-yi/1.html": [
-"t:a0fba2b2934710dc",
+"t:6d4eaa17a9afb02b",
 "2026-12-13"
 ],
 "zh-hant/lunyu/ba-yi/10.html": [
@@ -45188,7 +45188,7 @@
 "2026-12-12"
 ],
 "zh-hant/lunyu/ba-yi/2.html": [
-"t:6c0c2ceec81034f4",
+"t:40345b36a7750132",
 "2026-12-13"
 ],
 "zh-hant/lunyu/ba-yi/20.html": [
@@ -45220,11 +45220,11 @@
 "2026-12-12"
 ],
 "zh-hant/lunyu/ba-yi/3.html": [
-"t:30d91d157ffeec2f",
+"t:b33c9df7babec709",
 "2026-12-13"
 ],
 "zh-hant/lunyu/ba-yi/4.html": [
-"t:01dab273ce00393b",
+"t:82dd7a6d1ec21e39",
 "2026-12-13"
 ],
 "zh-hant/lunyu/ba-yi/5.html": [
@@ -58128,7 +58128,7 @@
 "2026-11-23"
 ],
 "zh-hant/zhuanti/lunyu-shierzhang-gaozhong.html": [
-"t:5d8f1bdbfe111e96",
+"t:b67ecaae435bac1e",
 "2026-12-13"
 ],
 "zh-hant/zhuanti/lunyu-shierzhang.html": [
@@ -59352,7 +59352,7 @@
 "2026-11-23"
 ],
 "zhuanti/lunyu-shierzhang-gaozhong.html": [
-"t:c31c5bb68dc4da3a",
+"t:80f72d1352a9d539",
 "2026-12-13"
 ],
 "zhuanti/lunyu-shierzhang.html": [

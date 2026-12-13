@@ -9,10 +9,8 @@
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var host = $('kjpg'), svg = host.querySelector('svg'), img = svg.querySelector('image'), gt = svg.querySelector('.kjt'), cur = svg.querySelector('.kjcur');
   var gh = D.createElementNS(NS, 'g'); svg.appendChild(gh);
-  // 12-12 主人：点读配局部放大。原页旁浮一块放大镜，跟着当前字走；只换 viewBox，图是同一张，不另下载
-  var LZ = D.createElement('div'); LZ.className = 'kjlens'; LZ.setAttribute('aria-hidden', 'true'); LZ.hidden = true;
-  var lsv = D.createElementNS(NS, 'svg'); lsv.setAttribute('preserveAspectRatio', 'xMidYMid slice'); var limg = D.createElementNS(NS, 'image'); lsv.appendChild(limg);
-  var lcur = D.createElementNS(NS, 'rect'); lcur.setAttribute('class', 'kjlcur'); lsv.appendChild(lcur); LZ.appendChild(lsv); host.appendChild(LZ);
+  // 12-13 主人：放大不是局部放大镜，是整张原页推近、把当前字移到画面中心（镜头推拉）。只换 viewBox，图是同一张
+  var ZM = 2.6;
   var tv = null;
   var tx = $('kjtx'), bh = $('kjbh'), zi = $('kjzi'), play = $('kjplay'), bar = $('kjshu');
   var it = null, ch = [], vb = null, raf = 0, af = 0, tmr = 0, k = -1, playing = false, au = null, mob = false, data = null;
@@ -30,7 +28,7 @@
     if (!b) { var q = it.ss[0].bb; w = Math.min(it.W, q[2] + 60); h = w / ar; return [Math.max(0, q[0] + q[2] / 2 - w / 2), Math.max(0, q[1] - 10), w, h]; }
     w = Math.min(it.W, b[2] * 4.2); h = w / ar;
     x = Math.max(0, Math.min(it.W - w, b[0] + b[2] / 2 - w / 2));
-    y = Math.max(0, Math.min(Math.max(0, it.H - h), b[1] - h * 0.2));
+    y = Math.max(0, Math.min(Math.max(0, it.H - h), b[1] + b[3] / 2 - h / 2));
     return [x, y, w, h];
   }
   function to(v, jump) {
@@ -41,21 +39,15 @@
   }
   function box(j) {
     var c = ch[j];
-    if (!c || !c.b) { cur.setAttribute('visibility', 'hidden'); LZ.hidden = true; return; }
+    if (!c || !c.b) { cur.setAttribute('visibility', 'hidden'); if (vb && it) to(win(0)); return; }
     cur.setAttribute('x', c.b[0]); cur.setAttribute('y', c.b[1]); cur.setAttribute('width', c.b[2]); cur.setAttribute('height', c.b[3]); cur.setAttribute('visibility', 'visible');
     if (mob && vb) { var b = c.b; if (b[1] < vb[1] || b[1] + b[3] > vb[1] + vb[3] * .86 || b[0] < vb[0] || b[0] + b[2] > vb[0] + vb[2]) to(win(j)); }
-    lens(c.b);
+    else if (!mob) to(cam(c.b));
   }
-  function lens(b) {
-    var v = tv || vb; if (!v || mob) return;  // 手机上原页本来就是跟字走的近景，不再叠放大镜
-    var hw = host.clientWidth, hh = host.clientHeight, s = Math.min(hw / v[2], hh / v[3]), ox = (hw - v[2] * s) / 2, oy = (hh - v[3] * s) / 2;
-    var cx = ox + (b[0] + b[2] / 2 - v[0]) * s, cy = oy + (b[1] + b[3] / 2 - v[1]) * s, L = 196, g = 14;
-    var sd = Math.max(b[2], b[3]) * 2.4, lx = cx + b[2] * s / 2 + g; if (lx + L > hw) lx = cx - b[2] * s / 2 - g - L;
-    var ly = Math.max(0, Math.min(hh - L, cy - L / 2));
-    limg.setAttribute('href', it.g); limg.setAttribute('width', it.W); limg.setAttribute('height', it.H);
-    lsv.setAttribute('viewBox', [b[0] + b[2] / 2 - sd / 2, b[1] + b[3] / 2 - sd / 2, sd, sd].join(' '));
-    lcur.setAttribute('x', b[0]); lcur.setAttribute('y', b[1]); lcur.setAttribute('width', b[2]); lcur.setAttribute('height', b[3]);
-    LZ.style.transform = 'translate(' + Math.round(lx) + 'px,' + Math.round(ly) + 'px)'; LZ.style.width = LZ.style.height = L + 'px'; LZ.hidden = false;
+  // 电脑：整页推近 ZM 倍，字心对准画面中心（贴边的字也居中，四周露纸色）
+  function cam(b) {
+    var r = host.getBoundingClientRect(), ar = (r.width || 3) / (r.height || 4), w = Math.min(it.W, it.H * ar) / ZM, h = w / ar;
+    return [b[0] + b[2] / 2 - w / 2, b[1] + b[3] / 2 - h / 2, w, h];
   }
   function mark(j) {
     var c = ch[j], si = c ? c.s : -1;
@@ -128,6 +120,7 @@
   setItem(cfg.d, false);
   tx.addEventListener('click', function (e) { var r = e.target.closest('ruby'); if (!r) return; stop(); show(+r.dataset.k, true); });
   play.addEventListener('click', function () { audio(); });
+  svg.addEventListener('click', function (e) { if (mob || e.target.classList.contains('kjhit')) return; stop(); k = -1; box(-1); mark(-1); });
   $('kjcite').addEventListener('click', function () {
     var t = it.ss.map(function (s) { return s.x; }).join('').replace(/[。，；：]$/, '');
     var q = U.cite.replace('{b}', it.b).replace('{r}', it.r.replace(it.b, '').replace(/^[\s·]+/, '')).replace('{t}', t).replace('{s}', it.s).replace('{u}', 'https://yikonglu.com' + it.u);
@@ -144,7 +137,7 @@
   try { var X = JSON.parse(localStorage.getItem('yk_xd') || 'null'), L = null; for (var b in (X && X.b) || {}) { var l = X.b[b].last; if (l && l.p && (!L || l.ts > L.ts)) L = l; }
     if (L) { var xa = $('kjxd'); xa.href = L.p; xa.innerHTML = esc(U.xd) + '<b>' + esc(L.no || '') + '</b>' + esc(L.ti || '') + ' →'; xa.hidden = false; var h1 = document.querySelector('.kjh1'); if (h1) { h1.parentNode.insertBefore(xa, h1); xa.className = 'kjxd kjxdtop'; } } } catch (e) { }
   // 进页自动走第一句一遍，然后停；读者一碰就停
-  var tch = function () { if (playing && !au) stop(); };
+  var tch = function () { if (playing && !au) { stop(); k = -1; box(-1); mark(-1); } };
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { addEventListener(ev, tch, { once: true, passive: true }); });
   if (!RM) tmr = setTimeout(function () { var n = ch.filter(function (c) { return c.s === 0; }).length, j = 0; playing = true;  /* 自动演示不改按钮字，免得版面跳 */ (function nx() { if (!playing) return; if (j >= n) { end(); return; } show(j++, false); tmr = setTimeout(nx, 260); })(); }, 900);
 })();

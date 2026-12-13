@@ -5319,7 +5319,7 @@ def kj_post(outdir, to_hant):
                 im = _I.open(os.path.join(kjsrc, fn)); im.thumbnail((10000, 360)); im.save(out, "WEBP", quality=72)
             return "/assets/kj/r-" + fn
         _rv = kjhome.river(its, P, {"lunyu": "论语", "mengzi": "孟子", "daxue": "大学", "zhongyong": "中庸", "zhouyi": "周易", "daodejing": "道德经", "sunzi": "孙子兵法", "zizhi": "资治通鉴", "xinjing": "心经", "sanzijing": "三字经"}, _thumb) if code.startswith("zh") else ""
-        body = h["top"] + (kjhome.tool_hero(P) if code.startswith("zh") else "") + _rv + shu + first + f'<script src="/assets/kj.js?v={vh("kj.js")}" defer></script>' + h["below"]
+        body = h["top"] + shu + first + (kjhome.tool_hero(P) if code.startswith("zh") else "") + _rv + f'<script src="/assets/kj.js?v={vh("kj.js")}" defer></script>' + h["below"]
         h["write"]("index.html", page(L, h["title"], h["desc"], "", body, h["ld"], "pg-home kjsy", head_extra=head))
         if h.get("lyjr"):  # 今日《论语》插进《论语》目录页正文最前（目录页先写好了，这里补进去；繁体照写页时一样整段转繁）
             _lp = os.path.join(outdir, L.prefix, "lunyu", "index.html"); _lh = open(_lp, encoding="utf-8").read()

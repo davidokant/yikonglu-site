@@ -201,12 +201,13 @@ GJ_ROW = [("查一句", "出自哪本书哪一章", "search.html"), ("查一字"
 
 
 def tool_hero(P):
-    """12-12 主人：首页要有工具感、留白多、拿掉对外主张句。首屏先给一个大检索框和六件工具，原页逐字框放下面当“试一试”。只简繁（繁体整页转）。"""
+    """12-12 主人：首页要有工具感、留白多、拿掉对外主张句。首屏先给一个大检索框和六件工具，原页逐字框放下面当“试一试”。只简繁（繁体整页转）。
+    12-13 主人：“体验是第一位的”，首屏换回原页逐字框，这一屏挪到它下面。"""
     ex = [("举一反三", "成语"), ("1.1", "章号"), ("學而時習之", "繁体也行"), ("仁", "一个字")]
     chips = "".join(f'<a href="{P}search.html?q={q}">{q}<small>{t}</small></a>' for q, t in ex)
     tools = "".join(f'<a href="{P}{h}"><b>{t}</b><span>{x}</span></a>' for t, x, h in GJ_ROW)
     return (f'<section class="kjhero"><div class="wrap">'
-            f'<h1 class="kjhh">点原页上的字，听它怎么读；<br>朗读时一字一字走，注家原话直达原页</h1>'
+            f'<h2 class="kjhh">查原文：一句话、一个字、成语或章号</h2>'
             f'<form class="kjq0" action="{P}search.html" role="search"><input name="q" placeholder="输入一句话、一个字、成语或章号" aria-label="检索" autocomplete="off"><button>查</button></form>'
             f'<p class="kjex"><span>试试</span>{chips}</p>'
             f'<nav class="kjtools" aria-label="工具">{tools}</nav><p class="kjall"><a href="{P}gongju/">全部 12 件工具 →</a></p>'
@@ -214,14 +215,14 @@ def tool_hero(P):
 
 
 def river(its, P, names, thumb):
-    """12-12 主人：首页要“原页之河”（学日本国立公文书馆首页）。两行原页缩图反向慢移，悬停、出屏、点“停一停”都停；系统设了减少动效就不动。thumb(g)→缩图网址。"""
+    """12-12 主人：首页要“原页之河”（学日本国立公文书馆首页）。两行原页缩图反向慢移，悬停、出屏都停（12-13 主人：去掉“原页之河”标题和“停一停”）；系统设了减少动效就不动。thumb(g)→缩图网址。"""
     def a(o):
         nm = names.get(o["i"], o["i"])
         return f'<a href="{o["u"]}" title="《{nm}》原页"><img src="{thumb(o["g"])}" alt="《{nm}》原页" loading="lazy" height="180"></a>'
     r1 = "".join(a(o) for o in its); r2 = "".join(a(o) for o in its[::-1][1:] + its[-1:])
-    return (f'<section class="kjriver" id="kjriver"><div class="wrap kjrvbar"><h2>原页之河<small>十部书的底本原页，点一页去读那一章</small></h2><button type="button" id="kjpz">停一停</button></div>'
+    return (f'<section class="kjriver" id="kjriver" aria-label="十部书的底本原页，点一页去读那一章">'
             f'<div class="kjflow"><div class="kjrow">{r1 * 3}</div></div><div class="kjflow"><div class="kjrow b">{r2 * 3}</div></div></section>'
-            '<script>(function(){var R=document.getElementById("kjriver"),B=document.getElementById("kjpz");if(!R)return;B.onclick=function(){var p=R.classList.toggle("paused");B.textContent=p?"接着流":"停一停"};'
+            '<script>(function(){var R=document.getElementById("kjriver");if(!R)return;'
             'if("IntersectionObserver" in window)new IntersectionObserver(function(es){es.forEach(function(e){R.classList.toggle("off",!e.isIntersecting)})}).observe(R)})()</script>')
 
 
@@ -268,7 +269,7 @@ def render(code, its, U, P, shelf_url, soon, book_urls, today_url, latest, kwl, 
     jr = f'<p class="kjjr"><a id="kjxd" class="kjxd" href="#" hidden></a><a id="kjtd" href="{today_url}">{e(U["today"])}<b></b>→</a>' + (f'<a href="{latest[0]}">{e(U["latest"])}<b>{e(latest[1])}</b>{e(latest[2])} →</a>' if latest else "") + "</p>"
     cfg = {"d": d, "j": json_url, "u": {x: U[x] for x in ("play", "walk", "stop", "hint", "ok", "no", "xd")} | {"cite": U["fmt"]}}
     first = (f'<section class="kj wrap" id="kj"><div class="kjpg" id="kjpg">{svg}</div><div class="kjrd">'
-             + ('<p class="kjtry">试一试 · 原页逐字框</p>' if code == "zh-Hans" else f'<h1 class="kjh1">{U["h1"]}</h1><p class="kjcl">{e(U["cl"])}</p><p class="kjcl2">{e(U["cl2"])}</p>') +
+             + (f'<h1 class="kjh1">{U["h1"]}</h1><p class="kjcl2">{e(U["cl2"])}</p>' if code == "zh-Hans" else f'<h1 class="kjh1">{U["h1"]}</h1><p class="kjcl">{e(U["cl"])}</p><p class="kjcl2">{e(U["cl2"])}</p>') +
              f'<p class="kjref"><b id="kjr">{e(d["r"])}</b><span id="kjs" lang="zh">{e(d["s"])}</span></p>'
              f'<div class="kjtx" id="kjtx" lang="{lang}">{tx}</div><p class="kjbh" id="kjbh"{"" if code.startswith("zh") else " lang=" + code}>{bh}</p><p class="kjzi" id="kjzi">{e(U["hint"])}</p>'
              f'<p class="kjact"><button type="button" class="kjbtn" id="kjplay"><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg><span>{e(U["play"] if d.get("a") else U["walk"])}</span></button>'
