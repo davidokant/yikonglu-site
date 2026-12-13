@@ -2522,7 +2522,7 @@ if(zs&&pg===K[0][0]){var b=K[0],t=el('text',{x:b[1]+b[3]+30,y:b[2]+6,'class':'yw
 var c=document.createElement('figcaption');c.textContent=(document.documentElement.lang.indexOf('zh')===0?'原页 ':'p. ')+pg;f.appendChild(c)});
 O.hidden=false;document.documentElement.classList.add('ywkon');if(first)setTimeout(function(){first.scrollIntoView({block:'center',inline:'center'})},60)})})()</script>"""
 HOMEPOS = {
-    "zh-Hans": ("从《论语》开始 · 对着原页读经典", "一孔录｜中华古籍原页动读计划", "《论语》498 章逐句对朱熹集注原页：原文、白话、读音、注家原话、公开勘误。再从《论语》读到《道德经》《三字经》，各章互见《论语》。"),
+    "zh-Hans": ("从《论语》开始 · 对着原页读经典", "一孔录｜中华古籍原页动读计划", "《论语》《孟子》《大学》《中庸》《周易》《道德经》等十部经典，逐句对底本原页：原文、白话、读音、注家原话，每句标底本页码，错了公开改。"),  # 12-13 主人点卡“两处都改”（SEO 外参核实）
     "zh-Hant": ("從《論語》開始 · 對著原頁讀經典", "一孔錄｜中華古籍原頁動讀計劃", "《論語》498 章逐句對朱熹集注原頁：原文、白話、讀音、注家原話、公開勘誤。再從《論語》讀到《道德經》《三字經》，各章互見《論語》。"),
     "en": ("Start with the Analects · read the classics against their original pages", None, "All 498 chapters of the Analects, line by line against the pages of Zhu Xi's commentary: original, plain Chinese, readings, the commentators' own words, public corrections. From the Analects on to the Daodejing and the Three-Character Classic, each chapter cross-referenced to the Analects."),
     "ja": ("『論語』から読む · 原本の頁と照らして古典を読む", None, "『論語』498章を朱熹集注の原頁と一句ずつ照合：原文・現代語訳・読み・注釈家の原文・公開訂正。『論語』から『道徳経』『三字経』へ、各章を『論語』と照らし合わせて読みます。"),
