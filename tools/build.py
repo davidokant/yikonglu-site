@@ -916,6 +916,8 @@ def ykan(code, ours, common, keys, basis=None):
 CSSV = __import__("hashlib").md5(open(os.path.join(HERE, "style.css"), "rb").read()).hexdigest()[:8]
 A2V = __import__("hashlib").md5(open(os.path.join(HERE, "assets", "a2hs.js"), "rb").read()).hexdigest()[:8]
 XDV = __import__("hashlib").md5(open(os.path.join(HERE, "assets", "xudu.js"), "rb").read()).hexdigest()[:8]  # 接着读（11-09 主人“过”）
+PZV = __import__("hashlib").md5(open(os.path.join(HERE, "assets", "pizhu.js"), "rb").read()).hexdigest()[:8]  # 12-13 登录第一期：我的批注（只简繁）
+PZ_TAG = f'<script defer src="/assets/pizhu.js?v={PZV}"></script>'
 
 # 页面被整站搬到别的域名时，顶上提示原站（不挡阅读；翻译代理、网页存档不提示）
 MIRROR_JS = """<script>(function(){var h=location.hostname;if(!h||/(^|\\.)yikonglu\\.com$|^localhost$|^127\\.|\\.translate\\.goog$|archive\\.(org|ph|today|is)$|googleusercontent\\.com$|bingj\\.com$/.test(h))return;
@@ -1570,7 +1572,7 @@ ZC_FREE = {"zh": ("不花钱的支持", "不花钱也能帮一孔录。如果哪
            "ja": ("お金のかからない支援", "お金をかけずに一孔録を助けることもできます。どこかの章で一句の意味がはっきりしたら、ブログやウェブサイト、Q&A サイトの回答、記事などにその章へのリンクを一つ貼ってください。新しいサイトは外からのリンクが少なく、検索エンジンに見つけてもらいにくいのです。あなたの貼るリンク一つが、次にその一句を調べる人がここへたどり着く道になります。章のページで原文をコピーすると、章番号とアドレスが自動で付くので、そのまま貼れます。")}
 LAIWEN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "laiwen.json"), encoding="utf-8")) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "laiwen.json")) else {}
 MISC_NOIDX = ("about.html", "yinsi.html", "zhichi.html", "kaifang.html", "kanwu.html", "fangfa.html", "duben.html", "shuyuan/ruyuan.html", "gaidong.html")
-def misc_noidx(code, rel): return rel == "search.html" or (SY.RW_SHOU and (rel.startswith(("zhuanti/lu-", "gushi/")) or (rel.startswith("shuyuan/") and rel not in ("shuyuan/", "shuyuan/index.html", "shuyuan/ruyuan.html")))) or (not code.startswith("zh") and rel in MISC_NOIDX)
+def misc_noidx(code, rel): return rel in ("search.html", "zhanghao/") or (SY.RW_SHOU and (rel.startswith(("zhuanti/lu-", "gushi/")) or (rel.startswith("shuyuan/") and rel not in ("shuyuan/", "shuyuan/index.html", "shuyuan/ruyuan.html")))) or (not code.startswith("zh") and rel in MISC_NOIDX)
 # 12-03 谷歌减量（主人 11-25 点卡“解冻后做减量”，改法单 评审/2026-11-20-谷歌收录下滑/改法单-减量-1203.md）：
 # 繁体全部、简繁字页 /zi/ 与人物页 /renwu/ 都 noindex,follow、移出站点地图；别的页的 hreflang 不再指向它们。页面照开，网址不变。
 ZD_NOIDX = tuple(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "noindex.json"), encoding="utf-8"))["暂不收录"])  # 12-07 孙子、通鉴、心经暂不收录
@@ -1761,6 +1763,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
 <script>if("serviceWorker" in navigator)addEventListener("load",function(){{navigator.serviceWorker.register("/sw.js").catch(function(){{}})}})</script>
 <script defer src="/assets/a2hs.js?v={A2V}"></script>
 <script defer src="/assets/xudu.js?v={XDV}"></script>
+{PZ_TAG if L.code.startswith("zh") else ""}
 </body>
 </html>
 """
@@ -1996,7 +1999,10 @@ def yxl_line(L, D, P):
 # 隐私说明页（/yinsi.html）：七语各一份，繁体由简体转
 PRIVACY = {
  "zh-Hans": ("隐私", "隐私说明", "本站收什么、不收什么", [
-   "不用注册，不设留言区，不收表单。",
+   "读书不用注册：章页、原页、读音、年历、检索都不用登录，也不设留言区。只有写批注要登录。",
+   "登录只用邮箱验证码，不设密码。账号只存三样：一个随机编号、你的邮箱、注册日期；不存姓名、手机号、IP。验证码只存加密后的摘要，10 分钟失效，输错 5 次作废；为了防止有人乱发验证码，会按天数一数同一网络发了几次，记的是打乱后的网络标识，两天后删掉。登录后你的浏览器里存一个只给账号接口用的 cookie，180 天有效，退出登录即删。",
+   "批注只给你自己看，不公开，不做评论区。每改写一次都另存一条，旧的留着；删除是真删。账号和批注存在 Cloudflare 的 D1 数据库里（服务器在境外）；验证码信由 Cloudflare 的发信服务从 noreply@yikonglu.com 发出。不给任何第三方，不做行为分析，不发推送，邮箱不拿来发广告。",
+   "随时可以在“我的账号”页把全部批注导出成 Markdown 或 JSON，导出的 JSON 能再导回来。注销账号会立刻删掉账号和全部批注；数据库自带的时间回溯备份最多留 30 天，过后彻底清除。万一一孔录不做了，会提前 90 天在站上公告，这段时间照常开放导出。",
    "访问统计用 Cloudflare Web Analytics：不设 cookie，不认人，只计页面访问量、来路和国家或地区。简体中文页另装百度统计，它会设 cookie，用来计访问量和来路；繁体和外文页不装。",
    "首页那行“此刻在读 / 读者来过”的人数，由我们自己在 Cloudflare 上的一个小程序计：你的浏览器本地存一个随机编号，每分钟告诉它一声“还在读”，它只记这个编号和时间，用来数人数，不存 IP，也不记别的。",
    "章节页里的视频：简体中文页在中国大陆时区的设备上嵌哔哩哔哩播放器（player.bilibili.com），它可能设 cookie，按哔哩哔哩的隐私政策处理；其他情况用 YouTube 的隐私增强模式（youtube-nocookie.com）嵌入，点播放之后才由 YouTube 按它的隐私政策处理。选哪个只看你设备的时区设置，不上传；你手动切换后，选择记在本地。",
@@ -2005,7 +2011,7 @@ PRIVACY = {
    "写信来勘误或提问，信只用来核对和回复。记入勘误页时只署你给的网名，不公开邮箱；想撤下署名，写信说一声就撤。",
    "以上有变动，会改这一页并更新下面的日期。"], "有问题请写信："),
  "en": ("Privacy", "Privacy", "What this site collects, and what it does not", [
-   "No accounts, no comment section, no forms.",
+   "Reading needs no account and there is no comment section. The Chinese-language pages offer an optional email sign-in, used only to keep your own private notes on chapters; how it works is set out on the Chinese privacy page.",
    "Visits are counted with Cloudflare Web Analytics, which sets no cookies and does not identify you; it counts page views, referrers and country or region. Simplified-Chinese pages also carry Baidu Tongji, which does set cookies for counting visits and referrers; other language versions do not.",
    "The “reading now / readers so far” line on the home page is counted by a small program of ours on Cloudflare: your browser keeps a random ID in local storage and pings it once a minute while you read. It keeps only that ID and the time, to count heads; it does not store your IP address or anything else.",
    "Videos on chapter pages are embedded in YouTube's privacy-enhanced mode (youtube-nocookie.com); once you press play, YouTube handles data under its own privacy policy.",
@@ -2014,7 +2020,7 @@ PRIVACY = {
    "If you write to us with a correction or question, the email is used only to check and reply. If your correction is listed on the corrections page, we show only the username you give us, never your address; write to us and we will remove it.",
    "If anything here changes, we will update this page and the date below."], "Questions: "),
  "ja": ("プライバシー", "プライバシーについて", "このサイトが集めるもの・集めないもの", [
-   "登録不要、コメント欄やフォームはありません。",
+   "読むのに登録は要らず、コメント欄もありません。中国語版のページには、章ごとの自分だけのメモを残すための任意のメールログインがあります。詳しくは中国語版のプライバシーページをご覧ください。",
    "アクセス集計は Cloudflare Web Analytics を使います。cookie を使わず個人を識別せず、閲覧数・参照元・国や地域のみを数えます。簡体字中国語のページにのみ百度統計を入れており、これは閲覧数と参照元を数えるため cookie を使います。",
    "トップページの「いま読書中／これまでの読者」の人数は、Cloudflare 上の小さなプログラムで数えています。ブラウザのローカルストレージにランダムな番号を一つ置き、読んでいる間 1 分ごとに知らせるだけで、記録するのはその番号と時刻のみです。IP アドレスなどは保存しません。",
    "「一孔書院」準備ページの「最初のメンバーになりたい」「一番ほしいもの」は人数を数えるだけで、名前・メール・電話は集めません。同じブラウザで一度押すとローカルに印を残し、二重に数えません。",
@@ -2024,7 +2030,7 @@ PRIVACY = {
    "訂正や質問のメールは確認と返信にのみ使います。訂正ページに載せる場合はお知らせいただいたハンドル名のみを記し、メールアドレスは公開しません。削除をご希望ならご連絡ください。",
    "内容を変更した場合はこのページと下の日付を更新します。"], "お問い合わせ："),
  "ko": ("개인정보", "개인정보 안내", "이 사이트가 수집하는 것과 수집하지 않는 것", [
-   "가입이 필요 없고, 댓글란이나 양식이 없습니다.",
+   "읽는 데 가입이 필요 없고 댓글란도 없습니다. 중국어 페이지에는 장마다 자기만 보는 메모를 남기기 위한 선택적 이메일 로그인이 있으며, 자세한 내용은 중국어 개인정보 안내에 있습니다.",
    "방문 통계는 Cloudflare Web Analytics로 집계합니다. 쿠키를 쓰지 않고 개인을 식별하지 않으며 페이지 조회수, 유입 경로, 국가·지역만 셉니다. 간체 중국어 페이지에만 바이두 통계를 넣었으며, 이는 조회수와 유입 경로 집계를 위해 쿠키를 씁니다.",
    "첫 페이지의 ‘지금 읽는 중 / 지금까지 독자’ 숫자는 Cloudflare에 둔 작은 프로그램이 셉니다. 브라우저 로컬 저장소에 무작위 번호 하나를 두고 읽는 동안 1분마다 알릴 뿐이며, 그 번호와 시각만 기록합니다. IP 주소 등은 저장하지 않습니다.",
    "‘일공서원’ 준비 페이지의 ‘첫 회원이 되고 싶다’와 ‘가장 원하는 것’은 숫자만 하나 더하며 이름·이메일·전화번호는 받지 않습니다. 같은 브라우저에서는 로컬에 표시를 남겨 한 번만 셉니다.",
@@ -2034,7 +2040,7 @@ PRIVACY = {
    "정정이나 질문 메일은 확인과 답장에만 씁니다. 정정 페이지에 올릴 때는 알려 주신 닉네임만 적고 메일 주소는 공개하지 않습니다. 삭제를 원하시면 메일로 알려 주세요.",
    "내용이 바뀌면 이 페이지와 아래 날짜를 고칩니다."], "문의: "),
  "fr": ("Confidentialité", "Confidentialité", "Ce que ce site recueille, et ce qu'il ne recueille pas", [
-   "Pas de compte, pas d'espace de commentaires, pas de formulaire.",
+   "Lire ne demande aucun compte et il n'y a pas d'espace de commentaires. Les pages en chinois proposent une connexion facultative par e-mail, servant uniquement à garder vos notes personnelles sur les chapitres ; les détails figurent sur la page de confidentialité en chinois.",
    "Les visites sont comptées avec Cloudflare Web Analytics, sans cookie et sans vous identifier : pages vues, provenance, pays ou région. Les pages en chinois simplifié utilisent en plus Baidu Tongji, qui dépose des cookies pour compter les visites et leur provenance ; les autres langues non.",
    "La ligne « en train de lire / lecteurs jusqu’ici » de l’accueil est comptée par un petit programme à nous sur Cloudflare : votre navigateur garde un identifiant aléatoire en stockage local et le signale une fois par minute pendant la lecture. Seuls cet identifiant et l’heure sont gardés, pour compter ; ni votre adresse IP ni rien d’autre n’est conservé.",
    "Sur la page de l'Académie Yikonglu, « Je veux rejoindre le premier groupe » et « ce que vous voulez le plus » ne font qu'ajouter un à un compteur ; aucun nom, e-mail ni téléphone n'est collecté. Votre navigateur garde une marque locale pour ne compter qu'une fois.",
@@ -2044,7 +2050,7 @@ PRIVACY = {
    "Si vous nous écrivez pour une correction ou une question, le courriel ne sert qu'à vérifier et à répondre. Une correction citée sur la page des corrections ne porte que le pseudonyme que vous nous donnez, jamais votre adresse ; écrivez-nous pour le faire retirer.",
    "Si quelque chose change, nous mettrons à jour cette page et la date ci-dessous."], "Questions : "),
  "es": ("Privacidad", "Privacidad", "Qué recoge este sitio y qué no", [
-   "Sin registro, sin sección de comentarios, sin formularios.",
+   "Leer no requiere cuenta y no hay sección de comentarios. Las páginas en chino ofrecen un inicio de sesión opcional por correo, solo para guardar tus notas personales sobre los capítulos; los detalles están en la página de privacidad en chino.",
    "Las visitas se cuentan con Cloudflare Web Analytics, que no usa cookies ni le identifica: solo cuenta páginas vistas, procedencia y país o región. Las páginas en chino simplificado usan además Baidu Tongji, que sí usa cookies para contar visitas y procedencia; las demás lenguas no.",
    "La línea «leyendo ahora / lectores hasta hoy» de la portada la cuenta un pequeño programa nuestro en Cloudflare: su navegador guarda un identificador aleatorio en el almacenamiento local y lo avisa una vez por minuto mientras lee. Solo se guardan ese identificador y la hora, para contar; no se guarda su dirección IP ni nada más.",
    "En la página de la Academia Yikonglu, «Quiero estar en el primer grupo» y «lo que más quiere» solo suman uno a un contador; no se recoge nombre, correo ni teléfono. Su navegador guarda una marca local para contarle una sola vez.",
@@ -4616,6 +4622,14 @@ def build_lang(L, D, write):
     body = f'''<div class="chhead"><div class="wrap"><h1><span class="no">{ys_sub}</span>{ys_t}</h1></div></div>
 <main class="wrap narrow prose"><ul>{"".join(f"<li>{esc(x)}</li>" for x in ys_items)}</ul><p class="mailp">{ys_q}{MAIL}</p><p class="note">{today}</p></main>'''
     write("yinsi.html", page(L, f"{ys_t}｜一孔录", ys_sub, "yinsi.html", body)); urls.append(f"{DOMAIN}/{L.prefix}yinsi.html")
+    if L.code.startswith("zh"):  # 12-13 登录第一期（主人点卡“破例做登录”）：账号页，只简繁；noindex、不进站点地图
+        _zh = L.code == "zh-Hant"
+        _zt = "我的帳號" if _zh else "我的账号"
+        _zi = ("讀書不用登入。登入只為一件事：把你在各章寫下的批註長期保住，換手機、換電腦都在。只用郵箱驗證碼，不設密碼；批註只給你自己看。" if _zh else "读书不用登录。登录只为一件事：把你在各章写下的批注长期保住，换手机、换电脑都在。只用邮箱验证码，不设密码；批注只给你自己看。")
+        body = (f'<div class="chhead"><div class="wrap"><h1><span class="no">{"批註只給自己看" if _zh else "批注只给自己看"}</span>{_zt}</h1></div></div>'
+                f'<main class="wrap narrow prose zhpage"><p>{_zi}<a href="{P}yinsi.html">{"隱私說明" if _zh else "隐私说明"} ›</a></p>'
+                f'<div id="zhanghao"><noscript>{"要開啟 JavaScript 才能登入。" if _zh else "要打开 JavaScript 才能登录。"}</noscript></div></main>')
+        write("zhanghao/index.html", page(L, f"{_zt}｜一孔录", _zi, "zhanghao/", body))
 
     if kw:
         # 勘误条目（11-13 主人：表格太宽、格子太窄，手机看不了）：改成一条一张卡，电脑上“原来/改为”左右并排，手机上上下排
@@ -5761,6 +5775,9 @@ def main(zdir, outdir, kanwu=None):
     short_links(outdir)
     img_sitemap(outdir)
     __import__("subprocess").run([sys.executable, os.path.join(HERE, "chou_js.py"), outdir], check=True)  # 11-17 瘦身：重复内嵌脚本抽成公用文件
+    try:  # 12-13 主人点卡“铺开 12 集，不进搜索”：视频落地页 /shipin/lunyu-NN/（noindex,follow，不进站点地图）
+        for _nn, _miss in __import__("shipin").build_all(outdir): print(f"视频落地页 {_nn:02d}" + ("；缺：" + "；".join(_miss) if _miss else ""))
+    except Exception as _e: print("视频落地页没出：", _e)
     rc = __import__("subprocess").run([sys.executable, os.path.join(HERE, "check.py"), outdir]).returncode  # 发版前检查，不过别推
     if rc: sys.exit("检查没过，先别推。")
     __import__("subprocess").run([sys.executable, os.path.join(HERE, "shangxian.py"), outdir, os.path.join(os.path.dirname(os.path.abspath(zdir)), "数据", "网站素材")])

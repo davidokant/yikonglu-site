@@ -1411,3 +1411,27 @@ html.yylbon .ykdb,html.yylbon .ykdbf,html.yylbon .ykdbo{display:none!important}
 /* “音”钮加播放图标 */
 .dztools .ldbtn:not(.kjslow)::before{content:"";display:inline-block;width:0;height:0;border-left:7px solid currentColor;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:4px;vertical-align:0}
 .dztools .ldbtn:not(.kjslow)[aria-pressed=true]::before{width:7px;height:9px;border:0;border-left:2.5px solid currentColor;border-right:2.5px solid currentColor;box-sizing:border-box;vertical-align:-1px}
+/* 我的批注与账号页（12-13 登录第一期） */
+.pizhu{margin:28px 0;padding-top:16px;border-top:1px solid var(--line)}
+.pizhu h2{font-size:1.1rem;margin:0 0 8px}
+.pzl{list-style:none;margin:0 0 10px;padding:0}
+.pzn{padding:10px 0;border-bottom:1px dashed var(--line)}
+.pzb{margin:0;white-space:pre-wrap}
+.pzm{margin:4px 0 0;font-size:13px;color:var(--mute);display:flex;gap:12px;align-items:center}
+.pzx{background:none;border:0;padding:6px 2px;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pzh summary{font-size:13px;color:var(--mute);cursor:pointer;margin-top:4px}
+.pzo{font-size:14px;color:var(--mute);margin:6px 0 0;white-space:pre-wrap}
+.pzd{font-variant-numeric:tabular-nums}
+.pzt{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.7;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical;min-height:84px}
+.pzbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.pzacct{margin-left:auto;font-size:14px}
+.pzhint,.pzmsg,.pznone,.zhmsg{font-size:14px;color:var(--mute);margin:6px 0}
+.pzout{color:var(--mute)}
+.zhpage .zhf{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.zhpage .zhf input{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:14em;flex:1 1 14em}
+.zhpage .zhex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.zhpage .zhex label{cursor:pointer}
+.zhpage .zhall h3{font-size:1rem;margin:18px 0 4px}
+.zhpage .zhft{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.zhpage .zhdel summary{cursor:pointer;color:var(--mute)}
+.zhpage .zhdel input{font:inherit;padding:6px 8px;border:1px solid var(--line);margin:6px 8px 6px 0}

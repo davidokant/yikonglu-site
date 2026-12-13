@@ -157,7 +157,7 @@ document.querySelectorAll('a.spt').forEach(function(a){a.addEventListener('click
     page = tpl
     page = re.sub(r"<title>.*?</title>", f"<title>论语重做 · {html.escape(ep)}（{rng}）｜一孔录</title>", page, count=1, flags=re.S)
     page = re.sub(r'<meta name="robots"[^>]*>', "", page)
-    page = page.replace("<head>", '<head><meta name="robots" content="noindex,nofollow">', 1)
+    page = page.replace("<head>", '<head><meta name="robots" content="noindex,follow">', 1)
     page = re.sub(r'<link rel="canonical"[^>]*>', f'<link rel="canonical" href="https://yikonglu.com/shipin/lunyu-{int(nn):02d}/">', page, count=1)
     page = re.sub(r'<link rel="alternate" hreflang[^>]*>', "", page)
     page = re.sub(r'<script type="application/ld\+json">.*?</script>', "", page, flags=re.S)
@@ -170,6 +170,25 @@ document.querySelectorAll('a.spt').forEach(function(a){a.addEventListener('click
     os.makedirs(od, exist_ok=True)
     open(os.path.join(od, "index.html"), "w", encoding="utf-8").write(page)
     return od, missing
+
+
+def build_all(docs):
+    """建站时调用：章节起点.json 里每个带 YouTube 号的“论语重做-NN-”键出一页；各章页视频块加一行“本集落地页 ›”（只简体）。"""
+    Q = json.load(open(QIDIAN, encoding="utf-8"))
+    out = []
+    for key in sorted(k for k in Q if re.match(r"论语重做-\d+-", k) and Q[k].get("youtube") and Q[k].get("starts")):
+        nn = int(key.split("-")[1])
+        od, miss = build(docs, nn)
+        out.append((nn, miss))
+        href = {r[0]: r[8] for r in json.load(open(os.path.join(docs, "data", "xingtu.json"), encoding="utf-8"))["ch"]}
+        for c in Q[key]["starts"]:
+            fp = os.path.join(docs, href[c].lstrip("/"))
+            if not os.path.exists(fp): continue
+            t = open(fp, encoding="utf-8").read()
+            if "class=\"vland\"" in t or '<p class="vlinks">' not in t: continue
+            t = t.replace('<p class="vlinks">', f'<p class="vlinks"><a class="vland" href="/shipin/lunyu-{nn:02d}/">本集落地页 ›</a>', 1)
+            open(fp, "w", encoding="utf-8").write(t)
+    return out
 
 
 if __name__ == "__main__":
