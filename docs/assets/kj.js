@@ -133,9 +133,12 @@
   });
   // 今日《论语》：首屏下面年历模块取好课后，把章号带上来
   D.addEventListener('ykmeiri', function () { var M = $('meiri'), a = $('kjtd'); if (!M || !a) return; var c = M.getAttribute('data-c'), h = M.querySelector('.mc'); if (c && h) { a.href = h.href; a.querySelector('b').textContent = c; } });
+  // 今日《论语》直链今天那一章（按年历表取；章页按来路自动进日课模式）
+  (function () { var a = $('kjtd'); if (!a || !window.fetch) return; var HT = location.pathname.indexOf('/zh-hant/') === 0, PF = ((location.pathname.match(/^\/[a-z-]+\//) || [''])[0]).replace(/\/$/, '');
+    fetch('/data/nianli-' + (HT ? 'zh-Hant' : 'zh-Hans') + '.json').then(function (r) { return r.json(); }).then(function (J) { var t = new Date(Date.now() + 288e5), e = J[(t.getUTCMonth() + 1) + '-' + t.getUTCDate()]; if (!e || !e[2]) return; a.href = PF + e[2]; var b = a.querySelector('b'), cs = (e[6] || e[1]).split(' '); if (b) b.textContent = cs[0] + (cs.length > 1 ? '—' + cs[cs.length - 1] : ''); }).catch(function () {}); })();
   // 接着读：本机阅读记录（xudu.js 记在 yk_xd），有就在首屏给一条
-  try { var X = JSON.parse(localStorage.getItem('yk_xd') || 'null'), L = null; for (var b in (X && X.b) || {}) { var l = X.b[b].last; if (l && l.p && (!L || l.ts > L.ts)) L = l; }
-    if (L) { var xa = $('kjxd'); xa.href = L.p; xa.innerHTML = esc(U.xd) + '<b>' + esc(L.no || '') + '</b>' + esc(L.ti || '') + ' →'; xa.hidden = false; var h1 = document.querySelector('.kjh1'); if (h1) { h1.parentNode.insertBefore(xa, h1); xa.className = 'kjxd kjxdtop'; } } } catch (e) { }
+  try { var X = JSON.parse(localStorage.getItem('yk_xd') || 'null'), L = null; var RC = null; for (var b in (X && X.b) || {}) { var l = X.b[b].cur || X.b[b].last; if (l && l.p && (!L || l.ts > L.ts)) { L = l; RC = (X.b[b].recent || [])[0] || null; } }
+    if (L) { var xa = $('kjxd'); xa.href = L.p; xa.innerHTML = esc(U.xd) + '<b>' + esc(L.no || '') + '</b>' + esc(L.ti || '') + ' →'; xa.hidden = false; var sm = null; if (RC && RC.p !== L.p) { var rc = document.createElement('a'); rc.className = 'kjrc'; rc.href = RC.p; rc.textContent = (/hant/i.test(document.documentElement.lang) ? '最近看過：' : /^zh/.test(document.documentElement.lang) ? '最近看过：' : 'Recently viewed: ') + (RC.c || '') + ' ' + (RC.ti || '') + ' ›'; var sm = document.createElement('small'); sm.className = 'kjrcw'; sm.appendChild(rc); } var ka = document.querySelector('.kjact'); if (ka) { ka.parentNode.insertBefore(xa, ka.nextSibling); xa.className = 'kjxd kjxdtop'; } if (sm) xa.parentNode.insertBefore(sm, xa.nextSibling); } } catch (e) { }
   // 进页自动走第一句一遍，然后停；读者一碰就停
   var tch = function () { if (playing && !au) { stop(); k = -1; box(-1); mark(-1); } };
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { addEventListener(ev, tch, { once: true, passive: true }); });

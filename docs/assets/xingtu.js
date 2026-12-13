@@ -21,7 +21,7 @@
     const adj = N.map(() => []);
     st.edges.forEach(([a, b, t, note]) => { adj[a].push({ j: b, t, note }); adj[b].push({ j: a, t, note }); });
     // c 讲过的章，u 没讲的章，h 本书互见，q 同问异答，p 人物，o 场合，b 别的书
-    const COL = { c: '170,235,208', u: '120,164,148', h: '150,232,198', q: '236,190,120', p: '214,178,112', o: '240,160,148', b: '160,184,244' };
+    const COL = { c: '242,241,234', u: '150,150,144', h: '205,204,198', q: '205,204,198', p: '170,170,164', o: '170,170,164', b: '170,170,164' }, ZHU = '230,119,96'; // 12-13 审美：星点暖白，关系线两档灰，焦点用朱
     // 11-21 英日版：界面文字随数据 st.ui 来，没有就用中文
     const U = Object.assign({ lun: '论语 ', links: '连着 {n} 处', pick: '点一颗星', stat: '全书 {total} 条关系：本书互见 {h}，同问异答 {q}，人物 {p}，场合 {o}，别的书 {b}，异文 {y}，读法之争 {z}。', done: '已讲', todo: '未讲', nl: ' · 年历第 {n} 课', y: '异文', z: '读法之争', only: '这一章在关系表里只有年历一条。', open: '打开这一章 →', occ: '看这个场合的用句 →', more: '……共 {n} 处，这里列前 60。', nf: '没找到', nfh: '试试章号（如 12.1）、原文里的几个字（如 克己复礼），或人名（如 子路）。', K: { p: '人物', q: '同一个问题', o: '场合', b: '别的书' }, NAME: { h: '本书互见', q: '同问异答', p: '人物', o: '场合', b: '别的书' }, lang: 'zh-Hans', sep: '　', tk: 1 }, st.ui || {});
     const NAME = U.NAME, lc = s => String(s || '').toLowerCase();
@@ -33,7 +33,7 @@
     };
     const spr = {}; Object.keys(COL).forEach(k => spr[k] = sprite(COL[k]));
     const TD = (() => { const d = new Date(Date.now() + 288e5); return (st.nl || {})[(d.getUTCMonth() + 1) + '-' + d.getUTCDate()]; })(), HI = N.findIndex(n => n.id === TD), HOME = HI >= 0 ? HI : N.findIndex(n => n.id === '12.1'), RO = st.R * 1.42, P = {};
-    let W = 0, H = 0, DPR = 1, yaw = .5, yawHome = .5, swayT = 0, pitch = 1, zoom = 1, focus = -1, hover = -1, visible = false, running = false, drag = null, yawAnim = null, lastT = 0, clock = 0, intro = RM ? 1 : 0, touched = false, fset = null;
+    let W = 0, H = 0, DPR = 1, yaw = .5, yawHome = .5, swayT = 0, pitch = 1, zoom = 1, focus = -1, fLast = -1, fT = 0, hover = -1, visible = false, running = false, drag = null, yawAnim = null, lastT = 0, clock = 0, intro = RM ? 1 : 0, touched = false, fset = null;
     const resize = () => { DPR = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); };
     const defPitch = () => W < 640 ? .64 : .86;
     // 每一帧先定镜头：让最外圈的“别的书”转到哪儿都在画面里；宽屏给右边的卡片让出位置
@@ -50,7 +50,7 @@
     const order = N.map((_, i) => i), FONT = '"Noto Serif SC","Songti SC",serif';
     const pill = (text, x, y, color) => {
       ctx.font = `600 13px ${FONT}`; const w = ctx.measureText(text).width + 16, px = clamp(x - w / 2, 6, W - w - 6), py = Math.max(6, y - 26);
-      ctx.fillStyle = 'rgba(9,14,12,.88)'; ctx.strokeStyle = 'rgba(160,220,196,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(px, py, w, 22, 11); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(17,17,17,.9)'; ctx.strokeStyle = 'rgba(242,241,234,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(px, py, w, 22, 11); ctx.fill(); ctx.stroke();
       ctx.fillStyle = color || '#F2F1EA'; ctx.textAlign = 'left'; ctx.fillText(text, px + 8, py + 15.5); ctx.textAlign = 'center';
     };
     const draw = () => {
@@ -58,17 +58,17 @@
       for (const n of N) { const q = pp(n.x, n.y, n.z); n.sx = q[0]; n.sy = q[1]; n.ss = q[2]; n.dp = q[3]; }
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       const g = ctx.createRadialGradient(P.cx, P.oy, 10, P.cx, P.oy, Math.max(W, H) * .78);
-      g.addColorStop(0, '#183128'); g.addColorStop(.5, '#0E1915'); g.addColorStop(1, '#080D0B'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      g.addColorStop(0, '#1a1a1a'); g.addColorStop(.5, '#141414'); g.addColorStop(1, '#111111'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       // 玉璧的环带
       const ring = r => { for (let k = 0; k <= 96; k++) { const a = k / 96 * 6.2832, q = pp(r * Math.cos(a), r * Math.sin(a), 0); k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.closePath(); };
       const bandA = clamp(intro / .35);
-      for (const w of [84, 64, 46, 30, 14]) { ctx.beginPath(); ring(st.R + w); ring(st.R - w); ctx.fillStyle = `rgba(120,205,172,${.016 * bandA})`; ctx.fill('evenodd'); } // 11-22 光带边缘渐淡
+      for (const w of [84, 64, 46, 30, 14]) { ctx.beginPath(); ring(st.R + w); ring(st.R - w); ctx.fillStyle = `rgba(242,241,234,${.012 * bandA})`; ctx.fill('evenodd'); } // 11-22 光带边缘渐淡
       // 11-22 主人：去掉两圈轨道线，只留淡光带，像银河
       const eA = clamp((intro - .7) / .3), hA = clamp((intro - .55) / .3), sk = clamp(P.base / .72, .6, 1.15), small = W < 640;
       // 连线
       const ctrl = (a, b) => [P.cx + ((a.sx + b.sx) / 2 - P.cx) * .25, P.oy + ((a.sy + b.sy) / 2 - P.oy) * .25];
-      const line = (a, b, t, alpha, wd) => {
-        ctx.strokeStyle = `rgba(${COL[t]},${alpha})`; ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(a.sx, a.sy);
+      const line = (a, b, t, alpha, wd, z) => {
+        ctx.strokeStyle = `rgba(${z ? ZHU : COL[t]},${alpha})`; ctx.lineWidth = wd; ctx.beginPath(); ctx.moveTo(a.sx, a.sy);
         if (t === 'h') { const c = ctrl(a, b); ctx.quadraticCurveTo(c[0], c[1], b.sx, b.sy); } else ctx.lineTo(b.sx, b.sy);
         ctx.stroke();
       };
@@ -78,7 +78,7 @@
         else {
           for (const [a, b, t] of st.edges) if (show[t] && a !== focus && b !== focus) line(N[a], N[b], t, (t === 'p' || t === 'b' ? .035 : .11) * eA, 1);
           const many = adj[focus].length > 30;
-          for (const e of adj[focus]) { if (!many) line(N[focus], N[e.j], e.t, .2, 5); line(N[focus], N[e.j], e.t, many ? .55 : .9, many ? 1 : 1.4); }
+          for (const e of adj[focus]) { if (!many) line(N[focus], N[e.j], e.t, .16, 5, 1); line(N[focus], N[e.j], e.t, many ? .55 : .9, many ? 1 : 1.4, 1); }
           if (!RM) adj[focus].forEach((e, k) => {   // 沿线走的光点
             const a = N[focus], b = N[e.j], u = (clock / 1800 + k * .37) % 1, v = 1 - u; let x, y;
             if (e.t === 'h') { const c = ctrl(a, b); x = v * v * a.sx + 2 * v * u * c[0] + u * u * b.sx; y = v * v * a.sy + 2 * v * u * c[1] + u * u * b.sy; } else { x = lerp(a.sx, b.sx, u); y = lerp(a.sy, b.sy, u); }
@@ -107,18 +107,20 @@
         else if (n.k === 'b') { ctx.roundRect(n.sx - r, n.sy - r, 2 * r, 2 * r, 2); ctx.fill(); }
         else if (n.k === 'o') { ctx.arc(n.sx, n.sy, r * .95, 0, 6.2832); ctx.strokeStyle = `rgb(${c})`; ctx.lineWidth = Math.max(1.6, r * .42); ctx.stroke(); }
         else { ctx.arc(n.sx, n.sy, r * .8, 0, 6.2832); ctx.fill(); }
-        if (fset ? (inF || (!small && n.k === 'p' && n.d >= 15)) : (n.k !== 'p' || n.d >= (show.p ? (small ? 15 : 4) : (small ? 30 : 15)))) labels.push([n.n, n.sx, n.sy - r - 6, `rgba(${c},${Math.min(1, a + .3)})`, small ? 11 : n.k === 'p' ? 12 : 13]);
+        if (fset ? (inF || (!small && n.k === 'p' && n.d >= 15)) : (n.k !== 'p' || n.d >= (show.p ? (small ? 15 : 4) : (small ? 30 : 15)))) labels.push([n.n, n.sx, n.sy - r - 6, `rgba(${c},${Math.min(1, a + .3)})`, small ? 11 : n.k === 'p' ? 12 : 13, n.k]);
       }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.textAlign = 'center';
       // 篇名绕在环外
       ctx.font = `${W < 640 ? 11 : 12.5}px ${FONT}`;
-      st.pian.forEach(p => { const q = pp((st.R + 108) * Math.cos(p.mid), (st.R + 108) * Math.sin(p.mid), 0); ctx.fillStyle = `rgba(200,218,208,${(.3 + .6 * clamp((q[3] + 330) / 660)) * bandA})`; ctx.fillText(p.name, q[0], q[1] + 4); });
-      for (const [t, x, y, col, size] of labels) { ctx.font = `${size}px ${FONT}`; ctx.fillStyle = col; ctx.fillText(t, x, y); }
+      st.pian.forEach(p => { const q = pp((st.R + 108) * Math.cos(p.mid), (st.R + 108) * Math.sin(p.mid), 0); ctx.fillStyle = `rgba(200,200,194,${(.3 + .6 * clamp((q[3] + 330) / 660)) * bandA})`; ctx.fillText(p.name, q[0], q[1] + 4); });
+      for (const [t, x, y, col, size, k] of labels) { ctx.font = k === 'p' ? `300 ${size + 1}px "Noto Serif SC","Source Han Serif SC","Songti SC",serif` : `${size}px ${FONT}`; ctx.fillStyle = col; ctx.fillText(t, x, y); }
       // 焦点连着的章，标上章号
-      if (focus >= 0 && adj[focus].length <= 48) { ctx.font = `11px ${FONT}`; ctx.fillStyle = 'rgba(190,240,220,.92)'; const f = N[focus]; for (const e of adj[focus]) { const m = N[e.j]; if (m.k === 'c' && Math.hypot(m.sx - f.sx, m.sy - f.sy) > 36) ctx.fillText(m.id, m.sx, m.sy - m.r - 5); } }
+      if (focus >= 0 && adj[focus].length <= 48) { ctx.font = `11px ${FONT}`; ctx.fillStyle = 'rgba(242,241,234,.9)'; const f = N[focus]; for (const e of adj[focus]) { const m = N[e.j]; if (m.k === 'c' && Math.hypot(m.sx - f.sx, m.sy - f.sy) > 36) ctx.fillText(m.id, m.sx, m.sy - m.r - 5); } }
       if (focus >= 0) {
-        const n = N[focus], rr = (n.r || 4) + 6 + (RM ? 0 : 1.6 * Math.sin(clock / 320));
-        ctx.strokeStyle = 'rgba(242,241,234,.95)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(n.sx, n.sy, rr, 0, 6.2832); ctx.stroke();
+        const n = N[focus], rr = (n.r || 4) + 6;
+        if (focus !== fLast) { fLast = focus; fT = clock; }
+        ctx.strokeStyle = `rgba(${ZHU},.95)`; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(n.sx, n.sy, rr, 0, 6.2832); ctx.stroke();
+        const fu = (clock - fT) / 300; if (!RM && fu < 1) { ctx.strokeStyle = `rgba(${ZHU},${.7 * (1 - fu)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(n.sx, n.sy, rr + 14 * fu, 0, 6.2832); ctx.stroke(); } // 选中时一次性朱圈轻扩散，300 毫秒，不循环
         if (n.k === 'c') pill(U.lun + n.id + U.sep + (n.row.t || ''), n.sx, n.sy - rr - 4);
       }
       if (hover >= 0 && hover !== focus) {

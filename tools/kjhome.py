@@ -269,7 +269,7 @@ def render(code, its, U, P, shelf_url, soon, book_urls, today_url, latest, kwl, 
     jr = f'<p class="kjjr"><a id="kjxd" class="kjxd" href="#" hidden></a><a id="kjtd" href="{today_url}">{e(U["today"])}<b></b>→</a>' + (f'<a href="{latest[0]}">{e(U["latest"])}<b>{e(latest[1])}</b>{e(latest[2])} →</a>' if latest else "") + "</p>"
     cfg = {"d": d, "j": json_url, "u": {x: U[x] for x in ("play", "walk", "stop", "hint", "ok", "no", "xd")} | {"cite": U["fmt"]}}
     first = (f'<section class="kj wrap" id="kj"><div class="kjpg" id="kjpg">{svg}</div><div class="kjrd">'
-             + (f'<h1 class="kjh1">{U["h1"]}</h1><p class="kjcl2">{e(U["cl2"])}</p>' if code == "zh-Hans" else f'<h1 class="kjh1">{U["h1"]}</h1><p class="kjcl">{e(U["cl"])}</p><p class="kjcl2">{e(U["cl2"])}</p>') +
+             + (f'<h1 class="kjh1">{U["h1"]}</h1><p class="kjcl2">{e(U["cl2"])}</p><form class="kjq0 kjqm" action="{P}search.html" role="search"><input name="q" placeholder="输入一句话、一个字、成语或章号" aria-label="检索" autocomplete="off"><button>查</button></form>' if code == "zh-Hans" else f'<h1 class="kjh1">{U["h1"]}</h1><p class="kjcl">{e(U["cl"])}</p><p class="kjcl2">{e(U["cl2"])}</p>') +
              f'<p class="kjref"><b id="kjr">{e(d["r"])}</b><span id="kjs" lang="zh">{e(d["s"])}</span></p>'
              f'<div class="kjtx" id="kjtx" lang="{lang}">{tx}</div><p class="kjbh" id="kjbh"{"" if code.startswith("zh") else " lang=" + code}>{bh}</p><p class="kjzi" id="kjzi">{e(U["hint"])}</p>'
              f'<p class="kjact"><button type="button" class="kjbtn" id="kjplay"><svg viewBox="0 0 11 12" aria-hidden="true"><path d="M0 0l11 6-11 6z"/></svg><span>{e(U["play"] if d.get("a") else U["walk"])}</span></button>'

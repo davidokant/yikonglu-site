@@ -1,10 +1,10 @@
 /* 首页“开卷”。只管简繁英日四种首页（body.kjsy）；内页样式等“重构网站首页”线程的补丁。
    极简：墨、纸、朱三色，分隔只用线；不用圆角、投影、药丸、渐变。 */
-.kjsy{--bg:#fdfdfb;--paper:#fdfdfb;--fg:#141414;--mute:#65655f;--line:#d6d6d0;--accent:#141414;--accent2:#a8311c;--zhu:#a8311c;--stage:#f1f1ed;--shadow:none;
+.kjsy{--bg:#fdfdfb;--paper:#fdfdfb;--fg:#141414;--mute:#65655f;--line:#d6d6d0;--accent:#141414;--accent2:#65655f;--zhu:#a8311c;--stage:#f1f1ed;--shadow:none;
   --kjsans:system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;--kjserif:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun","YKRare",serif;
   background:var(--bg);color:var(--fg);font-family:var(--kjsans)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kjsy{--bg:#121212;--paper:#121212;--fg:#e8e8e4;--mute:#a3a39c;--line:#2c2c2a;--accent:#e8e8e4;--accent2:#d0573f;--zhu:#d0573f;--stage:#1b1b1a}}
-.kjsy a{color:inherit}.kjsy a:hover{color:var(--zhu);text-decoration:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kjsy{--bg:#121212;--paper:#121212;--fg:#e8e8e4;--mute:#a3a39c;--line:#2c2c2a;--accent:#e8e8e4;--accent2:#a3a39c;--zhu:#E67760;--stage:#1b1b1a}}
+.kjsy a{color:inherit}.kjsy a:hover{color:var(--fg);text-decoration:underline;text-decoration-thickness:2px}
 .kjsy .top{position:static;background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--fg)}
 .kjsy .top .wrap{height:52px;max-width:1240px}
 .kjsy .top .brand{font-weight:900;letter-spacing:.14em}
@@ -49,14 +49,14 @@
 .kjact{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:0;min-height:44px}
 .kjact button{display:none}.kjjs .kjact button{display:inline-flex}
 .kjbtn{align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--fg);border-radius:0;background:var(--fg);color:var(--bg);font:15px var(--kjsans);cursor:pointer}
-.kjbtn:hover{background:var(--zhu);border-color:var(--zhu);color:#fff}
+.kjbtn:hover{background:var(--mute);border-color:var(--mute);color:var(--bg)}
 .kjbtn svg{width:11px;height:12px;fill:currentColor}
 .kjlk{font:15px var(--kjsans);color:var(--fg);background:none;border:0;border-bottom:1px solid var(--fg);border-radius:0;padding:2px 0;cursor:pointer}
-.kjlk:hover{border-color:var(--zhu)}
+.kjlk:hover{border-color:var(--fg)}
 .kjjr{margin:auto 0 0;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 32px;font-size:14px}
 .kjjr b{font:900 15px/1 var(--kjserif);margin:0 8px;font-variant-numeric:tabular-nums}
 .kjsy .kwline{margin:0;padding:0;border:0;background:none;font-size:13px;color:var(--mute);text-align:left}
-.kjsy .kwline b{color:var(--zhu)}
+.kjsy .kwline b{color:var(--fg)}
 /* 首屏以下：只用线和字 */
 .kjbelow{border-top:1px solid var(--fg)}
 .kjsy .meiri{border:0;border-radius:0;box-shadow:none;background:none;margin:0;padding:24px 0}
@@ -88,10 +88,6 @@
 }
 @media (max-width:760px){
   .kjsy .wrap{padding:0 16px}
-  .kjsy .top .wrap{flex-wrap:nowrap;height:46px;padding:0 16px;gap:10px}
-  .kjsy .top nav{width:auto;overflow:visible;justify-content:flex-end;gap:0 14px;flex-wrap:nowrap}
-  .kjsy .top nav>a:not(.kjkeep){display:none}
-  .kjsy .top nav>.lang:not(.more){position:static}
   .kj{grid-template-columns:1fr;gap:10px;padding-top:12px}
   .kjrd{display:contents}
   .kjh1{order:-3;font-size:11px}
@@ -109,8 +105,6 @@
 @media (prefers-reduced-motion:reduce){.kjsy *{transition:none!important;animation:none!important}}
 .kjjr b:empty{display:none}
 @media (max-width:760px){
-  .kjsy .top nav>a.nvbk,.kjsy .top nav>a.nvgj,.kjsy .top nav>a.nvss{display:inline}
-  .kjsy .top .lfull{display:none}.kjsy .top .lshort{display:inline}
   .kjsy .top .livep{display:none}
 }
 /* 今日《论语》去卡片化：只留线，日历块用墨与朱 */
@@ -120,9 +114,9 @@
 .kjsy .mcal .cm::before,.kjsy .mcal .cm::after{display:none}
 .kjsy .mcal .cd{color:var(--zhu)}
 .kjsy .mcal .mtag span{border-radius:0;background:none;border:1px solid var(--line);color:var(--mute)}
-.kjsy .mcal .mtag .fe{background:var(--zhu);border-color:var(--zhu);color:#fff}
+.kjsy .mcal .mtag .fe{background:transparent;border-color:transparent;color:var(--zhu)}
 .kjsy .mcal .wk{border-top:1px solid var(--line);background:none;padding-left:0}
-.kjsy .mcal .wk i.on{background:var(--zhu);border-color:var(--zhu)}
+.kjsy .mcal .wk i.on{background:var(--fg);border-color:var(--fg)}
 /* 手机首屏：原页近景、录文、动作要同时在一屏里 */
 @media (max-width:760px){
   .kjcl2{display:none}
@@ -136,22 +130,22 @@
 }
 html[lang="en"] .kjcl,html[lang="en"] .kjref b{font-family:Georgia,"Times New Roman",serif;letter-spacing:0}
 html[lang="en"] .kjh1{letter-spacing:.04em}
-.kjxd{color:var(--zhu)}.kjxd b{color:var(--zhu)}
+.kjxd{color:var(--fg)}.kjxd b{color:var(--fg)}
 /* 12-12 主人：手机首页太贴边 */
 @media (max-width:760px){
   .kjsy .wrap,.kjsy .top .wrap{padding-left:20px;padding-right:20px}
   .kjtx ruby{min-width:1.2em}
   .kjshu a:first-child{padding-left:0}
 }
-@media (max-width:380px){.kjtx .kjs{font-size:17px}.kjsy .top nav{gap:0 10px}}
-.kjxdtop{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--zhu);font-size:15px;line-height:1.5;text-decoration:none;order:0}.kjxdtop b{margin:0 6px}
+@media (max-width:380px){.kjtx .kjs{font-size:17px}}
+.kjxdtop{display:block;margin:0 0 12px;padding:8px 12px;border:1px solid var(--fg);font-size:15px;line-height:1.5;text-decoration:none;order:0}.kjxdtop b{margin:0 6px}
 /* 12-12 首页原页下一行工具入口 */
 .kjgj{display:grid;grid-template-columns:repeat(6,1fr) auto;gap:0;border-top:1px solid var(--fg);border-bottom:1px solid var(--line);margin-top:8px;margin-bottom:8px}
 .kjgj a{display:block;padding:12px 10px 12px 0;text-decoration:none;color:var(--fg);border-right:1px solid var(--line);padding-left:10px}
 .kjgj a:first-child{padding-left:0}
 .kjgj a b{display:block;font-size:16px;font-weight:700}.kjgj a span{display:block;font-size:12px;color:var(--mute);margin-top:2px}
-.kjgj a:hover b{color:var(--zhu)}
-.kjgj a.kjgjall{border-right:0;align-self:center;font-size:14px;color:var(--zhu);white-space:nowrap}
+.kjgj a:hover b{color:var(--fg);text-decoration:underline}
+.kjgj a.kjgjall{border-right:0;align-self:center;font-size:14px;color:var(--fg);white-space:nowrap}
 @media (max-width:760px){.kjgj{grid-template-columns:repeat(3,1fr)}.kjgj a{border-right:0;border-bottom:1px solid var(--line);padding-left:0}.kjgj a.kjgjall{grid-column:1/-1;border-bottom:0;padding:10px 0}}
 /* 12-12 主人：首页要工具感、要空旷。首屏＝一句话＋大检索框＋六件工具；原页逐字框挪到下面当“试一试” */
 .kjgj{display:none}
@@ -161,8 +155,8 @@ html[lang="en"] .kjh1{letter-spacing:.04em}
 .kjq0{display:flex;border:2px solid var(--fg);background:var(--bg);max-width:760px}
 .kjq0 input{flex:1;min-width:0;border:0;background:none;font:400 19px/1 var(--kjsans);padding:20px 22px;color:var(--fg);outline:none}
 .kjq0 input::placeholder{color:var(--mute)}
-.kjq0 button{border:0;background:var(--zhu);color:#fff;font:700 18px/1 var(--kjsans);padding:0 34px;cursor:pointer;letter-spacing:.2em}
-.kjq0:focus-within{border-color:var(--zhu)}
+.kjq0 button{border:0;background:var(--fg);color:var(--bg);font:700 18px/1 var(--kjsans);padding:0 34px;cursor:pointer;letter-spacing:.2em}
+.kjq0:focus-within{border-color:var(--fg)}
 .kjex{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 26px;margin:20px 0 0;font-size:15px}
 .kjex span{color:var(--mute);font-size:13px;letter-spacing:.2em}
 .kjex a{text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
@@ -171,10 +165,10 @@ html[lang="en"] .kjh1{letter-spacing:.04em}
 .kjtools a{display:block;padding:26px 28px 28px 0;text-decoration:none;border-bottom:1px solid var(--line)}
 .kjtools a b{display:block;font:700 20px/1.3 var(--kjserif);letter-spacing:.06em}
 .kjtools a span{display:block;margin-top:8px;font-size:14px;color:var(--mute)}
-.kjtools a:hover b{color:var(--zhu)}
-.kjtools a::before{content:"";display:block;width:18px;height:3px;background:var(--zhu);margin-bottom:16px}
-.kjall{margin:22px 0 0;font-size:14px}.kjall a{color:var(--zhu);text-decoration:none}
-.kjtry{margin:0;font-size:13px;letter-spacing:.2em;color:var(--zhu)}
+.kjtools a:hover b{color:var(--fg);text-decoration:underline}
+.kjtools a::before{content:"";display:block;width:18px;height:3px;background:var(--fg);margin-bottom:16px}
+.kjall{margin:22px 0 0;font-size:14px}.kjall a{color:var(--fg);text-decoration:underline}
+.kjtry{margin:0;font-size:13px;letter-spacing:.2em;color:var(--mute)}
 .kjsy .kjshu{margin-top:0}
 .kjsy .kj{padding-top:40px;padding-bottom:56px;gap:56px}
 .kjsy .kjrd{gap:16px}
@@ -198,12 +192,12 @@ html[lang="en"] .kjh1{letter-spacing:.04em}
 .kjrvbar h2{margin:0;font:700 15px/1.4 var(--kjsans);letter-spacing:.3em}
 .kjrvbar h2 small{margin-left:14px;font-weight:400;font-size:13px;letter-spacing:.04em;color:var(--mute)}
 .kjrvbar button{font:inherit;font-size:13px;color:var(--mute);background:none;border:1px solid var(--line);padding:3px 12px;cursor:pointer}
-.kjrvbar button:hover{color:var(--zhu);border-color:var(--zhu)}
+.kjrvbar button:hover{color:var(--fg);border-color:var(--fg)}
 .kjflow{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .kjrow{display:flex;gap:16px;width:max-content;padding:8px 0;will-change:transform;animation:kjdrift 120s linear infinite}
 .kjrow.b{animation-duration:150s;animation-direction:reverse}
 .kjrow a{display:block;height:180px;flex:none;border:1px solid var(--line);transition:transform .25s,border-color .25s}
-.kjrow a:hover{transform:translateY(-4px);border-color:var(--zhu)}
+.kjrow a:hover{transform:translateY(-4px);border-color:var(--fg)}
 .kjrow img{display:block;height:100%;width:auto}
 .kjriver.paused .kjrow,.kjriver.off .kjrow,.kjflow:hover .kjrow{animation-play-state:paused}
 @keyframes kjdrift{to{transform:translateX(-33.333%)}}
@@ -214,3 +208,24 @@ html[lang="en"] .kjh1{letter-spacing:.04em}
 
 /* 12-13 主人：页脚链接居中、分栏线删到最少（首页只留河下一条、页脚一条） */
 .kjvid.noimg{border:0}.kjvid.noimg>div{justify-content:center;text-align:center}.kjsy .follow{border-top:0;margin-top:0}
+
+/* 12-13 审美第一批：手机续读条放到动读按钮之后 */
+.kjsy .kjxdtop{margin:12px 0 0}
+@media (max-width:760px){.kjsy .kjxdtop{order:1;margin:10px 0 0}}
+@media (max-width:760px){.kjsy .top .wrap{height:auto}}
+/* 12-13 审美第二批：首页六件工具改底色面 */
+.kjtools{gap:12px;border-top:0}
+.kjtools a{background:var(--stage);border-bottom:0;padding:24px 24px 26px}
+.kjtools a::before{display:none}
+/* 12-13 审美第二批：原页长廊每张套 3:4 固定框，var(--stage) 均匀内衬，书影原色居中 */
+.kjrow a{width:135px;aspect-ratio:3/4;padding:8px;box-sizing:border-box;background:var(--stage);border:0}
+.kjrow img{width:100%;height:100%;object-fit:contain;object-position:50% 50%}
+.kjrow a:hover{border:0;outline:1px solid var(--fg)}
+@media (max-width:760px){.kjrow a{height:120px;width:90px}}
+/* 12-13 功能第一批：手机首屏放检索框，顺序 标语—检索框—续读条—原页—动读按钮 */
+.kjqm{display:none}
+@media (max-width:760px){.kjsy .kjqm{display:flex;order:-2;margin:2px 0 0}.kjsy .kjqm input{padding:11px 12px;font-size:16px}.kjsy .kjqm button{padding:0 18px;font-size:16px}.kjhero .kjq0{display:none}.kjsy .kjxdtop{order:-2;margin:0}}
+.kjrcw{display:block;margin:4px 0 0;font-size:13px}.kjrcw a{color:var(--mute);text-decoration:none}.kjrcw a:hover{color:var(--fg);text-decoration:underline}
+@media (max-width:760px){.kjsy .kjrcw{order:-2;margin:-6px 0 0}}
+@media (max-width:760px){.kjsy .kjact{order:-1}.kjsy .kjpg{order:0}}
+@media (max-width:760px){.kjsy .kj{gap:12px;padding-top:16px}.kjsy .kjrcw{margin:-4px 0 0}}

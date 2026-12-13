@@ -26,6 +26,7 @@
   // 11-20 主人：“上次读到”一栏显示累计读了多少分钟（只算页面在前台、一分钟内有翻动或操作的时间；只存本机）
   // 11-21 主人：读别的书也算进去，所以不说读《论语》几分钟，只说读古籍几分钟（各书时间合计）
   T.min = ({ "zh-Hant": "在這台裝置上，你已讀古籍{m}", zh: "在这台设备上，你已读古籍{m}", ja: "この端末で古典を{m}読みました", ko: "이 기기에서 고전을 {m} 읽었습니다", fr: "Sur cet appareil : {m} de lecture des classiques", es: "En este dispositivo: {m} leyendo clásicos", de: "Auf diesem Gerät: {m} Klassiker gelesen", vi: "Trên thiết bị này, bạn đã đọc kinh điển {m}", id: "Di perangkat ini, Anda sudah membaca kitab klasik {m}", ru: "На этом устройстве: {m} чтения классики" })[HANT ? "zh-Hant" : ZH ? "zh" : lang.slice(0, 2)] || "On this device: {m} reading the classics";
+  T.rc = ZH ? (HANT ? "最近看過" : "最近看过") : (/^ja/.test(lang) ? "最近見た章" : "Recently viewed");
   function mins(sec) {
     var m = Math.floor(sec / 60), h = Math.floor(m / 60), r = m % 60;
     if (ZH) return h ? " <b>" + h + "</b> " + (HANT ? "小時" : "小时") + (r ? " <b>" + r + "</b> " + (HANT ? "分鐘" : "分钟") : "") : " <b>" + m + "</b> " + (HANT ? "分鐘" : "分钟");
@@ -51,14 +52,14 @@
   function fmt(s, o) { return s.replace(/\{(\w)\}/g, function (_, k) { return o[k] }) }
   function ago(ts) { var m = (Date.now() - ts) / 6e4; return m < 2 ? T.ago[0] : m < 60 ? fmt(T.ago[1], { n: Math.round(m) }) : m < 1440 ? fmt(T.ago[2], { n: Math.round(m / 60) }) : fmt(T.ago[3], { n: Math.round(m / 1440) }) }
   function toast(msg) { var d = document.createElement("div"); d.className = "xdtoast"; d.textContent = msg; document.body.appendChild(d); setTimeout(function () { d.remove() }, 3500) }
-  var css = ".xdbar{background:var(--paper,#fbfaf5);border:1px solid var(--line,#dcded2);border-left:4px solid #8a5a2c;border-radius:10px;padding:12px 14px;margin:14px auto;max-width:860px;font-size:15px;line-height:1.6}"
-    + ".xdbar .xdgo{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.xdbar .xdgo b{color:#23503f;font-size:17px}.xdbar .xdgo .xdarr{margin-left:auto;background:#23503f;color:#fff;border-radius:99px;padding:3px 14px;white-space:nowrap;font-size:14px}"
-    + ".xdbar .xdmeta{color:var(--mute,#69716b);font-size:13px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.xdbar .xdmeta button{background:none;border:0;padding:0;color:#23503f;font:inherit;cursor:pointer;text-decoration:underline}"
-    + ".xdmvp{margin-top:10px;padding:10px 12px;background:var(--bg,#f2f1ea);border-radius:8px;font-size:14px}.xdmvp p{margin:0 0 8px}.xdmvp button{margin:0 8px 0 0;padding:5px 14px;border-radius:99px;border:1px solid #23503f;background:#23503f;color:#fff;font:inherit;cursor:pointer}.xdmvp .xdb2,.xdmvp .xdb3{background:transparent;color:#23503f}"
-    + ".xdstk{margin-top:8px;font-size:14px;color:#23503f}.xdstk span{color:var(--mute,#777)}.xdplan{display:block;margin-top:6px;font-size:14px;color:#8a5a2c;text-decoration:none}.xdplan[hidden]{display:none}.xdprog{height:6px;background:var(--line,#dcded2);border-radius:99px;overflow:hidden;margin-top:8px}.xdprog i{display:block;height:100%;background:#8a5a2c}"
-    + ".xdmin{margin-top:8px;font-size:14px;color:#8a5a2c}.xdmin b{font-size:18px;color:#23503f}@media (prefers-color-scheme:dark){.xdmin b{color:#83bba0}}"
-    + ".xdseen::after{content:'✓';margin-left:6px;color:#8a5a2c;font-weight:700}.xdtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2421;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;max-width:90vw}"
-    + "@media (prefers-color-scheme:dark){.xdbar .xdgo b{color:#83bba0}.xdbar .xdgo .xdarr{background:#2d6a53}}";
+  var css = ".xdbar{background:var(--paper,#fbfaf5);border:1px solid var(--line,#dcded2);border-left:4px solid var(--mute,#65655f);border-radius:10px;padding:12px 14px;margin:14px auto;max-width:860px;font-size:15px;line-height:1.6}"
+    + ".xdbar .xdgo{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}.xdbar .xdgo b{color:var(--fg,#141414);font-size:17px}.xdbar .xdgo .xdarr{margin-left:auto;background:var(--fg,#141414);color:#fff;border-radius:99px;padding:3px 14px;white-space:nowrap;font-size:14px}"
+    + ".xdbar .xdmeta{color:var(--mute,#69716b);font-size:13px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.xdbar .xdmeta button{background:none;border:0;padding:0;color:var(--fg,#141414);font:inherit;cursor:pointer;text-decoration:underline}"
+    + ".xdmvp{margin-top:10px;padding:10px 12px;background:var(--bg,#f2f1ea);border-radius:8px;font-size:14px}.xdmvp p{margin:0 0 8px}.xdmvp button{margin:0 8px 0 0;padding:5px 14px;border-radius:99px;border:1px solid var(--fg,#141414);background:var(--fg,#141414);color:#fff;font:inherit;cursor:pointer}.xdmvp .xdb2,.xdmvp .xdb3{background:transparent;color:var(--fg,#141414)}"
+    + ".xdrc{display:block;margin-top:6px;font-size:13px;color:var(--mute,#65655f);text-decoration:none}.xdstk{margin-top:8px;font-size:14px;color:var(--fg,#141414)}.xdstk span{color:var(--mute,#777)}.xdplan{display:block;margin-top:6px;font-size:14px;color:var(--mute,#65655f);text-decoration:none}.xdplan[hidden]{display:none}.xdprog{height:6px;background:var(--line,#dcded2);border-radius:99px;overflow:hidden;margin-top:8px}.xdprog i{display:block;height:100%;background:var(--mute,#65655f)}"
+    + ".xdmin{margin-top:8px;font-size:14px;color:var(--mute,#65655f)}.xdmin b{font-size:18px;color:var(--fg,#141414)}@media (prefers-color-scheme:dark){.xdmin b{color:var(--fg,#e8e8e4)}}"
+    + ".xdseen::after{content:'✓';margin-left:6px;color:var(--mute,#65655f);font-weight:700}.xdtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2421;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;max-width:90vw}"
+    + "@media (prefers-color-scheme:dark){.xdbar .xdgo b{color:var(--fg,#e8e8e4)}.xdbar .xdgo .xdarr{background:var(--fg,#141414)}}";
   function style() { if (document.getElementById("xdcss")) return; var st = document.createElement("style"); st.id = "xdcss"; st.textContent = css; document.head.appendChild(st) }
 
   // 换设备：#xd=<base64url(JSON)>
@@ -105,9 +106,21 @@
       var rec = function () {
         S = load() || S; S.b = S.b || {}; bs = S.b[book] || { seen: [] };
         if (bs.seen.indexOf(D.c) < 0) bs.seen.push(D.c);
-        bs.last = { p: location.pathname, c: D.c, ti: D.ti || "", no: h1 ? h1.textContent.split(" · ").slice(0, 2).join(" · ") : D.c, ts: Date.now() }; bs._y = y0 || 0;
+        var me = { p: location.pathname, c: D.c, ti: D.ti || "", no: h1 ? h1.textContent.split(" · ").slice(0, 2).join(" · ") : D.c, ts: Date.now() };
+        // 12-13 书签分两样：“正在读”cur 只在点读完了、顺着下一章读下去、日课模式时前进；“最近看过”recent 任何打开都记（最多 10 章）
+        if (!bs.cur && bs.last && !bs._m) { bs.cur = bs.last; bs._m = 1 }
+        var seq = "", rt = null; try { seq = sessionStorage.getItem("yk_seq") || ""; sessionStorage.removeItem("yk_seq"); rt = JSON.parse(sessionStorage.getItem("yk_rt") || "null") } catch (e) { }
+        if (!bs.cur || seq === location.pathname || (bs.cur && bs.cur.p === location.pathname) || (rt && rt.k === "nl" && rt.cs && rt.cs.indexOf(D.c) >= 0)) bs.cur = me;
+        bs.recent = [me].concat((bs.recent || []).filter(function (r) { return r.p !== me.p })).slice(0, 10);
+        bs.last = me; bs._m = 1; bs._y = y0 || 0;
         S.b[book] = bs; var td = dstr(new Date()); S.d = S.d || []; if (S.d.indexOf(td) < 0) { S.d.push(td); if (S.d.length > 800) S.d = S.d.slice(-800) } save(S);
       };
+      document.addEventListener("click", function (e) {
+        var nx = e.target.closest && e.target.closest("a.pncard.next,a.nextread,#nextread,.rtlinks a.rtfree"), dn = e.target.closest && e.target.closest(".donebox button");
+        var s4 = load() || S, b4 = (s4.b || {})[book]; if (!b4) return;
+        if (nx && b4.cur && b4.cur.p === location.pathname) { try { sessionStorage.setItem("yk_seq", new URL(nx.href, location.href).pathname) } catch (er) { } }
+        if (dn) { var n2 = document.querySelector("a.pncard.next"); if (n2) { var bb = n2.querySelector("b"), tx = bb ? bb.textContent.split("　") : []; b4.cur = { p: new URL(n2.href, location.href).pathname, c: tx[0] || "", ti: tx[1] || "", no: tx[0] || "", ts: Date.now() }; s4.b[book] = b4; save(s4) } }
+      }, true);
       if (location.hash === "#ka" || location.hash === "#kn" || window.ykShareOnly) {
         var rf = function () { if (scrollY / Math.max(1, document.documentElement.scrollHeight) > 0.3) { removeEventListener("scroll", rf); rec() } };
         addEventListener("scroll", rf, { passive: true });
@@ -134,14 +147,15 @@
 
   // 首页、书页、篇页：接着读条
   function bar(bk, where, how) {
-    var bs = S.b[bk]; if (!bs || !bs.last) return;
+    var bs = S.b[bk]; if (!bs || !(bs.cur || bs.last)) return;
     style();
-    var n = (bs.seen || []).length, t = TOTAL[bk] || 0, L = bs.last, name = BOOKN[bk] ? BOOKN[bk][HANT || /^(ja|ko)/.test(lang) ? 1 : ZH ? 0 : 2] : bk;
+    var n = (bs.seen || []).length, t = TOTAL[bk] || 0, L = bs.cur || bs.last, RC = (bs.recent || [])[0], name = BOOKN[bk] ? BOOKN[bk][HANT || /^(ja|ko)/.test(lang) ? 1 : ZH ? 0 : 2] : bk;
     var d = document.createElement("div"); d.className = "xdbar";
     d.innerHTML = '<a class="xdgo" href="' + L.p + (bs._y > 0.05 ? "#xd-y" : "") + '"><span>' + T.last + "：" + name + " · " + esc(L.no) + "<br><b>" + esc(L.ti) + '</b></span><span class="xdarr">' + T.go + " →</span></a>"
       + (t ? '<div class="xdprog" title="' + fmt(T.prog, { n: n, t: t }) + '"><i style="width:' + Math.min(100, n / t * 100).toFixed(1) + '%"></i></div>' : "")
       + (function () { var k = streak(S.d); return k.n >= 2 ? '<div class="xdstk"><b>' + fmt(T.stk, { n: k.n }) + "</b>" + (k.today ? "" : "<span> · " + T.std + "</span>") + "</div>" : "" })()
       + (function () { var all = 0; for (var k in S.b) all += S.b[k].sec || 0; return all >= 60 ? '<div class="xdmin">' + fmt(T.min, { m: mins(all) }) + "</div>" : "" })()
+      + (RC && RC.p !== L.p ? '<a class="xdrc" href="' + RC.p + '">' + T.rc + "：" + esc(RC.c) + " " + esc(RC.ti) + " ›</a>" : "")
       + '<a class="xdplan" hidden></a>'
       + '<div class="xdmeta"><span>' + ago(L.ts) + (t ? " · " + fmt(T.prog, { n: n, t: t }) : "") + '</span><button type="button" class="xdmv">' + T.move + '</button><button type="button" class="xdcl">' + T.clear + "</button><span>" + T.priv + "</span></div>";
     d.querySelector(".xdmv").onclick = function () { movePanel(d) };
@@ -157,7 +171,7 @@
   function esc(s) { return String(s || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] }) }
   if (document.body.classList.contains("pg-home")) {
     var hero = document.querySelector("section.hero"), lastBk = null, lt = 0;
-    for (var b2 in S.b) if (S.b[b2].last && S.b[b2].last.ts > lt) { lt = S.b[b2].last.ts; lastBk = b2 }
+    for (var b2 in S.b) { var l2 = S.b[b2].cur || S.b[b2].last; if (l2 && l2.ts > lt) { lt = l2.ts; lastBk = b2 } }
     var intro = document.querySelector("main.home section.intro");
     if (lastBk && intro) bar(lastBk, intro, "first"); // 放进首页同一栏，和下面“今天有人读了”、搜索框左右对齐
     else if (hero && lastBk) {
