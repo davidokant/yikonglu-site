@@ -1683,7 +1683,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
 {body}
 <section class="follow{'' if L.code.startswith('zh') else ' intl'}"><div class="wrap"><h2>{L.t("follow_h")}</h2><div class="fl"><figure><img src="/assets/wechat-qr.jpg?v=1204" alt="WeChat QR" width="129" height="129" loading="lazy"><figcaption>{L.t("follow_wx")}{(" " if not L.code.startswith("zh") else "") + lang_tab(WEN, L.code)["foot"].replace("{p}", P)}{"" if not L.code.startswith("zh") else "。"}</figcaption></figure><a class="btn yt" id="fyt" href="https://www.youtube.com/@yikonglu?sub_confirmation=1" target="_blank" rel="noopener">▶ {L.t("follow_yt")}</a></div></div></section><script>(function(){{var z="";try{{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}}catch(e){{}}if(!/^Asia\\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$|^PRC$/.test(z))return;var a=document.getElementById("fyt");if(!a)return;a.href="https://space.bilibili.com/18385461";a.className="btn bl";a.textContent="{"在哔哩哔哩关注" if L.code.startswith("zh") else "Follow on Bilibili"}"}})();</script>
 <footer><div class="wrap">
-<div class="fbrand"><img src="/assets/seal-180.png" alt="" width="36" height="36"><div><b>一孔录</b><span>{L.t("tagline")}</span></div></div>
+<div class="fbrand"><img src="/assets/seal-180.png" alt="" width="36" height="36"><div><b>一孔录</b><span>{MINGTOU[L.code] if L.code in ("zh-Hans", "zh-Hant") else L.t("tagline")}</span></div></div>
 <p>{L.t("foot_src")}</p>
 <p class="where">{where_html(L)}</p>
 <div class="fgrp"><p><b>{L.t("grp_read")}</b><a href="{P}shumu/">{L.t("nav_books")}</a>{f'<a href="{P}dufa/">怎么读</a>' if L.code.startswith("zh") else ""}<a href="{P}zhuanti/">{L.t("nav_topics")}</a>{f'<a href="{P}lunyu/xingtu/">《论语》星图</a><a href="{P}lunyu/guanxi/">同问异答与人物</a>' if rw else (f'<a href="{P}lunyu/guanxi/">{esc(GX.TR[L.code]["S"]["gx_h1"])}</a>' if not L.code.startswith("zh") and GXD and GX.has_lang(L.code) else "")}{f'<a href="{P}shuyuan/">题名</a>' if gs else ""}</p><p><b>{L.t("grp_check")}</b><a href="{P}search.html">{L.t("nav_search")}</a><a href="{P}kanwu.html">{L.t("nav_errata")}</a><a href="{P}lunyu/banben/">{L.t("bb_link")}</a><a href="{P}fangfa.html">{lang_tab(FANGFA, L.code)["link"]}</a></p><p><b>{L.t("grp_use")}</b><a href="{P}duben.html">{L.t("db_link")}</a><a href="{P}kaifang.html">{L.t("dt_link")}</a>{f'<a href="{P}jieru/">接入智器</a>' if L.code.startswith("zh") else ""}<a href="{P}feed.xml">{L.t("feed")}</a><a href="{P}about.html">{L.t("nav_about")}</a><a href="{P}yinsi.html">{PRIVACY.get(L.code, PRIVACY["en"])[0]}</a><a href="{P}zhichi.html">{L.t("zc_link")}</a>{SY.link(L, P)}</p></div>
@@ -2430,9 +2430,29 @@ LYHJ_SRC = [("wx-", "王相"), ("yinshu", "《三字经音疏》"), ("beiyao", "
 DDJ_LYHJ_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ddj_lyhj.json")  # 道德经各章《论语》互见（11-14 主人“全上”，138 条；表见 评审/2026-11-14-论语互见/道德经-论语互见-v1.md）
 DDJ_LYHJ = json.load(open(DDJ_LYHJ_FILE, encoding="utf-8")) if os.path.exists(DDJ_LYHJ_FILE) else []
 # 11-16 首页定位（主人：“以论语为主，牵出一整套经典系列”）：首页副标、标题、摘要
+# 12-13 主人点卡：引文点开框到行（先只 1.1）。数据 tools/yinwen_kuang.json；链接照旧指整页原图，脚本接管后打开带框的原页
+YWK = json.load(open(os.path.join(HERE, "yinwen_kuang.json"), encoding="utf-8")) if os.path.exists(os.path.join(HERE, "yinwen_kuang.json")) else {}
+YWK_LAB = {"zh-Hans": ("转述，原话在此", "朱红框是这句原话在底本上的位置", "打开原图", "关闭"), "zh-Hant": ("轉述，原話在此", "朱紅框是這句原話在底本上的位置", "打開原圖", "關閉"),
+           "en": ("Paraphrase: the original wording is here", "The red frame marks where this passage is on the base edition page", "Open the plain image", "Close"),
+           "ja": ("要約：原文はここ", "朱の枠が底本でのこの文の位置です", "元画像を開く", "閉じる")}
+YWK_JS = r"""<div id="ywk" class="ywk" hidden role="dialog" aria-modal="true"><div class="ywkbar"><span class="ywkt"></span><a class="ywko" target="_blank" rel="noopener"></a><button type="button" class="ywkx"></button></div><div class="ywkb"></div></div>
+<script>(function(){var O=document.getElementById('ywk');if(!O)return;var L=JSON.parse(O.dataset.l),Z=JSON.parse(O.dataset.z),B=O.querySelector('.ywkb'),NS='http://www.w3.org/2000/svg';
+O.querySelector('.ywkt').textContent=L[1];O.querySelector('.ywko').textContent=L[2];O.querySelector('.ywkx').textContent='× '+L[3];
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function shut(){O.hidden=true;B.textContent='';document.documentElement.classList.remove('ywkon')}
+O.querySelector('.ywkx').onclick=shut;O.addEventListener('click',function(e){if(e.target===O||e.target===B)shut()});addEventListener('keydown',function(e){if(e.key==='Escape'&&!O.hidden)shut()});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.pg[data-k]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+var K=JSON.parse(a.dataset.k),zs=a.dataset.zs==='1',pgs=[],first=null;K.forEach(function(b){if(pgs.indexOf(b[0])<0)pgs.push(b[0])});B.textContent='';O.querySelector('.ywko').href=a.href;
+pgs.forEach(function(pg){var sz=Z[pg],W=sz[0],H=sz[1],u=a.href.replace(/p(\d+)\.jpg(\?[^#]*)?/,function(m,n){return +n===pg?m:'p'+('00'+pg).slice(-3)+'.jpg'}),f=document.createElement('figure');B.appendChild(f);
+var sv=el('svg',{viewBox:'0 0 '+W+' '+H,role:'img'},f);el('image',{href:u,width:W,height:H},sv);var d='M0 0H'+W+'V'+H+'H0Z';
+K.forEach(function(b){if(b[0]!==pg)return;d+='M'+b[1]+' '+b[2]+'v'+b[4]+'h'+b[3]+'v'+(-b[4])+'Z'});el('path',{d:d,'fill-rule':'evenodd','class':'ywkm'},sv);
+K.forEach(function(b){if(b[0]!==pg)return;var r=el('rect',{x:b[1],y:b[2],width:b[3],height:b[4],'class':'ywkr'},sv);if(!first)first=r});
+if(zs&&pg===K[0][0]){var b=K[0],t=el('text',{x:b[1]+b[3]+30,y:b[2]+6,'class':'ywkl','writing-mode':'tb'},sv);t.textContent=L[0]}
+var c=document.createElement('figcaption');c.textContent=(document.documentElement.lang.indexOf('zh')===0?'原页 ':'p. ')+pg;f.appendChild(c)});
+O.hidden=false;document.documentElement.classList.add('ywkon');if(first)setTimeout(function(){first.scrollIntoView({block:'center',inline:'center'})},60)})})()</script>"""
 HOMEPOS = {
-    "zh-Hans": ("从《论语》开始 · 对着原页读经典", "一孔录｜从《论语》开始 · 对着原页读经典", "《论语》498 章逐句对朱熹集注原页：原文、白话、读音、注家原话、公开勘误。再从《论语》读到《道德经》《三字经》，各章互见《论语》。"),
-    "zh-Hant": ("從《論語》開始 · 對著原頁讀經典", "一孔錄｜從《論語》開始 · 對著原頁讀經典", "《論語》498 章逐句對朱熹集注原頁：原文、白話、讀音、注家原話、公開勘誤。再從《論語》讀到《道德經》《三字經》，各章互見《論語》。"),
+    "zh-Hans": ("从《论语》开始 · 对着原页读经典", "一孔录｜中华古籍原页动读计划", "《论语》498 章逐句对朱熹集注原页：原文、白话、读音、注家原话、公开勘误。再从《论语》读到《道德经》《三字经》，各章互见《论语》。"),
+    "zh-Hant": ("從《論語》開始 · 對著原頁讀經典", "一孔錄｜中華古籍原頁動讀計劃", "《論語》498 章逐句對朱熹集注原頁：原文、白話、讀音、注家原話、公開勘誤。再從《論語》讀到《道德經》《三字經》，各章互見《論語》。"),
     "en": ("Start with the Analects · read the classics against their original pages", None, "All 498 chapters of the Analects, line by line against the pages of Zhu Xi's commentary: original, plain Chinese, readings, the commentators' own words, public corrections. From the Analects on to the Daodejing and the Three-Character Classic, each chapter cross-referenced to the Analects."),
     "ja": ("『論語』から読む · 原本の頁と照らして古典を読む", None, "『論語』498章を朱熹集注の原頁と一句ずつ照合：原文・現代語訳・読み・注釈家の原文・公開訂正。『論語』から『道徳経』『三字経』へ、各章を『論語』と照らし合わせて読みます。"),
     "ko": ("『논어』에서 시작해 · 원본 쪽과 맞대어 고전을 읽기", None, "『논어』 498장을 주희 집주 원본 쪽과 한 구절씩 대조: 원문, 현대어 풀이, 독음, 주석가의 원문, 공개 정오표. 『논어』에서 『도덕경』『삼자경』으로, 각 장을 『논어』와 맞대어 읽습니다."),
@@ -3868,9 +3888,18 @@ def build_lang(L, D, write):
         def pg(nums):
             return " ".join(f'<a class="pg" href="/yuanye/p{int(x):03d}.jpg" target="_blank">{L.t("pg", n=x)}</a>' if x in pages_avail else f'<span class="pg">{L.t("pg", n=x)}</span>' for x in nums)
         extra = ""
+        _yk = {x["t"]: x for x in YWK.get(c, [])}
+        def pgk(x):  # 有框数据的引文：第一个页码链接带上框（data-k），脚本打开带框原页；没脚本照旧开整页
+            h = pg(x["pages"]); k = _yk.get(x["text"])
+            if not k: return h
+            return h.replace('<a class="pg" ', f'<a class="pg" data-k=\'{json.dumps(k["k"], separators=(",", ":"))}\' data-zs="{1 if k.get("para") else 0}" ', 1)
+        if _yk and g["cites"]:
+            _miss = [t for t in _yk if t not in {x["text"] for x in g["cites"]}]
+            if _miss: print(f"  引文框（{c}）：数据里有、稿里对不上的 {len(_miss)} 条：{_miss[:3]}")
         if g["cites"]:
             extra += (f'<section class="sec cites" id="zb-zhuxi"><h2><i>核</i>{L.t("cites")}</h2><p class="note">{L.t("cites_note")} <a class="bb" href="{P}lunyu/banben/#zhuxi">{L.t("bb_link")}</a> {cpbtn(L, "", url + "#zb-zhuxi", link_only=True)}</p><table><thead><tr><th>{L.t("th_quote")}</th><th>{L.t("th_src")}</th><th>{L.t("th_page")}</th></tr></thead><tbody>'
-                      + "".join(f'<tr><td lang="zh-Hans">{"<span class=para>" + L.t("para") + "</span>" + esc(x["text"]) if x["para"] else "“" + esc(x["text"]) + "”"}</td><td>{esc(L.src(x["src"]))}</td><td>{pg(x["pages"]) if x["pages"] else "<span class=oth>" + esc(x["other"] or L.t("other_ed")) + "</span>"}</td></tr>' for x in g["cites"]) + "</tbody></table></section>")
+                      + "".join(f'<tr><td lang="zh-Hans">{"<span class=para>" + L.t("para") + "</span>" + esc(x["text"]) if x["para"] else "“" + esc(x["text"]) + "”"}</td><td>{esc(L.src(x["src"]))}</td><td>{pgk(x) if x["pages"] else "<span class=oth>" + esc(x["other"] or L.t("other_ed")) + "</span>"}</td></tr>' for x in g["cites"]) + "</tbody></table></section>"
+                      + (YWK_JS.replace('<div id="ywk" class="ywk" hidden', f"<div id=\"ywk\" class=\"ywk\" data-l='{json.dumps(YWK_LAB.get(L.code, YWK_LAB['en']), ensure_ascii=False)}' data-z='{json.dumps(YWK['_sz'])}' hidden", 1) if _yk and 'data-k=' in "".join(pgk(x) for x in g["cites"] if x["pages"]) else ""))
         if g["reads"]:
             extra += (f'<section class="sec reads"><h2><i>音</i>{L.t("reads")}</h2><table><thead><tr><th>{L.t("th_zi")}</th><th>{L.t("th_pos")}</th><th>{L.t("th_du")}</th></tr></thead><tbody>'
                       + "".join(f'<tr><td class="zi">{esc(x["zi"])}</td><td>{esc(x["pos"])}</td><td>{esc(x["du"])}{f'<small class="jin">（朱注音，今多读 {esc(x["jin"])}）</small>' if x.get("jin") and L.code.startswith("zh") else ""}</td></tr>' for x in g["reads"]) + "</tbody></table></section>")
