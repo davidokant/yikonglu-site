@@ -117,14 +117,16 @@ def build(docs, nn, out_root=None):
         b.append("</section>")
         blocks.append("".join(b))
     rng = f"{cs[0]}—{cs[-1]}" if len(cs) > 1 else cs[0]
-    missing.append("集名后的“本集问的问题”：定版发布单标题未入网站数据，暂空")
+    WJ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shipin_wenju.json")
+    wq = (json.load(open(WJ, encoding="utf-8")) if os.path.exists(WJ) else {}).get(f"论语重做-{int(nn):02d}", "")
+    if not wq: missing.append(f"集名后的“本集问的问题”：tools/shipin_wenju.json 无键 论语重做-{int(nn):02d}，暂空")
     vb = re.sub(r'\sid="vcov"', "", vb0) if vb0 else (f'<button type="button" class="vcov noimg" data-yt="https://www.youtube-nocookie.com/embed/{yt}"><span class="vplay" aria-hidden="true"></span></button>' if yt else "")
     if not vb: missing.append("视频：无 YouTube 号")
     vsec = (f'<section class="video" id="kan"><h2><i>看</i>看视频</h2><div class="vid">{vb}</div>'
             + '<p class="vlinks">' + (f'<a href="https://www.youtube.com/watch?v={yt}">YouTube</a>' if yt else "")
             + (f'<button type="button" id="vswap" class="vswap">播放不了？换哔哩哔哩</button>' if bl0 else "") + "</p></section>")
     main = (f'<main class="wrap chapter shipin"><article><header class="sphead"><p class="crumb">视频 › 论语重做</p>'
-            f'<h1><span class="no">论语 {rng}</span>{html.escape(ep)}</h1><a class="spkan" href="#kan">看视频 ›</a></header>'
+            f'<h1><span class="no">论语 {rng}</span>{html.escape(ep)}</h1><a class="spkan" href="#kan">看视频 ›</a>' + (f'<p class="spq">{html.escape(wq)}</p>' if wq else "") + '</header>'
             + "".join(blocks) + vsec
             + '<section class="spfoot"><div id="spxd"></div>'
             '<p><a href="/kanwu.html">勘误 ›</a>　<a href="/about.html#wen">来信指错 ›</a></p>'
@@ -145,7 +147,13 @@ document.querySelectorAll('a.spt').forEach(function(a){a.addEventListener('click
            ".shipin .spch{margin:28px 0;padding-top:20px;border-top:1px solid var(--line)}.shipin .spch h2{font-size:1.2rem}.shipin .spch h2 .no{color:var(--mute);font-weight:400;margin-right:.6em;font-size:.85em}"
            ".shipin .spyw{font-size:1.25rem;line-height:2.1;margin:0 0 10px;border:0;padding:0}.shipin .spbai{color:var(--fg);margin:0 0 8px}.shipin .spgo a{margin-right:16px}"
            ".shipin .spykan{background:var(--stage,#f3f3ef);padding:10px 14px;margin:12px 0}.shipin .sprel b{font-weight:400;color:var(--mute);margin-right:.6em}.shipin .spcite b{display:block;font-weight:400;color:var(--mute)}"
-           ".shipin .spfoot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}</style>")
+           ".shipin .spfoot{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}"
+           ".shipin .spch .dzgrid{display:block}.shipin .spch .yypane,.shipin .spch .yypane:has(.yyp ~ .yyp){position:static;max-height:none;overflow:visible;box-shadow:none;display:flex;flex-direction:row-reverse;justify-content:center;gap:10px;padding:8px;margin:12px 0}"
+           ".shipin .spch .yypane .yyp,.shipin .spch .yypane .yyp:first-of-type,.shipin .spch .yypane .yyp:last-of-type{margin:0;flex:0 1 auto;min-width:0}"
+           ".shipin .spch .yypane .yyp svg{display:block;height:auto;width:100%;max-height:80vh}"
+           "@media (min-width:900px){.shipin .spch .dzgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}.shipin .spch .yypane .yyp svg{width:auto;height:min(80vh,900px)}.shipin .spch .yypane{margin:0}}"
+           "@media (max-width:899px){.shipin .spch .yypane:has(.yyp ~ .yyp) .yyp{flex:1 1 0}}"
+           ".shipin .spq{flex-basis:100%;margin:0;color:var(--mute)}.shipin .spch .yypane rect.hl{fill:rgba(168,49,28,.08);stroke:var(--zhu);stroke-width:6;opacity:1}</style>")
     page = tpl
     page = re.sub(r"<title>.*?</title>", f"<title>论语重做 · {html.escape(ep)}（{rng}）｜一孔录</title>", page, count=1, flags=re.S)
     page = re.sub(r'<meta name="robots"[^>]*>', "", page)
