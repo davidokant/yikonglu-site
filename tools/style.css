@@ -1384,6 +1384,8 @@ span.tome[aria-disabled]{cursor:pointer}
 .yylb.zm .yylbb{display:block}.yylb.zm .yylbb svg{height:auto;width:240%;max-width:none;cursor:grab}
 @media (max-width:700px){.yylbb svg{height:auto;width:100%}.yylb.zm .yylbb svg{width:300%}}
 .yylb .hl{fill:rgba(168,49,28,.16);stroke:var(--zhu);stroke-width:5;opacity:0;transition:opacity .2s}.yylb .hl.on{opacity:1}
+/* 12-13 全站审查 P0-1：灯箱克隆原页 svg 时，逐字框 .zcb 的样式只写在 .yyp 下，克隆进 .yylb 后没样式，SVG 默认黑填充，整页黑块遮字。照 .yyp 补齐，另兜底：灯箱里任何没样式的框都不填黑。 */
+.yylb svg rect{fill:none}.yylb .hl{fill:rgba(168,49,28,.16)}.yylb .zcb{fill:rgba(178,34,34,.10);stroke:none;opacity:0}.yylb .zcb.on{opacity:1}.yylb .zcb.now{opacity:1;fill:rgba(178,34,34,.28);stroke:#B22222;stroke-width:3}.yylb .hl.kjdraw{opacity:1}
 /* 手机吸底播放条（章页，≤760px） */
 .ykdb{display:none}
 .ykdbf,.ykdbo{display:none}

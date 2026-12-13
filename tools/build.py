@@ -1274,6 +1274,23 @@ def langdu_html(code, c, book="lunyu"):  # 没有“译”按钮的页（外文�
     return f'<div class="dztools ldonly">{b}</div>' if b else ""
 ZD_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "zidian.json")  # 论语难字字典（11-11 主人要提前做）：点字看读音、朱注训诂、全书出处；读音与原文朗读同一张表
 ZD = json.load(open(ZD_FILE, encoding="utf-8")) if os.path.exists(ZD_FILE) else {"occ": {}, "per": {}}
+def _zd_occ_from_zhuyin(ZD):
+    """12-13 全站审查 P0-3：zidian.json 的 occ 只收了“有朱注或字典标注”的章（仁 rén 只 4 章，实有 59 章），难字页“全书共 N 章”与点字弹层“全书出处”都少算。
+    改用逐字注音（数据/网站素材/_注音/<章>.json，与章页注音同一份）重算：某字某音在哪些章出现，就算哪些章；旧 occ 的章并进来（实测旧的全是新的子集）。"""
+    d = os.path.join("/mnt/project-files/一孔学-内-自媒体/数据/网站素材", "_注音")
+    if not os.path.isdir(d): return
+    cno = lambda c: tuple(int(x) for x in c.split("."))
+    occ = {k: set(v) for k, v in ZD["occ"].items()}; pos = {}
+    for f in glob.glob(os.path.join(d, "*.json")):
+        c = os.path.basename(f)[:-5]
+        if not re.fullmatch(r"\d+\.\d+", c): continue
+        zi = json.load(open(f, encoding="utf-8")).get("zi") or []
+        if any("待核" in str(x[-1]) for x in zi): continue
+        for j, x in enumerate(zi):
+            k = f"{x[0]}|{x[1]}"; occ.setdefault(k, set()).add(c); pos.setdefault((c, k), []).append(j)
+    ZD["occ"] = {k: sorted(v, key=cno) for k, v in occ.items()}
+    ZD["zypos"] = pos  # (章, 字|音) → 该章汉字序号（不含标点，从 0 起），难字页取例句用
+_zd_occ_from_zhuyin(ZD)
 ZD_ON = os.environ.get("YK_ZIDIAN", "1") != "0"
 ZHAI_OFF = os.environ.get("YK_ZHAI") == "off"
 HD_OFF = os.environ.get("YK_HD") == "off"  # 11-16 改动单二：核对标记

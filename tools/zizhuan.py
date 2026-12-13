@@ -5,6 +5,7 @@ import json, os, re, html, unicodedata, collections
 
 esc = html.escape
 FIRST = 100
+CJK = re.compile(r"[㐀-鿿豈-﫿\U00020000-\U0002ffff]")  # 同 zhuju.CJK
 TONE = {"̄": "1", "́": "2", "̌": "3", "̀": "4"}
 
 
@@ -58,10 +59,17 @@ def build(L, ZD, write, page, P, href, title_of, text_of, split_ju, DOMAIN):
         for c in occ:
             t = text_of(c) or ""; sents = split_ju(t) if t else []
             snip = ""
-            for s, i in sorted(pos.get(c, [])):
+            # 12-13 P0-2：先按逐字注音的汉字序号取例句（与章页注音同一份），保证例句里那个字确是这个音；
+            # 旧法按 zidian.json 的 [句序, 句内位置] 取，原文标点改过就对不上，落到“第一句含这个字”的兜底，6.21 乐 lè 就取成了“知者乐水”（yào）。
+            zp = ZD.get("zypos", {}).get((c, key))
+            if zp and sents:
+                hz = [(a, b) for a, x in enumerate(sents) for b, y in enumerate(x) if CJK.match(y)]
+                if zp[0] < len(hz) and sents[hz[zp[0]][0]][hz[zp[0]][1]] == ch:
+                    a, b = hz[zp[0]]; x = sents[a]; snip = f"{esc(x[:b])}<b>{esc(ch)}</b>{esc(x[b + 1:])}"
+            for s, i in ([] if snip else sorted(pos.get(c, []))):
                 if 0 < s <= len(sents) and i < len(sents[s - 1]) and sents[s - 1][i] == ch:
                     x = sents[s - 1]; snip = f"{esc(x[:i])}<b>{esc(ch)}</b>{esc(x[i + 1:])}"; break
-            if not snip:
+            if not snip and not zp:
                 x = next((x for x in sents if ch in x), "")
                 snip = esc(x)
             li.append(f'<li><a href="{href(c)}"><em>论语 {c}</em> {esc(title_of(c))}</a>' + (f'<span lang="zh-Hans">{snip}</span>' if snip else "") + "</li>")
@@ -72,9 +80,9 @@ def build(L, ZD, write, page, P, href, title_of, text_of, split_ju, DOMAIN):
                 f'<main class="wrap narrow zizhuan"><div class="zihead"><b lang="zh-Hans">{esc(ch)}</b><span>{esc(py)}</span></div>'
                 f'<p class="lead">《论语》里“{esc(ch)}”读 {esc(py)} 的，全书共 {n} 章。读音照朱熹《论语集注》定，和一孔录朗读一致。</p>'
                 + (f'<h2 class="ph">朱熹怎么注</h2><ul class="zig">{gh}</ul><p class="note">注文照朱熹《论语集注》（《四部备要》本）原文，页码是本站底本页码，点章号可以看原页。</p>' if gh else "")
-                + f'<h2 class="ph">全书 {n} 处</h2><ol class="zio">{"".join(li)}</ol>'
+                + f'<h2 class="ph">全书 {n} 章</h2><ol class="zio">{"".join(li)}</ol>'
                 f'<p class="note"><a href="{P}zi/">更多难字</a> · <a href="{P}kanwu.html">发现读音错了，告诉我们</a></p></main>')
-        ttl = f"“{ch}”读 {py}：《论语》里的 {n} 处与朱熹注｜一孔录"
+        ttl = f"“{ch}”读 {py}：《论语》里的 {n} 章与朱熹注｜一孔录"
         desc = f"《论语》里“{ch}”读 {py}，全书 {n} 章。" + (f"朱熹注：{gl[0][0]}" if gl else "") + "各章原句与链接。"
         ld = {"@context": "https://schema.org", "@type": "DefinedTerm", "name": f"{ch}（{py}）", "description": desc, "inDefinedTermSet": f"{DOMAIN}/{L.prefix}zi/"}
         write(f"zi/{slug}/index.html", page(L, ttl, desc, f"zi/{slug}/", body, ld, codes=["zh-Hans", "zh-Hant"]))
