@@ -7,8 +7,10 @@ import os, re, sys, json, html
 
 DOMAIN = "https://yikonglu.com"
 LANGP = ["zh-hant", "en", "ja", "ko", "fr", "es", "de", "vi", "id", "ru"]
-SECS = ["shuyuan", "gushi", "xiaoyouxi", "youxi", "jinyue", "nianli", "renwu", "zi", "zhuanti"]
-FILES = ["shuyuan.html"]
+SECS = ["shuyuan", "gushi", "xiaoyouxi", "youxi", "jinyue", "nianli", "renwu", "zi", "zhuanti",
+        "wenyi", "changhe", "dufa", "gongju"]  # 12-14 第二批（主人点卡“照办，但星图留着”）：问易、场合用句下线，怎么读并进关于，工具并进检索
+FILES = ["shuyuan.html", "yingxiangli.html"]
+FIXED = {"wenyi": "zhouyi/", "dufa": "about.html#dufa", "gongju": "search.html", "yingxiangli.html": "about.html"}
 LP = "(?:/(?:" + "|".join(LANGP) + "))?"
 SEC_RE = "(?:" + "|".join(SECS) + ")(?:/(?:[^\"#?]*/)?(?:[^\"#?./]+\\.html)?)?|shuyuan\\.html"  # 只认页面；年历 PDF、日历文件照留
 A_RE = re.compile(r'<a\b[^>]*?\bhref="(' + LP + r'/(?:' + SEC_RE + r')(?:[?#][^"]*)?)"[^>]*>(.*?)</a>', re.S)
@@ -42,7 +44,9 @@ def target_for(rel, h):
     r = rel[len(lp):].lstrip("/") if lp else rel
     sec = r.split("/", 1)[0]
     home = (lp or "") + "/"
-    if sec in ("renwu", "zi", "zhuanti"):
+    if sec in FIXED or r in FIXED:
+        return (lp or "") + "/" + FIXED.get(sec) if sec in FIXED else (lp or "") + "/" + FIXED[r]
+    if sec in ("renwu", "zi", "zhuanti", "changhe"):
         if r in (f"{sec}/", f"{sec}/index.html"):
             return (lp or "") + "/lunyu/"
         body = h.split("<main", 1)[-1]
@@ -78,14 +82,32 @@ def strip_links(h):
 
 
 MENU_WORDS = {"专题", "專題", "题名", "題名", "小游戏", "小遊戲", "年历", "年曆", "人物", "难字", "難字", "Topics", "テーマ", "Themen", "주제", "Temas", "Темы",
-              "Chủ đề", "Thèmes", "Topik", "Name a Day", "游戏", "遊戲", "书院", "書院", "近悦远来", "近悅遠來"}
+              "Chủ đề", "Thèmes", "Topik", "Name a Day", "游戏", "遊戲", "书院", "書院", "近悦远来", "近悅遠來", "问易", "問易", "怎么读", "怎麼讀", "工具", "场合用句", "場合用句", "影响力", "影響力", "一孔影响力", "一孔影響力"}
 
 
 def _menu_word(t):
     return t in MENU_WORDS or t.startswith(("看《论语》年历", "看全年课表", "看全年課表", "在年历上题", "Next level", "Nächste", "Siguiente", "Следующий", "Cửa tiếp", "Niveau suivant", "Level berikut"))
 
 
+def dufa_into_about(outdir):
+    """怎么读（朱子读书法八句）整段并进关于页末尾，锚点 #dufa。"""
+    for lp in ("", "zh-hant/"):
+        df, ab = os.path.join(outdir, lp + "dufa", "index.html"), os.path.join(outdir, lp + "about.html")
+        if not (os.path.exists(df) and os.path.exists(ab)): continue
+        d = open(df, encoding="utf-8").read()
+        if "本栏已撤下" in d: continue
+        m = re.search(r"<main[^>]*>(.*?)</main>", d, re.S)
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", d, re.S)
+        a = open(ab, encoding="utf-8").read()
+        if not m or 'id="dufa"' in a: continue
+        hd = re.sub(r"<[^>]+>", "", re.sub(r"<span.*?</span>", "", h1.group(1), flags=re.S)) if h1 else ("怎麼讀" if lp else "怎么读")
+        sec = f'<section id="dufa" class="dufa"><h2>{hd}</h2>{m.group(1)}</section>'
+        i = a.rfind("</main>")
+        open(ab, "w", encoding="utf-8").write(a[:i] + sec + a[i:])
+
+
 def run(outdir):
+    dufa_into_about(outdir)
     n_stub = n_fix = 0
     for root, ds, fs in os.walk(outdir):
         for f in fs:
