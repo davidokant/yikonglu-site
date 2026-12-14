@@ -669,7 +669,7 @@
       const play=button('fy-voice','动读',listen,'speaker');
       const recite=button('fy-recite','动读',listen);
       const follow=button('fy-follow-audio','回到正在读的地方',()=>voice.follow());
-      const expand=button('fy-full','全屏',()=>setQuiet(true),'expand');
+      const expand=button('fy-full','全屏',()=>{setQuiet(true);notice('轻点页边空白，退出全屏');},'expand');
       const reset=button('fy-whole','回整页',()=>zoom(false));
       dock.append(button('','目录',()=>openPanel('目录'),'list'),play,
         button('','释读',()=>openPanel('录文'),'note'),expand);
@@ -937,6 +937,7 @@
         warm(p);
         for (const [num,s] of sheets) s.el.inert=num!==p;
         pageButton.textContent='第 '+p+' 页';
+        {const g=group(p);label.textContent=g.length>1?'学而 1.'+g[0]+'—1.'+g[g.length-1]:'学而 1.'+book.ch;}
         selected=choice || null;
         if (!selected) card.hidden=true;
         align();
@@ -1021,10 +1022,15 @@
           .map(q=>q.b.getBoundingClientRect());
         const style=getComputedStyle(root);
         const safe=k=>parseFloat(style.getPropertyValue('--safe-'+k))||0;
-        const bounds=cardPosition(boxes,innerWidth,innerHeight,safe('top'),safe('bottom'),selected.point,
-          recite.getBoundingClientRect());
+        // 12-14 体验审查：卡不压顶栏底栏（返回键），动读浮钮隐藏时不当障碍
+        const topBar=d.querySelector('.fy-stream-top'), dock=d.querySelector('.fy-stream-nav');
+        const tb=!quiet && topBar && topBar.offsetHeight ? topBar.getBoundingClientRect().bottom : safe('top');
+        const bb=!quiet && dock && dock.offsetHeight ? innerHeight-dock.getBoundingClientRect().top : safe('bottom');
+        const rr=recite.getBoundingClientRect();
+        const bounds=cardPosition(boxes,innerWidth,innerHeight,tb,bb,selected.point,rr.width ? rr : {left:innerWidth,top:innerHeight});
         if (!bounds) return;
-        for (const [key,v] of Object.entries(bounds)) card.style[key]=v+'px';
+        for (const [key,v] of Object.entries(bounds)) card.style[key==='height'?'maxHeight':key]=v+'px';
+        card.style.height='auto';
         card.classList.toggle('fy-compact',bounds.height<150);
       }
       function normalize(text) {

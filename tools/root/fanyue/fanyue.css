@@ -571,3 +571,12 @@ body.fy-embedded .top .lang div{right:8px}
 .fy-stream .fy-volume .fy-point:focus:not(:focus-visible){outline:none}
 .fy-stream .fy-volume .fy-source-frame{min-width:0;min-height:0}
 body.fy-embedded .top .lang div{background:var(--paper);color:var(--fg)}
+/* 12-14 体验审查五条（网站线程）：同屏只留一个动读；嵌入全文不再套站顶栏、旧吸底条和小原页；语言提示条不折箭头、翻读时不占高；卡内拼音留空 */
+.fy-stream:not(.fy-quiet) .fy-volume .fy-recite{display:none}
+body.fy-embedded .top,body.fy-embedded .ykdb,body.fy-embedded .ykdbf,body.fy-embedded .ykdbo,body.fy-embedded .yypane,body.fy-embedded .langbar{display:none!important}
+.langbar a{white-space:nowrap}
+.fy-stream .langbar{display:none}
+.fy-stream .fy-panel-bar :is(button,a):focus:not(:focus-visible){outline:none}
+.fy-stream .fy-panel-bar :is(button,a):focus-visible{outline-offset:3px}
+.fy-stream .fy-card-body .fy-card-line ruby{margin-inline:.14em}
+.fy-stream .fy-card-body rt{letter-spacing:0;white-space:nowrap}
