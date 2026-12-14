@@ -1,0 +1,72 @@
+/* 由 fanyue.css 引入。查证台与触屏平板互斥，禁用脚本时不命中。 */
+@media (width > 1400px), (width > 1100px) and (pointer:fine), (width > 1100px) and (pointer:none) {
+  body.fy.fy-desk{--fy-bar:0px;--fy-bg:#f2f1e9;--fy-ink:#1b1a18;--fy-line:#c8c5b9;--pale:#ebe8df;--bright:#f8f7f1}
+  .fy-desk .fy-nav{display:none}
+  body.fy-desk.fy-read>.top{display:block;position:relative;flex:none;z-index:10;background:var(--fy-bg);border-bottom:1px solid var(--fy-ink)}
+  .fy-desk.fy-read>.top .wrap{width:100%;max-width:none;margin:0;display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:7px 1.65vw;height:55px;font:13px var(--fy-ui)}
+  .fy-desk.fy-read>.top .brand{font:700 21px var(--fy-song);letter-spacing:1px;gap:8px;white-space:nowrap}
+  .fy-desk.fy-read>.top .brand img{width:24px;height:24px}
+  .fy-desk>.top .brand .bsub,.fy-desk>.top .mvonly{display:none}
+  .fy-desk.fy-read>.top nav{order:3;display:flex;flex-wrap:nowrap;gap:10px;margin:0 0 0 auto;white-space:nowrap;overflow:visible;width:auto}
+  .fy-desk>.top .lang{margin:0}
+  .fy-desk>.top .lfull,.fy-desk>.top summary:after{display:none}
+  .fy-desk>.top .lshort{display:inline}
+  .fy-desk .fy-badge,.fy-desk.fy-read>.top .fy-login{border:1px solid var(--fy-ink);line-height:1.7;white-space:nowrap;padding:0 6px;font-size:12px;color:inherit}
+  .fy-desk.fy-read>.top .fy-login{order:4;padding:4px 10px}
+  .fy-desk .fy-search{display:flex;margin-left:auto;width:29vw;max-width:560px;min-width:15vw;border:1px solid var(--fy-ink);height:34px}
+  .fy-desk .fy-search input{min-width:0;flex:1;padding:0 12px;font:16px var(--fy-song);background:var(--bright);color:inherit;border:none}
+  .fy-desk .fy-search button{background:var(--fy-ink);color:var(--bright);border:none;padding:0 18px}
+  .fy-desk .fy-books{display:flex;gap:4px}
+  .fy-desk .fy-books a{border:1px solid var(--fy-line);font:12px/1.2 var(--fy-ui);padding:4px 7px;white-space:nowrap;min-width:50px}
+  .fy-desk .fy-books b{display:block;font-weight:400}
+  .fy-desk .fy-books a[aria-current]{color:var(--bright);background:var(--fy-ink);border-color:var(--fy-ink)}
+  .fy-desk.fy-read.fy-side main.chapter{
+    grid-template-columns:minmax(0,55.55%) minmax(0,1fr);
+    grid-template-rows:38px minmax(0,1fr);grid-template-areas:"text pages" "text scan";
+  }
+  .fy-desk.fy-read.fy-side main.chapter>article{padding:0;background:var(--fy-bg);border:0;border-right:1px solid var(--fy-ink)}
+  .fy-desk.fy-read .fy-book{background:var(--pale)}
+  .fy-desk.fy-read .fy-track{inset:10px 2.6vw}
+  .fy-desk.fy-read .fy-paper{outline:1px solid var(--fy-line);outline-offset:5px}
+  .fy-desk.fy-read.fy-side .fy-pages{padding:0 10px;background:var(--bright);border-bottom:1px solid var(--fy-ink);margin:0;gap:6px;font:12px var(--fy-ui);text-align:left}
+  .fy-desk .fy-pages>span:first-child{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
+  .fy-desk.fy-read.fy-side .fy-pages :is(.fy-active,a,button){height:24px;min-width:28px;min-height:0;border:1px solid var(--fy-line);font:12px/22px var(--fy-ui);padding:0 6px;white-space:nowrap}
+  .fy-desk.fy-read.fy-side .fy-pages .fy-icon{width:14px;height:14px}
+  .fy-desk.fy-read.fy-side .fy-reader-head,.fy-desk.fy-read.fy-side .fy-chapter-title,
+  .fy-desk.fy-read.fy-side .fy-pages .fy-tablet-copy,.fy-desk.fy-read .fy-guide{display:none}
+  .fy-desk.fy-read.fy-side .fy-panel .fy-reading-tools summary{font-size:12px}
+  .fy-desk .fy-addresses,.fy-desk .fy-work-title{
+    display:flex;gap:12px;align-items:center;justify-content:space-between;padding:0 1.65vw;min-height:34px;
+    border-bottom:1px solid var(--fy-ink);font:13px/1.4 var(--fy-ui);background:var(--bright)
+  }
+  .fy-desk .fy-addresses{order:-3;min-height:38px;background:var(--pale);border-color:var(--fy-line)}
+  .fy-desk .fy-addresses a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;font:11px var(--fy-ui);color:#4e4b44}
+  .fy-desk .fy-work-title{order:-2}
+  .fy-desk .fy-work-title span{font-size:12px;color:var(--fy-sub)}
+  .fy-desk.fy-read.fy-side :is(.fy-panel,.fy-sounds){display:grid;grid-template-columns:clamp(90px,8vw,125px) minmax(0,1fr);gap:0;padding:0;border-bottom:1px solid var(--fy-line);margin:0}
+  .fy-desk.fy-read.fy-side :is(.fy-panel,.fy-sounds)>*{grid-column:2;padding:12px 1.4vw;margin:0;min-width:0}
+  .fy-desk.fy-read.fy-side :is(.fy-panel,.fy-sounds)>.fy-label{
+    grid-column:1;grid-row:1/span 5;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+    padding:12px 1.1vw;font:700 13px/1.5 var(--fy-ui);color:#494740;background:var(--pale);
+    border-right:1px solid var(--fy-line);letter-spacing:0;
+  }
+  .fy-desk.fy-read.fy-side .fy-label small{display:block;font:11px/1.5 var(--fy-ui)}
+  .fy-desk.fy-read.fy-side .fy-label .fy-play{margin-top:6px;font-size:12px}
+  .fy-desk.fy-read.fy-side .fy-panel .yuanwen blockquote{font:400 18px/1.75 var(--fy-song);margin:0}
+  .fy-desk.fy-read.fy-side .fy-panel .ju{display:inline;color:inherit;line-height:inherit}
+  .fy-desk.fy-read.fy-side .fy-panel .ju.fy-line{border-bottom:1px solid var(--fy-ink)}
+  .fy-desk.fy-read.fy-side .fy-panel .fy-pinyin .ju .zc:before{content:none}
+  .fy-desk.fy-read.fy-side .fy-sounds{display:grid;font:15px/2 var(--fy-ui)}
+  .fy-desk .fy-sounds button{margin-left:12px}
+  .fy-desk.fy-read.fy-side .fy-panel .sec-白 p,.fy-desk.fy-read.fy-side .fy-panel .fy-quotes p{font:15px/1.8 var(--fy-song);margin:0}
+  .fy-desk.fy-read.fy-side .fy-panel :is(.fy-library-links,.fy-library){padding-top:0;font:13px/1.6 var(--fy-ui)}
+  .fy-desk.fy-read.fy-side #fy-panel-3,.fy-desk.fy-read.fy-side #fy-panel-4{display:block;padding:0 1.65vw 15px}
+  .fy-desk.fy-read.fy-side #fy-panel-3>.fy-label{padding:8px 1.65vw;margin:0 -1.65vw 14px;background:var(--bright);color:inherit;border-block:1px solid var(--fy-ink);border-right:0}
+  .fy-desk.fy-read.fy-side #fy-panel-3>.fy-cite{border:1px solid var(--fy-ink);padding:10px 14px;background:var(--bright);font:14px/1.7 var(--fy-song)}
+  .fy-desk.fy-read.fy-side #fy-panel-3 .fy-copy{border:1px solid var(--fy-ink);font:13px var(--fy-ui)}
+  .fy-desk.fy-read.fy-side #fy-panel-3 .fy-copy:first-of-type{color:var(--bright);background:var(--fy-ink)}
+  .fy-desk.fy-read.fy-side #fy-panel-4>.fy-extras{padding:12px 0}
+}
+@media (max-width:1279px){
+  .fy-desk .fy-books a:nth-child(n+5){display:none}
+}

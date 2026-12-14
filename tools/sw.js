@@ -1,71 +1,184 @@
-/* 一孔录 service worker（build.py 生成时填入版本号）
-   页面：先走网络，拿到就更新缓存；没网才用缓存，缓存也没有就给离线页。每周日补页、改页后，联网打开就是新版。
-   样式、图片、检索索引：先给缓存再后台更新。字体：缓存优先。 */
+/* 一孔录 · 部署在站点根目录。发布时随 build.py 更新版本。 */
 const VER = "@VER@";
-const PREFIXES = @PREFIXES@;  // "", "zh-hant/", "en/" ...
-const CORE = "yk-core-" + VER, PAGES = "yk-pages", STATIC = "yk-static", FONTS = "yk-fonts";
-const MAX_PAGES = 400, MAX_STATIC = 300;
+const PREFIXES = @PREFIXES@;
+const CORE = "yk-core-" + VER, PAGES = "yk-pages", STATIC = "yk-static";
+const IMAGES = "yk-images", FONTS = "yk-fonts";
+const LIMIT = { [PAGES]: 400, [STATIC]: 300, [IMAGES]: 48 };
+const SHELL = ["/", "/manifest.webmanifest", "/assets/seal-180.png",
+  "/assets/icon-192.png", "/assets/icon-512.png", "/assets/icon-maskable-512.png",
+  "/style.css", "/fanyue/fanyue.css", "/fanyue/desk.css", "/fanyue/fanyue.js"];
 
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CORE).then(c => c.addAll(PREFIXES.map(p => "/" + p + "offline.html").concat(["/assets/seal-180.png", "/assets/icon-192.png"]))).then(() => self.skipWaiting()));
+self.addEventListener("install", event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CORE);
+    // 稀疏预览没有各语种离线页，缺一项也应能安装。
+    const files = SHELL.concat(PREFIXES.map(p => "/" + p + "offline.html"));
+    await Promise.allSettled(files.map(url => cache.add(new Request(url, { cache: "reload" }))));
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("yk-core-") && k !== CORE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(n => n.startsWith("yk-core-") && n !== CORE).map(n => caches.delete(n)));
+    // 旧版本把图域响应混在静态资源中，迁出后按新上限淘汰。
+    const old = await caches.open(STATIC);
+    for (const key of await old.keys()) {
+      const url = new URL(key.url);
+      if (isAPI(url)) {
+        await old.delete(key);
+      } else if (url.origin === "https://img.yikonglu.com") {
+        const response = await old.match(key);
+        if (response && key.mode === "no-cors" && /\.(jpe?g|webp|png|avif|gif)$/i.test(url.pathname)) {
+          await save(IMAGES, key, response).catch(() => {});
+        }
+        await old.delete(key);
+      }
+    }
+    const pages = await caches.open(PAGES);
+    for (const key of await pages.keys()) {
+      if (isAPI(new URL(key.url))) await pages.delete(key);
+    }
+    await self.clients.claim();
+  })());
 });
 
-async function trim(name, max) {
-  const c = await caches.open(name), ks = await c.keys();
-  for (let i = 0; i < ks.length - max; i++) await c.delete(ks[i]);
-}
-function offlineFor(url) {
-  const path = new URL(url).pathname;
-  const p = PREFIXES.filter(x => x && path.startsWith("/" + x))[0] || "";
-  return caches.match("/" + p + "offline.html");
+function isAPI(url) {
+  try {
+    return /(?:^|\/)api(?:\/|$)/i.test(decodeURIComponent(url.pathname));
+  } catch {
+    return true;
+  }
 }
 
-self.addEventListener("fetch", e => {
-  const r = e.request;
-  if (r.method !== "GET") return;
-  const u = new URL(r.url);
-  if (u.origin === location.origin) {
-    if (u.pathname === "/sw.js" || u.pathname.endsWith(".pdf")) return;  // 读本 PDF 不进缓存
+function excluded(url) {
+  return isAPI(url) || url.pathname === "/sw.js" ||
+    /\.(pdf|mp3|m4a|ogg|opus|wav|aac|flac|mp4|m4v|webm|mov|m3u8|ts)$/i.test(url.pathname);
+}
+
+async function save(name, key, response) {
+  if (!response.ok && !(response.type === "opaque" && (name === IMAGES || name === FONTS))) return;
+  if (response.status === 206 || /\bno-store\b/i.test(response.headers.get("cache-control") || "")) return;
+  if (response.url && isAPI(new URL(response.url))) return;
+  const cache = await caches.open(name);
+  await cache.put(key, response);
+  if (LIMIT[name]) {
+    const keys = await cache.keys();
+    for (const stale of keys.slice(0, Math.max(0, keys.length - LIMIT[name]))) {
+      await cache.delete(stale);
+    }
+  }
+}
+
+async function cached(name, key) {
+  const hit = await caches.match(key, { cacheName: name }).catch(() => null);
+  if (hit || (name !== STATIC && name !== PAGES)) return hit;
+  const url = new URL(typeof key === "string" ? key : key.url);
+  if (SHELL.includes(url.pathname)) {
+    return caches.match(url.origin + url.pathname, { cacheName: CORE }).catch(() => null);
+  }
+}
+
+async function offline(url) {
+  const prefix = PREFIXES.find(p => p && url.pathname.startsWith("/" + p)) || "";
+  return await caches.match("/" + prefix + "offline.html", { cacheName: CORE }) ||
+    await caches.match("/offline.html", { cacheName: CORE }) ||
+    new Response("离线时还不能打开这一页。请联网后重试。", {
+      status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+    });
+}
+
+// SVG 的 image 比文末 defer 更早发起请求。受控章页先确认该图是否在当前原页。
+// 窗口脚本未启用、旧页无应答或窗口已关闭时放行，保留静态 HTML 的原有行为。
+async function needsImage(event) {
+  if (!event.clientId || !new URL(event.request.url).pathname.startsWith("/yuanye/")) return true;
+  const client = await self.clients.get(event.clientId);
+  if (!client || !/^\/lunyu\/xue-er\/(?:[1-9]|1[0-6])\.html$/.test(new URL(client.url).pathname)) return true;
+  const channel = new MessageChannel();
+  return new Promise(resolve => {
+    const finish = value => {
+      clearTimeout(timer);
+      channel.port1.close();
+      resolve(value);
+    };
+    const timer = setTimeout(() => finish(true), 1500);
+    channel.port1.onmessage = e => finish(e.data !== false);
+    client.postMessage({type:"fy-image",url:event.request.url}, [channel.port2]);
+  });
+}
+
+// respondWith 立即返回网络响应或缓存。事件续期至后台刷新、写入和淘汰完成。
+function serve(event, name, strategy) {
+  const request = event.request, url = new URL(request.url);
+  const key = name === PAGES ? url.origin + url.pathname : request;
+  const work = [];
+  const network = () => fetch(request, strategy === "network" ? { cache: "no-cache" } : {}).then(response => {
+    work.push(save(name, key, response.clone()).catch(() => {}));
+    return response;
+  });
+  const answer = (async () => {
+    if (name === IMAGES && !await needsImage(event).catch(() => true)) return Response.error();
+    if (strategy !== "network") {
+      const hit = await cached(name, key);
+      if (hit) {
+        if (strategy === "refresh") work.push(network().catch(() => {}));
+        return hit;
+      }
+    }
+    try {
+      return await network();
+    } catch {
+      return await cached(name, key) || (name === PAGES ? offline(url) : Response.error());
+    }
+  })();
+  event.respondWith(answer);
+  event.waitUntil(answer.then(async () => {
+    // 后台刷新本身也会追加写入任务。
+    for (const job of work) await job;
+  }, () => {}));
+}
+
+self.addEventListener("fetch", event => {
+  const r = event.request, u = new URL(r.url);
+  if (r.method !== "GET" || excluded(u) || r.headers.has("range") ||
+      r.destination === "audio" || r.destination === "video") return;
+  if (u.origin === self.location.origin) {
     if (r.mode === "navigate" || (r.headers.get("accept") || "").includes("text/html")) {
-      // 页面绕过浏览器 HTTP 缓存（GitHub Pages 给 10 分钟），向服务器验一次 ETag，刚部署的新页马上看得到
-      e.respondWith(fetch(r.url, { cache: "no-cache", credentials: "same-origin" }).then(res => {
-        if (res.ok) { const cp = res.clone(); caches.open(PAGES).then(c => c.put(u.origin + u.pathname, cp)).then(() => trim(PAGES, MAX_PAGES)); }
-        return res;
-      }).catch(() => caches.match(u.origin + u.pathname, { ignoreSearch: true }).then(m => m || offlineFor(r.url))));
-      return;
+      serve(event, PAGES, "network");
+    } else if (/^\/assets\/js\/[a-f0-9]+\.js$/i.test(u.pathname)) {
+      serve(event, STATIC, "cache");
+    } else if (/\.(css|js|webmanifest)$/i.test(u.pathname)) {
+      serve(event, STATIC, "network");
+    } else if (/\.(png|jpe?g|webp|json|xml|txt)$/i.test(u.pathname)) {
+      serve(event, STATIC, "refresh");
     }
-    if (u.pathname.startsWith("/assets/js/")) {
-      // 公用脚本文件名带内容哈希，内容一改就换名，所以先给缓存（离线也能用），没有再走网络
-      e.respondWith(caches.open(STATIC).then(c => c.match(r).then(m => m || fetch(r).then(res => { if (res.ok) { c.put(r, res.clone()); trim(STATIC, MAX_STATIC); } return res; }))));
-      return;
-    }
-    if (u.pathname.endsWith(".css")) {
-      // 样式不带版本号（免得每改一次样式全站三千页都变、仓库越堆越大），所以先走网络、验 ETag，没网才用缓存
-      e.respondWith(fetch(r.url, { cache: "no-cache" }).then(res => { if (res.ok) { const cp = res.clone(); caches.open(STATIC).then(c => c.put(r, cp)); } return res; }).catch(() => caches.match(r, { ignoreSearch: true })));
-      return;
-    }
-    if (/\.(css|png|jpg|jpeg|webp|svg|json|xml|txt)$/.test(u.pathname)) {
-      e.respondWith(caches.open(STATIC).then(c => c.match(r).then(m => {
-        const net = fetch(r).then(res => { if (res.ok) { c.put(r, res.clone()); trim(STATIC, MAX_STATIC); } return res; }).catch(() => m);
-        return m || net;
-      })));
-    }
-    return;
+  } else if (u.origin === "https://img.yikonglu.com" && r.mode === "no-cors" && r.destination === "image") {
+    serve(event, IMAGES, "refresh");
+  } else if (u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") {
+    serve(event, FONTS, "cache");
   }
-  if (u.hostname === "img.yikonglu.com") {
-    if (r.mode === "cors") return;  // 分享长图用跨域请求画图，别拿缓存里的不透明响应顶，直接走网络
-    if (/\.(mp3|m4a|ogg|opus)$/.test(u.pathname)) return;  // 朗读音频走网络（浏览器按段请求，缓存会坏拖动）
-    // 图片仓库（原页、分享图、故事图）：先给缓存再后台更新；普通 <img> 拿到的是不透明响应，也收
-    e.respondWith(caches.open(STATIC).then(c => c.match(r).then(m => {
-      const net = fetch(r).then(res => { if (res.ok || res.type === "opaque") { c.put(r, res.clone()); trim(STATIC, MAX_STATIC); } return res; }).catch(() => m);
-      return m || net;
-    })));
-    return;
+});
+
+// 首次打开时 SW 在 load 之后才注册。只收当前窗口自己的静态 HTML 和站内依赖。
+self.addEventListener("message", event => {
+  if (!event.data || event.data.type !== "fy-prime" || !event.source || event.source.type !== "window") return;
+  const page = new URL(event.source.url);
+  if (page.origin !== self.location.origin || excluded(page) || !/(\/|\.html)$/.test(page.pathname)) return;
+  const list = Array.isArray(event.data.urls) ? event.data.urls.slice(0, 80) : [];
+  const warm = async (name, key) => {
+    const response = await fetch(key, { cache: "no-cache", redirect: "error" });
+    if (name === PAGES && !/text\/html/i.test(response.headers.get("content-type") || "")) return;
+    await save(name, key, response);
+  };
+  const tasks = [warm(PAGES, page.origin + page.pathname)];
+  for (const item of new Set(list)) {
+    if (typeof item !== "string") continue;
+    let url;
+    try { url = new URL(item); } catch { continue; }
+    if (url.origin !== page.origin || excluded(url) || !/\.(css|js|webmanifest|png|jpe?g|webp|json)$/i.test(url.pathname)) continue;
+    if (url.pathname === "/style.css" || url.pathname === "/manifest.webmanifest" ||
+        /^\/(assets|fanyue|data)\//.test(url.pathname)) tasks.push(warm(STATIC, url.href));
   }
-  if (u.hostname === "fonts.googleapis.com" || u.hostname === "fonts.gstatic.com") {
-    e.respondWith(caches.open(FONTS).then(c => c.match(r).then(m => m || fetch(r).then(res => { c.put(r, res.clone()); return res; }))));
-  }
+  event.waitUntil(Promise.allSettled(tasks));
 });

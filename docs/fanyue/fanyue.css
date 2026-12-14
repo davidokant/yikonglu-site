@@ -1,0 +1,440 @@
+/* 两行引用共用一份静态页面。只有脚本成功挂载的页面带 .fy。 */
+@import url("./desk.css");
+
+body.fy{
+  --fy-bg:#f2f1ea;--fy-ink:#22231f;--fy-sub:#61625a;--fy-line:#c8c8be;--fy-red:#a8311c;
+  --fy-song:var(--yk-serif);--fy-ui:var(--yk-sans);
+  --zhu:var(--fy-ink);--accent:var(--fy-ink);--fg:var(--fy-ink);--mute:var(--fy-sub);--paper:var(--fy-bg);--line:var(--fy-line);
+  --fy-safe:env(safe-area-inset-bottom,0px);--fy-bar:0px;--player:0px;
+  --dock:var(--fy-bar);box-sizing:border-box;background:var(--fy-bg);color:var(--fy-ink);
+  padding-bottom:calc(var(--dock) + var(--player))
+}
+.fy *,.fy *:before,.fy *:after{box-sizing:border-box}
+.fy :focus-visible{outline:2px solid var(--fy-ink);outline-offset:-2px}
+.fy .a2hs{display:none!important}
+.fy .fy-icon{display:block;width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.fy button{cursor:pointer}
+.fy button:disabled{cursor:default}
+.fy [hidden]:is(.fy-panel,.fy-scope,.fy-reset,.fy-back,.fy-guide,.fy-related){display:none!important}
+.fy :is(.fy-lobby,.fy-nav,.fy-reader-head,.fy-me,.fy-pages) a{color:inherit;text-decoration:none}
+.fy .fy-login{color:var(--fy-ink);white-space:nowrap;order:1}
+.fy-nav{position:fixed;bottom:0;left:0;right:0;z-index:94;display:none;height:var(--fy-bar);
+  background:var(--fy-bg);border-top:1px solid var(--fy-line);grid-template-columns:repeat(4,minmax(0,1fr));
+  padding:0 env(safe-area-inset-right) var(--fy-safe) env(safe-area-inset-left)}
+@media (max-width:1100px), (max-width:1400px) and (pointer:coarse){
+  body.fy{--fy-bar:calc(clamp(60px,9.48dvh,80px) + var(--fy-safe))}
+  .fy:not(.fy-read)>.fy-nav,.fy-read:not(.fy-side,.fy-quiet,.fy-drawn)>.fy-read-nav{display:grid}
+}
+.fy .fy-nav>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;letter-spacing:1px;
+  padding:0;border:0;font:500 12px/18px var(--fy-ui);background:none;color:var(--fy-ink)}
+.fy .fy-nav :is([aria-current],[aria-pressed=true]){color:var(--fy-red);font-weight:700}
+.fy-me{color:var(--fy-ink);background:var(--fy-bg);border:1px solid var(--fy-line);padding:22px;width:min(92vw,440px);max-height:76dvh;overflow:auto}
+.fy-me::backdrop{background:#17161066}
+.fy-me>button:first-child{float:right}
+.fy-me button,.fy-me a{font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--fy-line);padding:8px 0;display:block;text-align:left}
+.fy-me h2,.fy-me h3{margin:0 0 6px}.fy-me h3{margin-top:22px}
+body.fy.ykdbpad{--player:var(--fy-player,54px);padding-bottom:calc(var(--dock) + var(--player))}
+.fy .ykdb{bottom:var(--dock);padding-bottom:0;transition:none;transform:none}
+.fy .ykdb:not(.on){visibility:hidden;pointer-events:none}
+.fy .ykdb.on{visibility:visible;transform:none}
+.fy .ykdbf{bottom:calc(var(--dock) + 10px)}
+.fy .ykdbo{bottom:calc(var(--dock) + 68px)}
+
+/* 竖屏。页码和提示先让出余量，原页不超过容器的任一边。 */
+body.fy-read{
+  --cap:clamp(52px,9.95dvh,84px);--below:clamp(50px,calc(80dvh - 1.44 * 100vw),114px);
+  margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px)
+}
+.fy-read main.chapter{
+  flex:1;min-height:0;min-width:0;display:grid;gap:0;grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"head" "scan" "pages" "text";grid-template-rows:var(--cap) minmax(0,1fr) auto auto;
+  margin:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);width:100%;max-width:none
+}
+.fy-read :is(.fy-reader-head,.fy-pages,.fy-tools,.fy-meta,.fy-tabs,.fy-book) button,
+.fy-read :is(.fy-play,.fy-guide,.fy-grip,.fy-source,.fy-original){
+  font-family:var(--fy-ui);background:none;border:0;color:inherit;padding:0;line-height:1.4
+}
+.fy-reader-head{grid-area:head;display:flex;justify-content:space-between;align-items:center;padding:0 12px}
+.fy-reader-head a,.fy-reader-head button{display:grid;place-items:center;width:44px;height:44px}
+.fy-reader-head .fy-menu,.fy-reader-head .fy-expand,.fy-pages .fy-tablet-copy{display:none}
+.fy-title{text-align:center}
+.fy-mark[aria-pressed=true] svg{fill:currentColor}
+.fy-title b{display:block;font:700 20px/30px var(--fy-song);letter-spacing:2px}
+.fy-title small{display:block;font:12px/1.5 var(--fy-ui);letter-spacing:1px;color:var(--fy-sub);margin-top:3px}
+.fy-pages{grid-area:pages;display:grid;align-content:center;align-items:center;grid-template-columns:44px 1fr 44px;padding:0 11px;height:var(--below)}
+.fy-pages button,.fy-tools button,.fy-meta button,.fy-read .fy-play{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;font-size:14px}
+.fy-read .fy-pages .fy-detail{font:17px/1.4 var(--fy-song);letter-spacing:1px}
+.fy-pages .fy-detail small{font:12px var(--fy-ui);color:var(--fy-sub)}
+.fy-pages .fy-icon{width:18px;height:18px}
+.fy-pages button:disabled,.fy-tools button:disabled{opacity:.4}
+.fy-prompt{display:flex;justify-content:center;align-items:center;gap:13px;font:13px/24px var(--fy-ui);letter-spacing:1px;color:var(--fy-sub);grid-column:1/-1;margin-bottom:6px}
+.fy-prompt:before,.fy-prompt:after{content:"";width:24px;height:1px;background:var(--fy-line)}
+.fy-read:has(article[data-level=intro]){--below:46px}
+.fy-read:has(article[data-level=intro]) .fy-prompt,.fy-drawn .fy-pages,.fy-quiet .fy-pages,.fy-quiet .fy-reader-head,.fy-high .fy-reader-head{display:none}
+@media (min-aspect-ratio:1/2){
+  .fy-read:not(.fy-side) .fy-prompt{display:none}
+}
+body.fy-read:is(.fy-drawn,.fy-quiet,.fy-side){--dock:var(--fy-safe)}
+body.fy-high,body.fy-quiet{--cap:0px}
+.fy-read .fy-book{grid-area:scan;position:relative;min-width:0;min-height:0;overflow:hidden;isolation:isolate;background:var(--fy-bg)}
+
+.fy-read .fy-track .yyp{background:transparent;mix-blend-mode:multiply}
+.fy-track{
+  position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:manipulation
+}
+.fy-track::-webkit-scrollbar{display:none}
+.fy-leaf{
+  flex:0 0 100%;height:100%;min-width:0;display:grid;place-items:center;container-type:size;
+  scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden
+}
+.fy-paper{position:relative;background:var(--fy-bg);aspect-ratio:var(--ratio);width:min(100cqw,calc(100cqh * var(--ratio)));transform-origin:center center}
+.fy-paper,.fy-track .yyp{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fy-read .fy-track .yyp,.fy-read .fy-track .yyp svg{display:block;width:100%!important;height:100%!important;max-height:none;margin:0;border:0}
+.fy-read .fy-track .yyp>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.fy-read .fy-track .yyp .hl{
+  opacity:0;fill:none;stroke:var(--fy-red);stroke-width:1.6px;vector-effect:non-scaling-stroke;
+  animation:none!important;stroke-dasharray:none!important;pointer-events:none;transition:none
+}
+.fy-read .fy-track .yyp .hl.fy-focus{opacity:1}
+.fy-read .fy-track .zcb{pointer-events:none}
+.fy-read .fy-track .zcb.on{fill:rgba(40,35,24,.09)}
+.fy-read .fy-track .zcb.now{fill:rgba(80,60,8,.28);stroke:var(--fg);stroke-width:2}
+.fy-shade{position:absolute;top:0;bottom:0;background:rgba(30,26,19,.21);pointer-events:none}
+.fy-read .fy-book .fy-target{position:absolute;display:block;min-width:0;min-height:0;touch-action:manipulation;appearance:none}
+.fy-read .fy-book .fy-target:focus-visible{outline:2px dashed var(--fg);outline-offset:1px}
+.fy-edge{position:absolute;top:0;bottom:0;width:24px;touch-action:pan-y pinch-zoom}
+.fy-left{left:0}.fy-right{right:0}
+.fy-book.fy-zoom .fy-shade,.fy-book.fy-zoom .fy-edge{display:none}
+.fy-book.fy-zoom,.fy-book.fy-zoom .fy-track,.fy-book.fy-zoom .fy-target{touch-action:pinch-zoom;cursor:grab}
+.fy-book.fy-zoom .fy-track{overflow:hidden}
+.fy-read .fy-book .fy-back,.fy-read .fy-book .fy-reset{
+  position:absolute;z-index:3;top:10px;right:12px;min-height:38px;padding:0 12px;
+  color:var(--fg);background:var(--paper);border:1px solid var(--line);font-size:13px
+}
+.fy-read .fy-book .fy-reset{left:12px;right:auto}
+.fy-end .pncard.next,.fy-end .nextread{max-width:85%;padding:24px;border:1px solid var(--fg);background:var(--paper);color:var(--fg);text-align:left}
+.fy-end .pncard.next small{display:block;font-size:16px;color:var(--mute)}
+.fy-end .pncard.next b{display:block;font:700 23px/1.6 var(--yk-serif)}
+
+
+/* 抽屉占据网格实高，缩图和透明点按区共用一个等比盒。 */
+.fy-read main.chapter>article{
+  grid-area:text;min-height:0;min-width:0;height:40dvh;max-width:100%;overflow:hidden;
+  display:flex;flex-direction:column;border-top:1px solid #9c9d92;background:#fbfaf4;
+  padding:0 clamp(14px,5.64vw,32px);color:var(--fy-ink)
+}
+.fy-read main.chapter>article[data-level=closed]{display:none}
+.fy-read main.chapter>article[data-level=high]{height:min(85dvh,calc(95dvh - var(--player) - var(--fy-safe)))}
+.fy-read main.chapter>article[data-level=intro]{height:64px;position:relative}
+.fy-read article[data-level=intro] :is(.fy-grip,.fy-tools,.fy-tabs,.fy-meta>:not(.fy-close)){display:none}
+.fy-read article[data-level=intro] .fy-meta{position:absolute;right:10px;top:8px}
+.fy-read .fy-guide{order:-5;flex:none;height:30px;text-align:left;color:var(--fy-sub);font-size:13px}
+.fy-read article[data-level=intro] .fy-panel{padding:0 34px 0 0;overflow:hidden;cursor:pointer}
+.fy-read article[data-level=intro] .fy-single{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;margin:0;font-size:16px}
+.fy-read .fy-grip{flex:none;height:22px;display:grid;place-items:center;touch-action:none}
+.fy-grip:before{content:"";height:3px;width:36px;background:#b9b9af}
+.fy-meta,.fy-tools,.fy-tabs{display:flex;flex:none;align-items:center;justify-content:space-between;font:14px/1.4 var(--fy-ui)}
+.fy-meta{justify-content:flex-start;gap:16px;color:var(--fy-sub)}
+.fy-meta span{border-right:1px solid var(--fy-line);line-height:16px;padding-right:16px}
+.fy-read .fy-meta button{color:var(--fy-ink)}
+.fy-read .fy-meta .fy-scope{margin-left:auto;font-size:13px;color:var(--fy-sub)}
+.fy-read .fy-meta .fy-close{width:32px}
+.fy-meta .fy-play .fy-icon,.fy-tools .fy-icon,.fy-read .fy-label .fy-icon{width:18px;height:18px}
+.fy-meta .fy-play+.fy-scope[hidden]~.fy-close{margin-left:auto}
+.fy-tabs{order:2;border-bottom:1px solid var(--fy-line);gap:3px}
+.fy-read .fy-tabs button{white-space:nowrap;height:44px;font-size:clamp(13px,3.8vw,16px);color:var(--fy-sub);border-bottom:2px solid transparent;margin-bottom:-1px}
+.fy-read .fy-tabs [aria-pressed=true]{color:var(--fy-ink);font-weight:700;border-bottom-color:currentColor}
+.fy-read .fy-tools{order:4;border-top:1px solid var(--fy-line);height:clamp(40px,6dvh,54px)}
+.fy-read .fy-tools button{letter-spacing:1px}
+.fy-counter{font:17px var(--fy-song);font-variant-numeric:tabular-nums;white-space:pre}
+.fy-read .fy-panel{order:3;flex:1;min-height:0;min-width:0;max-width:100%;overflow:auto;overscroll-behavior:contain;padding:15px 0 12px;overflow-wrap:anywhere;scroll-padding:10px}
+.fy-read .fy-panel>*:first-child{margin-top:0}
+.fy-read .fy-single,.fy-read .fy-quotes p{font:19px/1.85 var(--fy-song);margin:0 0 10px}
+.fy-read .fy-panel small{display:block;font:13px/1.7 var(--fy-ui);color:var(--fy-sub)}
+.fy-read .fy-copy,.fy-read .fy-source,.fy-read .fy-original,.fy-read .fy-tablet-copy{
+  border:1px solid var(--fy-line);padding:6px 10px;background:transparent;color:var(--fy-ink);font:14px/1.5 var(--fy-ui);margin:4px 6px 3px 0
+}
+.fy-source-text{margin:0 0 6px}
+.fy-read .fy-source-text a{color:inherit;text-decoration:none}
+.fy-read :is(.fy-result,.fy-pron){display:block;font:14px/1.6 var(--fy-ui);color:var(--fy-sub)}
+.fy-read :is(.fy-result,.fy-pron):empty{display:none}
+.fy-read .fy-panel .yuanwen.dz{border:0;box-shadow:none;padding:0;margin:0;display:flex;flex-direction:column;background:transparent}
+.fy-read .fy-panel .dztools{order:2;margin:10px 0 0;flex-wrap:wrap;max-width:100%}
+.fy-read .fy-panel .dztools button{min-height:32px}
+.fy-read .fy-panel .dztools button[aria-pressed=true]{background:var(--fy-ink);border-color:var(--fy-ink);color:var(--fy-bg)}
+.fy-read .fy-panel .dzgrid{display:block;margin:0}
+.fy-read .fy-panel :is(.yypane,.kjtip,.prog),.fy-read .fy-panel .yuanwen:before{display:none}
+.fy-read .fy-panel .yuanwen blockquote{font:600 21px/2.3 var(--fy-song);padding:0;margin:0;border:0;background:none}
+.fy-read .fy-panel .ju{color:inherit;cursor:pointer}
+.fy-read .fy-panel .ju,.fy-read .fy-panel .ju.hit,.fy-read .fy-panel .hitx{background:none;box-shadow:none;animation:none}
+.fy-read .fy-panel :is(.ju.hit,.hitx){text-decoration:underline;text-underline-offset:.24em}
+.fy-read .fy-pinyin .ju .zc{position:relative}
+.fy-read .fy-pinyin .ju .zc:before{content:attr(data-py);position:absolute;left:50%;bottom:96%;transform:translateX(-50%);font:400 .55em/1 var(--fy-ui);letter-spacing:0;white-space:nowrap;color:var(--fy-sub)}
+.fy-read .fy-pinyin .ju :is(.zpoly,.nz .zc):before{font-size:.62em}
+.fy-read article.fy-single-mode .ju:not(.fy-line),.fy-read article.fy-single-mode .ju:not(.fy-line)+.yi,
+.fy-read .fy-single-mode :is(.sec-白,.fy-library),.fy-read article:not(.fy-single-mode) .fy-single,
+.fy-read:not(.fy-side) article:not(.fy-single-mode) .fy-quotes{display:none!important}
+.fy-read .fy-panel aside{display:block;position:static;margin:0;max-width:100%;max-height:none;width:auto}
+.fy-read .fy-panel .chhead{padding:8px 0}
+.fy-read .fy-panel .chhead h1{font-size:22px}
+.fy-read .fy-panel :is(table,video,iframe,img){max-width:100%}
+.fy-read .fy-panel :is(.wrap,.deep,.zhuben,.sec,.citeit){min-width:0;max-width:100%;width:auto}
+.fy-read .fy-extras>.top{position:static;border:0}
+.fy-read .fy-extras>.top .wrap{display:flex;flex-wrap:wrap;gap:12px;padding:8px 0}
+.fy-read .fy-extras>.top nav{overflow:visible;flex-wrap:wrap;gap:10px}
+.fy-read .fy-extras>.top .lang div{position:static;max-height:35dvh;overflow:auto}
+.fy-read .fy-extras>.top .brand .bsub{display:none}
+.fy-read #zipop{position:fixed;z-index:103;top:auto!important;bottom:calc(var(--dock) + var(--player) + 6px);left:0!important;right:0;margin:auto;max-height:40dvh;overflow:auto}
+.fy-read #zjcard{display:none!important}
+.fy-read :is(.fy-sounds,.fy-chapter-title,.fy-label,.fy-label small){display:none}
+.fy-read:not(.fy-side) .fy-library-links,.fy-read:not(.fy-side) .fy-extras>summary{display:none}
+.fy-read:not(.fy-side) article:not([data-tab="0"]) #fy-panel-0{order:1;flex:none;max-height:11dvh;padding:6px 0 0}
+.fy-read:not(.fy-side) article:not([data-tab="0"]) #fy-panel-0 :is(.fy-reading-tools,.yi){display:none}
+.fy-read:not(.fy-side) article:not([data-tab="0"]) .fy-pinyin .ju .zc:not(.zpoly):before{content:none}
+@media (max-height:710px){
+  .fy-read .fy-grip{height:15px}
+  .fy-read .fy-meta button,.fy-read .fy-tools button{min-height:32px}
+  .fy-read .fy-tabs button{height:36px}
+  .fy-read .fy-panel .yuanwen blockquote{font-size:18px}
+  .fy-read .fy-panel{padding-top:7px}
+  .fy-read .fy-single{font-size:17px;line-height:1.6}
+}
+
+/* 常驻对读区。窄横屏缩减栏边距，文章独立纵滚。 */
+.fy-side main.chapter{
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:clamp(46px,9.15dvh,75px) minmax(0,1fr) clamp(48px,9.8dvh,80px);
+  grid-template-areas:"scan head" "scan text" "scan pages";--inset:clamp(16px,3.39vw,48px)
+}
+.fy-side:not(.fy-desk) .fy-track{inset:min(2dvh,16px) 0}
+.fy-side .fy-reader-head,.fy-side .fy-pages,.fy-side main.chapter>article{
+  background:#f8f7f0;border:0;border-left:1px solid var(--fy-line);padding:0 var(--inset);margin:0
+}
+.fy-side .fy-reader-head{justify-content:flex-start;gap:10px}
+.fy-side .fy-reader-head>a{width:32px}
+.fy-side .fy-reader-head :is(.fy-menu,.fy-expand){display:grid}
+.fy-side .fy-reader-head .fy-mark{margin-left:auto}
+.fy-side .fy-title small,.fy-side .fy-prompt,
+.fy-side .fy-grip,.fy-side .fy-meta,.fy-side .fy-tabs,.fy-side .fy-tools{display:none}
+.fy-side .fy-pages{display:flex;align-items:center;gap:20px;height:auto}
+.fy-side .fy-pages button{min-width:32px}
+.fy-side .fy-pages .fy-tablet-copy{display:inline-flex;align-items:center;gap:7px;border:1px solid #96978e;padding:8px 14px;margin:0 0 0 auto}
+.fy-side main.chapter>article{display:flex;flex-direction:column;height:auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.fy-side main.chapter>article>*{flex:none}
+.fy-side .fy-chapter-title{order:-1;display:flex;align-items:center;justify-content:space-between;padding:clamp(14px,3.6dvh,34px) 0 14px;border-top:1px solid var(--fy-line)}
+.fy-chapter-title strong{font:700 clamp(22px,2.64vw,32px)/1.45 var(--fy-song);letter-spacing:1px}
+.fy-chapter-title small{font:14px var(--fy-ui);color:var(--fy-sub)}
+.fy-side .fy-panel{order:0;overflow:visible;border-bottom:1px solid var(--fy-line);padding:20px 0 24px}
+.fy-side .fy-panel .fy-label{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;padding:0;border:0;font:600 15px/1.5 var(--fy-ui);color:var(--fy-sub);letter-spacing:1px}
+.fy-side .fy-label .fy-play{min-height:30px;color:var(--fy-ink);font-weight:400}
+.fy-side .fy-panel .yuanwen blockquote{font:500 clamp(19px,2.03vw,26px)/2.32 var(--fy-song)}
+.fy-side:not(.fy-desk) .fy-panel .yuanwen.dz .ju{display:block;color:var(--fy-sub)}
+.fy-side:not(.fy-desk) .fy-panel .yuanwen.dz .ju.fy-line{color:var(--fy-ink)}
+.fy-side .fy-panel .sec-白{border:0;padding:0;margin:0;background:transparent}
+.fy-side .fy-panel .sec-白 p{font:18px/1.95 var(--fy-song);margin:0}
+.fy-side .fy-panel .sec-白 h2,.fy-side .fy-panel .sec-白 .zhai{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.fy-side:not(.fy-desk) .fy-panel .fy-pinyin:not(:has(.fy-reading-tools[open])) .ju .zc:not(.zpoly):before{content:none}
+.fy-side .fy-panel .fy-quotes p{font-size:18px}
+.fy-side .fy-panel .fy-quotes p:not(:first-child){margin-top:12px}
+.fy-side .fy-panel .fy-quotes small{display:inline;margin-left:8px}
+.fy-side .fy-library,.fy-side .fy-formats,.fy-side .fy-extras{margin:12px 0}
+.fy-read .fy-panel summary{cursor:pointer}
+.fy-side .fy-panel .fy-library-links{display:flex;gap:6px;flex-wrap:wrap}
+.fy-side .fy-panel .fy-library-links button{font-size:13px}
+.fy-read .fy-panel .fy-reading-tools{font:13px/1.6 var(--fy-ui);color:var(--fy-sub)}
+.fy-read .fy-panel .fy-reading-tools summary{font-size:12px}
+.fy-read .fy-panel .fy-sources{margin:10px 0}
+.fy-read .fy-panel .fy-sources p{margin:6px 0 18px}
+.fy-read .fy-panel .fy-extras>aside{overflow:visible}
+.fy-read .fy-panel .fy-extras>aside ol{max-height:none}
+.fy-read .fy-panel .fy-extras .chhead :is(.crumb,.mcv){display:block}
+.fy-read .fy-panel .fy-extras .chhead .mcv{width:44px}
+.fy-read .fy-panel .fy-cite,.fy-read .fy-panel .fy-tools{overflow-wrap:anywhere}
+.fy-read .fy-reader-head,.fy-read .fy-pages{min-width:0}
+.fy-read main.chapter{align-items:stretch}
+.fy-read .fy-library .fy-all,.fy-read .fy-extras{overflow-x:auto}
+.fy-read .fy-panel .fy-library .fy-all :is(.zbs,.cites,.sec){width:100%;min-width:0}
+.fy-read .fy-panel .fy-library .fy-all details{max-width:100%}
+.fy-read .fy-panel .fy-extras>.top .lang{margin-left:0}
+.fy-read .fy-panel .fy-extras>.top .lang div a{white-space:normal}
+.fy-read .fy-reading-tools .dztools{display:flex}
+.fy-read .fy-panel .ju .zc.kjn,.fy-read .fy-panel .ju .nz,.fy-read .fy-panel .ju .zpoly{color:inherit;text-shadow:none}
+.fy-read .fy-panel .ju .zc.kjn{text-decoration:underline}
+.fy-read .fy-panel .ju .zc:before{color:var(--fy-sub)}
+.fy .fy-verse button svg{fill:currentColor;stroke:none}
+.fy-read .fy-meta .fy-play[aria-pressed=true]{text-decoration:underline}
+.fy-read .fy-panel .fy-all :is(.zhuben,.zbs,.zb){max-width:100%}
+
+body.fy.fy-read.fy-quiet main.chapter{grid-template:"scan" minmax(0,1fr) / minmax(0,1fr)}
+.fy-read.fy-quiet main.chapter>article,.fy-read.fy-quiet .fy-pages,.fy-read.fy-quiet .fy-reader-head,
+body.fy.fy-read.fy-quiet>.top{display:none}
+body.fy-read.fy-quiet .fy-track{inset:0}
+@media (max-width:900px) and (orientation:landscape){
+  .fy-side main.chapter{grid-template-columns:minmax(0,46%) minmax(0,1fr);--inset:12px}
+  .fy-side .fy-pages,.fy-side .fy-reader-head{gap:4px}
+  .fy-side .fy-reader-head a,.fy-side .fy-reader-head button{width:30px}
+  .fy-side .fy-reader-head .fy-mark{margin-left:auto}
+  .fy-side .fy-pages .fy-tablet-copy{font-size:12px;padding:3px 6px;min-height:34px}
+  .fy-side .fy-pages .fy-tablet-copy svg,.fy-side .fy-chapter-title small{display:none}
+  .fy-side .fy-title b{font-size:17px}
+  .fy-side .fy-panel{padding:12px 0}
+  .fy-side .fy-panel .sec-白 p,.fy-side .fy-panel .fy-quotes p{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  body.fy,body.fy *,body.fy *::before,body.fy *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* 首页：保留原开卷与站点内容，在首页独立显示续读、今日及书目入口。 */
+body.fy-home{
+  --fy-gutter:clamp(16px,5.64vw,36px);
+  --fy-cap:clamp(52px,8.77dvh,84px);
+  --fy-room:calc(100dvh - var(--fy-bar) - var(--fy-cap) - env(safe-area-inset-top,0px));
+  --zhu:var(--fy-ink);
+}
+.fy-home.fy header.top{position:static;background:var(--fy-bg);border:0;padding:env(safe-area-inset-top,0px) var(--fy-gutter) 0}
+.fy-home.fy header.top .wrap,.fy-home .fy-lobby{max-width:720px;width:auto;margin:0 auto;padding:0}
+.fy-home.fy header.top .wrap{height:var(--fy-cap);display:flex;flex-flow:row nowrap;align-items:center;gap:0;border-bottom:1px solid #a5a59b}
+.fy-home.fy header.top .brand{font:900 25px/1 var(--fy-song);letter-spacing:2px;display:flex;gap:9px;margin-right:auto;color:var(--fy-ink)}
+.fy-home.fy header.top .brand img{width:32px;height:32px}
+.fy-home .top :is(.brand .bsub,.livep,.kjqm){display:none!important}
+.fy-home.fy header.top .nvss{font-size:0;display:grid;place-items:center;width:44px;height:44px;color:var(--fy-ink)}
+.fy-home.fy header.top .fy-login{order:1;color:var(--fy-ink);background:none;border:0;border-radius:0;padding:0;display:flex;align-items:center;font:15px/1 var(--fy-ui);height:44px;white-space:nowrap}
+.fy-home.fy header.top .fy-login:before{content:"";height:16px;border-left:1px solid var(--fy-line);margin:0 18px 0 7px}
+.fy-home.fy .fy-lobby{width:calc(100% - 2 * var(--fy-gutter));font:14px/1.5 var(--fy-ui);color:var(--fy-ink)}
+.fy-lobby>section{min-width:0}
+.fy-lobby>section :is(h1,h2,p){margin:0}
+.fy-lobby>section h2{font:700 19px/30px var(--fy-song);letter-spacing:1.5px}
+.fy-lobby .fy-row,.fy-lobby .fy-verse,.fy-lobby .fy-resume{display:flex;align-items:center;justify-content:space-between}
+.fy-lobby .fy-resume{min-height:clamp(168px,calc(var(--fy-room) * .346),320px);gap:12px}
+.fy-resume>div{min-width:0}
+.fy-resume>div small{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:1.4px;color:var(--fy-sub)}
+.fy-resume>div small:before{content:"";width:19px;height:1px;background:currentColor}
+.fy-lobby .fy-resume h1{font:900 clamp(24px,3.67dvh,36px)/1.48 var(--fy-song);letter-spacing:1.4px;margin:clamp(2px,.83dvh,8px) 0;overflow-wrap:anywhere}
+.fy-lobby .fy-resume p{font:14px/1.5 var(--fy-ui);color:var(--fy-sub);letter-spacing:.4px;overflow-wrap:anywhere}
+.fy-home .fy-resume>div a{display:inline-flex;justify-content:center;align-items:center;width:126px;height:42px;background:var(--fy-ink);color:var(--fy-bg);gap:18px;font-size:15px;margin-top:clamp(9px,calc(6dvh - 28px),24px);letter-spacing:1px}
+.fy-resume>a{flex:none;width:min(36.5%,15dvh);max-width:180px}
+.fy-resume img{display:block;width:100%;height:auto;aspect-ratio:1316/1911;object-fit:contain;mix-blend-mode:multiply}
+.fy-lobby .fy-lesson,.fy-lobby .fy-shelf{border-top:1px solid var(--fy-line);padding-top:clamp(8px,calc(6.4dvh - 31px),32px)}
+.fy-lobby .fy-lesson{min-height:clamp(148px,calc(var(--fy-room) * .31),300px)}
+.fy-lesson time{color:var(--fy-red);font:500 13px var(--fy-ui)}
+.fy-lesson time b{font:500 20px var(--fy-song)}
+.fy-lobby .fy-verse{gap:14px;margin-top:clamp(5px,calc(5.4dvh - 29px),22px)}
+.fy-verse a{font:500 clamp(21px,3.08dvh,32px)/1.56 var(--fy-song);letter-spacing:1.5px;text-wrap:balance}
+.fy-verse a.fy-long{font-size:clamp(15px,2.18dvh,24px);line-height:1.46;letter-spacing:.6px}
+.fy-home .fy-verse button:not([hidden]){display:grid;place-items:center;flex:none;border:1px solid var(--fy-ink);width:46px;height:46px;border-radius:50%;margin-right:5px;padding:0;background:none;color:inherit;cursor:pointer}
+.fy-home .fy-verse svg{width:22px;height:22px}
+.fy-home .fy-lesson #kjtd,.fy-home .fy-row a,.fy-audio-status{display:inline-flex;align-items:center;color:var(--fy-sub);font:13px/1.5 var(--fy-ui);letter-spacing:.8px}
+.fy-home .fy-lesson #kjtd{gap:6px;margin:clamp(5px,1.3dvh,12px) 10px 0 0}
+.fy-home .fy-row a svg{width:16px;height:16px}
+.fy-lobby .fy-shelf{min-height:clamp(158px,calc(var(--fy-room) * .344),375px)}
+.fy-covers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,3.59vw,18px);margin-top:clamp(8px,calc(6.3dvh - 32px),28px)}
+.fy-home .fy-shelf .fy-cover,.fy-home .fy-resume .fy-cover{display:block;position:relative;background:#393b37;height:clamp(95px,14.57dvh,220px);color:#efece0}
+.fy-home:not(.fy-desk) .fy-covers a:nth-child(n+5){display:none}
+.fy-home:not(.fy-desk) .fy-cover:nth-child(2){background:#77776e}
+.fy-home:not(.fy-desk) .fy-cover:nth-child(3){background:#50524f}
+.fy-home:not(.fy-desk) .fy-cover:nth-child(4){background:#989586}
+.fy-cover:before{content:"";position:absolute;inset:0 auto 0 0;width:14px;background:linear-gradient(90deg,transparent 8px,#e4dece 8px 9px,transparent 9px),repeating-linear-gradient(transparent 0 9%,#e4dece 9% calc(9% + 1px),transparent calc(9% + 1px) 27%) left/9px 100% no-repeat;border-right:1px solid #22231f60}
+.fy-cover b{position:absolute;top:8%;right:10%;background:#efece0;color:var(--fy-ink);outline:1px solid #78766d;outline-offset:-3px;writing-mode:vertical-rl;width:24px;height:min(68px,62%);padding-top:7px;font:700 14px/24px var(--fy-song);letter-spacing:3px}
+.fy-cover small{position:absolute;bottom:5%;right:10%;font:11px/1.4 var(--fy-ui);color:#fff}
+.fy-home:not(.fy-desk) .fy-cover:nth-child(4) small{color:#161713}
+.fy-home .fy-fold{border-top:1px solid var(--fy-line);padding:0;margin:0}
+.fy-home .fy-fold>summary{cursor:pointer;padding:16px 0}
+.fy-home .fy-fold[open]{padding-bottom:12px}
+.fy-home .fy-fold .wrap{padding-inline:0;max-width:100%}
+.fy-home .fy-fold #kjshu{overflow-x:auto}
+.fy-home .fy-fold #kjshu .wrap{display:flex;max-width:none;width:max-content}
+.fy-home .fy-fold #kjshu a{flex:none}
+.fy-home:not(.fy-desk) .fy-fold #kj{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.fy-home .fy-tools nav{display:flex;flex-wrap:wrap;gap:20px;padding:10px 0}
+.fy-home .fy-tools details div{position:static;max-width:100%;max-height:none}
+.fy-home .fy-tools nav a{display:block}
+.fy-home .fy-tools .mvonly{display:none}
+/* 桌面首页。顶栏、栏题、两组对读入口分配好高度，余量均分给书目表头和十行书目。 */
+body.fy-home.fy-desk{
+  --fy-gutter:clamp(24px,3vw,64px);
+  --fy-cap:clamp(68px,9.3333dvh,110px);
+  --index-head:clamp(32px,4.5dvh,52px);
+  --feature:clamp(162px,22dvh,252px);
+  --bulletins:clamp(62px,8dvh,100px);
+  --index-height:calc(max(720px,100dvh) - env(safe-area-inset-top,0px) - var(--fy-cap) - var(--index-head) - var(--feature) - var(--bulletins));
+  --cell-pad:clamp(12px,1.35vw,26px);
+  --desk-size:clamp(14px,1.12vw,18px)
+}
+.fy-home.fy-desk header.top .wrap,.fy-home.fy-desk .fy-lobby{max-width:1800px}
+.fy-home.fy-desk header.top .wrap{gap:clamp(24px,4vw,90px);border-color:var(--fy-ink)}
+.fy-home.fy-desk header.top .brand{font-size:clamp(21px,1.7vw,28px);margin:0;white-space:nowrap}
+.fy-home.fy-desk header.top .brand img{width:1.25em;height:1.25em}
+.fy-home.fy-desk header.top .kjqm{
+  display:flex!important;flex:1;min-width:0;max-width:none;height:clamp(44px,6dvh,62px);
+  margin:0;border:1px solid var(--fy-ink);background:var(--bright)
+}
+.fy-home.fy-desk header.top .kjqm input{font:clamp(17px,1.35vw,22px)/1.3 var(--fy-song);padding:0 var(--cell-pad)}
+.fy-home.fy-desk header.top .kjqm button{font:600 var(--desk-size) var(--fy-ui);padding:0 3vw;background:var(--fy-ink);color:var(--bright)}
+.fy-home.fy-desk header.top .kjqm :focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+.fy-home.fy-desk header.top .nvss,.fy-home.fy-desk header.top .fy-login:before{display:none}
+.fy-home.fy-desk header.top .fy-login{border:1px solid var(--fy-ink);font-size:var(--desk-size);height:2.4em;padding:0 1em}
+.fy-home.fy-desk .fy-lobby{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+.fy-home.fy-desk .fy-lobby :is(.fy-shelf,.fy-fold){grid-column:1/-1;min-width:0}
+.fy-home.fy-desk .fy-lobby .fy-shelf{min-height:0;padding:0;border:0}
+.fy-home.fy-desk .fy-index-head{display:flex;align-items:center;justify-content:space-between;height:var(--index-head)}
+.fy-home.fy-desk .fy-index-head h2{font-size:clamp(17px,1.35vw,22px)}
+.fy-home.fy-desk .fy-index-head .kjsj{display:flex;align-items:center;gap:1em;font:14px var(--fy-ui)}
+.fy-home.fy-desk .fy-index-head small{color:var(--fy-sub);font-size:inherit}
+.fy-home.fy-desk .fy-index{
+  width:100%;height:var(--index-height);margin:0;table-layout:fixed;border-spacing:0;border-collapse:separate;
+  border-left:1px solid var(--fy-line);font:var(--desk-size)/1.25 var(--fy-ui);font-variant-numeric:tabular-nums
+}
+.fy-home.fy-desk .fy-index tr{height:calc(var(--index-height) / 11)}
+.fy-home.fy-desk .fy-index :is(th,td){
+  padding:0 var(--cell-pad);text-align:left;vertical-align:middle;overflow-wrap:anywhere;
+  border:0;border-right:1px solid var(--fy-line);border-bottom:1px solid var(--fy-line);color:inherit;font-size:inherit
+}
+.fy-home.fy-desk .fy-index thead th{
+  color:var(--fy-sub);background:var(--pale);border-block:1px solid var(--fy-ink);
+  letter-spacing:.12em;font-size:.9em
+}
+.fy-home.fy-desk .fy-index th:first-child{width:15%}
+.fy-home.fy-desk .fy-index th:nth-child(2){width:11%}
+.fy-home.fy-desk .fy-index th:last-child{width:22%}
+.fy-home.fy-desk .fy-index tbody th{font:700 1.13em/1.25 var(--fy-song);background:var(--bright)}
+.fy-home.fy-desk .fy-index tbody td:nth-child(3){font-family:var(--fy-song)}
+.fy-home.fy-desk .fy-index tbody td:last-child{font-size:.94em}
+.fy-home.fy-desk .fy-index td a{display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.fy-home.fy-desk .fy-index td a:after{content:"→";color:var(--fy-sub)}
+.fy-home.fy-desk .fy-index tbody tr:is(:hover,:focus-within)>*{background:var(--pale)}
+.fy-home.fy-desk :is(.fy-index,.fy-index-head,.fy-bulletin) a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
+.fy-home.fy-desk .fy-lobby :is(.fy-resume,.fy-lesson,.fy-bulletin){
+  min-width:0;min-height:var(--feature);padding:10px var(--cell-pad);
+  border:0;border-left:1px solid var(--fy-line);border-bottom:1px solid var(--fy-line)
+}
+.fy-home.fy-desk .fy-lobby .fy-resume{border-top:1px solid var(--fy-ink)}
+.fy-home.fy-desk .fy-resume h1{font:700 clamp(22px,3dvh,32px)/1.3 var(--fy-song);margin:4px 0}
+.fy-home.fy-desk .fy-resume>div a{height:clamp(32px,4.1dvh,44px);font-size:var(--desk-size);margin-top:9px}
+.fy-home.fy-desk .fy-resume>a{width:calc((var(--feature) - 28px) * .68);height:calc(var(--feature) - 28px)}
+.fy-home.fy-desk .fy-resume img{height:100%}
+.fy-home.fy-desk .fy-lobby .fy-lesson{
+  display:flex;flex-direction:column;justify-content:center;border-top:1px solid var(--fy-ink);border-right:1px solid var(--fy-line)
+}
+.fy-home.fy-desk .fy-lesson .fy-verse{margin-top:6px}
+.fy-home.fy-desk .fy-lesson .fy-verse a{font:500 clamp(19px,1.6vw,26px)/1.45 var(--fy-song);letter-spacing:.04em}
+.fy-home.fy-desk .fy-lesson .fy-verse button{border-radius:0;margin:0;width:42px;height:42px}
+.fy-home.fy-desk .fy-lesson #kjtd{margin:7px 0 0;align-self:flex-start}
+.fy-home.fy-desk .fy-lobby .fy-bulletin{
+  display:flex;align-items:center;min-height:var(--bulletins);color:var(--fy-ink);background:var(--bright);
+  font:var(--desk-size)/1.45 var(--fy-ui);border-bottom:1px solid var(--fy-ink)
+}
+.fy-home.fy-desk .fy-bulletin+.fy-bulletin{border-right:1px solid var(--fy-line)}
+.fy-home.fy-desk .fy-bulletin>a b{margin:0 .9em;font-family:var(--fy-song);font-variant-numeric:tabular-nums}
+.fy-home.fy-desk .fy-bulletin .kwline{font:clamp(13px,1vw,16px)/1.5 var(--fy-ui);color:var(--fy-sub);overflow-wrap:anywhere}
+.fy-home.fy-desk .fy-bulletin .kwline a{font-weight:600;color:var(--fy-ink);border:0}
+.fy-home.fy-desk .fy-fold #kjshu .wrap{display:grid;width:100%;grid-template-columns:repeat(10,minmax(0,1fr))}
+.fy-home.fy-desk .fy-fold:first-of-type{border-top:0}
+@media (max-height:700px){
+  .fy-home:not(.fy-desk) .fy-lobby .fy-resume{min-height:167px}
+  .fy-home:not(.fy-desk) .fy-lobby .fy-lesson{min-height:147px}
+  .fy-home:not(.fy-desk) .fy-lobby .fy-shelf{min-height:158px}
+  .fy-lobby .fy-lesson,.fy-lobby .fy-shelf{padding-top:8px}
+  .fy-covers{margin-top:8px}
+  .fy-verse a.fy-long{font-size:15px}
+}
