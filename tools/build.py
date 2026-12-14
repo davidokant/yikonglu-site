@@ -1079,7 +1079,7 @@ def analytics(L):
         a += ("<script>(function(){var U=" + json.dumps(ANALYTICS["live"].rstrip("/")) + ",EP=function(x){return [U,x].join(String.fromCharCode(47))},T=" + json.dumps(tpl, ensure_ascii=False) + ",S=" + json.dumps(sp, ensure_ascii=False) + ",NT=" + json.dumps(LIVE_NOTE.get(L.code, LIVE_NOTE["en"]), ensure_ascii=False)
               + ';function RUN(){var DB=document.querySelector(".donebox"),RC=document.getElementById("rc"),CC=DB?DB.getAttribute("data-c"):(RC?RC.getAttribute("data-c"):""),FR=(function(){try{var v=window.ykFrom||new URLSearchParams(location.search).get("from")||"";return /^(yt|bili|dy|ks|sph|xhs|pod|gzh|zhihu|bjh|tt)$/.test(v)?v:""}catch(e){return ""}})();var id,f=false;try{id=localStorage.getItem("ykl_id");if(!id){id=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("ykl_id",id);localStorage.setItem("ykl_new","1")}f=!!localStorage.getItem("ykl_new")}catch(e){id="x"+Math.random().toString(36).slice(2)}'
               + 'function n(x){try{return x.toLocaleString(document.documentElement.lang||undefined)}catch(e){return x}}'
-              + 'var BOT=!!navigator.webdriver||/bot|spider|crawl|slurp|headless|lighthouse|bingpreview|bytespider|petalbot|yandex|facebookexternalhit|semrush|ahrefs|mediapartners|inspectiontool/i.test(navigator.userAgent||"");'  # 11-14：搜索引擎渲染页面、自动化测试也会跑脚本，不记心跳、新设备和阅读
+              + 'var BOT=window.top!==window||!!navigator.webdriver||/bot|spider|crawl|slurp|headless|lighthouse|bingpreview|bytespider|petalbot|yandex|facebookexternalhit|semrush|ahrefs|mediapartners|inspectiontool/i.test(navigator.userAgent||"");'  # 11-14：搜索引擎渲染页面、自动化测试也会跑脚本，不记心跳、新设备和阅读
               + 'function BK(){var u=(navigator.userAgent||"").toLowerCase(),M=["googlebot","google-inspectiontool","bingbot","applebot","baiduspider","yandex","bytespider","petalbot","gptbot","chatgpt","oai-searchbot","claude","perplexity","duckduckbot","sogou","360spider","facebookexternalhit","semrush","ahrefs","lighthouse"];for(var i=0;i<M.length;i++)if(u.indexOf(M[i])>=0)return M[i].replace(/[^a-z0-9]/g,"").slice(0,16);if(navigator.webdriver)return "agent";if(u.indexOf("headless")>=0)return "headless";return "bot"}if(BOT){var bk=BK();if(bk==="agent"||bk==="headless"||bk==="lighthouse")try{navigator.sendBeacon(EP("bot"),JSON.stringify({k:bk}))}catch(e){}}'  # 11-16 硅基：有名有姓的爬虫由前置 Worker（worker-edge）按 UA 数；页面里只补数认不出名字的自动浏览器，免得重算
               + 'function h(first){if(BOT||(document.hidden&&!first))return;var nf=first&&f;if(nf){f=false;try{localStorage.removeItem("ykl_new")}catch(e){}}SH(fetch(EP("hit"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:id,first:nf,c:first?CC:"",from:first?FR:""})}))}function SH(p){p.then(function(r){return r.json()}).then(function(d){if(!d)return;d.total=d.total||0;window.yklTotal=d.total;var e=document.getElementById("live"),q=document.getElementById("livep");if(e){e.innerHTML=T.replace("{o}","<b>"+n(d.online)+"</b>").replace("{d}","<b>"+n(d.today||1)+"</b>").replace("{t}","<b>"+n(d.total)+"</b>").replace("{b}","<b>"+n(d.bots||0)+"</b>");e.hidden=false}if(q){var kk=NT;q.textContent=S.replace("{o}",n(d.online)).replace("{d}",n(d.today||1)).replace("{t}",n(d.total)).replace("{b}",n(d.bots||0));q.title=T.replace("{o}",n(d.online)).replace("{d}",n(d.today||1)).replace("{t}",n(d.total)).replace("{b}",n(d.bots||0))+kk;q.hidden=false}}).catch(function(){})}'
               + 'function wk(){if(BOT)return;try{var d=new Date(Date.now()+288e5),t=d.toISOString().slice(0,10),m=new Date(d-((d.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10),o=JSON.parse(localStorage.getItem("ykl_wk")||"{}"),b={};if(o.m!==m)o={m:m,a:[],l:[]};if(o.a.indexOf(t)<0){o.a.push(t);b.a=o.a.length}if(/^[0-9]+[.][0-9]+$/.test(CC)&&o.l.indexOf(t)<0){o.l.push(t);b.l=o.l.length}if(b.a||b.l){localStorage.setItem("ykl_wk",JSON.stringify(o));'
@@ -1597,6 +1597,7 @@ NAV_DB = {"en": "PDF", "ja": "PDF", "ko": "PDF", "fr": "PDF", "es": "PDF", "de":
 FL_NOIDX_L = ("ko", "fr", "es", "de", "vi", "id", "ru")
 FL_NOIDX = '<meta name="robots" content="noindex,follow">'
 # 11-20 收录查因“乙”：外文杂页（关于、隐私、支持、开放数据、勘误、方法、读本、书院入院）noindex,follow、出站点地图；各语种 search.html 也 noindex。简繁这几页照旧收
+GD_CHE = [("2026-12-14", "题名、小游戏、年历栏目、人物、难字、专题", "网站改版，只留原页、视频与札记。旧网址都还能打开，会转到相关的章页或首页；《论语》每天一章挪到首页“今日一课”，年历 PDF 照旧在读本页下载。")]
 GD_LANMU = [("2026-11-20", "问易", "/wenyi/", "照朱熹《周易本义·筮仪》起一卦，读经文、白话、朱熹注和宋本原页。朱注录文已逐字对过宋本；宋本避讳把“貞”刻作“正”、“恆”刻作“常”，录文回改为原字。")]  # 改动记录里的新栏目
 def _zhanghao():  # 11-23 章号对照（朱注 ↔ 杨伯峻），数据 数据/网站素材/_原文/分章对照表.csv
     f = os.path.join(GAO_DIR, "_原文", "分章对照表.csv")
@@ -4689,7 +4690,7 @@ def build_lang(L, D, write):
                 f'<img src="/assets/hero-w.jpg?v={HERO_V}" alt="{"一孔录原创角色同坐长桌读《论语》" if zhL else esc(L.t("hero_alt"))}" width="1920" height="790" loading="lazy"></picture>') +
                 f'<div><h2 class="kjh2">{_T(KV["vh"])}</h2><p class="n">{_ne}<small>{_T(KV["vn"])}</small></p><p>{_T(KV["vp"])}</p>'
                 f'<p class="ls"><a href="https://www.youtube.com/@yikonglu" target="_blank" rel="noopener">YouTube</a><a href="https://space.bilibili.com/18385461" target="_blank" rel="noopener">{_T("哔哩哔哩") if zhL else "Bilibili"}</a><a href="{P}about.html">{_T(KV["vall"])}</a></p></div></section>')
-        _more = ([(f"{P}nianli/", "《论语》年历 PDF")] if zhL and os.path.exists(os.path.join(HERE, "root", "nianli", "lunyu-nianli.pdf")) else []) + [(f"{P}duben.html", "读本与原页书房" if zhL else NAV_DB.get(L.code, L.t("db_link"))), (f"{P}kaifang.html", L.t("dt_link"))] + ([(f"{P}jieru/", "接入智器")] if zhL else []) \
+        _more = ([("/nianli/lunyu-nianli.pdf", "《论语》年历 PDF")] if zhL and os.path.exists(os.path.join(HERE, "root", "nianli", "lunyu-nianli.pdf")) else []) + [(f"{P}duben.html", "读本与原页书房" if zhL else NAV_DB.get(L.code, L.t("db_link"))), (f"{P}kaifang.html", L.t("dt_link"))] + ([(f"{P}jieru/", "接入智器")] if zhL else []) \
                 + [(f"{P}about.html#wen", lang_tab(WEN, L.code)["link"])] + ([(f"{P}lunyu/xingtu/", XT_PAGE_H1.get(L.code, XT_PAGE_H1["en"]))] if _hxt else []) + [(f"{P}fangfa.html", lang_tab(FANGFA, L.code)["link"])]
         _lyjr = f'{meiri_html}{meiri_js}{MEIRI_Q_JS if meiri_html else ""}'  # 12-12 主人：今日《论语》不放首页，挪进《论语》目录页
         _below = (f'<div class="kjbelow"><div class="wrap">{"" if zhL else _lyjr}</div>{_vid}'
@@ -4699,7 +4700,7 @@ def build_lang(L, D, write):
         _top = (f'<script>if(location.hash=="#xt")location.replace("{P}lunyu/xingtu/")</script>' if _hxt else "") + '<script>document.documentElement.classList.add("kjjs")</script>'
         HOME_DEFER.append({"L": L, "write": write, "title": (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), "desc": _hp[2], "ld": _hld, "names": _names, "counts": _cnt, "burl": _burl, "P": P,
                            "soon": (_T(f"{n_soon} 部筹备中") if zhL else LU["soon"].format(n=n_soon).rstrip(" ›")), "shelf": f"{P}shumu/",
-                           "today": (f"{P}nianli/" if zhL and D["lx"]["nl"] else f"{P}{rel_of(lc)}"), "latest": (f"{P}{rel_of(lc)}", lc, title_of(lc)),
+                           "today": (f"{P}lunyu/" if zhL and D["lx"]["nl"] else f"{P}{rel_of(lc)}"), "latest": (f"{P}{rel_of(lc)}", lc, title_of(lc)),
                            "kwl": kw_line(kw, P) if zhL and kw else "", "top": _top, "below": _below, "lyjr": _lyjr if zhL else ""})
     else:
         write("index.html", page(L, (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), _hp[2], "", home, _hld, "pg-home"))
@@ -4793,6 +4794,7 @@ def build_lang(L, D, write):
         _days = {}
         for c, d in _fs.items(): _days.setdefault(d, {"new": [], "kw": []})["new"].append(c)
         for r in (kw or []): _days.setdefault(r[0], {"new": [], "kw": []})["kw"].append(r)
+        for d0, nm0, t0 in GD_CHE: _days.setdefault(d0, {"new": [], "kw": []}).setdefault("che", []).append((nm0, t0))  # 12-14 空杯重建撤栏目
         for d0, nm0, u0, t0 in GD_LANMU: _days.setdefault(d0, {"new": [], "kw": []}).setdefault("lm", []).append((nm0, u0, t0))  # 新栏目（11-20 问易）
         _ck = lambda c: tuple(int(x) for x in c.split("."))
         _li = ""
@@ -4801,6 +4803,8 @@ def build_lang(L, D, write):
             if g["new"]:
                 cs = sorted(g["new"], key=_ck)
                 items += (f'<li class="gdn"><b>{_T("新上")}</b>{_T("《论语》")} {len(cs)} {_T("章")}：' + "、".join(f'<a href="{href(c)}">{c}</a>' for c in cs) + "</li>")
+            for nm0, t0 in g.get("che", []):
+                items += f'<li class="gdn"><b>{_T("撤下")}</b>{_T(nm0)}：{_T(t0)}</li>'
             for nm0, u0, t0 in g.get("lm", []):
                 items += f'<li class="gdn"><b>{_T("新栏目")}</b><a href="{u0}">{_T(nm0)}</a>：{_T(t0)}</li>'
             for r in g["kw"]:
@@ -5868,6 +5872,7 @@ def main(zdir, outdir, kanwu=None):
         urls += build_lang(Lang(code, ui, tr), D, writer(code))
     kj_post(outdir, to_hant)  # 12-11 首页“开卷”：全站章页都写完了，再取十书示例句写四种首页
     fy_post(outdir)  # 12-14 手机翻读（Codex 合并方案）：先只给简体首页与学而 16 章加两行引用
+    __import__("chetui").run(outdir)  # 12-14 主人：撤题名、小游戏、年历栏目、人物、难字、专题，旧页换跳转页、别处去链接
 
     # 站点地图里写各语种互指（只指真有的页），谷歌、必应据此把同一章的七语版本认作一组
     pre = sorted(((LANGS[k][0], LANGS[k][2]) for k in LANGS if LANGS[k][0]), key=lambda x: -len(x[0]))
@@ -5885,6 +5890,8 @@ def main(zdir, outdir, kanwu=None):
     print(f"  站点地图：外文杂页 noindex 移出 {_n0 - len(urls)} 条")
     _n0 = len(urls); urls = [u for u in urls if not jl_noidx(*_code_rel(u))]  # 12-03 减量，先滤再算互指，站点地图里也不指向 noindex 页
     print(f"  站点地图：减量（繁体、七小语种、字页、人物页）移出 {_n0 - len(urls)} 条")
+    _n0 = len(urls); urls = [u for u in urls if not __import__("chetui").is_che(u[len(DOMAIN) + 1:])]
+    print(f"  站点地图：撤下的栏目移出 {_n0 - len(urls)} 条")
     groups = {}
     for u in urls:
         hl, r = split_lang(u); groups.setdefault(r, {})[hl] = u

@@ -438,3 +438,136 @@ body.fy-home.fy-desk{
   .fy-covers{margin-top:8px}
   .fy-verse a.fy-long{font-size:15px}
 }
+
+/* 竖屏连续阅读。浮卡、动读键和提示都不参与原页的尺寸计算。 */
+body.fy.fy-stream{
+  margin:0;padding:0;overflow:hidden;height:100vh;height:100dvh;
+  background:var(--fy-bg);overscroll-behavior:none
+}
+.fy-stream>.fy-volume{
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);
+  --mast:clamp(52px,8dvh,72px);--foot:clamp(60px,8.5dvh,76px);
+  position:fixed;inset:0;z-index:101;background:var(--fy-bg);color:var(--fy-ink);
+  display:grid;grid-template-rows:var(--mast) minmax(0,1fr) var(--foot);
+  padding:var(--safe-top) env(safe-area-inset-right,0px) var(--safe-bottom) env(safe-area-inset-left,0px);
+  font:14px/1.45 var(--fy-ui);isolation:isolate
+}
+.fy-stream .fy-volume [hidden],.fy-stream>.ykdb,.fy-stream>.ykdbo,.fy-stream>.ykdbf{display:none!important}
+.fy-stream .fy-volume button,.fy-stream .fy-volume a{
+  border:0;box-shadow:none;border-radius:0;color:inherit;background:none;
+  margin:0;padding:0;text-decoration:none;cursor:pointer;font:inherit;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation
+}
+.fy-stream .fy-volume button:disabled{opacity:.38;cursor:default}
+.fy-stream .fy-volume :focus-visible{outline:2px solid var(--fy-ink);outline-offset:-2px}
+.fy-stream-top,.fy-stream-nav,.fy-panel-bar{display:flex;align-items:center;gap:4px;padding-inline:10px}
+.fy-stream-top{grid-row:1;justify-content:space-between;border-bottom:1px solid var(--fy-line)}
+.fy-stream-top strong{font:700 clamp(18px,5vw,24px)/1.4 var(--fy-song);letter-spacing:.08em;margin-right:auto}
+.fy-stream-top button,.fy-stream-top a,.fy-panel-bar button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:38px;height:42px}
+.fy-stream-top .fy-sheet-index{min-width:66px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fy-stream-nav{grid-row:3;justify-content:space-around;border-top:1px solid var(--fy-line)}
+.fy-stream-nav button{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;height:100%}
+.fy-stream .fy-stream-nav [aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fy-stream.fy-quiet>.fy-volume{--mast:0px;--foot:0px}
+.fy-quiet .fy-stream-top,.fy-quiet .fy-stream-nav{display:none}
+.fy-stream .fy-strip{
+  grid-row:2;min-height:0;min-width:0;display:flex;overflow:hidden;touch-action:pan-y pinch-zoom;
+  overscroll-behavior:none;scroll-behavior:auto;user-select:none;-webkit-user-select:none
+}
+.fy-stream .fy-sheet{
+  position:relative;flex:0 0 100%;height:100%;min-width:0;display:grid;place-items:center;overflow:hidden;
+  container-type:size
+}
+.fy-stream .fy-paper{grid-area:1/1;max-width:100%;min-height:0}
+.fy-stream .fy-paper>svg{display:block;width:100%;height:100%;mix-blend-mode:multiply;pointer-events:none}
+.fy-stream .fy-paper .hl,.fy-stream .fy-reading-char{
+  fill:none;stroke:none;vector-effect:non-scaling-stroke;stroke-width:1.7px;pointer-events:none
+}
+.fy-stream .fy-paper .hl.fy-focus{stroke:var(--fy-red)}
+.fy-stream .fy-speaking-now .fy-paper .hl.fy-focus{stroke:var(--fy-sub)}
+.fy-stream .fy-paper .hl.fy-speaking{fill:#4439220c;stroke:#342f2080;stroke-width:1px}
+.fy-stream .fy-paper .fy-reading-char.is-on{stroke:var(--fy-red);stroke-width:2px;fill:#a8311c0d}
+.fy-stream .fy-volume .fy-point{
+  display:block;position:absolute;min-width:0;min-height:0;appearance:none;touch-action:pan-y pinch-zoom
+}
+.fy-stream .fy-volume .fy-point:focus-visible{outline:2px dashed var(--fy-ink);outline-offset:1px}
+.fy-stream .fy-enlarged :is(.fy-strip,.fy-strip .fy-point){touch-action:pinch-zoom;cursor:grab}
+.fy-stream .fy-volume .fy-page-link{position:absolute;inset:auto auto 12% 12px;background:var(--fy-bg);padding:10px;z-index:2;border:1px solid var(--fy-sub)}
+.fy-stream .fy-missing{visibility:hidden}
+.fy-stream .fy-chapter-number,.fy-stream .fy-volume :is(.fy-recite,.fy-whole,.fy-follow-audio){
+  position:absolute;bottom:calc(var(--foot) + var(--safe-bottom) + 10px);background:var(--fy-bg);z-index:2
+}
+.fy-stream .fy-chapter-number{left:10px;padding:2px 6px;font-size:12px;letter-spacing:.04em;color:var(--fy-sub);opacity:.91;pointer-events:none}
+.fy-stream .fy-volume :is(.fy-recite,.fy-whole,.fy-follow-audio){
+  display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 10px;
+  background:#f2f1eaf2;border:1px solid var(--fy-sub)
+}
+.fy-stream .fy-volume .fy-recite{right:10px;width:48px;height:40px;padding:0;color:var(--fy-bg);background:#22231fea;border-color:transparent}
+.fy-stream .fy-volume .fy-whole{top:calc(var(--mast) + var(--safe-top) + 10px);bottom:auto;right:10px}
+.fy-stream .fy-volume .fy-follow-audio{left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px}
+.fy-stream .fy-stream-tip,.fy-stream .fy-stream-toast{
+  position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(var(--foot) + var(--safe-bottom) + 60px);
+  max-width:90%;width:max-content;border:1px solid var(--fy-line);background:#fbfaf4f5;padding:8px 12px;
+  text-align:center;font-size:13px;color:var(--fy-ink);pointer-events:none
+}
+.fy-stream .fy-stream-toast{bottom:auto;top:calc(var(--safe-top) + 10px);z-index:7}
+.fy-stream .fy-note-card{
+  position:fixed;z-index:5;max-height:40dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
+  scrollbar-width:thin;background:#fbfaf4;border:1px solid var(--fy-ink);box-shadow:none;border-radius:0;
+  overflow-wrap:anywhere;scroll-padding:6px;font:13px/1.5 var(--fy-ui)
+}
+.fy-stream .fy-note-card :is(.fy-card-head,.fy-card-tabs,.fy-card-actions){
+  display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:2px
+}
+.fy-stream .fy-card-head{border-bottom:1px solid var(--fy-line)}
+.fy-stream .fy-card-head small{font:12px var(--fy-ui);color:var(--fy-sub);white-space:nowrap}
+.fy-stream .fy-note-card button{min-height:34px}
+.fy-stream .fy-note-card .fy-open-text{margin-left:auto;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.fy-stream .fy-note-card .fy-card-close{display:grid;place-items:center;width:26px}
+.fy-stream .fy-note-card .fy-icon{width:17px;height:17px}
+.fy-stream .fy-card-body{font:17px/1.7 var(--fy-song);padding:9px 12px}
+.fy-stream .fy-card-body p{margin:0}
+.fy-stream .fy-card-body p+p{margin-top:8px}
+.fy-stream .fy-card-body .fy-card-line{font-weight:700;line-height:2.2}
+.fy-stream .fy-card-body rt{font:400 11px/1.15 var(--fy-ui);color:var(--fy-sub)}
+.fy-stream .fy-card-body .fy-word{min-height:0;vertical-align:baseline;font:inherit;text-decoration:underline;text-decoration-color:var(--fy-line)}
+.fy-stream .fy-card-body small{display:block;font:12px/1.6 var(--fy-ui);color:var(--fy-sub)}
+.fy-stream .fy-card-body .fy-ref{font:13px var(--fy-ui);margin-right:6px;text-decoration:underline}
+.fy-stream .fy-note-card .fy-card-tabs{border-block:1px solid var(--fy-line);padding:0 6px;font-size:12px}
+.fy-stream .fy-card-tabs button{white-space:nowrap}
+.fy-stream .fy-card-tabs button[aria-pressed=true]{font-weight:700;border-bottom:2px solid var(--fy-ink)}
+.fy-stream .fy-card-actions{font-size:12px}
+.fy-stream .fy-card-actions .fy-speak-line{font-weight:700}
+.fy-stream .fy-compact .fy-card-body{font-size:15px;padding:6px 9px}
+.fy-stream .fy-compact .fy-card-head button{min-height:28px}
+.fy-stream .fy-reading-panel{
+  position:fixed;inset:0;z-index:9;background:var(--fy-bg);padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);
+  display:grid;grid-template-rows:auto minmax(0,1fr)
+}
+.fy-stream .fy-panel-bar{min-height:50px;justify-content:space-between;border-bottom:1px solid var(--fy-ink)}
+.fy-stream .fy-panel-bar select{font:inherit;border:1px solid var(--fy-line);padding:5px;background:none;color:inherit}
+.fy-stream .fy-source-frame{display:block;width:100%;height:100%;border:0;background:var(--fy-bg)}
+body.fy-embedded main.chapter aside{display:block;position:static;max-height:none}
+body.fy-embedded .a2hs{display:none!important}
+body.fy-embedded .top .lang div{max-height:60dvh;overflow:auto}
+body.fy-embedded .top .lang{position:static}
+body.fy-embedded .top .lang div{right:8px}
+/* 横向较宽的竖屏，原图底边贴栏，页码和动读键借用栏两端，不压正文。 */
+@media (min-aspect-ratio:1/2){
+  .fy-stream:not(.fy-quiet) .fy-volume .fy-recite{bottom:calc(var(--safe-bottom) + 10px)}
+  .fy-stream:not(.fy-quiet) .fy-stream-nav{padding-inline:68px 62px}
+  .fy-stream:not(.fy-quiet) .fy-stream-nav button{font-size:12px;white-space:nowrap}
+  .fy-stream:not(.fy-quiet) .fy-chapter-number{bottom:calc(var(--safe-bottom) + var(--foot) / 2 - 10px);left:4px;font-size:11px}
+}
+@media (max-width:354px){
+  .fy-stream .fy-stream-top :is(button,a){min-width:29px}
+  .fy-stream .fy-stream-top strong{font-size:16px}
+  .fy-stream .fy-stream-top{padding-inline:5px}
+}
+.fy-stream .fy-volume .fy-mark[aria-pressed=true] svg{fill:currentColor}
+.fy-stream .fy-volume .fy-follow-audio{top:calc(var(--safe-top) + 6px);bottom:auto}
+.fy-stream:not(.fy-quiet) .fy-volume .fy-follow-audio{top:calc(var(--safe-top) + var(--mast) + 6px)}
+.fy-stream .fy-volume .fy-stream-tip{user-select:none}
+.fy-stream .fy-volume .fy-point:focus:not(:focus-visible){outline:none}
+.fy-stream .fy-volume .fy-source-frame{min-width:0;min-height:0}
+body.fy-embedded .top .lang div{background:var(--paper);color:var(--fg)}

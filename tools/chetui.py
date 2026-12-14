@@ -1,0 +1,110 @@
+"""12-14 主人：空杯重建第一步，撤题名、小游戏、年历栏目、人物、难字、专题（只留札记）。
+建站写完全部页面后跑：
+1. 这些栏目下的页一律换成跳转页（noindex，meta＋脚本跳），人物、难字、专题各页跳页内列的第一章，栏目首页跳本书目录，题名、小游戏跳首页，年历带 ?nl= 跳当天那一章。
+2. 别的页里指向它们的链接：菜单、页脚、按钮整条去掉；正文里的人名、字、题目去掉链接留字；年历那一栏整栏去掉。
+源码各处生成函数不动（改回只要不调本步）。"""
+import os, re, sys, json, html
+
+DOMAIN = "https://yikonglu.com"
+LANGP = ["zh-hant", "en", "ja", "ko", "fr", "es", "de", "vi", "id", "ru"]
+SECS = ["shuyuan", "gushi", "xiaoyouxi", "youxi", "jinyue", "nianli", "renwu", "zi", "zhuanti"]
+FILES = ["shuyuan.html"]
+LP = "(?:/(?:" + "|".join(LANGP) + "))?"
+SEC_RE = "(?:" + "|".join(SECS) + ")(?:/(?:[^\"#?]*/)?(?:[^\"#?./]+\\.html)?)?|shuyuan\\.html"  # 只认页面；年历 PDF、日历文件照留
+A_RE = re.compile(r'<a\b[^>]*?\bhref="(' + LP + r'/(?:' + SEC_RE + r')(?:[?#][^"]*)?)"[^>]*>(.*?)</a>', re.S)
+CH_RE = re.compile(r'href="(' + LP + r'/(?:lunyu|mengzi|daodejing|sanzijing|daxue|zhongyong|zhouyi|sunzi|xinjing|tongjian)/[^"#?]+/\d+\.html)')
+MENU_CLS = re.compile(r'class="[^"]*\b(sylink|btn|ztcard|ztc|zcard|sycard|dbcover|yxban|ykban)\b')
+
+
+def lang_of(rel):
+    p = rel.split("/", 1)[0]
+    return ("/" + p) if p in LANGP else ""
+
+
+def is_che(rel):
+    lp = lang_of(rel)
+    r = rel[len(lp):].lstrip("/") if lp else rel
+    return r in FILES or r.split("/", 1)[0] in SECS and "/" in r
+
+
+def stub(target, title, nl=False):
+    t = html.escape(title)
+    js = (f'<script>(function(){{var T="{target}",m=location.search.match(/[?&]nl=(\\d+)/);'
+          f'if(!m){{location.replace(T);return}}fetch("/data/nianli-{"zh-Hant" if "/zh-hant/" in target else "zh-Hans"}.json").then(function(r){{return r.json()}}).then(function(J){{for(var k in J)if(String(J[k][0])===m[1]&&J[k][2]){{location.replace("{target.rstrip("/")}"+J[k][2]);return}}location.replace(T)}}).catch(function(){{location.replace(T)}})}})()</script>') if nl else \
+        f'<script>location.replace("{target}"+location.hash)</script>'
+    meta = "" if nl else f'<meta http-equiv="refresh" content="0; url={target}">'
+    return (f'<!doctype html><html><head><meta charset="utf-8"><title>{t}</title><link rel="canonical" href="{DOMAIN}{target}">'
+            f'<meta name="robots" content="noindex">{meta}{js}</head><body><main><p>本栏已撤下，转到 <a href="{target}">{target}</a></p></main></body></html>')
+
+
+def target_for(rel, h):
+    lp = lang_of(rel)
+    r = rel[len(lp):].lstrip("/") if lp else rel
+    sec = r.split("/", 1)[0]
+    home = (lp or "") + "/"
+    if sec in ("renwu", "zi", "zhuanti"):
+        if r in (f"{sec}/", f"{sec}/index.html"):
+            return (lp or "") + "/lunyu/"
+        body = h.split("<main", 1)[-1]
+        m = CH_RE.search(body)
+        return m.group(1) if m else (lp or "") + "/lunyu/"
+    return home
+
+
+def strip_links(h):
+    n0 = len(h)
+    # 年历一栏（章页侧栏 <dt>年历</dt><dd>…</dd>）
+    h = re.sub(r'<dt>[^<]{1,12}</dt><dd>(?:(?!</dd>).)*?href="' + LP + r'/nianli/[^"]*"(?:(?!</dd>).)*</dd>', "", h, flags=re.S)
+    # 列表项：除了这条链接没别的字，整项去掉
+    def li(m):
+        inner = m.group(1)
+        if not A_RE.search(inner): return m.group(0)
+        rest = re.sub(r"<[^>]+>", "", A_RE.sub("", inner)).strip(" ·|\n\t")
+        return "" if len(rest) <= 24 else m.group(0)
+    h = re.sub(r"<li\b[^>]*>((?:(?!</?li\b).)*)</li>", li, h, flags=re.S)
+    # 余下链接：菜单、按钮、卡片整条去掉；正文里的人名、字、题目只去链接留字
+    def a(m):
+        tag = m.group(0)[:m.group(0).find(">") + 1]
+        txt = re.sub(r"<[^>]+>", "", m.group(2)).strip()
+        if MENU_CLS.search(tag) or _menu_word(txt): return ""
+        if not re.search(r"/(renwu|zi|zhuanti)/[^?#]", m.group(1)): return ""  # 题名、游戏、年历的链接整条去掉，人名、字、专题题目留字
+        return m.group(2)
+    h = A_RE.sub(a, h)
+    h = h.replace("读本与年历", "读本").replace("讀本與年曆", "讀本")
+    h = re.sub(r"\s*·\s*(</p>|</div>|</small>)", r"\1", h)
+    h = re.sub(r"(<p[^>]*>|<div[^>]*>)\s*·\s*", r"\1", h)
+    h = re.sub(r"·\s*·", "·", h)
+    return h, len(h) != n0
+
+
+MENU_WORDS = {"专题", "專題", "题名", "題名", "小游戏", "小遊戲", "年历", "年曆", "人物", "难字", "難字", "Topics", "テーマ", "Themen", "주제", "Temas", "Темы",
+              "Chủ đề", "Thèmes", "Topik", "Name a Day", "游戏", "遊戲", "书院", "書院", "近悦远来", "近悅遠來"}
+
+
+def _menu_word(t):
+    return t in MENU_WORDS or t.startswith(("看《论语》年历", "看全年课表", "看全年課表", "在年历上题", "Next level", "Nächste", "Siguiente", "Следующий", "Cửa tiếp", "Niveau suivant", "Level berikut"))
+
+
+def run(outdir):
+    n_stub = n_fix = 0
+    for root, ds, fs in os.walk(outdir):
+        for f in fs:
+            if not f.endswith(".html"): continue
+            p = os.path.join(root, f); rel = os.path.relpath(p, outdir).replace(os.sep, "/")
+            if rel.startswith(("fanyue/", "data/", "assets/")): continue
+            h = open(p, encoding="utf-8").read()
+            if is_che(rel):
+                tg = target_for(rel, h)
+                ti = (re.search(r"<title>(.*?)</title>", h, re.S) or [None, "一孔录"])[1]
+                nl = rel.endswith("nianli/index.html")
+                open(p, "w", encoding="utf-8").write(stub(tg, html.unescape(re.sub(r"<[^>]+>", "", ti)), nl))
+                n_stub += 1
+                continue
+            h2, ch = strip_links(h)
+            if ch:
+                open(p, "w", encoding="utf-8").write(h2); n_fix += 1
+    print(f"  撤栏目：跳转页 {n_stub} 个，去链接 {n_fix} 页")
+
+
+if __name__ == "__main__":
+    run(sys.argv[1])

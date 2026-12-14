@@ -1,5 +1,5 @@
 /* 一孔录 · 部署在站点根目录。发布时随 build.py 更新版本。 */
-const VER = "869fb1688e";
+const VER = "19532e3493";
 const PREFIXES = ["", "zh-hant/", "en/", "ja/", "ko/", "fr/", "es/", "de/", "vi/", "id/", "ru/"];
 const CORE = "yk-core-" + VER, PAGES = "yk-pages", STATIC = "yk-static";
 const IMAGES = "yk-images", FONTS = "yk-fonts";
@@ -144,7 +144,11 @@ self.addEventListener("fetch", event => {
   if (r.method !== "GET" || excluded(u) || r.headers.has("range") ||
       r.destination === "audio" || r.destination === "video") return;
   if (u.origin === self.location.origin) {
-    if (r.mode === "navigate" || (r.headers.get("accept") || "").includes("text/html")) {
+    // 竖屏原页带的同源预取与普通导航共用按章路径保存的 HTML。
+    const chapter = /^\/lunyu\/xue-er\/(?:[1-9]|1[0-6])\.html$/.test(u.pathname);
+    if (chapter && r.headers.get("X-Fanyue") === "chapter") {
+      serve(event, PAGES, "network");
+    } else if (r.mode === "navigate" || (r.headers.get("accept") || "").includes("text/html")) {
       serve(event, PAGES, "network");
     } else if (/^\/assets\/js\/[a-f0-9]+\.js$/i.test(u.pathname)) {
       serve(event, STATIC, "cache");
@@ -172,6 +176,13 @@ self.addEventListener("message", event => {
     await save(name, key, response);
   };
   const tasks = [warm(PAGES, page.origin + page.pathname)];
+  // 首访时窗口尚未受控，补齐在注册完成之前已读到的相邻章页。
+  if (/^\/lunyu\/xue-er\/(?:[1-9]|1[0-6])\.html$/.test(page.pathname) && Array.isArray(event.data.chapters)) {
+    for (const dest of new Set(event.data.chapters.slice(0,16))) {
+      if (typeof dest === "string" && /^\/lunyu\/xue-er\/(?:[1-9]|1[0-6])\.html$/.test(dest) &&
+          dest !== page.pathname) tasks.push(warm(PAGES,page.origin + dest));
+    }
+  }
   for (const item of new Set(list)) {
     if (typeof item !== "string") continue;
     let url;
