@@ -1,5 +1,5 @@
 /* 一孔录 · 部署在站点根目录。发布时随 build.py 更新版本。 */
-const VER = "19532e3493";
+const VER = "991c3ab79b";
 const PREFIXES = ["", "zh-hant/", "en/", "ja/", "ko/", "fr/", "es/", "de/", "vi/", "id/", "ru/"];
 const CORE = "yk-core-" + VER, PAGES = "yk-pages", STATIC = "yk-static";
 const IMAGES = "yk-images", FONTS = "yk-fonts";
@@ -89,12 +89,17 @@ async function offline(url) {
     });
 }
 
+// 仅匹配简体章页的三种路径，不把书目、篇目录、其他语种当成预取章页。
+function isChapter(path) {
+  return /^\/[a-z][a-z0-9-]*\/(?:(?:[a-z][a-z-]*\/)?\d+(?:\.\d+)?\.html|\d+-\d+\/)$/.test(path);
+}
+
 // SVG 的 image 比文末 defer 更早发起请求。受控章页先确认该图是否在当前原页。
 // 窗口脚本未启用、旧页无应答或窗口已关闭时放行，保留静态 HTML 的原有行为。
 async function needsImage(event) {
-  if (!event.clientId || !new URL(event.request.url).pathname.startsWith("/yuanye/")) return true;
+  if (!event.clientId || !/\.(?:jpg|webp|png)$/i.test(new URL(event.request.url).pathname)) return true;
   const client = await self.clients.get(event.clientId);
-  if (!client || !/^\/lunyu\/xue-er\/(?:[1-9]|1[0-6])\.html$/.test(new URL(client.url).pathname)) return true;
+  if (!client || !isChapter(new URL(client.url).pathname)) return true;
   const channel = new MessageChannel();
   return new Promise(resolve => {
     const finish = value => {
@@ -145,11 +150,14 @@ self.addEventListener("fetch", event => {
       r.destination === "audio" || r.destination === "video") return;
   if (u.origin === self.location.origin) {
     // 竖屏原页带的同源预取与普通导航共用按章路径保存的 HTML。
-    const chapter = /^\/lunyu\/xue-er\/(?:[1-9]|1[0-6])\.html$/.test(u.pathname);
+    const chapter = isChapter(u.pathname);
     if (chapter && r.headers.get("X-Fanyue") === "chapter") {
       serve(event, PAGES, "network");
     } else if (r.mode === "navigate" || (r.headers.get("accept") || "").includes("text/html")) {
       serve(event, PAGES, "network");
+    } else if (/^\/data\/fy\/[a-z][a-z0-9-]*\.json$/.test(u.pathname)) {
+      // 索引随章页走网络优先，离线才读旧副本，不做后台二次刷新。
+      serve(event, STATIC, "network");
     } else if (/^\/assets\/js\/[a-f0-9]+\.js$/i.test(u.pathname)) {
       serve(event, STATIC, "cache");
     } else if (/\.(css|js|webmanifest)$/i.test(u.pathname)) {
@@ -177,9 +185,9 @@ self.addEventListener("message", event => {
   };
   const tasks = [warm(PAGES, page.origin + page.pathname)];
   // 首访时窗口尚未受控，补齐在注册完成之前已读到的相邻章页。
-  if (/^\/lunyu\/xue-er\/(?:[1-9]|1[0-6])\.html$/.test(page.pathname) && Array.isArray(event.data.chapters)) {
+  if (isChapter(page.pathname) && Array.isArray(event.data.chapters)) {
     for (const dest of new Set(event.data.chapters.slice(0,16))) {
-      if (typeof dest === "string" && /^\/lunyu\/xue-er\/(?:[1-9]|1[0-6])\.html$/.test(dest) &&
+      if (typeof dest === "string" && isChapter(dest) && dest.split("/")[1] === page.pathname.split("/")[1] &&
           dest !== page.pathname) tasks.push(warm(PAGES,page.origin + dest));
     }
   }

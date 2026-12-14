@@ -5564,18 +5564,25 @@ def short_links(outdir):
 SHORT_404_JS = "<script>(function(){var x=location.pathname.match(/^\\/duben\\/[a-z-]+\\.pdf$/);if(x){location.replace('/duben.html');return}var m=location.pathname.match(/^\\/(zh-hant\\/|en\\/|ja\\/)?lunyu\\/(\\d+)\\.(\\d+)\\/?$/),S=" + json.dumps({k: v[1] for k, v in PIAN.items()}) + ";if(m&&S[m[2]])location.replace('/'+(m[1]||'')+'lunyu/'+S[m[2]]+'/'+m[3]+'.html'+location.search+location.hash)})()</script>"
 
 def fy_post(outdir):
-    """12-14 主人点定合并方案（手机平板甲、桌面乙）：静态 HTML 只多两行引用，正文不动。范围先限首页与学而 16 章。"""
+    """12-14 主人：“风格应用到整站吧”。简体正常页面都加两行引用（样式、脚本），正文不动；外文、404、离线、跳转页、嵌入页不加。"""
     fd = os.path.join(HERE, "root", "fanyue")
     if not os.path.isdir(fd): return
     v = __import__("hashlib").md5(b"".join(open(os.path.join(fd, x), "rb").read() for x in ("fanyue.css", "desk.css", "fanyue.js"))).hexdigest()[:8]
     st = f'<link rel="stylesheet" href="/fanyue/fanyue.css?v={v}">'; sc = f'<script defer src="/fanyue/fanyue.js?v={v}"></script>'
-    for p in ["index.html"] + [f"lunyu/xue-er/{n}.html" for n in range(1, 17)]:
-        fp = os.path.join(outdir, p); t = open(fp, encoding="utf-8").read()
-        if "/fanyue/fanyue.js" in t: continue
-        i = t.rfind("</head>"); j = t.rfind("</body>")
-        assert i > 0 and j > i, p
-        t = t[:i] + st + "\n" + t[i:j] + sc + "\n" + t[j:]
-        open(fp, "w", encoding="utf-8").write(t)
+    skip_dir = ("zh-hant", "en", "ja", "ko", "fr", "es", "de", "vi", "id", "ru", "fanyue", "data", "assets", "oauth", "fonts")
+    n = 0
+    for root, ds, fs in os.walk(outdir):
+        rel0 = os.path.relpath(root, outdir).replace(os.sep, "/")
+        if rel0 != "." and rel0.split("/")[0] in skip_dir: ds[:] = []; continue
+        for f in fs:
+            if not f.endswith(".html") or (rel0 == "." and f in ("404.html", "offline.html")): continue
+            fp = os.path.join(root, f); t = open(fp, encoding="utf-8").read()
+            if "/fanyue/fanyue.js" in t or 'http-equiv="refresh"' in t or "本栏已撤下" in t: continue
+            i = t.rfind("</head>"); j = t.rfind("</body>")
+            if i <= 0 or j <= i: continue
+            t = t[:i] + st + "\n" + t[i:j] + sc + "\n" + t[j:]
+            open(fp, "w", encoding="utf-8").write(t); n += 1
+    print(f"  翻读外壳：{n} 页加引用")
 
 
 def kj_post(outdir, to_hant):
@@ -5871,9 +5878,7 @@ def main(zdir, outdir, kanwu=None):
         ui = dict((FILL.get(code) or {}).get("ui") or {}); ui.update(EXTRA_UI.get(code, {})); ui.update(tr["ui"]); ui.update(WJ_UI.get(code, {}))
         urls += build_lang(Lang(code, ui, tr), D, writer(code))
     kj_post(outdir, to_hant)  # 12-11 首页“开卷”：全站章页都写完了，再取十书示例句写四种首页
-    fy_post(outdir)  # 12-14 手机翻读（Codex 合并方案）：先只给简体首页与学而 16 章加两行引用
     __import__("chetui").run(outdir)  # 12-14 主人：撤题名、小游戏、年历栏目、人物、难字、专题，旧页换跳转页、别处去链接
-    __import__("fy_index").run(outdir)  # 12-14 主人“风格应用到整站”：翻读索引 /data/fy/<书>.json
 
     # 站点地图里写各语种互指（只指真有的页），谷歌、必应据此把同一章的七语版本认作一组
     pre = sorted(((LANGS[k][0], LANGS[k][2]) for k in LANGS if LANGS[k][0]), key=lambda x: -len(x[0]))
@@ -5943,6 +5948,8 @@ def main(zdir, outdir, kanwu=None):
     try:  # 12-13 主人点卡“铺开 12 集，不进搜索”：视频落地页 /shipin/lunyu-NN/（noindex,follow，不进站点地图）
         for _nn, _miss in __import__("shipin").build_all(outdir): print(f"视频落地页 {_nn:02d}" + ("；缺：" + "；".join(_miss) if _miss else ""))
     except Exception as _e: print("视频落地页没出：", _e)
+    __import__("fy_index").run(outdir)  # 12-14 主人“风格应用到整站”：翻读索引 /data/fy/<书>.json（放最后：章页原页面板此时才定型）
+    fy_post(outdir)  # 12-14 全站翻读与外壳（放最后，视频落地页等也带上）
     rc = __import__("subprocess").run([sys.executable, os.path.join(HERE, "check.py"), outdir]).returncode  # 发版前检查，不过别推
     if rc: sys.exit("检查没过，先别推。")
     __import__("subprocess").run([sys.executable, os.path.join(HERE, "shangxian.py"), outdir, os.path.join(os.path.dirname(os.path.abspath(zdir)), "数据", "网站素材")])

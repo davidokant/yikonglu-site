@@ -9,7 +9,10 @@
   const d = document, $ = (s, root = d) => root.querySelector(s);
   const body = d.body, path = location.pathname;
   const home = body.matches('.pg-home.kjsy') && $('#kjshu');
-  if (!home && !body.matches('.pg-chapter')) return;
+  if (window.self!==window.top || !body || !$('.top .wrap') ||
+      (d.documentElement.lang && !/^zh(?:-Hans|-CN)?$/i.test(d.documentElement.lang)) ||
+      /^\/(?:[a-z]{2}(?:-[a-z]+)?\/|404(?:\.html|\/)|offline\.html)/i.test(path) ||
+      $('meta[http-equiv="refresh" i]') || /^(这一页不在了|现在没有网络)｜/.test(d.title)) return;
   // 与两份 CSS 使用同一分界，横屏侧栏也适用于横放的小手机。
   const small = matchMedia('(max-width:1100px), (max-width:1400px) and (pointer:coarse)');
   const landscape = matchMedia('(orientation:landscape)');
@@ -32,12 +35,208 @@
     svg.append(p);
     return svg;
   }
-  const read = /^\/lunyu\/xue-er\/(?:[1-9]|1[0-6])\.html$/.test(path);
+  // 只在本站简体章页取本书索引。加载或校验失败时保留整页和外壳。
+  const bookKey=path.split('/')[1];
+  const candidate=!!(body.matches('.pg-chapter') && $('main.chapter > article') &&
+    /^[a-z][a-z0-9-]*$/.test(bookKey) && valid(path));
+  let volume, read=false;
+  const scanURL=s=>typeof s==='string' && /^https:\/\/img\.yikonglu\.com\/[\w./-]+(?:\?v=[\da-f]+)?$/i.test(s);
+  const baseOf=url=>url.split('/')[1];
+  const json=(el,fallback)=>el ? JSON.parse(el.textContent) : fallback;
+  const sheetLabel=pid=>/^p\d+$/.test(pid)?'第 '+Number(pid.slice(1))+' 页':pid;
+  function catalogue(data) {
+    const {book,name,pians,seq,scans}=data;
+    if (book!==bookKey || !name || typeof name!=='string' || !Array.isArray(pians) ||
+        !Array.isArray(seq) || !scans || !pians.length) throw Error();
+    // 章序和阅读位置各自从 1 起。页键只作标识，半叶次序完全取自 seq。
+    const chapters=[null], pages=[null], urls=new Map(), byKey=new Map(), inserts=new Map();
+    const root='/'+book+'/';
+    for (const key of seq) {
+      const s=scans[key];
+      if (!s || byKey.has(key) || !scanURL(s.src) || !s.pid || typeof s.pid!=='string' ||
+          !Number.isFinite(s.w) || !Number.isFinite(s.h) || s.w<=0 || s.h<=0 ||
+          new URL(s.src).pathname.replace(/^\//,'').replace(/\.\w+$/,'')!==key) throw Error();
+      byKey.set(key,{...s,key,order:byKey.size,group:[]});
+    }
+    const ids=new Set();
+    let last=-1, end=-1;
+    pians.forEach((p,i)=>{
+      if (!Array.isArray(p.chapters) || typeof p.url!=='string' || !p.url.startsWith(root) ||
+          new URL(p.url,location.href).pathname!==p.url) throw Error();
+      for (const c of p.chapters) {
+        if (!valid(c.url) || !c.url.startsWith(root) || urls.has(c.url) || !Array.isArray(c.pages) ||
+            typeof c.id!=='string' || !c.id || ids.has(c.id) || typeof c.title!=='string' ||
+            typeof c.z!=='boolean' || typeof c.t!=='boolean') throw Error();
+        ids.add(c.id);
+        const ch=chapters.length, leaves=c.pages.map(k=>byKey.get(k));
+        if (leaves.length) {
+          if (leaves[0].order<last || new Set(leaves.map(s=>s.pid)).size!==leaves.length) throw Error();
+          last=leaves[0].order;
+          leaves.forEach((s,j)=>{
+            if (s.gap || j && s.order<=leaves[j-1].order) throw Error();
+            s.group.push(ch);
+          });
+          end=Math.max(end,leaves.at(-1).order);
+        } else {
+          const leaf={key:'text/'+c.id,text:true,group:[ch]};
+          if (!inserts.has(end+1)) inserts.set(end+1,[]);
+          inserts.get(end+1).push(leaf);
+          leaves.push(leaf);
+        }
+        urls.set(c.url,ch);
+        chapters.push({...c,ch,leaves,pian:i+1});
+      }
+    });
+    for (let i=0;i<=seq.length;i++) {
+      pages.push(...(inserts.get(i)||[]));
+      if (i<seq.length) pages.push(byKey.get(seq[i]));
+    }
+    let previous;
+    for (let pos=1;pos<pages.length;pos++) {
+      const s=pages[pos];
+      s.pos=pos;
+      if (s.gap) {
+        if (!previous) throw Error();
+        s.group=[previous];
+      }
+      if (!s.group.length) throw Error();
+      previous=s.group.at(-1);
+    }
+    if (!urls.has(path)) throw Error();
+    return {name,root,entry:pians[0].url,chapters,pages,urls,byKey};
+  }
+  function chapterLabel(c,doc) {
+    const no=$('.chhead .no',doc)?.textContent.trim() || '';
+    const prog=$('.dztools .prog',doc)?.textContent || '';
+    const num=no.match(/\d+(?:\.\d+)?/)?.[0];
+    if (c.id.includes('/')) {
+      const part=no.split('·')[1]?.trim() || prog.split('第')[0].trim() || volume.name;
+      return part+' '+(num || c.pian+'.'+c.id.split('/').at(-1));
+    }
+    if (/^\d+-\d+$/.test(c.id)) return volume.name+' '+(num || c.id.replace('-','.')).split('.').map(Number).join('.');
+    if (c.id.includes('.')) return volume.name+' '+(num || c.id);
+    if (/组|讲/.test(prog) || $('.nextread[href]',doc)?.textContent.includes('下一讲') || !c.pages.length)
+      return volume.name+' 第 '+(num || c.id)+' 讲';
+    if (/^传之|^经一章/.test(prog)) return volume.name+' '+prog.split(' · ')[0];
+    return volume.name+' 第 '+(num || c.id)+' 章';
+  }
+  function readChapter(ch,doc) {
+    const c=volume.chapters[ch], main=$('main.chapter',doc);
+    const canonical=$('link[rel="canonical"]',doc)?.getAttribute('href');
+    if (!canonical || new URL(canonical,location.href).pathname!==c.url || !main) throw Error('章址不符');
+    const figure=$('figure.yuanwen',main), quote=figure && $('blockquote',figure);
+    const info=json($('.zjdata',main),[]), readings=json($('.zjzy',main),[]);
+    const timeline=json($('.zjkj',main),{}), byPid=new Map();
+    const originals=new Map(all('.yypane .yyp[data-p]',main).map(el=>[el.dataset.p,el]));
+    const scans=c.leaves.map(leaf=>{
+      const {pos:num,w,h,pid,src}=leaf;
+      const a=!leaf.text && originals.get(pid);
+      const svg=a && $('svg',a);
+      if (!leaf.text && (!svg || new URL(a.getAttribute('href'),location.href).pathname!==new URL(src).pathname)) throw Error('页址不符');
+      const [ox,oy,vw,vh]=svg ? svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number) : [0,0,1,1];
+      if (!(vw>0 && vh>0)) throw Error();
+      const transform=(x,y,bw,bh)=>[(x-ox)*w/vw,(y-oy)*h/vh,bw*w/vw,bh*h/vh];
+      const parts=svg ? all('rect.hl[data-s]',svg).map(r=>{
+        const [x,y,width,height]=transform(...['x','y','width','height'].map(k=>+r.getAttribute(k)));
+        return {ch,n:+r.dataset.s,anchor:r.dataset.s,x,y,w:width,h:height};
+      }) : [];
+      const scan={num,w,h,src,pid,parts:parts.filter(q=>q.n>0),a,svg,transform,chars:[],
+        notes:parts.filter(q=>/^[a-z]+\d+$/.test(q.anchor))};
+      byPid.set(pid,scan);
+      return scan;
+    });
+    const z=[];
+    if (c.z) for (const entry of timeline.z || []) {
+      if (!entry) {z.push(null);continue;}
+      const [pid,...box]=entry;
+      const scan=byPid.get(String(pid));
+      if (!scan) {z.length=0;break;}
+      const rect=scan.transform(...box);
+      z.push([scan.num,...rect]);
+      scan.chars.push(rect);
+    }
+    const nodes=quote ? all('[data-n]',quote).filter(el=>el.matches('.ju,[id^="s"]')) : [];
+    const texts=nodes.map(el=>el.textContent);
+    // 少数底本没有逐句 span。优先取原分句，其次按真实句框内的字数切分录文。
+    if (!texts.length && quote) {
+      const raw=quote.textContent.trim(), parts=scans.flatMap(s=>s.parts);
+      const count=Math.max(info.length,1,...parts.map(q=>q.n));
+      const chunks=raw.match(/[^。！？]+[。！？][」』”’]*|[^。！？]+$/gu) || [];
+      const sizes=Array(count).fill(0);
+      for (const s of scans) for (const [x,y,w,h] of s.chars) {
+        const q=s.parts.find(p=>x+w/2>=p.x && x+w/2<=p.x+p.w && y+h/2>=p.y && y+h/2<=p.y+p.h);
+        if (q) sizes[q.n-1]++;
+      }
+      if (sizes.every(Boolean) && sizes.reduce((a,b)=>a+b,0)===(raw.match(/\p{Unified_Ideograph}/gu)||[]).length) {
+        let i=0;
+        texts.push('');
+        for (const letter of raw) {
+          if (/\p{Unified_Ideograph}/u.test(letter)) {
+            if (!sizes[i]) {i++;texts.push('');}
+            sizes[i]--;
+          }
+          texts[i]+=letter;
+        }
+      } else if (chunks.length===count) texts.push(...chunks);
+      else if (count===1) texts.push(raw);
+      else throw Error('无可靠分句');
+    }
+    const translations=all('#zhuyin .zyju',main);
+    const han=/\p{Unified_Ideograph}|[豈-﫿]/gu;
+    // “𤣥（玄）”等括注与底本共用一字。仅在去注后与实际读音、字框数都吻合时跳过括注。
+    const plain=texts.join(''), variant=/(\p{Unified_Ideograph})（\p{Unified_Ideograph}）/gu;
+    const skipVariant=readings.length && z.length===readings.length &&
+      plain.match(han)?.length>z.length && plain.replace(variant,'$1').match(han)?.length===z.length;
+    let start=0;
+    const lines=texts.map((text,i)=>{
+      const source=skipVariant?text.replace(variant,'$1'):text;
+      const end=start+(source.match(han)||[]).length, py=readings.slice(start,end);
+      if (skipVariant) for (const m of text.matchAll(variant)) {
+        py.splice(text.slice(0,m.index+m[1].length).match(han).length,0,null);
+      }
+      const line={ch,n:i+1,text,start,end,py,info:info[i]||{}};
+      const row=translations[i];
+      if (!line.info.bh && row && $('h3',row)?.textContent===text) {
+        const meaning=all('p > b',row).find(el=>el.textContent==='意思：');
+        const bh=meaning?.parentElement.textContent.slice(meaning.textContent.length).trim();
+        if (bh) line.info={...line.info,bh};
+      }
+      start=end;
+      return line;
+    });
+    const endings=all('.fju[data-s]',main);
+    if (endings.length && lines.length) {
+      const line=lines.at(-1);
+      line.info={...line.info,jj:[...(line.info.jj||[]),...endings.map(el=>[el.textContent,
+        $('h2',el.closest('section'))?.textContent.replace(/^[补章]/,'') || ''])]};
+    }
+    if (c.pages.length && (!lines.length || scans.some(s=>s.parts.some(q=>!lines[q.n-1])))) throw Error('句号不符');
+    const cite=$('.citeit.yy',main);
+    const label=chapterLabel(c,doc);
+    const edition=$('svg[aria-label]',figure||main)?.getAttribute('aria-label').match(/《[^》]+》([^第]+)/)?.[1]?.trim();
+    const gloss=all('.sec-白 p[lang]',main).map(p=>p.textContent).join('\n');
+    const book={ch,main,lines,scans,z,t:c.t ? timeline.t : null,label,edition,gloss,
+      printed:!!$('.ju.wxno',main) || /组/.test($('.dztools .prog',main)?.textContent||''),
+      src:figure && $('.ldbtn[data-src]',figure)?.dataset.src,
+      title:doc===d?d.title:$('title',doc).textContent,canonical,
+      citation:$('.yyf code',cite||main)?.textContent || cite?.dataset.cp || canonical,
+      notes:all('.cites tbody tr',main),chars:json($('#zidata',doc),{}).i || {},
+      excerpt:all('article > p.note,.gist.ykan p',main).map(p=>p.textContent)};
+    if (!lines.length && !book.excerpt.length) throw Error('无录文');
+    // template 内资源惰性，导入隐藏的当前章前去掉活动内容。原站交互交给同源面板。
+    if (doc!==d) {
+      for (const node of all('script:not([type="application/json"]),iframe,object,embed',main)) node.remove();
+      for (const node of all('img,source,video,audio,image',main)) {
+        for (const k of ['src','srcset','poster','href']) node.removeAttribute(k);
+      }
+    }
+    return book;
+  }
   // 受控导航中，SW 可能先于 defer 收到 SVG 图片请求。只阻止已暂存且
   // 页面中没有其他使用者的图片。原页大图和引文弹层均直接放行。
   const parked = new Map();
   const all = (s, base = d) => Array.from(base.querySelectorAll(s));
-  if (read && navigator.serviceWorker) {
+  if (candidate && navigator.serviceWorker) {
     navigator.serviceWorker.addEventListener('message', e => {
       if (e.data?.type !== 'fy-image' || !e.ports[0]) return;
       const url = e.data.url;
@@ -65,13 +264,41 @@
   function put(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
   }
-  function valid(p) { return typeof p === 'string' && /^\/(?!\/)[\w/-]+\.html$/.test(p); }
+  function valid(p) {
+    return typeof p==='string' && /^\/[a-z][a-z0-9-]*\/(?:(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*\.html|[\w-]+\/)$/.test(p);
+  }
+  function records() {
+    const old=get('yk_fy'), books={...old.books};
+    if (valid(old.last)) {
+      const {books:unused,pages,keys,...entry}=old;
+      const id=baseOf(old.last);
+      if (!books[id] || old.at>=books[id].at) books[id]=entry;
+    }
+    return books;
+  }
+  function saveProgress(url,book,leaf,index) {
+    const old=get('yk_fy'), books=records(), pages={...old.pages}, keys={...old.keys};
+    const entry={last:url,at:Date.now(),title:book.label,book:volume.name,edition:book.edition,
+      image:leaf.src,page:leaf.pid && (/^p\d+$/.test(leaf.pid)?+leaf.pid.slice(1):leaf.pid)};
+    books[baseOf(url)]=entry;
+    pages[url]=index;
+    if (!leaf.text && !volume.chapters[book.ch].leaves.includes(leaf)) keys[url]=leaf.key;
+    else delete keys[url];
+    put('yk_fy',{v:3,...entry,books,pages,keys});
+  }
+  function savedPage(ch) {
+    const c=volume.chapters[ch], saved=get('yk_fy');
+    const key=saved.keys?.[c.url], scan=volume.byKey.get(key);
+    if (scan && (scan.group.includes(ch) || scan.group.includes(ch+1) && scan.pos===c.leaves.at(-1).pos+1)) return scan;
+    const index=saved.pages?.[c.url];
+    if (!Number.isInteger(index)) return c.leaves[0];
+    return c.leaves[index] || c.leaves[0];
+  }
   function resume() {
-    const last = get('yk_fy');
-    const old = Object.values(get('yk_xd').b || {}).map(x => x?.cur || x?.last)
-      .filter(x => valid(x?.p)).sort((a,b) => b.ts - a.ts)[0];
-    if (valid(last.last) && (!old || last.at >= old.ts)) return last.last;
-    return old?.p || '/lunyu/xue-er/1.html';
+    const old=Object.values(get('yk_xd').b||{}).flatMap(x=>[x?.cur,x?.last]);
+    const progress=Object.values(records()).map(x=>({p:x?.last,ts:x?.at}));
+    return [...progress,...old].filter(x=>valid(x?.p)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]?.p ||
+      json($('#kjd'),{})?.d?.u || '/shumu/';
   }
   function prime() {
     const sw = navigator.serviceWorker;
@@ -83,7 +310,7 @@
 
   let stop;
   function mount() {
-    const desk = !small.matches;
+    const desk = desktop();
     const undo = [];
     stop = () => { while (undo.length) undo.pop()(); stop = null; };
     function on(el, event, fn, options) {
@@ -107,11 +334,12 @@
       undo.push(() => el.remove());
       return el;
     }
-    if (portrait()) {stream();prime();return;}
+    if (portrait()) {stream();return;}
     body.classList.add('fy');
     body.classList.toggle('fy-desk',desk);
     body.classList.toggle('fy-home',!!home);
-    undo.push(() => body.classList.remove('fy','fy-home','fy-read','fy-desk','fy-side','fy-quiet','fy-drawn','fy-high'));
+    body.classList.toggle('fy-shell',!home && !read);
+    undo.push(() => body.classList.remove('fy','fy-home','fy-shell','fy-read','fy-desk','fy-side','fy-quiet','fy-drawn','fy-high'));
     const player = $('.ykdb');
     if (player && window.ResizeObserver) {
       const ro = new ResizeObserver(() => {
@@ -121,7 +349,7 @@
       undo.push(() => { ro.disconnect(); body.style.removeProperty('--fy-player'); });
     }
     const top = $('.top .wrap'), more = $('.top nav .more div');
-    if (more && !desk && !home) d.querySelectorAll('.top nav > a:not(.nvss)').forEach(a => move(a,more));
+    if (more && !desk && read) d.querySelectorAll('.top nav > a:not(.nvss)').forEach(a => move(a,more));
     const login = home ? '/zhanghao/' : '/zhanghao/?r=' + encodeURIComponent(path);
     const account = add(link('登录',login), top);
     account.className = 'fy-login';
@@ -137,7 +365,7 @@
     function bookmarks() {
       const data = get('yk_fy_marks');
       marks.replaceChildren();
-      if (!home) {
+      if (candidate) {
         const toggle = create('button','',data[path] ? '移除本章书签' : '收藏本章');
         toggle.onclick = () => {
           if (data[path]) delete data[path]; else data[path] = d.title;
@@ -177,13 +405,16 @@
       svg.append(p);
       a.prepend(svg);
     });
-    if (home) nav.firstChild.setAttribute('aria-current','page');
+    if (home || path==='/shumu/') nav.firstChild.setAttribute('aria-current','page');
+    else if (path==='/search.html') nav.children[1].setAttribute('aria-current','page');
+    else if (path.startsWith('/zhanghao/')) mine.setAttribute('aria-current','page');
+    on(window,'storage',()=>{keep.href=resume();});
     mine.onclick = () => { bookmarks(); me.showModal(); };
     on(window,'pageshow',e => { if (e.persisted) { session(); keep.href = resume(); } });
     if (home) lobby();
-    else if (read && $('main.chapter > article') && $('.yypane .yyp') && $('.zjdata')) reader();
-    session();
-    prime();
+    else if (read) reader();
+    if (!candidate || read) session();
+    else on(mine,'click',session);
 
     function lobby() {
       const shell = add(create('main','fy-lobby'));
@@ -220,8 +451,8 @@
       const updateReading = desk ? desktopShelf() : null;
       function progress() {
         const recent = updateReading?.();
-        const url = desk ? recent?.p || data.u : resume();
-        const saved = get('yk_fy'), current = saved.last === url ? saved : {};
+        const last=resume(), url=recent?.p || (last==='/shumu/' ? data.u : last);
+        const saved = records()[baseOf(url)]||{}, current = saved.last === url ? saved : {};
         const record = Object.values(get('yk_xd').b || {}).flatMap(b => [b?.cur,b?.last]).find(r => r?.p === url);
         const book = books.find(a => url.startsWith(a.pathname));
         const initial = data.u === url;
@@ -229,14 +460,14 @@
         const edition = original.match(/（《([^》]+)》本）/)?.[1];
         const title = current.book || original.match(/《([^》]+)》/)?.[1] || (book && $('b',book).textContent);
         const page = current.page || original.match(/第\s*(\d+)\s*页/)?.[1];
-        const chapter = current.title || recent?.title || record?.no || (initial ? data.r.replace(/^.+ 1\.1 · (.+)$/,'$1第一章') : record?.ti || url);
+        const chapter = current.title || recent?.title || record?.no || (initial ? data.r.replace(/^.+ \d+\.1 · (.+)$/,'$1第一章') : record?.ti || url);
         const info = create('div'), go = link('接着读',url);
         go.append(icon('arrow'));
         info.append(create('small','',current.edition || (edition ? edition+'本' : '接着读')),
           create('h1','',title || record?.ti || '继续阅读'),
-          create('p','',[chapter,page && '第 '+page+' 页'].filter(Boolean).join(' · ')), go);
+          create('p','',[chapter,page && (/^\d+$/.test(page)?'第 '+page+' 页':page)].filter(Boolean).join(' · ')), go);
         first.replaceChildren(info);
-        const src = /^https:\/\/img\.yikonglu\.com\/yuanye\/[\w.-]+(?:\?v=[\da-f]+)?$/.test(current.image)
+        const src = scanURL(current.image)
           ? current.image : initial ? data.g : '';
         if (src) {
           const preview = link('',url), img = create('img');
@@ -365,14 +596,14 @@
         // xudu.js 按路径首段存书名键，例如 /tongjian/ 的书目编号却是 zizhi。
         // 同时支持 /mengzi/12.15.html 和 /sunzi/01-01/，不把默认试读当作进度。
         return function updateReading() {
-          const fy = get('yk_fy'), xd = get('yk_xd').b || {};
+          const progress = records(), xd = get('yk_xd').b || {};
           let newest;
           for (const {a,label,go} of entries) {
-            const root = a.pathname;
+            const root = a.pathname, fy=progress[baseOf(root)]||{};
             const belongs = p => typeof p === 'string' && p.startsWith(root) && p !== root &&
               /^\/(?:[\w-]+\/)+(?:[\w-]+(?:\.[\w-]+)*\.html)?$/.test(p);
             const book = xd[root.split('/')[1]] || xd[a.dataset.i];
-            let record = [book?.cur,book?.last].find(r => belongs(r?.p));
+            let record = [book?.cur,book?.last].filter(r=>belongs(r?.p)).sort((a,b)=>b.ts-a.ts)[0];
             if (belongs(fy.last) && (!record || Number(fy.at) >= (Number(record.ts) || 0))) {
               const title = fy.title || (record?.p === fy.last && (record.no || record.ti || record.c));
               record = {p:fy.last,no:title,ts:fy.at};
@@ -402,9 +633,11 @@
       let audio, book, timeline, cursor, startLine, basePage, cue;
       let phase='idle', generation=0, frame, timer, away=false;
       const active=()=>phase==='loading' || phase==='playing' || phase==='gap';
-      const pageOf=z=>Number(String(z[0]).replace(/^p/,''));
+      let loading;
+      const pageOf=z=>z?.[0];
       function cancel() {
         ++generation;
+        loading=null;
         clearTimeout(timer);
         cancelAnimationFrame(frame);
         if (audio) {
@@ -437,7 +670,7 @@
         }
         if (!force && cursor && cursor.index===index && cursor.n===n && cursor.page===page) return;
         cursor={ch,n,page,index};
-        paint(ch,n,page,index,!away);
+        paint(ch,n,page,index,!away,book);
       }
       function play() {
         const ticket=++generation;
@@ -473,7 +706,7 @@
         audio.onended=()=>{
           if (!valid()) return;
           show(true);
-          if (book.ch===16) {stop('idle');return;}
+          if (!volume.chapters[book.ch+1]) {stop('idle');return;}
           phase='gap';
           cancelAnimationFrame(frame);
           timer=setTimeout(()=>{if (ticket===generation) begin(book.ch+1,1);},1000);
@@ -496,20 +729,26 @@
         status(true,away);
         try {
           // 已缓存的章不经 await，让首次 play 仍在点按事件内发生。
+          loading=ch;
           const request=load(ch);
           const data=request?.then ? await request : request;
           if (generation!==ticket) return;
-          if (!data?.src || !data.z?.length || !data.lines?.length) throw Error();
+          loading=null;
+          if (!data?.src || !data.lines.length) {
+            stop('idle');
+            notice('本章暂无朗读');
+            return;
+          }
           const {lines,z,t}=data;
           book=data;
-          timeline=t?.length===z.length && lines.at(-1).end===z.length ? t : null;
+          timeline=z.length && z.every(Boolean) && t?.length===z.length && lines.at(-1).end===z.length ? t : null;
           const onPage=page ? z.findIndex(p=>pageOf(p)===page) : -1;
           const line=lines.find(s=>s.n===n) || lines[0];
           const offset=onPage>=0 ? onPage : line.start;
           startLine=line.n;
-          basePage=pageOf(z[offset]);
+          basePage=timeline ? pageOf(z[offset]) : page || data.scans.find(s=>s.parts.length)?.num || data.scans[0].num;
           cue=timeline ? timeline[offset][0] : 0;
-          if (!timeline && offset) notice('本章暂无逐字时间，从章首动读。');
+          if (!timeline && (offset || n>1)) notice('本章暂无逐字时间，从章首动读。');
           if (!audio) audio=new Audio();
           audio.src=data.src;
           play();
@@ -527,8 +766,8 @@
       }
       function toggle(ch,n,page) {
         if (active()) {pause();return;}
-        const same=cursor && (page ? page===cursor.page :
-          cursor.ch===ch && (!n || n===cursor.n || n===startLine));
+        const same=cursor && cursor.ch===ch && (page ? page===cursor.page :
+          !n || n===cursor.n || n===startLine);
         if (phase==='blocked' || (phase==='paused' && !away && same)) {
           exclusive();
           play();
@@ -544,7 +783,7 @@
       on(window,'pageshow',realign);
       on(window,'pagehide',pause);
       return {
-        start,toggle,pause,
+        start,toggle,pause,active,away:()=>active() && away,loading:()=>loading,
         manual(){if (active()) {away=true;status(true,true);}},
         follow(){if (active()) {away=false;status(true,false);show(true);}},
         destroy(){
@@ -555,56 +794,96 @@
       };
     }
 
-    // 竖屏专用。每个条目对应线上同一张扫描件，章号只用来决定预取范围。
-    function stream() {
-      const groups=[[1],[2],[3,4],[5,6],[6,7],[8,9],[9,10],[11,12],[12,13,14],[14,15],[15,16]];
-      const group=p=>groups[p-13] || [];
-      const chapterURL=ch=>'/lunyu/xue-er/'+ch+'.html';
-      const chapterNo=url=>Number(url.match(/\/xue-er\/(\d+)\.html/)?.[1]);
-      const initial=chapterNo(path), cache=new Map(), pending=new Map(), sheets=new Map();
-      const json=(el,fallback)=>el?JSON.parse(el.textContent):fallback;
-      const pageNo=x=>Number(x.slice(1));
-      const titleStart=d.title, canonical=$('link[rel="canonical"]'), initialURL=canonical.href;
-      let disposed=false, revision=0, current, page=13, wanted, selected;
-      let zoomed=false, dx=0, dy=0, quiet=false, frame, toastTimer, introTimer;
-      function parse(ch,doc) {
-        const main=$('main.chapter',doc), figure=$('figure.yuanwen',main);
-        const info=json($('.zjdata',figure)), timeline=json($('.zjkj',figure));
-        const readings=json($('.zjzy',figure),[]), sh=json($('.shdata',main),{});
-        let start=0;
-        const lines=all('blockquote .ju[data-n]',figure).map((el,i)=>{
-          const text=el.textContent, n=+el.dataset.n;
-          const end=start+(text.match(/[㐀-鿿豈-﫿]|[\ud840-\ud87f][\udc00-\udfff]/g)||[]).length;
-          const line={ch,n,text,start,end,py:readings.slice(start,end),info:info[i]};
-          start=end;
-          return line;
-        });
-        const scans=all('.yypane .yyp[data-p]',figure).map(a=>{
-          const svg=$('svg',a), num=pageNo(a.dataset.p);
-          const [,,w,h]=svg.getAttribute('viewBox').split(/\s+/).map(Number);
-          const parts=all('rect.hl[data-s]',svg).map(r=>({
-            ch,n:+r.dataset.s,x:+r.getAttribute('x'),y:+r.getAttribute('y'),
-            w:+r.getAttribute('width'),h:+r.getAttribute('height'),r
-          }));
-          return {num,w,h,parts,svg,src:a.href};
-        });
-        if (!lines.length || !scans.length || !scans.every(s=>group(s.num).includes(ch))) throw Error('原页与章号不符');
-        const cite=$('.citeit.yy',main);
-        const book={ch,main,lines,scans,sh,...timeline,src:$('.ldbtn[data-src]',figure)?.dataset.src,
-          title:doc===d?d.title:$('title',doc).textContent,canonical:$('link[rel="canonical"]',doc).getAttribute('href'),
-          citation:$('.yyf code',cite)?.textContent || cite?.dataset.cp,notes:all('.cites tbody tr',main),
-          prev:$('.pncard.prev',main)?.getAttribute('href') || $('.crumb a:last-child',doc)?.getAttribute('href'),
-          next:$('.pncard.next',main)?.getAttribute('href'),chars:json($('#zidata',doc),{}).i || {}};
-        // 模板中的站内脚本不在外层执行。完整交互在同源的本章静态页里运行。
-        if (doc!==d) {
-          for (const node of all('script:not([type="application/json"]),iframe,object,embed',main)) node.remove();
-          for (const node of all('img,source,video,audio,image',main)) {
-            for (const k of ['src','srcset','poster','href']) node.removeAttribute(k);
-          }
+    function median(values) {
+      values.sort((a,b)=>a-b);
+      const n=values.length;
+      return n ? (values[(n-1)>>1]+values[n>>1])/2 : 0;
+    }
+    function gridFor(chars,parts) {
+      // 先用同列连续字心估斜率，消斜后合并同一列。跨多列的间距按字宽折算。
+      const width=median(chars.map(q=>q[2])) || median(parts.map(q=>q.w));
+      const height=median(chars.map(q=>q[3])) || width;
+      const shifts=[];
+      let last;
+      for (const [x,y,bw,bh] of chars) {
+        const u=x+bw/2,v=y+bh/2;
+        if (last) {
+          const dy=v-last.v,dx=u-last.u;
+          if (dy>height*.5 && dy<height*2 && Math.abs(dx)<dy*.18) shifts.push(dx/dy);
         }
-        return book;
+        last={u,v};
       }
-      const first=parse(initial,d);
+      const skew=median(shifts), centers=[], steps=[];
+      const samples=(chars.length ? chars : parts.map(q=>[q.x,q.y,q.w,q.h]))
+        .map(([x,y,bw,bh])=>x+bw/2-skew*(y+bh/2)).sort((a,b)=>a-b);
+      for (const x of samples) {
+        if (!centers.length || x-centers.at(-1)[0]>width*.55) centers.push([]);
+        centers.at(-1).push(x);
+      }
+      const axes=centers.map(median);
+      for (let i=1;i<axes.length;i++) {
+        const gap=axes[i]-axes[i-1];
+        steps.push(gap/Math.max(1,Math.round(gap/width)));
+      }
+      const pitch=median(steps);
+      const center=q=>q.x+q.w/2-skew*(q.y+q.h/2);
+      const origin=median(axes.map(a=>a-(pitch?Math.round((a-axes[0])/pitch)*pitch:0)));
+      const column=x=>pitch?Math.round((x-origin)/pitch):x;
+      return {skew,pitch,width,height,column,center};
+    }
+    function noteAt(sheet,previous,x,y) {
+      const {parts,w,h}=sheet;
+      if (sheet.printed || x<w*.025 || x>w*.975 || y<h*.025 || y>h*.965) return null;
+      if (!parts.length) return previous;
+      const {skew,pitch,width,height,column,center}=sheet.grid ||= gridFor(sheet.chars,parts);
+      const u=x-skew*y;
+      // 半叶各列不一定等距，靠近实测列心时优先用该列。
+      const nearest=parts.reduce((a,b)=>Math.abs(center(a)-u)<=Math.abs(center(b)-u)?a:b);
+      const axis=center(nearest);
+      const hit=column(pitch && Math.abs(u-axis)<width*.45?axis:u);
+      if (pitch) {
+        const axis=column(0), end=column(w);
+        // 外侧不足半栏的余白不算注文。
+        if (hit===axis && u<width*.47 || hit===end && u>w-width*.47) return null;
+      }
+      let owner=previous, start=h*.025, end=Math.min(h*.965,h-height);
+      // 同列的校勘移句可能与图上先后相反。只在判注时按原图列位和纵坐标读。
+      const ordered=pitch ? parts.slice().sort((a,b)=>column(center(b))-column(center(a)) || a.y-b.y) : parts;
+      for (const part of ordered) {
+        const col=column(center(part)), delta=col-hit;
+        const same=pitch ? !delta : Math.abs(delta)<width*.55;
+        if (!same && delta<0) break;
+        if (same) {
+          if (y<part.y) {end=part.y;break;}
+          start=part.y+part.h;
+          if (y<=start) return null;
+        }
+        owner=part;
+      }
+      return end-start>=height*.5 ? owner : null;
+    }
+
+    // 相邻章共用原页。只有本页和前后两页持有图与交互节点。
+    function stream() {
+      const {chapters,pages,urls,name}=volume;
+      const group=p=>pages[p]?.group || [];
+      const chapterURL=ch=>chapters[ch].url;
+      const chapterNo=url=>urls.get(url);
+      const initial=chapterNo(path), cache=new Map(), pending=new Map(), sheets=new Map();
+      const titleStart=d.title, canonical=$('link[rel="canonical"]'), initialURL=canonical.href;
+      let disposed=false, revision=0, current, page, wanted, selected, reading=null, coord;
+      let zoomed=false, dx=0, dy=0, quiet=false, frame, toastTimer, introTimer;
+      const first=readChapter(initial,d);
+      first.main.querySelector('.ldbtn[data-src]')?.ykA?.pause();
+      for (const media of all('audio,video')) media.pause?.();
+      // 还原横屏时，原站用同一个节点继续工作。隐藏上下文不保留第二组原图。
+      const stash=create('template').content;
+      for (const s of first.scans) if (s.svg) {
+        const image=$('image',s.svg);
+        if (image) attr(image,'href',null);
+      }
+      move($('.yypane',first.main),stash);
+      for (const s of first.scans) {delete s.svg;delete s.a;}
       cache.set(initial,first);
       const hit=$('main .hit,main .hitx');
       const original=create('template').content;
@@ -647,7 +926,7 @@
       const back=link('','/');
       back.setAttribute('aria-label','返回书架');
       back.append(icon('prev'));
-      const heading=create('strong','',first.scans[0].svg.getAttribute('aria-label').match(/《([^》]+)》/)?.[1] || '论语');
+      const heading=create('strong','',name);
       const label=create('span','fy-chapter-number');
       label.setAttribute('aria-live','polite');
       const prev=button('fy-prev','',()=>step(-1),'prev'), next=button('fy-next','',()=>step(1),'next');
@@ -664,7 +943,7 @@
       mark.setAttribute('aria-label','本章书签');
       top.append(back,heading,prev,pageButton,next,mark);
       strip.setAttribute('role','region');
-      strip.setAttribute('aria-label','学而原页');
+      strip.setAttribute('aria-label',name+'原页');
       dock.setAttribute('aria-label','阅读工具');
       const play=button('fy-voice','动读',listen,'speaker');
       const recite=button('fy-recite','动读',listen);
@@ -678,47 +957,18 @@
       card.setAttribute('aria-label','句子释读');
       for (const el of [card,toast,tip,reset,follow,panel]) el.hidden=true;
       root.append(top,strip,label,dock,recite,reset,follow,tip,toast,card,panel,context,machine);
-      for (let p=13;p<=23;p++) {
-        const el=create('div','fy-sheet'), paper=create('div','fy-paper');
-        el.dataset.page=p;
-        el.setAttribute('aria-label','原页 '+p);
-        const fallback=link('第 '+p+' 页 · 打开章页',chapterURL(group(p)[0]));
-        fallback.className='fy-page-link';
-        el.append(fallback,paper);
-        strip.append(el);
-        sheets.set(p,{el,paper,fallback,parts:[],loaded:new Set()});
-      }
-      // 《学而》各页的十列版心。以线上 zjkj.z 同列相邻字的 Δx/Δy 去斜，
-      // 再按去斜后的字心等距拟合，得到左界、列宽、每下移一单位的横向偏移。
-      const printGrid = {
-        '1316x1911':[72,119.61,0],       '1334x1910':[46.6,120.55,0],
-        '1316x1912':[70.2,120.14,-.0034],'1319x1912':[43.4,119.70,.0067],
-        '1319x1916':[88,119.68,-.0219],  '1269x1908':[61.4,119.75,-.017],
-        '1323x1909':[79.1,120.02,-.0068],'1336x1905':[46.7,120.45,0],
-        '1335x1908':[78.3,120.74,0],     '1322x1911':[38.5,119.64,.0091],
-        '1320x1903':[84.9,119.70,-.0107]
-      };
-      function noteAt(parts,previous,x,y,w,h) {
-        const grid=printGrid[w+'x'+h];
-        // 排除版框、书口和页脚；不同底本的未知尺寸不推断小注。
-        if (!grid || y<h*.027 || y>h*.953) return null;
-        const [left,pitch,skew]=grid;
-        const column=(u,v)=>Math.floor((u-left-skew*v)/pitch);
-        const hit=column(x,y);
-        if (hit<0 || hit>9) return null;
-        let owner=previous, start=h*.027, end=h*.953;
-        for (const part of parts) {
-          const col=column(part.x+part.w/2,part.y+part.h/2);
-          if (col<hit) break;
-          if (col===hit) {
-            if (y<part.y) {end=part.y;break;}
-            start=part.y+part.h;
-            if (y<=start) return null;
+      function previousLine(p) {
+        // 相邻空叶可多于两张。用已解析章内的句末，跨章时只取相邻章。
+        const here=group(p)[0];
+        for (const ch of [here,here-1]) {
+          const book=ch===current.ch ? current : ch===initial?first:cache.get(ch);
+          if (!book) continue;
+          for (let i=book.scans.length-1;i>=0;i--) {
+            const s=book.scans[i];
+            if (s.num<p && s.parts.length) return s.parts.at(-1);
           }
-          owner=part;
         }
-        // 小注一字约占 44 个原图单位；排除不足一字的栏头栏脚及句间白缝。
-        return end-start>=40 ? owner || null : null;
+        return sheets.get(p-1)?.parts.at(-1);
       }
 
       // 卡片与 SVG 句框都用视口坐标。枚举各框左右边界之间的空带，
@@ -745,7 +995,7 @@
           const distance=Math.hypot(cx-clamp(cx,left,left+width),cy-clamp(cy,top,top+height));
           // 优先保证 200px 宽、可滚的正文高度和动读键；空间紧张时贴底。
           const clear=left+width<=play.left || top+height<=play.top;
-          const score=(width>=200 ? 5000:0)+(height>=140 ? 900:0)+(clear ? 2000:0)
+          const score=(width>=200 && height>=64 ? 20000:0)+(width>=200 ? 5000:0)+(height>=140 ? 900:0)+(clear ? 2000:0)
             + Math.min(height,200)*2+height*.4+width*.75-distance*.9
             + (height<140 && y1===b ? 160:0);
           if (score>high) {high=score;best={left,top,width,height};}
@@ -768,111 +1018,262 @@
         return best;
       }
 
-      const readyBeforeControl=new Set();
+      // 极长句可能占满全页，先用纸面与视口换算判定。只在首次排这张纸、
+      // 旋转或收放栏时预留底边，不在点句时缩图或移动原页。
+      function reserve(sheet) {
+        if (!sheet?.svg || !sheet.parts.length) return;
+        const W=innerWidth,H=innerHeight;
+        const r=strip.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const key=[W,H,r.width,r.height,r.top,sheet.parts.length,quiet].join('/');
+        if (sheet.geometry===key) return;
+        sheet.geometry=key;
+        const scale=Math.min(r.width/sheet.w,r.height/sheet.h);
+        const ox=r.left+(r.width-sheet.w*scale)/2,oy=r.top+(r.height-sheet.h*scale)/2;
+        const sentences=new Map();
+        for (const q of sheet.parts) {
+          const id=q.ch+'/'+q.n;
+          if (!sentences.has(id)) sentences.set(id,[]);
+          sentences.get(id).push({left:ox+q.x*scale,top:oy+q.y*scale,
+            right:ox+(q.x+q.w)*scale,bottom:oy+(q.y+q.h)*scale});
+        }
+        const control=quiet?recite.getBoundingClientRect():{left:W,top:H};
+        const tight=Array.from(sentences.values()).some(boxes=>{
+          const fit=cardPosition(boxes,W,H,r.top,H-r.bottom,null,control);
+          return !fit || fit.width<200 || fit.height<64;
+        });
+        sheet.el.classList.toggle('fy-reserve',tight);
+      }
+
+      const readyBeforeControl=new Set(), queue=new Map(), notFound=new Set();
+      let inFlight=0;
+      function cached(ch) {
+        if (current?.ch===ch && !current.unloaded) return current;
+        if (ch===initial) return first;
+        if (reading?.book?.ch===ch) return reading.book;
+        if (cache.has(ch)) {
+          const found=cache.get(ch);
+          cache.delete(ch);cache.set(ch,found);
+          return found;
+        }
+      }
+      // 即使取消后响应仍在路上，也等它真正结束才让下一章占用名额。
+      function drain() {
+        while (!disposed && inFlight<6 && queue.size) {
+          const [ch,start]=queue.entries().next().value;
+          queue.delete(ch);
+          ++inFlight;
+          start().finally(()=>{--inFlight;drain();});
+        }
+      }
       function load(ch) {
-        if (cache.has(ch)) return cache.get(ch);
-        if (pending.has(ch)) return pending.get(ch);
+        const found=cached(ch) || pending.get(ch);
+        if (found) return found;
+        if (notFound.has(ch)) return Promise.reject(Error());
+        const controller=new AbortController();
+        let cancel;
+        const request=new Promise((resolve,reject)=>{
+          cancel=()=>{
+            controller.abort();
+            if (queue.delete(ch)) reject(Error());
+          };
+          queue.set(ch,async()=>{
+            const timer=setTimeout(()=>controller.abort(),12000);
+            try {resolve(await fetchChapter(ch,controller.signal));}
+            catch (error) {reject(error);}
+            finally {clearTimeout(timer);}
+          });
+        }).finally(()=>{if (pending.get(ch)===request) pending.delete(ch);});
+        request.abort=cancel;
+        pending.set(ch,request);
+        drain();
+        return request;
+      }
+      async function fetchChapter(ch,signal) {
         const url=chapterURL(ch);
         const cold=navigator.serviceWorker && !navigator.serviceWorker.controller;
-        const request=fetch(url,{credentials:'same-origin',headers:{Accept:'text/html','X-Fanyue':'chapter'}})
-          .then(r=>{if(!r.ok) throw Error('章页不可用');return r.text();})
-          .then(html=>{
-            const temp=create('template');
-            temp.innerHTML=html;
-            const book=parse(ch,temp.content);
-            if (disposed) return book;
-            cache.set(ch,book);
-            if (cold) readyBeforeControl.add(url);
-            return book;
-          }).finally(()=>pending.delete(ch));
-        pending.set(ch,request);
-        return request;
+        const r=await fetch(url,{credentials:'same-origin',signal,headers:{Accept:'text/html','X-Fanyue':'chapter'}});
+        if (!signal.aborted && r.status===404) notFound.add(ch);
+        if (!r.ok || signal.aborted || r.url && new URL(r.url,location.href).pathname!==url) throw Error();
+        const html=await r.text();
+        if (disposed || signal.aborted) throw Error();
+        const temp=create('template');
+        temp.innerHTML=html;
+        const book=readChapter(ch,temp.content);
+        $('.yypane',book.main)?.remove();
+        book.main.remove();
+        for (const s of book.scans) {delete s.svg;delete s.a;}
+        cache.set(ch,book);
+        // 五张相邻页最多横跨 21 章。先淘汰窗口外的章，避免点回同页时重取正文。
+        if (cache.size>24) {
+          const outside=Array.from(cache.keys()).find(k=>k!==ch &&
+            !Array.from(sheets.keys()).some(i=>group(i).includes(k)));
+          cache.delete(outside ?? cache.keys().next().value);
+        }
+        if (cold && readyBeforeControl.size<16) readyBeforeControl.add(url);
+        return book;
+      }
+      undo.push(()=>{for (const job of pending.values()) job.abort();});
+      function makeSheet(p) {
+        const leaf=pages[p], {key,w,h,pid,src}=leaf;
+        const el=create('div','fy-sheet'), paper=create('div','fy-paper');
+        const fallback=link('打开章页',chapterURL(leaf.group[0]));
+        fallback.className='fy-page-link';
+        fallback.hidden=true;
+        el.dataset.page=key;
+        el.setAttribute('aria-label',leaf.text?'录文页':'原页 '+pid);
+        el.append(fallback,paper);
+        const sheet={el,paper,fallback,w,h,parts:[],notes:[],chars:[],loaded:new Set(),jobs:new Set(),missing:new Set()};
+        sheets.set(p,sheet);
+        if (leaf.text) {
+          paper.classList.add('fy-transcript');
+        } else {
+          paper.style.setProperty('--ratio',String(w/h));
+          const node=tag=>d.createElementNS('http://www.w3.org/2000/svg',tag);
+          const svg=node('svg'), image=node('image'), dot=node('rect');
+          svg.setAttribute('viewBox','0 0 '+w+' '+h);
+          svg.setAttribute('aria-label','原页 '+pid);
+          image.setAttribute('width',w);
+          image.setAttribute('height',h);
+          fallback.hidden=false;
+          fallback.textContent='原页载入中 · 打开章页';
+          fallback.classList.add('fy-loading');
+          image.onload=()=>{
+            if (!sheet.failed && !sheet.missing.size) fallback.hidden=true;
+          };
+          image.onerror=()=>{if (sheets.get(p)===sheet) {
+            sheet.failed=true;
+            fallback.classList.remove('fy-loading');
+            fallback.textContent='原页暂不可用 · 打开章页';
+            fallback.hidden=false;paper.classList.add('fy-missing');
+          }};
+          image.setAttribute('href',src);
+          dot.setAttribute('class','fy-reading-char');
+          svg.append(image,dot);
+          paper.append(svg);
+          Object.assign(sheet,{svg,image,dot});
+        }
+        return sheet;
+      }
+      function missingChapter(sheet,ch) {
+        sheet.missing.add(ch);
+        sheet.fallback.classList.remove('fy-loading');
+        sheet.fallback.href=chapterURL(ch);
+        sheet.fallback.textContent=chapters[ch].id+' 暂不可用，可继续翻页 · 打开章页';
+        sheet.fallback.hidden=false;
       }
       function mountScan(p,book) {
         const sheet=sheets.get(p);
-        if (disposed || sheet.loaded.has(book.ch)) return;
-        const scan=book.scans.find(s=>s.num===p);
-        if (!scan) return;
-        const {paper,fallback}=sheet, {w,h}=scan;
-        if (!sheet.svg) {
-          sheet.w=w;sheet.h=h;
-          paper.style.setProperty('--ratio',String(w/h));
-          const svg=d.importNode(scan.svg,false);
-          svg.removeAttribute('style');
-          svg.setAttribute('viewBox','0 0 '+w+' '+h);
-          svg.setAttribute('aria-label','原页 '+p);
-          const image=d.importNode($('image',scan.svg),false);
-          // 直接等待本页 SVG 的图，不为探测就绪另发一次图片请求。
-          sheet.loading=new Promise(resolve=>{
-            const finish=failed=>{
-              sheet.loading=null;
-              sheet.failed=failed;
-              fallback.hidden=!failed && !sheet.missing;
-              paper.classList.toggle('fy-missing',failed);
-              resolve();
-            };
-            image.addEventListener('error',()=>finish(true));
-            image.addEventListener('load',()=>finish(false));
-          });
-          image.setAttribute('href',scan.src);
-          svg.append(image);
-          sheet.svg=svg;
-          const dot=d.createElementNS('http://www.w3.org/2000/svg','rect');
-          dot.setAttribute('class','fy-reading-char');
-          svg.append(dot);
-          sheet.dot=dot;
-          paper.append(svg);
-        }
+        if (disposed || !sheet || book.unloaded || sheet.loaded.has(book.ch) || !group(p).includes(book.ch)) return;
+        const {paper}=sheet, scan=book.scans.find(s=>s.num===p);
         sheet.loaded.add(book.ch);
-        if (sheet.missing===book.ch) {sheet.missing=null;fallback.hidden=!sheet.loading && !sheet.failed;}
+        if (sheet.missing.delete(book.ch)) {
+          if (sheet.missing.size) missingChapter(sheet,sheet.missing.values().next().value);
+          else if (!sheet.failed) sheet.fallback.hidden=true;
+        }
+        (sheet.labels ||= new Map()).set(book.ch,book.label);
+        sheet.printed=book.printed;
+        if (pages[p].text) {
+          paper.append(create('h2','',book.label),create('small','','本章暂无原页'));
+          for (const line of book.lines) {
+            const b=button('fy-text-line',line.text,null);
+            b.dataset.s=line.n;
+            paper.append(b);
+            if (line.info.bh) paper.append(create('p','',line.info.bh));
+          }
+          if (!book.lines.length) for (const text of book.excerpt) paper.append(create('p','',text));
+          else if (!book.lines.some(l=>l.info.bh) && book.gloss) paper.append(create('p','',book.gloss));
+          return;
+        }
+        if (!scan) return;
+        for (const note of scan.notes) sheet.notes.push({...note,n:book.lines.length});
+        sheet.chars.push(...scan.chars);
+        sheet.grid=null;
         for (const part of scan.parts) {
           const {ch,n,x,y,w:bw,h:bh}=part;
-          const r=d.importNode(part.r,false);
-          r.setAttribute('class','hl');
-          r.removeAttribute('style');
-          r.dataset.ch=ch;
+          const r=d.createElementNS(sheet.svg.namespaceURI,'rect');
+          for (const [k,v] of Object.entries({x,y,width:bw,height:bh,class:'hl'})) r.setAttribute(k,v);
+          r.dataset.ch=ch;r.dataset.s=n;
           sheet.svg.insertBefore(r,sheet.dot);
           const b=button('fy-point','',null);
           b.dataset.s=n;b.dataset.ch=ch;
-          b.setAttribute('aria-label','学而 1.'+ch+' 第 '+n+' 句，'+book.lines[n-1].text);
+          b.setAttribute('aria-label',book.label+' 第 '+n+' 句，'+book.lines[n-1].text);
           if (sheet.parts.some(q=>q.ch===ch && q.n===n)) {
             b.tabIndex=-1;
             b.setAttribute('aria-hidden','true');
           }
-          Object.assign(b.style,{left:x/w*100+'%',top:y/h*100+'%',width:bw/w*100+'%',height:bh/h*100+'%'});
-          paper.append(b);
+          Object.assign(b.style,{left:x/sheet.w*100+'%',top:y/sheet.h*100+'%',width:bw/sheet.w*100+'%',height:bh/sheet.h*100+'%'});
           sheet.parts.push({...part,r,b});
         }
         sheet.parts.sort((a,b)=>a.ch-b.ch || a.n-b.n);
         for (const q of sheet.parts) paper.append(q.b);
       }
       function prepare(p) {
-        if (!sheets.has(p)) return;
+        const sheet=sheets.get(p);
         for (const ch of group(p)) {
-          const request=load(ch);
-          if (sheets.get(p).loaded.has(ch)) continue;
-          if (request.then) request.then(book=>{
+          if (sheet.loaded.has(ch) || sheet.jobs.has(ch)) continue;
+          if (notFound.has(ch)) {missingChapter(sheet,ch);continue;}
+          if (sheet.missing.has(ch) && p!==page && !pending.has(ch) && !cache.has(ch)) continue;
+          const job=load(ch);
+          if (!job.then) {mountScan(p,job);continue;}
+          sheet.jobs.add(ch);
+          job.then(book=>{
+            if (sheets.get(p)!==sheet || disposed) return;
+            sheet.jobs.delete(ch);
             mountScan(p,book);
-            if (!disposed && (page===p || reading?.ch===book.ch)) highlight();
-          }).catch(()=>{
-            const sheet=sheets.get(p);
-            sheet.missing=ch;
-            sheet.fallback.href=chapterURL(ch);
-            sheet.fallback.textContent='打开学而 1.'+ch;
-            sheet.fallback.hidden=false;
+            if (page===p && current.unloaded && current.ch===ch) {
+              current=book;
+              metadata(book);
+              status(voice.active(),voice.away());
+              remember();
+            }
+            if (page===p || reading?.ch===ch) {reserve(sheet);highlight();positionCard();}
+          },()=>{
+            if (sheets.get(p)!==sheet || disposed) return;
+            sheet.jobs.delete(ch);
+            missingChapter(sheet,ch);
           });
-          else mountScan(p,request);
         }
       }
       function warm(p) {
-        prepare(p);prepare(p-1);prepare(p+1);
+        for (const [i,s] of sheets) if (Math.abs(i-p)>2) {
+          s.el.remove();
+          if (s.image) {s.image.onload=s.image.onerror=null;s.image.removeAttribute('href');}
+          sheets.delete(i);
+        }
+        const nearby=[p,p-1,p+1,p-2,p+2].filter(i=>pages[i]);
+        const active=new Set(nearby.flatMap(group));
+        // 同章相连的原页共用一次 404 结果，整章移出窗口后才可重试。
+        for (const ch of notFound) if (!active.has(ch)) notFound.delete(ch);
+        for (const [ch,job] of pending) if (!active.has(ch) && ch!==voice.loading()) {
+          job.abort();pending.delete(ch);
+        }
+        for (const i of nearby) if (!sheets.has(i)) {
+          const s=makeSheet(i);
+          const right=nearby.filter(j=>j>i && sheets.has(j)).sort((a,b)=>a-b)[0];
+          strip.insertBefore(s.el,sheets.get(right)?.el || null);
+        }
+        mountScan(p,current);
+        for (const i of nearby) prepare(i);
+      }
+      function range(p,book) {
+        const g=group(p), labels=sheets.get(p).labels;
+        if (g.length===1) return labels?.get(g[0]) || book.label;
+        const a=labels?.get(g[0]), b=labels?.get(g.at(-1));
+        if (!a || !b) return book.label;
+        return a+'—'+(a.split(' ')[0]===b.split(' ')[0]?b.slice(b.indexOf(' ')+1):b);
       }
 
       // 切换只提交最新请求。页码保留物理扫描页，同一页可分别属于多个章。
-      let reading=null, coord;
       function highlight() {
         for (const [num,s] of sheets) {
-          if (!s.svg) continue;
+          if (!s.svg) {
+            for (const b of all('.fy-text-line',s.paper)) {
+              b.classList.toggle('fy-focus',num===page && +b.dataset.s===selected?.n);
+              b.classList.toggle('fy-speaking',reading?.page===num);
+            }
+            continue;
+          }
           s.dot.classList.remove('is-on');
           for (const q of s.parts) {
             const focus=selected?.ch===q.ch && selected.n===q.n;
@@ -882,14 +1283,15 @@
             q.b.setAttribute('aria-pressed',String(focus));
           }
           if (reading?.page===num && reading.index!=null && reading.index>=0) {
-            const z=cache.get(reading.ch).z[reading.index];
+            const z=reading.book.z[reading.index];
             for (const [i,k] of ['x','y','width','height'].entries()) s.dot.setAttribute(k,z[i+1]);
             s.dot.classList.add('is-on');
           }
         }
         root.classList.toggle('fy-speaking-now',!!reading);
         if (coord) {
-          coord.active_page=page;
+          label.textContent=range(page,current);
+          coord.active_page=pages[page].key;
           coord.active_sentence=selected?.n || (reading?.ch===current.ch?reading.n:null);
           machine.textContent=JSON.stringify(coord);
         }
@@ -900,106 +1302,96 @@
         canonical.href=url;
         root.dataset.ch=ch;
         mark.setAttribute('aria-pressed',String(!!get('yk_fy_marks')[chapterURL(ch)]));
-        label.textContent='学而 1.'+ch;
-        context.replaceChildren(book.main);
-        coord={url,source:book.citation,images:scans.map(s=>({src:s.src,width:s.w,height:s.h,page:s.num})),
+        label.textContent=book.label;
+        context.replaceChildren(...(book.main?[book.main]:[]));
+        coord={url,source:book.citation,images:scans.filter(s=>s.src).map(s=>({src:s.src,width:s.w,height:s.h,page:pages[s.num].key,pid:s.pid})),
           sentences:lines.map(l=>({n:l.n,id:'s'+l.n,text:l.text,
-            boxes:scans.flatMap(s=>s.parts.filter(r=>r.n===l.n).map(r=>({page:s.num,bbox:[r.x,r.y,r.w,r.h]})))}))};
+            boxes:scans.flatMap(s=>s.parts.filter(r=>r.n===l.n).map(r=>({page:pages[s.num].key,bbox:[r.x,r.y,r.w,r.h]})))}))};
       }
       function remember() {
-        const old=get('yk_fy'), ch=current.ch, url=chapterURL(ch);
-        const index=Math.max(0,current.scans.findIndex(s=>s.num===page)), scan=current.scans[index];
-        const book=scan.svg.getAttribute('aria-label').match(/《([^》]+)》([^第]+)/);
-        const title='学而第'+(ch>10?'十':'')+'一二三四五六七八九十'[(ch-1)%10]+'章';
-        put('yk_fy',{v:2,last:url,at:Date.now(),book:book?.[1],edition:book?.[2],title,page:scan.num,
-          image:scan.src,pages:{...(old.v===2?old.pages:{}),[url]:index}});
+        const ch=current.ch, leaf=pages[page];
+        saveProgress(chapterURL(ch),current,leaf,Math.max(0,current.scans.findIndex(s=>s.num===page)));
       }
       function saveEntry(push=false,url=location.href) {
-        const state={...history.state,fy:{ch:current.ch,page,n:selected?.n,tab:selected?.tab}};
+        const state={...history.state,fy:{ch:current.ch,page,key:pages[page].key,n:selected?.n,tab:selected?.tab}};
         history[push?'pushState':'replaceState'](state,'',url);
       }
       function align() {
-        strip.scrollLeft=(page-13)*strip.clientWidth;
+        strip.scrollLeft=Math.min(page-1,2)*strip.clientWidth;
+        reserve(sheets.get(page));
         positionCard();
       }
       function commit(book,p,choice,mode='read') {
         if (disposed) return;
-        const change=current!==book;
+        const change=current?.ch!==book.ch;
         if (frame) closePanel();
         if (mode!=='first') tip.hidden=true;
         if (zoomed) zoom(false);
         const push=!!current && change && mode!=='back';
+        if (current!==book) metadata(book);
         current=book;
         page=wanted=p;
-        root.dataset.page=page;
-        if (change) metadata(book);
-        if (book.scans.some(s=>s.num===p)) mountScan(p,book);
+        root.dataset.page=pages[p].key;
         warm(p);
         for (const [num,s] of sheets) s.el.inert=num!==p;
-        pageButton.textContent='第 '+p+' 页';
-        {const g=group(p);label.textContent=g.length>1?'学而 1.'+g[0]+'—1.'+g[g.length-1]:'学而 1.'+book.ch;}
-        selected=choice || null;
-        if (!selected) card.hidden=true;
+        pageButton.textContent=pages[p].text?'录文页':sheetLabel(pages[p].pid);
+        label.textContent=range(p,book);
+        selected=choice && book.lines[choice.n-1] ? choice : null;
+        if (!selected) {card.hidden=true;card.replaceChildren();}
         align();
         if (selected) fillCard();
+        status(voice.active(),voice.away());
         highlight();
         remember();
         saveEntry(push,push?chapterURL(book.ch):location.href);
+      }
+      // 原页次序和图址已在索引里。翻页不等正文，也不沿用上一章的句文或出处。
+      function pageOnly(ch) {
+        const c=chapters[ch], label=name+' '+c.id;
+        return {ch,unloaded:true,label,title:c.title || label,canonical:new URL(c.url,initialURL).href,
+          scans:c.leaves.map(({pos:num,w,h,src,pid})=>({num,w,h,src,pid,parts:[]})),lines:[]};
       }
       function request(ch,p,choice,mode='read') {
         const ticket=++revision;
         if (p) wanted=p;
         const done=book=>{
           if (disposed || ticket!==revision) return;
-          const pos=p || book.scans.find(s=>s.parts.some(q=>q.n===(choice?.n || book.lines.length)))?.num || book.scans[0].num;
-          const show=()=>{
-            if (disposed || ticket!==revision) return;
-            if (sheets.get(pos).failed && pos!==page) {location.assign(chapterURL(ch));return;}
-            commit(book,pos,choice && {...choice,ch,n:choice.n||book.lines.length},mode);
-          };
-          if (pos!==page) {
-            mountScan(pos,book);
-            const {loading}=sheets.get(pos);
-            if (loading) {
-              // 慢图到达前保留旧页。等待超时仍可点目标页的普通链接。
-              align();
-              const limit=setTimeout(show,2400);
-              loading.then(()=>{clearTimeout(limit);if (page!==pos) show();});
-              return;
-            }
-          }
-          show();
+          const n=choice?.n || book.lines.length;
+          const pos=p || book.scans.find(s=>s.parts.some(q=>q.n===n))?.num || book.scans[0].num;
+          commit(book,pos,choice && {...choice,ch,n},mode);
         };
-        if (cache.has(ch)) {done(cache.get(ch));return;}
+        const job=load(ch);
+        if (!job.then) {done(job);return;}
         align();
-        load(ch).then(done,()=>{
-          if (!disposed && ticket===revision) location.assign(chapterURL(ch));
+        job.then(done,()=>{
+          if (!disposed && ticket===revision) {
+            wanted=page;
+            notice('本章暂不可用，可继续翻页');
+          }
         });
       }
       function step(dir) {
         if (zoomed || !panel.hidden) return;
         const to=wanted+dir;
-        if (to<13 || to>23) {
-          if (wanted!==page) return;
-          const end=cache.get(dir<0?1:16);
-          location.assign((dir<0?end?.prev:end?.next) || (dir<0?'/lunyu/xue-er/':'/lunyu/wei-zheng/1.html'));
+        if (!pages[to]) {
+          if (wanted===page) location.assign(dir<0?volume.entry:volume.root);
           return;
         }
         voice.manual();
         closeCard();
-        const chapters=group(to);
-        const ch=dir>0 ? chapters.find(c=>!group(to-1).includes(c)) || chapters[0] : chapters.at(-1);
-        prepare(to);
-        request(ch,to);
+        const g=group(to);
+        const ch=dir>0 ? g.find(c=>!group(to-1).includes(c)) || g[0] : g.at(-1);
+        ++revision;
+        commit(cached(ch) || pageOnly(ch),to,null);
       }
       function shiftSentence(dir) {
         if (!selected) return;
         let ch=current.ch, n=selected.n+dir;
         if (n>current.lines.length) {ch++;n=1;}
         else if (n<1) {ch--;n=0;}
-        if (ch<1 || ch>16) return;
+        if (!chapters[ch]) return;
         voice.manual();
-        const book=cache.get(ch);
+        const book=current.ch===ch?current:cache.get(ch);
         const scan=book?.scans.find(s=>s.parts.some(q=>q.n===(n || book.lines.length)));
         request(ch,scan?.num,{n,tab:selected.tab});
       }
@@ -1020,6 +1412,8 @@
         if (!selected || card.hidden) return;
         const boxes=sheets.get(page).parts.filter(q=>q.ch===selected.ch && q.n===selected.n)
           .map(q=>q.b.getBoundingClientRect());
+        const line=all('.fy-text-line',sheets.get(page).paper).find(b=>+b.dataset.s===selected.n);
+        if (line) boxes.push(line.getBoundingClientRect());
         const style=getComputedStyle(root);
         const safe=k=>parseFloat(style.getPropertyValue('--safe-'+k))||0;
         // 12-14 体验审查：卡不压顶栏底栏（返回键），动读浮钮隐藏时不当障碍
@@ -1047,12 +1441,12 @@
         const full=button('fy-open-text','展开全文',()=>openPanel(['录文','白话','注家','引用'][tab]));
         const close=button('fy-card-close','',closeCard,'close');
         close.setAttribute('aria-label','关闭解释');
-        caption.append(create('small','','1.'+ch+' · 第 '+n+' 句'),full,close);
+        caption.append(create('small','',current.label+' · 第 '+n+' 句'),full,close);
         const content=create('div','fy-card-body'), tabs=create('div','fy-card-tabs');
         const text=create('p','fy-card-line');
         let index=0;
         for (const char of line.text) {
-          if (!/[㐀-鿿豈-﫿]|[\ud840-\ud87f][\udc00-\udfff]/.test(char)) {text.append(char);continue;}
+          if (!/\p{Unified_Ideograph}|[豈-﫿]/u.test(char)) {text.append(char);continue;}
           const py=line.py[index++]?.[0], entry=current.chars[n+'.'+index];
           const ruby=create('ruby','',char);
           if (py) ruby.append(create('rt','',py));
@@ -1064,7 +1458,10 @@
           } else text.append(ruby);
         }
         if (tab<=1) content.append(text);
-        if (tab===1) content.append(create('p','fy-gloss',line.info?.bh));
+        if (tab===1) {
+          if (!line.info.bh && current.gloss) content.append(create('small','','全章白话'));
+          content.append(create('p','fy-gloss',line.info.bh || current.gloss || '本句暂无白话'));
+        }
         if (tab===0) {
           for (const [k,entry] of Object.entries(current.chars)) {
             if (k.startsWith(n+'.')) content.append(create('p','',entry.filter(Boolean).join('　')));
@@ -1072,7 +1469,17 @@
         }
         if (tab===2) {
           const entries=notesFor(line);
-          if (!entries.length) content.append(create('p','','本句未收注家原话，可展开全文查证。'));
+          const scanLink=(parent,scan,title)=>{
+            const a=link(title,scan.src);
+            a.className='fy-ref';a.target='_blank';a.rel='noopener';
+            parent.append(a);
+          };
+          if (!entries.length) {
+            content.append(create('p','','本句未收注家原话，可展开全文查证。'));
+            for (const scan of current.scans) if (scan.parts.some(q=>q.n===n)) {
+              scanLink(content,scan,'看原页 '+scan.pid);
+            }
+          }
           for (const [words,source,more] of entries) {
             const row=current.notes.findIndex(r=>matches(r.cells[0]?.textContent,words));
             const cite=create('p','',words);
@@ -1081,15 +1488,11 @@
             const pg=source?.match(/第\s*(\d+)\s*页/)?.[1];
             const exact=row>=0 && $('a.pg[data-k]',current.notes[row]);
             if (exact) cite.append(button('fy-ref','看原行',()=>openPanel('原行',row)));
-            else if (pg && current.scans.some(s=>s.num===+pg)) {
-              cite.append(button('fy-ref','看原页',()=>openPanel('原页',pg)));
-            } else if (pg) {
+            else if (pg) {
+              const scan=current.scans.find(s=>/^p\d+$/.test(s.pid) && +s.pid.slice(1)===+pg);
               const sourceLink=all('figcaption a.pg',current.main).find(a=>+a.href.match(/p(\d+)\.jpg/)?.[1]===+pg);
-              if (sourceLink) {
-                const a=link('看原页',sourceLink.href);
-                a.className='fy-ref';a.target='_blank';a.rel='noopener';
-                cite.append(a);
-              }
+              if (scan && sourceLink) cite.append(button('fy-ref','看原页',()=>openPanel('原页',pg)));
+              else if (scan || sourceLink) scanLink(cite,scan || {src:sourceLink.href},'看原页');
             }
             content.append(cite);
           }
@@ -1115,8 +1518,10 @@
         const before=button('fy-backward','上一句',()=>shiftSentence(-1));
         const after=button('fy-forward','下一句',()=>shiftSentence(1));
         before.disabled=ch===1 && n===1;
-        after.disabled=ch===16 && n===current.lines.length;
-        tools.append(before,button('fy-speak-line','动读这句',()=>voice.start(ch,n)),after);
+        after.disabled=!chapters[ch+1] && n===current.lines.length;
+        const speak=button('fy-speak-line',current.src?'动读这句':'本章暂无朗读',()=>voice.start(ch,n));
+        speak.disabled=!current.src;
+        tools.append(before,speak,after);
         card.dataset.ch=ch;card.dataset.s=n;card.dataset.tab=tab;
         const focused=card.contains(d.activeElement) && d.activeElement?.className;
         card.replaceChildren(caption,content,tabs,tools);
@@ -1138,6 +1543,7 @@
         panel.hidden=true;
         for (const el of root.children) if (el!==panel && el!==context) el.inert=false;
         returnFocus?.focus?.({preventScroll:true});
+        returnFocus=null;
       }
       function openPanel(section='录文',param) {
         voice.pause();
@@ -1160,14 +1566,15 @@
         bar.append(back,select,direct);
         const view=create('iframe','fy-source-frame');
         frame=view;
-        view.title='学而 1.'+ch+' 全文';
+        view.title=current.label+' 全文';
         const go=(doc,key)=>{
           let el=$(sections[key]||sections['录文'],doc);
           if (key==='字注') el=$('.nz[data-o="'+param+'"]',doc);
-          if (key==='原行') el=$('a.pg[data-k]',all('.cites tbody tr',doc)[param]);
+          if (key==='原行') el=all('.cites tbody tr',doc)[param]?.querySelector('a.pg[data-k]');
           if (key==='原页') el=all('figcaption a.pg',doc).find(a=>+a.href.match(/p(\d+)\.jpg/)?.[1]===+param);
           if (key==='检索') el=$('.hitx,.hit',doc) || el;
           if (key==='锚点') el=doc.getElementById(param) || el;
+          if (!el && key==='录文') el=$('main.chapter article',doc);
           if (!el) return;
           for (let node=el;node;node=node.parentElement) if (node.tagName==='DETAILS') node.open=true;
           el.scrollIntoView({block:'center',behavior:'instant'});
@@ -1195,7 +1602,18 @@
           },true);
           doc.addEventListener('play',()=>voice.pause(),true);
           select.onchange=()=>{
+            $('.fy-languages',panel)?.remove();
             if (select.value==='账号') location.assign('/zhanghao/?r='+encodeURIComponent(url));
+            else if (select.value==='语言') {
+              const list=create('div','fy-languages');
+              for (const a of all('.top .lang:not(.more) a[href]',doc)) {
+                const dest=link(a.textContent,a.href);
+                if (a.classList.contains('cur')) dest.setAttribute('aria-current','page');
+                list.append(dest);
+              }
+              panel.append(list);
+              list.querySelector('a')?.focus();
+            }
             else go(doc,select.value);
           };
           go(doc,section);
@@ -1216,17 +1634,23 @@
         for (const v of all('video,audio',first.main)) v.pause?.();
       }
       function status(active,away) {
-        play.replaceChildren(icon('speaker'),active?'暂停':'动读');
-        recite.textContent=active?'暂停':'动读';
-        for (const el of [play,recite]) el.setAttribute('aria-pressed',String(active));
+        const unavailable=!active && !current?.src;
+        const title=unavailable?'本章暂无朗读':active?'暂停':'动读';
+        play.replaceChildren(icon('speaker'),title);
+        recite.textContent=title;
+        for (const el of [play,recite]) {
+          el.disabled=unavailable;
+          el.setAttribute('aria-label',title);
+          el.setAttribute('aria-pressed',String(active));
+        }
         follow.hidden=!away;
       }
-      function paint(ch,n,p,index,auto) {
-        reading=ch?{ch,n,page:p,index}:null;
+      function paint(ch,n,p,index,auto,book) {
+        reading=ch?{ch,n,page:p,index,book}:null;
         if (auto && selected && ch===selected.ch && n!==selected.n && index!==-1) closeCard();
         if (ch && auto && (page!==p || current.ch!==ch)) {
           ++revision;
-          commit(cache.get(ch),p,null);
+          commit(book,p,null);
         } else highlight();
       }
       const voice=recital({load,paint,status,notice,exclusive});
@@ -1235,8 +1659,8 @@
         tip.hidden=true;
         if (selected) voice.toggle(selected.ch,selected.n);
         else {
-          const firstPart=sheets.get(page).parts[0];
-          if (firstPart) voice.toggle(firstPart.ch,firstPart.n,page);
+          const firstPart=sheets.get(page).parts.find(q=>q.ch===current.ch);
+          voice.toggle(current.ch,firstPart?.n || 1,page);
         }
       }
 
@@ -1310,17 +1734,19 @@
         const x=e.clientX,y=e.clientY;
         if (zoomed) {zoom(false);lastTap=null;return;}
         const sheet=sheets.get(page), target=e.target.closest('.fy-point');
-        let part=target && sheet.parts.find(q=>q.b===target), note=false;
-        if (!part && e.detail && sheet.svg) {
+        const row=e.target.closest('.fy-text-line');
+        let part=row?{ch:current.ch,n:+row.dataset.s}:target && sheet.parts.find(q=>q.b===target), note=false;
+        if (!part && e.detail && sheet.svg && !sheet.failed && sheet.loaded.size===group(page).length) {
           const r=sheet.paper.getBoundingClientRect();
           const u=(x-r.left)/r.width*sheet.w, v=(y-r.top)/r.height*sheet.h;
           part=sheet.parts.find(q=>u>=q.x && u<=q.x+q.w && v>=q.y && v<=q.y+q.h);
           if (!part) {
-            part=noteAt(sheet.parts,sheets.get(page-1)?.parts.at(-1),u,v,sheet.w,sheet.h);
+            part=sheet.notes.find(q=>u>=q.x && u<=q.x+q.w && v>=q.y && v<=q.y+q.h) ||
+              noteAt(sheet,previousLine(page),u,v);
             note=!!part;
           }
         }
-        if (!note && e.detail && lastTap && now-lastTap.time<300 && Math.hypot(x-lastTap.x,y-lastTap.y)<28) {
+        if (!note && sheet.svg && e.detail && lastTap && now-lastTap.time<300 && Math.hypot(x-lastTap.x,y-lastTap.y)<28) {
           setQuiet(lastTap.quiet);lastTap=null;zoom(true,x,y);return;
         }
         lastTap=!note && e.detail?{x,y,time:now,quiet}:null;
@@ -1374,20 +1800,21 @@
         if (!ch) {location.reload();return;}
         const state=history.state?.fy;
         const start=book=>{
-          const rec=get('yk_fy');
-          const dest=route(book);
-          const stored=state?.ch===ch && sheets.has(state.page);
+          const dest=book.unloaded?{}:route(book);
+          const stored=state?.ch===ch && pages[state.page]?.key===state.key;
           const line=stored && back?state:dest;
           const scan=book.scans.find(s=>s.parts.some(q=>q.n===line.n));
-          const pos=stored && back ? state.page : (scan || book.scans[rec.v===2?rec.pages?.[chapterURL(ch)]:0] || book.scans[0]).num;
+          const pos=stored && back ? state.page : scan?.num || savedPage(ch).pos;
           ++revision;
           commit(book,pos,line.n?{ch,n:line.n,tab:line.tab}:null,back?'back':'first');
           if (dest.section) openPanel(dest.section,dest.param);
         };
-        if (cache.has(ch)) start(cache.get(ch));
+        const job=load(ch);
+        if (!job.then) start(job);
         else {
           const ticket=++revision;
-          load(ch).then(book=>{if (!disposed && revision===ticket) start(book);},()=>location.reload());
+          job.then(book=>{if (!disposed && revision===ticket) start(book);},
+            ()=>{if (!disposed && revision===ticket) start(pageOnly(ch));});
         }
       }
       on(window,'popstate',()=>{voice.manual();restore(true);});
@@ -1399,7 +1826,7 @@
       on(d,'visibilitychange',()=>{if (!d.hidden) align();});
       restore(false);
       if (!location.hash && !location.search && get('yk_fy_stream_intro')!==1) {
-        tip.textContent='点字看解释，左右滑翻书。按“动读”听它一字一字走。';
+        tip.textContent='点字看解释，左右滑翻书。'+(current.src?'按“动读”听朗读。':'');
         tip.hidden=false;
         put('yk_fy_stream_intro',1);
         introTimer=setTimeout(()=>{tip.hidden=true;},5800);
@@ -1417,11 +1844,44 @@
 
     function reader() {
       const side=()=>desk || landscape.matches;
+      const ch=volume.urls.get(path), chapter=volume.chapters[ch], sourceBook=readChapter(ch,d);
       const main = $('main.chapter'), article = $('article',main);
-      const figure = $('figure.yuanwen'), quote = $('blockquote',figure);
+      const figure = $('figure.yuanwen'), quote = figure && $('blockquote',figure);
+      if (!chapter.pages.length || !quote) {
+        // 无图讲义在横屏也保留原文和所有控件，不生成空的查证图栏。
+        body.classList.add('fy-shell');
+        const title=add(create('p','fy-transcript-title',sourceBook.label+'　·　本章暂无原页'),article);
+        article.prepend(title);
+        saveProgress(path,sourceBook,chapter.leaves[0],0);
+        keep.href=path;
+        return;
+      }
       const sentences = all('.ju[data-n]',quote);
-      const data = JSON.parse($('.zjdata',figure).textContent);
-      const raw = all('.yypane > .yyp',figure);
+      if (!sentences.length) {
+        for (const line of sourceBook.lines) {
+          const span=create('span','ju',line.text);
+          span.id='s'+line.n;span.dataset.n=line.n;span.tabIndex=0;
+          sentences.push(span);
+        }
+        const originalNodes=Array.from(quote.childNodes);
+        quote.replaceChildren(...sentences);
+        undo.push(()=>quote.replaceChildren(...originalNodes));
+      }
+      const data = sourceBook.lines.map(line=>line.info);
+      const raw = sourceBook.scans.map(s=>s.a);
+      // 与章相连的整页注文没有静态 SVG。
+      for (let p=chapter.leaves.at(-1).pos+1;volume.pages[p]?.gap;p++) {
+        const {src,w,h,pid}=volume.pages[p];
+        const a=add(link('',src),$('.yypane',figure));
+        a.className='yyp';a.dataset.p=pid;a.target='_blank';a.rel='noopener';
+        const svg=d.createElementNS('http://www.w3.org/2000/svg','svg');
+        const img=d.createElementNS(svg.namespaceURI,'image');
+        svg.setAttribute('viewBox','0 0 '+w+' '+h);
+        svg.setAttribute('aria-label','原页 '+pid);
+        img.setAttribute('width',w);img.setAttribute('height',h);
+        img.setAttribute('href',src);svg.append(img);a.append(svg);
+        raw.push(a);
+      }
       const original = Array.from(article.children);
       const hit = $('main .hit,main .hitx'), search = new URLSearchParams(location.search);
       const nextLink = $('.pncard.next'), cite = $('.citeit.yy');
@@ -1450,28 +1910,23 @@
       const reset = tool('整页','fy-reset',() => zoom(false),'恢复整页');
       box.append(restore,reset);
 
-      // 页内沿用同一组 SVG、句框和朗读时间轴生成的逐字框。
-      // 同页下章起笔列左缘，来自该章第一条 rect.hl。整列留给本章及注文。
-      const following = {3:[15,544],5:[16,46],6:[17,528],8:[18,32],9:[19,908],
-        11:[20,407],12:[21,562],13:[21,77],14:[22,651],15:[23,545]};
-      const chapter = Number(path.match(/(\d+)\.html$/)[1]);
-      function shade(sheet,w,page,i,right) {
-        const start = following[chapter];
-        const left = i === raw.length-1 && start?.[0] === page ? start[1]-20 : 0;
-        for (const [side,amount] of [['left',left],['right',i === 0 ? w-right-20 : 0]]) {
-          if (amount <= 0) continue;
-          const veil = create('i','fy-shade');
-          veil.setAttribute('aria-hidden','true');
-          veil.style[side] = '0';
-          veil.style.width = 100*amount/w+'%';
-          sheet.append(veil);
-        }
+      // 原站事件留在原 SVG 上。暗边只按本页正文边界求，不依赖固定版心。
+      function shade(sheet,w,frames,x0) {
+        if (!frames.length) return;
+        const right=Math.max(...frames.map(r=>+r.getAttribute('x') + +r.getAttribute('width')))-x0;
+        const margin=+frames[0].getAttribute('width')*.15;
+        if (right+margin>=w) return;
+        const veil=create('i','fy-shade');
+        veil.setAttribute('aria-hidden','true');
+        veil.style.right='0';
+        veil.style.width=100*(w-right-margin)/w+'%';
+        sheet.append(veil);
       }
       const pages = raw.map((a,i) => {
         const leaf = create('div','fy-leaf'), paper = create('div','fy-paper');
         const svg = $('svg',a), img = $('image',svg);
-        const view = svg.getAttribute('viewBox'), [,,w,h] = view.split(/\s+/).map(Number);
-        const page = Number(a.dataset.p.slice(1)), frames = all('rect.hl[data-s]',svg);
+        const view = svg.getAttribute('viewBox'), [x0,y0,w,h] = view.trim().split(/[\s,]+/).map(Number);
+        const page=a.dataset.p, frames=all('rect.hl[data-s]',svg).filter(r=>/^\d+$/.test(r.dataset.s));
         const parts = new Map();
         track.append(leaf);
         leaf.append(paper);
@@ -1480,7 +1935,7 @@
         attr(a,'tabindex','-1');
         attr(a,'draggable','false');
         attr(svg,'style',svg.getAttribute('style') || '');
-        shade(paper,w,page,i,Math.max(...frames.map(r=>r.x.baseVal.value+r.width.baseVal.value)));
+        if (!i) shade(paper,w,frames,x0);
         for (const r of frames) {
           const n = Number(r.dataset.s), more = parts.has(n);
           const btn = create('button','fy-target');
@@ -1489,7 +1944,7 @@
           if (more) { btn.tabIndex = -1; btn.setAttribute('aria-hidden','true'); }
           else parts.set(n,btn);
           const v = k => Number(r.getAttribute(k));
-          Object.assign(btn.style,{left:v('x')/w*100+'%',top:v('y')/h*100+'%',
+          Object.assign(btn.style,{left:(v('x')-x0)/w*100+'%',top:(v('y')-y0)/h*100+'%',
             width:v('width')/w*100+'%',height:v('height')/h*100+'%'});
           paper.append(btn);
           attr(r,'class',r.getAttribute('class'));
@@ -1499,23 +1954,23 @@
           if (svg.getAttribute('viewBox') !== view) svg.setAttribute('viewBox',view);
         },{attributes:true,attributeFilter:['viewBox']});
         undo.push(() => svg.setAttribute('viewBox',view));
-        return {a,svg,img,leaf,paper,page,frames,parts,w,h};
+        const scan=sourceBook.scans[i], pos=scan?.num || chapter.leaves.at(-1).pos+i-chapter.leaves.length+1;
+        const layout={...volume.pages[pos],printed:sourceBook.printed,parts:scan?.parts||[],
+          notes:scan?.notes||[],chars:scan?.chars||[]};
+        return {a,svg,img,leaf,paper,page,frames,parts,w,h,pos,layout,spacer:create('div','fy-spacer')};
       });
       const end = create('div','fy-leaf fy-end');
       track.append(end);
       if (nextLink) move(nextLink,end);
-      else move($('#nextread'),end);
+      else if ($('#nextread')) move($('#nextread'),end);
+      else end.append(link('返回书目',volume.root));
 
-      const book = $('svg',raw[0]).getAttribute('aria-label').match(/《([^》]+)》([^第]+)/);
-      const bookName = book?.[1] || $('.qian').textContent, edition=book?.[2].trim() || '';
-      const cn = '一二三四五六七八九十';
-      const ordinal = (chapter>10 ? '十' : '')+cn[(chapter-1)%10];
-      const title = $('.crumb a:last-child').textContent.split('第')[0]+'第'+ordinal+'章';
-      const source = $('.yyf code',cite)?.textContent || cite.dataset.cp;
-      const volume = source.match(/卷[一二三四五六七八九十]+/)?.[0] || '';
+      const bookName=volume.name, edition=sourceBook.edition || '',title=sourceBook.label;
+      const source=sourceBook.citation;
+      const scrollName = source.match(/卷[一二三四五六七八九十]+/)?.[0] || '';
       const where = source.match(/卷[^[]+?(?=\[|$)/)?.[0] || '';
-      const section = $('.no').textContent, canonical=quote.dataset.url;
-      const pageTitle=[volume,title].filter(Boolean).join(' · ');
+      const canonical=sourceBook.canonical;
+      const pageTitle=[scrollName,title].filter(Boolean).join(' · ');
       function pict(name,label,fn,cls='') {
         const b=tool('',cls,fn,label);
         b.append(icon(name));
@@ -1542,7 +1997,7 @@
       const picker=add(create('dialog','fy-me fy-picker'));
       picker.setAttribute('aria-label','选择原页');
       picker.append(tool('关闭','',()=>picker.close()),create('h2','','原页'));
-      pages.forEach((p,i)=>picker.append(tool('第 '+p.page+' 页','',()=>{picker.close();turn(i);})));
+      pages.forEach((p,i)=>picker.append(tool(sheetLabel(p.page),'',()=>{picker.close();turn(i);})));
       if (nextLink) picker.append(link('下一章',nextLink.href));
       picker.append(tool('目录','',()=>{picker.close();menu();}));
       const promptLine=create('div','fy-prompt','轻点原句，查看释读');
@@ -1551,7 +2006,7 @@
       const playButtons=[];
       function playButton() {
         const b=pict('speaker','朗读',()=>audio?.click(),'fy-play');
-        b.append('朗读');
+        b.append(audio?'动读':'本章暂无朗读');
         b.disabled=!audio;
         playButtons.push(b);
         return b;
@@ -1559,7 +2014,7 @@
       function syncPlay() {
         const active=audio?.getAttribute('aria-pressed')==='true';
         playButtons.forEach(b=>{
-          b.lastChild.data=active?'暂停':'朗读';
+          b.lastChild.data=!audio?'本章暂无朗读':active?'暂停':'动读';
           b.setAttribute('aria-pressed',String(active));
           b.setAttribute('aria-label',b.lastChild.data);
         });
@@ -1611,6 +2066,12 @@
       }
       const record=heading(desk?'全文录文':'录文与读音','text');
       record.append(playButton());
+      if (audio && !sourceBook.t?.length) {
+        const faint=()=>{for (const p of pages) for (const r of p.frames)
+          r.classList.toggle('fy-speaking',audio.getAttribute('aria-pressed')==='true');};
+        watch(audio,faint,{attributes:true,attributeFilter:['aria-pressed']});
+        faint();
+      }
       if (audio) watch(audio,syncPlay,{attributes:true,attributeFilter:['aria-pressed']});
       syncPlay();
       panes[0].append(record);
@@ -1656,7 +2117,7 @@
       for (const s of ['body > .follow','body > footer']) move($(s),extras);
       for (const s of ['#zipop','#ywk']) move($(s),body);
       const tabletTitle=add(create('div','fy-chapter-title'),article);
-      tabletTitle.append(create('strong','',title),create('small','',[edition,volume].filter(Boolean).join(' · ')));
+      tabletTitle.append(create('strong','',title),create('small','',[edition,scrollName].filter(Boolean).join(' · ')));
       const duplicate=tool('复制出处','fy-tablet-copy',()=>copy('source'));
       duplicate.prepend(icon('copy'));
       controls.append(duplicate);
@@ -1664,7 +2125,10 @@
         const p=pages[index] || pages[pages.length-1];
         wake(p.img);
         const a=all('figcaption a.pg',figure).find(a=>a.href===p.a.href);
-        (a || p.a).click();
+        if (a) a.click();
+        else {
+          const direct=link('',p.a.href);direct.target='_blank';direct.rel='noopener';direct.click();
+        }
       });
       const fullNotes=create('details','fy-library');
       fullNotes.append(create('summary','','全章注家与查证'));
@@ -1719,7 +2183,7 @@
         }).catch(()=>{});
         for (const a of all('nav > a:not(.nvbk):not([href="/kaifang.html"])',top)) move(a,more);
         const group=add(create('div','fy-work-title'),article);
-        group.append(create('b','','引文核对 · '+section+' · '+title),create('span','',where));
+        group.append(create('b','','引文核对 · '+title),create('span','',where));
         add(addresses,article);
         controls.prepend(imageName,focusLabel,originalLink);
       }
@@ -1739,8 +2203,8 @@
           active_page:p.page,active_sentence:state==='closed'||!pages[index]?null:chosen});
         if (desk) {
           addresses.replaceChildren(link('URL: '+canonical,canonical),link('IMG: '+p.a.href,p.a.href));
-          imageName.textContent='原页大图 · '+p.a.dataset.p+'.jpg（'+p.w+' × '+p.h+' px）';
-          focusLabel.textContent=pages[index]?'当前朱框 · 第 '+chosen+' 句':'下一章';
+          imageName.textContent='原页大图 · '+new URL(p.a.href).pathname.split('/').at(-1)+'（'+p.w+' × '+p.h+' px）';
+          focusLabel.textContent=pages[index]?p.parts.size?'当前朱框 · 第 '+chosen+' 句':'注文':'下一章';
           originalLink.href=p.a.href;
         }
       }
@@ -1898,8 +2362,7 @@
       function choose(n,t=1,preferred=index,whole=false) {
         if (!sentences[n-1]) return;
         const p=pages[preferred]?.parts.has(n) ? preferred : pages.findIndex(o=>o.parts.has(n));
-        if (p<0) return;
-        turn(p);
+        if (p>=0) turn(p);
         chosen=n;
         full=whole;
         open(t);
@@ -1918,7 +2381,7 @@
         img.setAttribute(img.localName==='image'?'href':'src',url);
       }
       undo.push(()=>Array.from(parked.keys()).forEach(wake));
-      for (const el of all('img[loading=lazy][src*="https://img.yikonglu.com/yuanye/"]',article)) park(el,'src');
+      for (const el of all('img[loading=lazy][src]',article)) if (sourceBook.scans.some(s=>s.src===el.src)) park(el,'src');
       on(d,'click',e=>{
         const a=e.target.closest?.('a.pg:not([data-k])');
         if (!a) return;
@@ -1927,11 +2390,8 @@
       },true);
 
       function remember() {
-        const storage=get('yk_fy');
-        const saved=storage.v===2 ? storage.pages : {};
         const real=Math.min(index,pages.length-1);
-        put('yk_fy',{v:2,last:path,at:Date.now(),title,edition,book:bookName,
-          image:pages[real].a.href,page:pages[real].page,pages:{...saved,[path]:real}});
+        saveProgress(path,sourceBook,volume.pages[pages[real].pos],real);
         keep.href=path;
       }
       function turn(i,scroll=true,fromSwipe=false) {
@@ -1942,15 +2402,27 @@
         const p=pages[i];
         if (p) {
           wake(p.img);
-          if (!p.parts.has(chosen)) chosen=p.parts.keys().next().value;
+          if (!p.parts.has(chosen)) {
+            const last=pages.slice(0,i).reverse().find(q=>q.parts.size)?.frames.at(-1);
+            chosen=p.parts.keys().next().value || Number(last?.dataset.s) || 1;
+          }
         }
         before.disabled=!i;
         after.disabled=!p;
         after.setAttribute('aria-label',i===pages.length-1?'下一章入口':'下一页');
-        detail.replaceChildren(create('span','',p?'第 '+p.page+' 页':'返回原页'),icon('down'));
+        detail.replaceChildren(create('span','',p?sheetLabel(p.page):'返回原页'),icon('down'));
         if (pages.length>1 && p) detail.append(create('small','',(i+1)+' / '+pages.length));
         if (!p) quiet(false);
-        for (const [k,v] of pages.entries()) v.leaf.inert=k!==index;
+        for (const [k,v] of pages.entries()) {
+          v.leaf.inert=k!==index;
+          if (Math.abs(k-index)>2) {
+            park(v.img,'href');
+            if (v.leaf.parentNode===track) v.leaf.replaceWith(v.spacer);
+          } else {
+            if (v.spacer.parentNode===track) v.spacer.replaceWith(v.leaf);
+            wake(v.img);
+          }
+        }
         end.inert=!!p;
         if (p) end.setAttribute('aria-hidden','true'); else end.removeAttribute('aria-hidden');
         if (scroll) track.scrollLeft=i*track.clientWidth;
@@ -2006,7 +2478,7 @@
       on(box,'pointercancel',()=>{drag=null;tap=0;});
       function touchSentence(e) {
         const t=e.target.closest('[data-s]');
-        if (t) return Number(t.dataset.s);
+        if (t) return Number(t.dataset.s) || 0;
         // 边缘的透明手势区仍允许点中首末栏。
         if (e.target.closest('.fy-edge') && pages[index]) {
           const hit=all('.fy-target',pages[index].paper).find(b=>{
@@ -2025,6 +2497,17 @@
         const x=e.clientX,y=e.clientY,now=performance.now();
         const n=touchSentence(e);
         const which=pages.findIndex(p=>p.leaf.contains(e.target));
+        if (!n && !magnified && which>=0 && e.detail) {
+          const {layout,paper}=pages[which],r=paper.getBoundingClientRect();
+          const u=(x-r.left)*layout.w/r.width,v=(y-r.top)*layout.h/r.height;
+          const prev=pages.slice(0,which).reverse().find(p=>p.layout.parts.length)?.layout.parts.at(-1);
+          const note=layout.notes.find(q=>u>=q.x && u<=q.x+q.w && v>=q.y && v<=q.y+q.h);
+          const owner=note ? {n:sentences.length} : noteAt(layout,prev,u,v);
+          if (owner) {
+            clearTimeout(timer);tap=0;
+            chosen=owner.n;full=false;open(2);reveal(notes);return;
+          }
+        }
         if (e.detail && tap && now-tap<300 && Math.hypot(x-tx,y-ty)<32) {
           clearTimeout(timer);
           tap=0;
@@ -2152,14 +2635,14 @@
         choose(n,t,preferred,!el.closest('.ju'));
         reveal(el);
       }
-      const target=destination(), saved=get('yk_fy');
-      const savedIndex=saved.v===2 ? saved.pages?.[path] : 0;
+      const target=destination();
+      const savedIndex=pages.findIndex(p=>p.pos===savedPage(ch).pos);
       const guide=!desk && !location.hash && !search.has('k') && get('yk_fy_intro')!==1;
       const initial=target ? matchSentence(target) : 1;
       const start=target || guide ? pages.findIndex(p=>p.parts.has(initial)) : savedIndex;
       index=Number.isInteger(start) && pages[start] ? start : 0;
       pages.forEach((p,i)=>{if(i!==index) park(p.img,'href');});
-      chosen=pages[index].parts.keys().next().value;
+      chosen=pages[index].parts.keys().next().value || 1;
       quiet(false);
       zoom(false);
       body.classList.toggle('fy-side',side());
@@ -2173,7 +2656,7 @@
       on(extras,'toggle',()=>{if(extras.open) all('img',extras).forEach(wake);});
       lastWidth=track.clientWidth;
       function resize() {
-        if (desk===small.matches) return;
+        if (desk!==desktop()) return;
         if (side()!==body.classList.contains('fy-side')) {
           body.classList.toggle('fy-side',side());
           intro.hidden=true;
@@ -2195,26 +2678,44 @@
       });
     }
   }
-  let desktop;
-  let continuous=false;
+  let mode;
   const portrait=()=>read && small.matches && !landscape.matches;
+  const desktop=()=>!small.matches || (!home && landscape.matches && innerWidth>=900);
   function sync() {
-    if (stop && (desktop===small.matches || continuous!==portrait())) {
-      if (read && location.pathname!==path) {
-        // 横屏恢复原站本章的事件绑定，不能使用首次进站的那一章。
-        location.replace(location.href);
-        return;
-      }
-      stop();
+    const next=(read?'read':'shell')+(portrait()?'stream':desktop()?'desk':'small');
+    if (stop && mode===next) return;
+    if (stop && read && location.pathname!==path) {
+      location.replace(location.href);
+      return;
     }
-    if (!stop && (small.matches || home || read)) {
-      desktop=!small.matches;
-      continuous=portrait();
-      try { mount(); } catch (e) { stop?.(); console.error(e); }
+    stop?.();
+    mode=next;
+    try {mount();}
+    catch (e) {
+      stop?.();
+      if (read) {read=false;sync();}
+      else console.error(e);
     }
   }
-  if (read) landscape.addEventListener('change',sync);
+  landscape.addEventListener('change',sync);
   small.addEventListener('change',sync);
   window.addEventListener('resize',sync);
   sync();
+  prime();
+  if (candidate) {
+    fetch('/data/fy/'+bookKey+'.json',{credentials:'same-origin'}).then(r=>{
+      if (!r.ok) throw Error();
+      return r.text();
+    }).then(raw=>{
+      const enable=()=>{
+        try {
+          volume=catalogue(JSON.parse(raw));
+          read=true;
+          sync();
+        } catch { /* 索引不可用，原章照读。 */ }
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(enable,{timeout:1200});
+      else setTimeout(enable,0);
+    }).catch(()=>{});
+  }
 })();
