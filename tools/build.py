@@ -5563,6 +5563,9 @@ def short_links(outdir):
 
 SHORT_404_JS = "<script>(function(){var x=location.pathname.match(/^\\/duben\\/[a-z-]+\\.pdf$/);if(x){location.replace('/duben.html');return}var m=location.pathname.match(/^\\/(zh-hant\\/|en\\/|ja\\/)?lunyu\\/(\\d+)\\.(\\d+)\\/?$/),S=" + json.dumps({k: v[1] for k, v in PIAN.items()}) + ";if(m&&S[m[2]])location.replace('/'+(m[1]||'')+'lunyu/'+S[m[2]]+'/'+m[3]+'.html'+location.search+location.hash)})()</script>"
 
+FY_BOOKS = ("lunyu", "mengzi", "daodejing", "sanzijing", "daxue", "zhongyong", "sunzi", "xinjing", "tongjian")
+
+
 def fy_post(outdir):
     """12-14 主人：“风格应用到整站吧”。简体正常页面都加两行引用（样式、脚本），正文不动；外文、404、离线、跳转页、嵌入页不加。"""
     fd = os.path.join(HERE, "root", "fanyue")
@@ -5571,7 +5574,7 @@ def fy_post(outdir):
     st = f'<link rel="stylesheet" href="/fanyue/fanyue.css?v={v}">'; sc = f'<script defer src="/fanyue/fanyue.js?v={v}"></script>'
     # 12-14 主人：打开先闪旧版。新版靠脚本排版，脚本排好前先不显正文（最多等 3 秒；不排版的页由脚本立刻放开）
     st = ('<style>html.fy-wait body{opacity:0}</style><script>(function(h){if(self!==top)return;h.classList.add("fy-wait");'
-          'var o,t=setTimeout(f,3000);function f(){h.classList.remove("fy-wait");clearTimeout(t);o&&o.disconnect()}'
+          'var o,t=setTimeout(f,1200);function f(){h.classList.remove("fy-wait");clearTimeout(t);o&&o.disconnect()}'
           'o=new MutationObserver(function(){var b=document.body;if(!h.classList.contains("fy-wait"))return f();if(!b)return;var c=b.className,k=/\\bpg-chapter\\b/.test(c)&&/^\\/(lunyu|mengzi|daodejing|sanzijing|daxue|zhongyong|sunzi|xinjing|tongjian)\\//.test(location.pathname);if(k?/\\bfy-(stream|read)\\b/.test(c):/\\bfy-(stream|read|shell|home)\\b/.test(c))f()});'
           'o.observe(h,{attributes:true,subtree:true,attributeFilter:["class"]})})(document.documentElement)</script>\n') + st
     skip_dir = ("zh-hant", "en", "ja", "ko", "fr", "es", "de", "vi", "id", "ru", "fanyue", "data", "assets", "oauth", "fonts")
@@ -5585,7 +5588,9 @@ def fy_post(outdir):
             if "/fanyue/fanyue.js" in t or 'http-equiv="refresh"' in t or "本栏已撤下" in t: continue
             i = t.rfind("</head>"); j = t.rfind("</body>")
             if i <= 0 or j <= i: continue
-            t = t[:i] + st + "\n" + t[i:j] + sc + "\n" + t[j:]
+            bk = rel0.split("/")[0]
+            pre = f'<link rel="preload" href="/data/fy/{bk}.json" as="fetch" crossorigin>' if bk in FY_BOOKS and 'class="zjkj"' in t else ""  # 翻读索引与页面并行取
+            t = t[:i] + pre + st + "\n" + t[i:j] + sc + "\n" + t[j:]
             open(fp, "w", encoding="utf-8").write(t); n += 1
     print(f"  翻读外壳：{n} 页加引用")
 
