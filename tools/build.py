@@ -5567,32 +5567,22 @@ FY_BOOKS = ("lunyu", "mengzi", "daodejing", "sanzijing", "daxue", "zhongyong", "
 
 
 def fy_post(outdir):
-    """12-14 主人：“风格应用到整站吧”。简体正常页面都加两行引用（样式、脚本），正文不动；外文、404、离线、跳转页、嵌入页不加。"""
-    fd = os.path.join(HERE, "root", "fanyue")
-    if not os.path.isdir(fd): return
-    v = __import__("hashlib").md5(b"".join(open(os.path.join(fd, x), "rb").read() for x in ("fanyue.css", "desk.css", "fanyue.js"))).hexdigest()[:8]
-    st = f'<link rel="stylesheet" href="/fanyue/fanyue.css?v={v}">'; sc = f'<script defer src="/fanyue/fanyue.js?v={v}"></script>'
-    # 12-14 主人：打开先闪旧版。新版靠脚本排版，脚本排好前先不显正文（最多等 3 秒；不排版的页由脚本立刻放开）
-    st = ('<style>html.fy-wait body{opacity:0}</style><script>(function(h){if(self!==top)return;h.classList.add("fy-wait");'
-          'var o,t=setTimeout(f,1200);function f(){h.classList.remove("fy-wait");clearTimeout(t);o&&o.disconnect()}'
-          'o=new MutationObserver(function(){var b=document.body;if(!h.classList.contains("fy-wait"))return f();if(!b)return;var c=b.className,k=/\\bpg-chapter\\b/.test(c)&&/^\\/(lunyu|mengzi|daodejing|sanzijing|daxue|zhongyong|sunzi|xinjing|tongjian)\\//.test(location.pathname);if(k?/\\bfy-(stream|read)\\b/.test(c):/\\bfy-(stream|read|shell|home)\\b/.test(c))f()});'
-          'o.observe(h,{attributes:true,subtree:true,attributeFilter:["class"]})})(document.documentElement)</script>\n') + st
-    skip_dir = ("zh-hant", "en", "ja", "ko", "fr", "es", "de", "vi", "id", "ru", "fanyue", "data", "assets", "oauth", "fonts")
-    n = 0
-    for root, ds, fs in os.walk(outdir):
-        rel0 = os.path.relpath(root, outdir).replace(os.sep, "/")
-        if rel0 != "." and rel0.split("/")[0] in skip_dir: ds[:] = []; continue
-        for f in fs:
-            if not f.endswith(".html") or (rel0 == "." and f in ("404.html", "offline.html")): continue
-            fp = os.path.join(root, f); t = open(fp, encoding="utf-8").read()
-            if "/fanyue/fanyue.js" in t or 'http-equiv="refresh"' in t or "本栏已撤下" in t: continue
-            i = t.rfind("</head>"); j = t.rfind("</body>")
-            if i <= 0 or j <= i: continue
-            bk = rel0.split("/")[0]
-            pre = f'<link rel="preload" href="/data/fy/{bk}.json" as="fetch" crossorigin>' if bk in FY_BOOKS and 'class="zjkj"' in t else ""  # 翻读索引与页面并行取
-            t = t[:i] + pre + st + "\n" + t[i:j] + sc + "\n" + t[j:]
-            open(fp, "w", encoding="utf-8").write(t); n += 1
-    print(f"  翻读外壳：{n} 页加引用")
+    """12-14 主人点“上线，再排 Codex 重写外壳”：外壳由 tools/fy_shell.py 在建站时直接写进静态页（Codex 交件），不再靠脚本排好再显。
+    必须从未转换的原始建站页跑；已带 data-fy-shell 的页原样返回。索引预取、样式与脚本引用都由转换器写。"""
+    from pathlib import Path
+    import fy_shell
+    root = Path(outdir).resolve()
+    fy_shell.ROOT = root
+    fy_shell.data.cache_clear()
+    fy_shell.library.cache_clear()
+    count = 0
+    for p in root.rglob("*.html"):
+        old = p.read_bytes().decode("utf-8")
+        new = fy_shell.transform(old, p.relative_to(root).as_posix())
+        if new != old:
+            p.write_bytes(new.encode("utf-8"))
+            count += 1
+    print(f"  静态外壳 {count} 页")
 
 
 def kj_post(outdir, to_hant):
