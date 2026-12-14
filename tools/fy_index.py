@@ -1,45 +1,97 @@
-"""12-14 翻读铺全站：给每部有逐字框的书写一份翻读索引 /data/fy/<书>.json（篇序、各章网址与所在原页、原页图地址与尺寸），
-前端据此连续翻页，不再把学而 16 章写死。建站末尾跑（chetui 之后）。"""
+"""12-14 翻读铺全站：给每部有原页的书写一份翻读索引 /data/fy/<书>.json，前端据此连续翻页。
+结构：{book, name, pians:[{key, url, chapters:[{id, url, title, pages:[原页键…], z, t}]}], scans:{原页键:{src,w,h,pid}}, seq:[全书原页键按翻页次序]}
+原页键＝图址去域名去扩展名（各册不撞号）；pid 是章页逐字框 z 里用的页号。pages 取章页原页面板实有的页（不靠 z），
+seq 按章序首次出现排，两张 pNNN 之间缺的号若图仓里有图（整页注文）就补进去，标 gap。建站末尾跑（chetui 之后）。"""
 import os, re, json, sys
 
-BOOKS = {"lunyu": "论语", "daodejing": "道德经", "sanzijing": "三字经", "daxue": "大学", "zhongyong": "中庸"}
-IMG = re.compile(r'<a class="yyp"[^>]*><svg viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*><image href="([^"]+/(p\d+)\.jpg[^"]*)"')
+BOOKS = {"lunyu": "论语", "mengzi": "孟子", "daodejing": "道德经", "sanzijing": "三字经", "daxue": "大学", "zhongyong": "中庸",
+         "sunzi": "孙子兵法", "xinjing": "心经", "tongjian": "资治通鉴"}
+IMGROOT = "/home/user/yikonglu-img"
+YYP = re.compile(r'<a class="yyp"[^>]*?data-p="([^"]+)"[^>]*><svg viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*><image href="https://img\.yikonglu\.com/([^"?]+)(\?[^"]*)?"')
+
+
+def key_of(path): return os.path.splitext(path)[0]
 
 
 def chapter(path):
     h = open(path, encoding="utf-8").read()
     m = re.search(r'class="zjkj"[^>]*>(.*?)</script>', h, re.S)
-    if not m: return None, {}
-    d = json.loads(m.group(1)); pages = []
-    for c in d.get("z", []):
-        if c and c[0] not in pages: pages.append(c[0])
-    scans = {pid: {"src": src.replace("&amp;", "&"), "w": float(w), "h": float(hh)} for w, hh, src, pid in IMG.findall(h) if pid in pages}
+    d = json.loads(m.group(1)) if m else {}
+    pages, scans = [], {}
+    for pid, w, hh, p, q in YYP.findall(h):
+        k = key_of(p)
+        if k not in pages: pages.append(k)
+        scans[k] = {"src": "https://img.yikonglu.com/" + p + (q or "").replace("&amp;", "&"), "w": float(w), "h": float(hh), "pid": pid}
     ti = re.search(r"<title>(.*?)[｜|]", h)
-    return {"pages": pages, "t": "t" in d, "title": ti.group(1) if ti else ""}, scans
+    return {"pages": pages, "z": bool(d.get("z")), "t": "t" in d, "title": ti.group(1) if ti else ""}, scans
+
+
+def listing(b, bd):
+    """返回 [(篇键, 篇网址, [(章id, 文件, 网址)])]，按书序。"""
+    idx = open(os.path.join(bd, "index.html"), encoding="utf-8").read()
+    sub = []
+    for s in re.findall(rf'href="/{b}/([a-z-]+)/"', idx):
+        if s not in sub and os.path.exists(os.path.join(bd, s, "1.html")): sub.append(s)
+    if sub:  # 论语式：/书/篇/N.html
+        return [(s, f"/{b}/{s}/", [(f"{s}/{k}", os.path.join(bd, s, f"{k}.html"), f"/{b}/{s}/{k}.html")
+                                   for k in sorted(int(f[:-5]) for f in os.listdir(os.path.join(bd, s)) if re.fullmatch(r"\d+\.html", f))]) for s in sub]
+    fl = [f for f in os.listdir(bd) if re.fullmatch(r"\d+\.\d+\.html", f)]
+    if fl:  # 孟子式：/书/卷.章.html
+        g = {}
+        for f in sorted(fl, key=lambda f: tuple(int(x) for x in f[:-5].split("."))):
+            g.setdefault(f.split(".")[0], []).append((f[:-5], os.path.join(bd, f), f"/{b}/{f}"))
+        return [(k, f"/{b}/", v) for k, v in g.items()]
+    dl = [f for f in os.listdir(bd) if re.fullmatch(r"\d+-\d+", f) and os.path.exists(os.path.join(bd, f, "index.html"))]
+    if dl:  # 孙子、通鉴式：/书/卷-段/
+        g = {}
+        for f in sorted(dl, key=lambda f: tuple(int(x) for x in f.split("-"))):
+            g.setdefault(f.split("-")[0], []).append((f, os.path.join(bd, f, "index.html"), f"/{b}/{f}/"))
+        return [(k, f"/{b}/{k}/" if os.path.exists(os.path.join(bd, k, "index.html")) else f"/{b}/", v) for k, v in g.items()]
+    fl = sorted((f for f in os.listdir(bd) if re.fullmatch(r"\d+\.html", f)), key=lambda f: int(f[:-5]))
+    return [("", f"/{b}/", [(f[:-5], os.path.join(bd, f), f"/{b}/{f}") for f in fl])]
+
+
+def fill_gaps(seq, scans):
+    out = []
+    for k in seq:
+        m = re.fullmatch(r"(.*/p)(\d+)", k)
+        if out and m:
+            pm = re.fullmatch(re.escape(m.group(1)) + r"(\d+)", out[-1])
+            if pm:
+                a, b2, wd = int(pm.group(1)), int(m.group(2)), len(m.group(2))
+                if 0 < b2 - a <= 6:
+                    for n in range(a + 1, b2):
+                        g = f"{m.group(1)}{n:0{wd}d}"
+                        if g in scans: continue
+                        for ext in (".jpg", ".webp", ".png"):
+                            if os.path.exists(os.path.join(IMGROOT, g + ext)):
+                                ref = scans[k]
+                                scans[g] = {"src": "https://img.yikonglu.com/" + g + ext, "w": ref["w"], "h": ref["h"], "pid": "p" + f"{n:0{wd}d}", "gap": True}
+                                out.append(g); break
+        if k not in out: out.append(k)
+    return out
 
 
 def run(outdir):
-    od = os.path.join(outdir, "data", "fy"); os.makedirs(od, exist_ok=True); n = 0
+    od = os.path.join(outdir, "data", "fy"); os.makedirs(od, exist_ok=True); rep = []
     for b, nm in BOOKS.items():
         bd = os.path.join(outdir, b)
-        if not os.path.isdir(bd): continue
-        idx = open(os.path.join(bd, "index.html"), encoding="utf-8").read()
-        sub = []
-        for s in re.findall(rf'href="/{b}/([a-z-]+)/"', idx):
-            if s not in sub and os.path.exists(os.path.join(bd, s, "1.html")): sub.append(s)
-        groups = [(s, f"/{b}/{s}/") for s in sub] or [("", f"/{b}/")]
-        out = {"book": b, "name": nm, "pians": [], "scans": {}}
-        for s, url in groups:
-            d = os.path.join(bd, s) if s else bd
-            nums = sorted(int(f[:-5]) for f in os.listdir(d) if re.fullmatch(r"\d+\.html", f))
-            chs = []
-            for k in nums:
-                info, scans = chapter(os.path.join(d, f"{k}.html"))
-                out["scans"].update(scans)
-                chs.append({"n": k, "url": f"{url}{k}.html", **(info or {"pages": [], "t": False, "title": ""})})
-            out["pians"].append({"slug": s, "url": url, "chapters": chs})
-        json.dump(out, open(os.path.join(od, b + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); n += 1
-    print(f"  翻读索引：{n} 部书")
+        if not os.path.isdir(bd) or not os.path.exists(os.path.join(bd, "index.html")): continue
+        out = {"book": b, "name": nm, "pians": [], "scans": {}, "seq": []}
+        nz = nch = 0
+        for pk, purl, chs in listing(b, bd):
+            cl = []
+            for cid, f, url in chs:
+                info, scans = chapter(f)
+                out["scans"].update(scans); nch += 1; nz += info["z"]
+                for k in info["pages"]:
+                    if k not in out["seq"]: out["seq"].append(k)
+                cl.append({"id": cid, "url": url, **info})
+            out["pians"].append({"key": pk, "url": purl, "chapters": cl})
+        n0 = len(out["seq"]); out["seq"] = fill_gaps(out["seq"], out["scans"])
+        json.dump(out, open(os.path.join(od, b + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        rep.append(f"{nm} {nch} 章（有逐字框 {nz}）原页 {len(out['seq'])}（补整页注文 {len(out['seq']) - n0}）")
+    print("  翻读索引：" + "；".join(rep))
 
 
 if __name__ == "__main__":
