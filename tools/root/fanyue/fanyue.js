@@ -12,7 +12,7 @@
   if (window.self!==window.top || !body || !$('.top .wrap') ||
       (d.documentElement.lang && !/^zh(?:-Hans|-CN)?$/i.test(d.documentElement.lang)) ||
       /^\/(?:[a-z]{2}(?:-[a-z]+)?\/|404(?:\.html|\/)|offline\.html)/i.test(path) ||
-      $('meta[http-equiv="refresh" i]') || /^(这一页不在了|现在没有网络)｜/.test(d.title)) return;
+      $('meta[http-equiv="refresh" i]') || /^(这一页不在了|现在没有网络)｜/.test(d.title)) {d.documentElement.classList.remove('fy-wait');return;}  // 12-14 不排版的页立刻显出
   // 与两份 CSS 使用同一分界，横屏侧栏也适用于横放的小手机。
   const small = matchMedia('(max-width:1100px), (max-width:1400px) and (pointer:coarse)');
   const landscape = matchMedia('(orientation:landscape)');

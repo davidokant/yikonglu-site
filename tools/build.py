@@ -5569,6 +5569,11 @@ def fy_post(outdir):
     if not os.path.isdir(fd): return
     v = __import__("hashlib").md5(b"".join(open(os.path.join(fd, x), "rb").read() for x in ("fanyue.css", "desk.css", "fanyue.js"))).hexdigest()[:8]
     st = f'<link rel="stylesheet" href="/fanyue/fanyue.css?v={v}">'; sc = f'<script defer src="/fanyue/fanyue.js?v={v}"></script>'
+    # 12-14 主人：打开先闪旧版。新版靠脚本排版，脚本排好前先不显正文（最多等 3 秒；不排版的页由脚本立刻放开）
+    st = ('<style>html.fy-wait body{opacity:0}</style><script>(function(h){if(self!==top)return;h.classList.add("fy-wait");'
+          'var o,t=setTimeout(f,3000);function f(){h.classList.remove("fy-wait");clearTimeout(t);o&&o.disconnect()}'
+          'o=new MutationObserver(function(){var b=document.body;if(!h.classList.contains("fy-wait"))return f();if(!b)return;var c=b.className,k=/\\bpg-chapter\\b/.test(c)&&/^\\/(lunyu|mengzi|daodejing|sanzijing|daxue|zhongyong|sunzi|xinjing|tongjian)\\//.test(location.pathname);if(k?/\\bfy-(stream|read)\\b/.test(c):/\\bfy-(stream|read|shell|home)\\b/.test(c))f()});'
+          'o.observe(h,{attributes:true,subtree:true,attributeFilter:["class"]})})(document.documentElement)</script>\n') + st
     skip_dir = ("zh-hant", "en", "ja", "ko", "fr", "es", "de", "vi", "id", "ru", "fanyue", "data", "assets", "oauth", "fonts")
     n = 0
     for root, ds, fs in os.walk(outdir):
