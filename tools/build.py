@@ -5873,6 +5873,7 @@ def main(zdir, outdir, kanwu=None):
     kj_post(outdir, to_hant)  # 12-11 首页“开卷”：全站章页都写完了，再取十书示例句写四种首页
     fy_post(outdir)  # 12-14 手机翻读（Codex 合并方案）：先只给简体首页与学而 16 章加两行引用
     __import__("chetui").run(outdir)  # 12-14 主人：撤题名、小游戏、年历栏目、人物、难字、专题，旧页换跳转页、别处去链接
+    __import__("fy_index").run(outdir)  # 12-14 主人“风格应用到整站”：翻读索引 /data/fy/<书>.json
 
     # 站点地图里写各语种互指（只指真有的页），谷歌、必应据此把同一章的七语版本认作一组
     pre = sorted(((LANGS[k][0], LANGS[k][2]) for k in LANGS if LANGS[k][0]), key=lambda x: -len(x[0]))
