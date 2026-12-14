@@ -181,16 +181,16 @@ def items(docs, img_root, code, names, counts, to_hant=None, warn=print, img_out
 
 UI = {
     "zh-Hans": {"h1": '<span class="kjb">一孔录：</span>点原页上的字，听它怎么读；朗读时一字一字走，注家原话直达原页', "cl": "别信讲解的人，包括我们。原页在这里，您自己翻。", "cl2": "每句白话标着底本页码，点开即原页；错了公开改。",
-                "play": "照朗读的节奏走一遍", "walk": "逐字走一遍", "stop": "停", "go": "读这一章 →", "cite": "引用这一句", "hint": "点原页上任何一个字，看它的读音。",
+                "play": "照朗读的节奏走一遍", "walk": "逐字走一遍", "stop": "停", "go": "读这一章 →", "cite": "引用这一句", "hint": "点原页上的正文大字，看它的读音。",
                 "ok": "已复制：", "no": "没复制成，请手动抄：", "fmt": "《{b}》{r}：“{t}”。底本：{s}。一孔录 {u}", "today": "今日《论语》", "latest": "最近公开讲读", "shelf": "书架 →", "nav": "十本书", "ml": "本书目录 →", "xd": "接着读",
                 "al": "《{b}》原页：{s}"},
     "en": {"h1": '<span class="kjb">一孔录 Yikonglu: </span>Tap a character on the original page to hear how it is read; follow the reading aloud character by character; every commentator’s words lead straight to their original page', "cl": "Don’t take any commentator’s word for it, ours included. The original page is right here; turn it yourself.",
            "cl2": "Every line carries its base-edition page; open it and the page is there. Mistakes are corrected in public.", "play": "Follow the reading aloud", "walk": "Walk through it", "stop": "Stop",
-           "go": "Read this chapter →", "cite": "Cite this", "hint": "Tap any character on the page to see its reading.", "ok": "Copied: ", "no": "Couldn’t copy; please copy by hand: ",
+           "go": "Read this chapter →", "cite": "Cite this", "hint": "Tap a large main-text character on the page to see its reading.", "ok": "Copied: ", "no": "Couldn’t copy; please copy by hand: ",
            "fmt": "{b} {r}: “{t}”. Base edition: {s}. Yikonglu {u}", "today": "Today’s Analects", "latest": "Latest chapter", "shelf": "Bookshelf →", "nav": "Books", "ml": "Contents →", "xd": "Continue reading", "al": "{b}, original page: {s}"},
     "ja": {"h1": '<span class="kjb">一孔録：</span>原頁の字を押せば読みが聞こえる。朗読は一字ずつ進み、注釈者の言葉はそのまま原頁へ', "cl": "解説する人を鵜呑みにしないでください。私たちも含めて。原頁はここにあります。ご自分でめくってください。",
            "cl2": "一句ごとに底本の頁を示し、開けばその原頁。誤りは公開で直します。", "play": "朗読の拍子でたどる", "walk": "一字ずつたどる", "stop": "止める",
-           "go": "この章を読む →", "cite": "この句を引用", "hint": "原頁の字をどれか押すと、読みが出ます。", "ok": "コピーしました：", "no": "コピーできませんでした。手で写してください：",
+           "go": "この章を読む →", "cite": "この句を引用", "hint": "原頁の本文の大きな字を押すと、読みが出ます。", "ok": "コピーしました：", "no": "コピーできませんでした。手で写してください：",
            "fmt": "『{b}』{r}：「{t}」。底本：{s}。一孔録 {u}", "today": "今日の『論語』", "latest": "最新の章", "shelf": "書架 →", "nav": "書名", "ml": "目次 →", "xd": "続きを読む", "al": "『{b}』原頁：{s}"},
 }
 

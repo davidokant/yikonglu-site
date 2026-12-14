@@ -23,7 +23,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="robots" content="noindex,follow">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=Noto+Serif:wght@400;600;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="/style.css?v=89f76cbb">
+<link rel="stylesheet" href="/style.css?v=49ab7379">
 <script type="speculationrules">{"prefetch":[{"where":{"or":[{"href_matches":"/lunyu/*"},{"href_matches":"/*/lunyu/*"}]},"eagerness":"moderate"}]}</script>
 
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "f9a4933affae40b198ca041b91792714"}'></script><script src="/assets/js/e11cf1e48903.js"></script>
@@ -37,7 +37,7 @@
 </div></header><script>(function(){var l=document.querySelector(".top nav>.lang:not(.more)"),w=document.querySelector(".top .wrap");if(l&&w&&innerWidth<=700)w.style.setProperty("--lw",(l.offsetWidth+10)+"px")})()</script>
 <p class="trnote wrap">繁體頁面由簡體自動轉換，用字按臺灣習慣；原文以底本原頁為準。</p><div class="lystrip" id="lyst" hidden><div class="wrap"><b></b><span lang="zh-Hans"></span><a href="#">讀這一章 →</a><button type="button" title="今天不再顯示" aria-label="今天不再顯示">×</button></div></div><script src="/assets/js/13bcbab75893.js"></script>
 <div class="chhead"><div class="wrap"><p class="crumb"><a href="/zh-hant/shuyuan/">題名</a></p><h1><span class="no">把名字題在《論語》年曆的一天上</span>題名</h1></div></div>
-<main class="wrap narrow prose shuyuan"><p class="symotto">免費的，管讀懂；題名，管留名。</p><p>一孔錄的片子、原文、白話、年曆，永遠免費，誰都能讀，不會因為收費變薄。題名不賣內容，只做一件事：讓願意出一份力的書友，把名字題在《論語》年曆的某一天上。</p>
+<main class="wrap narrow prose shuyuan"><div class="tmsel" id="tmsel" hidden></div><script>(function(){var q=new URLSearchParams(location.search),d=q.get("d"),k=q.get("k"),B=document.getElementById("tmsel");if(!d||!/^\d{1,2}-\d{1,2}$/.test(d)||!B)return;var HT=location.pathname.indexOf("/zh-hant/")===0,p=d.split("-"),ds=p[0]+" 月 "+p[1]+" 日";fetch("/data/nianli-"+(HT?"zh-Hant":"zh-Hans")+".json").then(function(r){return r.json()}).then(function(J){var e=J[d];if(!e)return;var cs=(e[6]||e[1]).split(" ");B.innerHTML="";var b=document.createElement("p");b.className="tmselh";b.textContent=(HT?"您選的是 ":"您選的是 ")+ds+" · 第 "+e[0]+(HT?" 課：《論語》":" 課：《論語》")+cs.join("、")+(HT?"，題名會出現在":"，題名會出現在")+(cs.length>1?(HT?"這 "+cs.length+" 章頁上。":"這 "+cs.length+" 章頁上。"):(HT?"這一章頁上。":"這一章頁上。"));B.appendChild(b);var n=document.createElement("p");n.className="note";n.textContent=(HT?"下單時日期請照抄：":"下單時日期請照抄：")+ds+(HT?"。這一天有沒有人題過，以年曆頁為準。":"。這一天有沒有人題過，以年曆頁為準。");B.appendChild(n);B.hidden=false}).catch(function(){})})()</script><p class="symotto">免費的，管讀懂；題名，管留名。</p><p>一孔錄的片子、原文、白話、年曆，永遠免費，誰都能讀，不會因為收費變薄。題名不賣內容，只做一件事：讓願意出一份力的書友，把名字題在《論語》年曆的某一天上。</p>
 <h2>題名是什麼</h2><p>2027 年元旦起，一孔錄按<a href="/zh-hant/nianli/">年曆</a>每天讀一章《論語》，全書排成 365 課，年年同一天讀同一章。你可以把其中一天題下來。這一天的年曆頁、這一章的章頁、公眾號當天的文末，都會寫上你的名字和你的一句話。</p>
 <p>樣子是這樣的：</p><blockquote class="tmeg"><p>1 月 1 日 · 第 1 課 · 學而時習之，不亦說乎</p><p>青山題：給十八歲的女兒，願你一生有書可讀。</p></blockquote>
 <h2>題哪一天</h2><ul><li>生日：你的，孩子的，父母的。先在<a href="/zh-hant/nianli/#nlbday">年曆頁</a>查一查，那天讀哪一章。</li><li>想記住的日子：結婚、開學、退休、一件事做成的那天。</li><li>你最喜歡的那一章所在的那一天。</li></ul>
@@ -61,7 +61,7 @@
 <p class="freuse">原文與古注為公版；一孔錄寫的白話、一孔之見、引文核對等文字按 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license noopener" target="_blank">CC BY 4.0</a> 許可：可以轉載、改編，也可以商用，只須署名“一孔錄 yikonglu.com”並附原連結。影片、配音、一孔錄原創角色與插圖保留權利，轉載請先來信。<a href="/zh-hant/about.html#zhuanzai">轉載說明</a></p>
 </div></footer>
 <script src="/assets/js/b436af41ad7b.js"></script>
-<script src="/assets/js/b57a7392bc98.js"></script>
+<script src="/assets/js/9676e6c584e4.js"></script>
 <script src="/assets/js/d014b890c16a.js"></script>
 <script>(function(){var h=location.hostname;if(!h||/(^|\.)yikonglu\.com$|^localhost$|^127\.|\.translate\.goog$|archive\.(org|ph|today|is)$|googleusercontent\.com$|bingj\.com$/.test(h))return;
 try{var u='https://yikonglu-live.yikonglu.workers.dev';if(u&&navigator.sendBeacon)navigator.sendBeacon(u+'/mi'+'rror',JSON.stringify({h:h.slice(0,100),p:location.pathname.slice(0,200),y:document.documentElement.getAttribute('data-yk')||''}))}catch(e){}

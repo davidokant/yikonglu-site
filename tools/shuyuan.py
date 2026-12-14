@@ -51,9 +51,13 @@ def body(L, live):
 <h2 id="join">How</h2><ol><li>Check the <a href="/nianli/">calendar</a> (Chinese) to see which passage your day reads and whether it is taken.</li><li>Order on Ko-fi and give the date (or book), the name to show and your dedication.</li><li>Your keepsake card arrives within three days, and your name appears on the calendar.</li></ol>
 <p class="cta"><a class="btn" href="{KOFI}" target="_blank" rel="noopener">Name a day on Ko-fi</a></p>'''
     out = f'''<div class="chhead"><div class="wrap"><h1><span class="no">{T["sub"]}</span>{T["title"]}</h1></div></div>
-<main class="wrap narrow prose shuyuan">{main}
+<main class="wrap narrow prose shuyuan">{TM_SEL if L.code.startswith("zh") else ""}{main}
 </main>'''
     return out, T
+
+# 12-14 全站审查第三批 F03：年历“这一天还可以题名”带 ?d=月-日&k=课号 进来，顶上写明选的日子与那一课的章，提示下单照抄日期；不做站内下单、不显示余位
+TM_SEL = ('<div class="tmsel" id="tmsel" hidden></div><script>(function(){var q=new URLSearchParams(location.search),d=q.get("d"),k=q.get("k"),B=document.getElementById("tmsel");if(!d||!/^\\d{1,2}-\\d{1,2}$/.test(d)||!B)return;var HT=location.pathname.indexOf("/zh-hant/")===0,p=d.split("-"),ds=p[0]+" 月 "+p[1]+" 日";'
+          'fetch("/data/nianli-"+(HT?"zh-Hant":"zh-Hans")+".json").then(function(r){return r.json()}).then(function(J){var e=J[d];if(!e)return;var cs=(e[6]||e[1]).split(" ");B.innerHTML="";var b=document.createElement("p");b.className="tmselh";b.textContent=(HT?"您選的是 ":"您选的是 ")+ds+" · 第 "+e[0]+(HT?" 課：《論語》":" 课：《论语》")+cs.join("、")+(HT?"，題名會出現在":"，题名会出现在")+(cs.length>1?(HT?"這 "+cs.length+" 章頁上。":"这 "+cs.length+" 章页上。"):(HT?"這一章頁上。":"这一章页上。"));B.appendChild(b);var n=document.createElement("p");n.className="note";n.textContent=(HT?"下單時日期請照抄：":"下单时日期请照抄：")+ds+(HT?"。這一天有沒有人題過，以年曆頁為準。":"。这一天有没有人题过，以年历页为准。");B.appendChild(n);B.hidden=false}).catch(function(){})})()</script>')
 
 def redirect(to):  # 搬走的旧网址：只留一张转跳页，不进站点地图
     return (f'<!doctype html><html><head><meta charset="utf-8"><title>题名</title><link rel="canonical" href="https://yikonglu.com{to}">'

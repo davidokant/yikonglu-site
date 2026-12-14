@@ -120,7 +120,8 @@
   setItem(cfg.d, false);
   tx.addEventListener('click', function (e) { var r = e.target.closest('ruby'); if (!r) return; stop(); show(+r.dataset.k, true); });
   play.addEventListener('click', function () { audio(); });
-  svg.addEventListener('click', function (e) { if (mob || e.target.classList.contains('kjhit')) return; stop(); k = -1; box(-1); mark(-1); });
+  // 12-14 全站审查第三批 D04：点到注文字或空白，清掉上一个字的读音，不留旧字（手机也清，只是不动镜头）
+  svg.addEventListener('click', function (e) { if (e.target.classList.contains('kjhit')) return; stop(); k = -1; if (mob) cur.setAttribute('visibility', 'hidden'); else box(-1); mark(-1); zi.textContent = U.hint; });
   $('kjcite').addEventListener('click', function () {
     var t = it.ss.map(function (s) { return s.x; }).join('').replace(/[。，；：]$/, '');
     var q = U.cite.replace('{b}', it.b).replace('{r}', it.r.replace(it.b, '').replace(/^[\s·]+/, '')).replace('{t}', t).replace('{s}', it.s).replace('{u}', 'https://yikonglu.com' + it.u);
