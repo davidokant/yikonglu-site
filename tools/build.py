@@ -4735,9 +4735,11 @@ def build_lang(L, D, write):
     if kw:
         # 勘误条目（11-13 主人：表格太宽、格子太窄，手机看不了）：改成一条一张卡，电脑上“原来/改为”左右并排，手机上上下排
         # 12-11 主人点卡勘误改版（丙）：每条有固定锚点 kw-N（N＝在 网站勘误.md 里的先后，只增不改），按书、按类筛，可搜，读者报的置前
+        # 12-15 云雲勘误：原来、改为里引的原话本是繁体（或含“云”字），繁体页整页转换会把“云（说）”又转成“雲”；引号里的护住不转
+        KWK = (lambda t: re.sub(r"“([^”]+)”", lambda m: f"“\ue010{m.group(1)}\ue011”" if (__import__("fanjian").t2s(m.group(1)) != m.group(1) or "云" in m.group(1)) else m.group(0), t)) if L.code == "zh-Hant" else (lambda t: t)
         def kcard(i, r):
             return (f'<li class="kwc" id="kw-{i}" data-b="{kw_book(r)}" data-t="{esc(r[3])}" data-r="{1 if kw_reader(r) else 0}"><p class="kwm"><span class="kwd">{esc(r[0])}</span><span class="kwe">{esc(r[1])} {esc(r[2])}</span><span class="kwt">{esc(r[3])}</span><span class="who">{esc(kw_who(r))}</span></p>'
-                    f'<div class="kwx"><p class="kwo"><small>原来</small><span>{esc(r[4])}</span></p><p class="kwn"><small>改为</small><span>{esc(r[5])}</span></p></div>'
+                    f'<div class="kwx"><p class="kwo"><small>原来</small><span>{KWK(esc(r[4]))}</span></p><p class="kwn"><small>改为</small><span>{KWK(esc(r[5]))}</span></p></div>'
                     + (f'<p class="kwy"><small>依据</small>{esc(r[6])}</p>' if r[6] else "") + kw_go(r) + "</li>")
         # 12-14 全站审查第三批 B05：位置栏能认出章号的给“看这一章 ›”；带视频时间的再给该集 YouTube、哔哩哔哩带时间链接（与章页视频块同一来源 ch2ep）
         def kw_go(r):
@@ -4754,7 +4756,7 @@ def build_lang(L, D, write):
                 if ep:
                     out.append(f'<a href="https://www.youtube.com/watch?v={ep["youtube"]}&amp;t={sec}s" rel="noopener" target="_blank">YouTube {tm.group(1)}:{tm.group(2)} ›</a>')
                     if ep.get("bilibili"): out.append(f'<a href="https://www.bilibili.com/video/{ep["bilibili"]}/?t={sec}" rel="noopener" target="_blank">哔哩哔哩 {tm.group(1)}:{tm.group(2)} ›</a>')
-                else: out.append('<span class="mute">该片段暂未单独上架</span>')
+                # 12-15：找不到对应上架片时不写“暂未上架”（道德经、三字经等片其实已发，只是没进章节对照表），不出链接即可
             return f'<p class="kwgo">{" ".join(out)}</p>' if out else ""
         kidx = list(enumerate(kw, 1))
         kcards = "".join(kcard(i, r) for i, r in reversed(kidx))
