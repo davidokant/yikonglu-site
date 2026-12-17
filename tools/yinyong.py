@@ -179,7 +179,8 @@ def block(top, cid, headline, url, kanwu_href, mail_html, report, date):
     acc = '<span class="yya">引用日期</span>'
     gb = f'一孔录. {esc(t)}：{esc(src)}[EB/OL]. ({date})[{acc}]. {esc(url)}.'
     apa = f'一孔录.（<span class="yyz">{date}</span>）. {esc(t)}（{esc(src_apa)}）. 检索于 <span class="yyb">引用日期</span>，{esc(url)}'
-    cp = f"\u2014\u2014{short_cn(t)} \u00b7 一孔录 {url}"
+    # 12-17 主人点卡“引用复制自带原页”：附注加底本卷叶（与 GB/T 行同源），读者离线也能对页；查不到页码的书照旧
+    cp = f"\u2014\u2014{short_cn(t)} \u00b7 " + (f"据{b['作者']}《{b['书名']}》{pg} \u00b7 " if pg else "") + f"一孔录 {url}"
     wk = ("{{cite book |author=" + b["作者"] + " |title=" + b["书名"] + " |edition=" + b["版本"].replace("《", "").replace("》", "") + wiki_pub(b) + wiki_pg(top, cid)
           + " |chapter=" + headline.replace(" · ", " ").strip() + " |url=" + url + " |via=一孔录 |access-date=" + acc + " |language=zh}}")
     return (f'<section class="citeit yy" data-d="{date}" data-cp="{esc(cp)}"><b>引用本页</b>'
@@ -229,7 +230,7 @@ def block_en(top, cid, headline, url, kanwu_href, mail_html, report, date):
     key = "yikonglu_" + re.sub(r"[^a-z0-9]+", "_", f"{top}_{cid}".lower()).strip("_")
     bib = ("@misc{" + key + ",\n  author = {{Yikonglu}},\n  title = {" + esc(t) + "},\n  year = {" + (date[:4] if date[:1].isdigit() else date.replace("DATE", "DATEYR", 1)) + "},\n  url = {" + esc(url) + "},\n"
            "  note = {" + esc(based_t.replace("\u2013", "--")) + ". Last modified " + date + ". Accessed <span class=\"yya\">today</span>}\n}")
-    cp = f"\u2014 Yikonglu, \u201c{t}\u201d, {url}"
+    cp = f"\u2014 Yikonglu, \u201c{t}\u201d, " + (f"based on {b['作者']}, {b['书名']}, {pg}, " if pg else "") + url  # 12-17 同上
     wk = ("{{cite book |author=" + b["作者"] + " |title=" + b["书名"] + " |edition=" + re.sub(r"\s*edition$", "", b["版本"]) + wiki_pub(b, True) + wiki_pg(top, cid, True)
           + " |chapter=" + t.replace(" \u00b7 ", " ") + " |url=" + url + ' |via=Yikonglu |access-date=<span class="yya">today</span> |language=zh}}')
     return (f'<section class="citeit yy" data-d="{date}" data-cp="{esc(cp)}"><b>Cite this page</b>'

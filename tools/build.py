@@ -1505,23 +1505,32 @@ def jieru_page(L, P):
             ("各书取一章", "yikonglu_chapter", "给书和章号，返回原文、白话、一孔之见（有的章才有）、注家引文和底本页码、原页图、本章网址。注家照各书：孟子朱熹集注与赵岐注，道德经王弼注，三字经王相训诂，大学中庸朱熹章句，周易朱熹本义。")]
     tb = "".join(f'<tr><th scope="row">{a}<small>（{b}）</small></th><td>{c}</td></tr>' for a, b, c in rows)
     js_cfg = '{\n  "mcpServers": {\n    "yikonglu": { "url": "' + MCP_URL + '" }\n  }\n}'
+    # 12-17 主人点卡提前做“公开 MCP 接入页”：Cursor 安装链接 config 用 base64 的配置 JSON；VS Code 用 vscode:mcp/install? 加网址编码的 JSON（带 name）
+    cursor_link = "cursor://anysphere.cursor-deeplink/mcp/install?name=yikonglu&config=" + __import__("urllib.parse").parse.quote(__import__("base64").b64encode(json.dumps({"url": MCP_URL}, separators=(",", ":")).encode()).decode())
+    vscode_link = "vscode:mcp/install?" + __import__("urllib.parse").parse.quote(json.dumps({"name": "yikonglu", "type": "http", "url": MCP_URL}, separators=(",", ":")))
     body = (f'<div class="chhead"><div class="wrap">{MT(L)}<p class="crumb"><a href="{P}lunyu/">《论语》</a></p><h1><span class="no">免费 · 不用注册 · 不用密钥</span>在智器里查《论语》等七部经典</h1></div></div>'
             f'<main class="wrap narrow jieru"><p class="lead">一孔录有一个公开的连接器。把它加进 Claude 等智器（AI 助手），问起《论语》《孟子》《道德经》《三字经》《大学》《中庸》《周易》，智器就能直接查一孔录：原文、白话、注家引文和原书页码，还有原页图，每次都附上本章网址，回来就能核对。</p>'
             f'<h2 class="ph">连接器地址</h2>{cb(MCP_URL)}<p class="note">这是一个标准的 MCP 远程连接器（Streamable HTTP）。中国大陆部分网络可能连不上这个地址。</p>'
             f'<h2 class="ph">能查什么</h2><table class="jrtab"><tbody>{tb}</tbody></table>'
             '<p>《论语》底本是朱熹《论语集注》（《四部备要》本），全书 498 章；《孟子》用朱熹《孟子集注》并引赵岐注，《道德经》用王弼注本，《三字经》对王相《三字经训诂》，《大学》《中庸》用朱熹章句，《周易》用朱熹《周易本义》。分章和章号都与本站一致，只收本站已上线的内容。</p>'
             f'<p>哪几部能用连接器查、哪几部能整本下载，见下表；下载在<a href="{P}kaifang.html">开放数据页</a>，每份数据有自己的 Zenodo DOI 和 Hugging Face 数据集。</p>{shu_matrix(P)}'
-            '<h2 class="ph">怎么加</h2><h3>Claude（网页版、桌面版）</h3><ol><li>打开“设置”里的“连接器”（Connectors）。</li><li>选“添加自定义连接器”，名称填“一孔录”，地址粘贴上面那一行。</li><li>回到对话，在工具菜单里打开“一孔录”，就可以问了。</li></ol>'
+            f'<h2 class="ph">怎么加</h2><p>用 Cursor 或 VS Code 的，点下面的按钮就能装（电脑上要先装好该软件，点了会弹出确认框）；其余照各自的步骤做，一两分钟的事。</p>'
+            f'<p class="jrbtn"><a class="btn" href="{esc(cursor_link)}">一键加到 Cursor</a> <a class="btn" href="{esc(vscode_link)}">一键加到 VS Code</a></p>'
+            '<h3>Claude（网页版、桌面版）</h3><ol><li>打开“设置”里的“连接器”（Connectors）。</li><li>选“添加自定义连接器”，名称填“一孔录”，地址粘贴上面那一行。</li><li>回到对话，在工具菜单里打开“一孔录”，就可以问了。</li></ol>'
+            '<h3>ChatGPT</h3><ol><li>要用付费账号，免费账号加不了自定义连接器。</li><li>在“设置”里找到“应用与连接器”（Apps &amp; Connectors），进“高级设置”，打开“开发者模式”（Developer mode）。</li><li>点“创建”，名称填“一孔录”，地址粘贴上面那一行，认证选“无”（No authentication），保存。</li><li>新开对话，在“+”里选“一孔录”再问。</li></ol><p class="note">ChatGPT 的菜单名常改，找不到就在设置里搜“连接器”或“开发者模式”。</p>'
             f'<h3>Claude Code</h3>{cb("claude mcp add --transport http yikonglu " + MCP_URL)}'
-            f'<h3>Cursor、VS Code 等支持 MCP 的工具</h3><p>在 MCP 配置里加一项，名称 <code>yikonglu</code>，类型选 HTTP，地址同上。例如：</p>{cb(js_cfg)}'
-            '<p class="note">VS Code 的 <code>.vscode/mcp.json</code> 写成 <code>"servers": { "yikonglu": { "type": "http", "url": "…" } }</code>。</p>'
+            f'<h3>Codex（OpenAI 命令行）</h3>{cb("codex mcp add yikonglu --url " + MCP_URL)}'
+            f'<h3>Gemini CLI</h3>{cb("gemini mcp add --transport http yikonglu " + MCP_URL)}'
+            '<h3>Cherry Studio（可配 DeepSeek、通义千问等国内模型）</h3><ol><li>“设置”→“MCP 服务器”→“添加服务器”。</li><li>名称填“一孔录”，类型选“可流式传输的 HTTP”（streamableHttp），URL 粘贴上面那一行，保存并打开开关。</li><li>对话框下方点 MCP 图标，勾上“一孔录”。所选模型要支持工具调用。</li></ol>'
+            f'<h3>其他支持 MCP 的工具（Windsurf、Cline 等）</h3><p>在 MCP 配置里加一项，名称 <code>yikonglu</code>，类型选 HTTP，地址同上。例如：</p>{cb(js_cfg)}'
+            '<p class="note">VS Code 手写配置时，<code>.vscode/mcp.json</code> 写成 <code>"servers": { "yikonglu": { "type": "http", "url": "…" } }</code>。</p>'
             '<h2 class="ph">试着这样问</h2><ul><li>今天该读《论语》哪一章？</li><li>《孟子》“居下位而不获于上”那一章，和《中庸》哪里说的一样？</li><li>《周易》乾卦“天行健”，朱熹《周易本义》怎么讲？</li><li>“学而时习之，不亦说乎”的“说”怎么读？朱熹怎么注？</li><li>子路问过孔子哪些事？</li><li>“克己复礼”在朱熹《论语集注》原书第几页？给我看原页。</li></ul>'
             '<h2 class="ph">引用请署名</h2><p>连接器里的内容按 CC BY 4.0 开放，智器转述、个人文章、视频引用都可以，请署“一孔录 yikonglu.com”，并附该章网址，例如：</p>'
-            '<blockquote class="jrq">出处：一孔录 yikonglu.com，https://yikonglu.com/lunyu/1.1</blockquote><p>连接器每次返回的结果里都带着这一行和本章网址，照着写即可。</p>'
+            '<blockquote class="jrq">出处：一孔录 yikonglu.com，https://yikonglu.com/lunyu/xue-er/1.html</blockquote><p>连接器每次返回的结果里都带着这一行和本章网址，照着写即可。</p>'
             f'<h2 class="ph">发现错了</h2><p>连接器和网站用的是同一份底子，网站改了，连接器跟着改。看到错字、错页码，请到<a href="{P}kanwu.html">勘误页</a>告诉我们，改过会公开记录。</p>'
-            f'<section lang="en" class="jren"><h2 class="ph">In English</h2><p>Yikonglu offers a free, public MCP connector for the <i>Analects</i> of Confucius (Zhu Xi’s <i>Lunyu jizhu</i>, 498 chapters), and also the <i>Mencius</i>, <i>Daodejing</i>, <i>Three Character Classic</i>, <i>Great Learning</i>, <i>Doctrine of the Mean</i> and <i>Book of Changes</i>. Add <code>{MCP_URL}</code> as a custom connector in Claude or any MCP client (Streamable HTTP, no sign-in). Tools: <code>lunyu_search, lunyu_chapter, lunyu_related, lunyu_today, yikonglu_books, yikonglu_search, yikonglu_chapter</code>. Content is CC BY 4.0: please credit “一孔录 yikonglu.com” and link the chapter URL.</p></section></main>'
+            f'<section lang="en" class="jren"><h2 class="ph">In English</h2><p>Yikonglu offers a free, public MCP connector for the <i>Analects</i> of Confucius (Zhu Xi’s <i>Lunyu jizhu</i>, 498 chapters), and also the <i>Mencius</i>, <i>Daodejing</i>, <i>Three Character Classic</i>, <i>Great Learning</i>, <i>Doctrine of the Mean</i> and <i>Book of Changes</i>. Add <code>{MCP_URL}</code> as a custom connector in Claude, ChatGPT (developer mode), Cursor, VS Code, Codex, Gemini CLI or any other MCP client (Streamable HTTP, no sign-in, no API key). Tools: <code>lunyu_search, lunyu_chapter, lunyu_related, lunyu_today, yikonglu_books, yikonglu_search, yikonglu_chapter</code>. Content is CC BY 4.0: please credit “一孔录 yikonglu.com” and link the chapter URL.</p></section></main>'
             "<script>document.querySelectorAll('.jrcp').forEach(function(b){b.onclick=function(){var t=b.previousElementSibling.textContent,o=b.textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent=o},1200)},function(){})}})</script>")
-    return page(L, "在智器里查《论语》等七部经典｜一孔录", "把一孔录接进 Claude 等智器，问《论语》《孟子》《道德经》《三字经》《大学》《中庸》《周易》，直接查到原文、白话、注家引文页码和原页图，并附本章网址。免费，不用注册。", "jieru/", body, codes=["zh-Hans", "zh-Hant"])
+    return page(L, "在智器里查《论语》等七部经典｜一孔录", "把一孔录接进 Claude、ChatGPT、Cursor 等智器，问《论语》《孟子》《道德经》《三字经》《大学》《中庸》《周易》，直接查到原文、白话、注家引文页码和原页图，并附本章网址。免费，不用注册。", "jieru/", body, codes=["zh-Hans", "zh-Hant"])
 
 
 def _strip_js_notes(h):
@@ -1729,7 +1738,9 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
         if _yb: body = re.sub(r'<section class="citeit"><p class="mailp">.*?</p></section>', lambda m: _yb, body, count=1, flags=re.S)
         if _yb and L.code.startswith("zh"):  # 11-27 原文句复制出处各书统一成“——《书》章 · 一孔录 网址#句”
             _st = esc(YY.short_cn(YY.title_cn(yk[0], next((x.get("headline", "") for x in ((jsonld or {}).get("@graph") or [jsonld or {}]) if isinstance(x, dict) and x.get("@type") == "Article"), ""))))
-            body = re.sub(r'(<blockquote [^>]*?)data-src="[^"]*"([^>]*?)data-short="[^"]*" data-sep="[^"]*"', lambda m: f'{m.group(1)}data-src="{_st} · 一孔录"{m.group(2)}data-short="" data-sep=" "', body)
+            _yd, _yp = YY.diben(yk[0]) or {}, YY.pages(*yk)  # 12-17 主人点卡“引用复制自带原页”：原文句复制也附底本卷叶，与引用本页同源
+            _yy = esc(f"据{_yd['作者']}《{_yd['书名']}》{_yp} · ") if _yp and _yd else ""
+            body = re.sub(r'(<blockquote [^>]*?)data-src="[^"]*"([^>]*?)data-short="[^"]*" data-sep="[^"]*"', lambda m: f'{m.group(1)}data-src="{_st} · {_yy}一孔录"{m.group(2)}data-short="" data-sep=" "', body)
     def _own(d):
         if not isinstance(d, dict) or d.get("@type") in (None, "Organization", "BreadcrumbList", "Person"): return d
         if yk and d.get("@type") == "Article": d = dict(d, **YY.ld_extra(*yk, DATE_TOK))
