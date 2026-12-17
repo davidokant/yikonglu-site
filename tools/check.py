@@ -23,7 +23,9 @@ for f in glob.glob(os.path.join(out, "**", "*.*"), recursive=True):
     n += f.endswith(".html")
     t = open(f, encoding="utf-8").read()
     t = re.sub(r"[木铁石陶织绣]工坊", "", t)  # 讲稿今例里的“木工坊”等是普通词，不是内部说法
+    jr = "/jieru/" in f.replace(os.sep, "/")  # 12-18 接入页列客户端名（OpenAI Codex 命令行），只这页放行 Codex
     for w in WORDS:
+        if jr and w == "Codex": continue
         if w in t: bad.append(f"{f} 含内部字样或占位符 {w!r}")
     if re.search(r"(?<!开始 · )(?<!开始，)(?<!開始 · )(?<!開始，)逐字[读讀]經?经?典原文", t): bad.append(f"{f} 有旧标语“逐字读经典原文”，没带“从《论语》开始”")  # 11-16 标语统一
     if re.search(r"主人\s*\d{1,2}-\d{1,2}", t): bad.append(f"{f} 含内部定稿记录（主人+日期）")
@@ -33,6 +35,7 @@ for f in glob.glob(os.path.join(out, "**", "*.*"), recursive=True):
         mt = re.sub(r"<[^>]+>", "", re.sub(r"<(script|style)\b.*?</\1>", "", mm.group(0), flags=re.S))
         for o in NB_OK: mt = o.sub("", mt)
         for w in NB_W:
+            if jr and w == "Codex": continue
             if w in mt: bad.append(f"{f} 正文含内部说法 {w!r}（规范/闸/内部词.txt）")
         for r in NB_R:
             if (m2 := r.search(mt)): bad.append(f"{f} 正文含内部说法 {m2.group()!r}")
