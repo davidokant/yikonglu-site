@@ -512,6 +512,7 @@
           text($('h1',info),fresh?'论语':title || record?.ti || '继续阅读');
           text($('p',info),fresh?'学而第一章':[chapter,page && (/^\d+$/.test(page)?'第 '+page+' 页':page)].filter(Boolean).join(' · '));
           $('a',info).href=preview.href=url;
+          {const a=$('a',info), t=[...a.childNodes].find(x=>x.nodeType===3), no=(record?.no||'').match(/\d+\.\d+/)?.[0]; if (t) t.data=fresh?'从第一章读':'接着读'+(no?' · '+no:'');}  // 12-18 访客走查
           img.hidden=!src;
           cover.hidden=!!src;
           if (src) {
@@ -949,7 +950,7 @@
       const chapterNo=url=>urls.get(url);
       const initial=chapterNo(path), cache=new Map(), pending=new Map(), sheets=new Map();
       const titleStart=d.title, canonical=$('link[rel="canonical"]'), initialURL=canonical.href;
-      let disposed=false, revision=0, current, page, wanted, selected, reading=null, coord;
+      let disposed=false, revision=0, current, page, wanted, selected, reading=null, coord, hint=null;
       let zoomed=false, dx=0, dy=0, quiet=false, frame, toastTimer, introTimer;
       const first=readChapter(initial,d);
       first.main.querySelector('.ldbtn[data-src]')?.ykA?.pause();
@@ -1407,17 +1408,18 @@
 
       // 切换只提交最新请求。页码保留物理扫描页，同一页可分别属于多个章。
       function highlight() {
+        const soft=!selected && hint?.ch===current?.ch ? hint : null;
         for (const [num,s] of sheets) {
           if (!s.svg) {
             for (const b of all('.fy-text-line',s.paper)) {
-              b.classList.toggle('fy-focus',num===page && +b.dataset.s===selected?.n);
+              b.classList.toggle('fy-focus',num===page && +b.dataset.s===(selected?.n || soft?.n));
               b.classList.toggle('fy-speaking',reading?.page===num);
             }
             continue;
           }
           s.dot.classList.remove('is-on');
           for (const q of s.parts) {
-            const focus=selected?.ch===q.ch && selected.n===q.n;
+            const focus=(selected?.ch===q.ch && selected.n===q.n) || (soft?.ch===q.ch && soft.n===q.n);
             const spoken=reading?.ch===q.ch && (reading.index===-1 || reading.n===q.n);
             q.r.classList.toggle('fy-focus',focus);
             q.r.classList.toggle('fy-speaking',spoken);
@@ -1470,9 +1472,11 @@
       }
       function commit(book,p,choice,mode='read') {
         if (disposed) return;
+        if (choice) hint=null;
+        if (choice && mode!=='first' && tip.classList.contains('fy-tip-stay')) {tip.classList.remove('fy-tip-stay');tip.hidden=true;put('yk_fy_stream_intro',1);}
         const change=current?.ch!==book.ch;
         if (frame) closePanel();
-        if (mode!=='first') tip.hidden=true;
+        if (mode!=='first' && !tip.classList.contains('fy-tip-stay')) tip.hidden=true;
         if (zoomed) zoom(false);
         const push=!!current && change && mode!=='back';
         if (current!==book) metadata(book);
@@ -1949,7 +1953,8 @@
         const term=search.get('k');
         if (/^s\d+$/.test(hash) && book.lines[+hash.slice(1)-1]) return {n:+hash.slice(1),tab:0};
         if (hash) return {section:hash==='pizhu'?'批注':'锚点',param:hash};
-        if (!term) return {};
+        // 12-18 访客走查：没带句锚进章，默认框本章第一句；本机从没读过（首访）就直接弹出第一句的卡，停在白话栏
+        if (!term) return Object.keys(get('yk_xd').b||{}).length || get('yk_fy_first')===1 ? {n:1,tab:0,soft:true} : {n:1,tab:1,first:true};
         const node=book===first?hit:null;
         const row=node?.closest('tr');
         const num=Number(node?.closest('.ju')?.dataset.n);
@@ -1976,7 +1981,9 @@
           const scan=book.scans.find(s=>s.parts.some(q=>q.n===line.n));
           const pos=stored && back ? state.page : scan?.num || savedPage(ch).pos;
           ++revision;
-          commit(book,pos,line.n?{ch,n:line.n,tab:line.tab}:null,back?'back':'first');
+          hint=line.soft?{ch,n:line.n}:null;
+          if (line.first) put('yk_fy_first',1);
+          commit(book,pos,line.n&&!line.soft?{ch,n:line.n,tab:line.tab}:null,back?'back':'first');
           if (dest.section) openPanel(dest.section,dest.param);
         };
         const job=load(ch);
@@ -1997,11 +2004,11 @@
       // 先让叶面有实际几何，再在同一任务内定位、测句卡，不给中间帧绘制机会。
       html.classList.remove('fy-jump');
       restore(false);
-      if (!location.hash && !location.search && get('yk_fy_stream_intro')!==1) {
-        tip.textContent='点字看解释，左右滑翻书。'+(current.src?'按“动读”听朗读。':'');
+      // 12-18 访客走查：提示常驻在底栏上方，点过一次句子才收，以后不再出
+      if (get('yk_fy_stream_intro')!==1) {
+        tip.textContent='点原页上的句子，看原文、读音、白话和出处；左右滑翻书。'+(current?.src?'“动读”＝朗读正文并逐句走框。':'');
         tip.hidden=false;
-        put('yk_fy_stream_intro',1);
-        introTimer=setTimeout(()=>{tip.hidden=true;},5800);
+        tip.classList.add('fy-tip-stay');
       }
       if (navigator.serviceWorker && !navigator.serviceWorker.controller) {
         navigator.serviceWorker.ready.then(reg=>{
@@ -2348,19 +2355,23 @@
             if (!shelf.isConnected) return;
             const template=create('template');
             template.innerHTML=s;
-            for (const a of all('#kjshu a[data-i]',template.content).slice(0,6)) {
+            const rest=create('details','fy-allbooks'), sm=create('summary'), box=create('div');
+            sm.append(create('b','','全部'),create('span','','书目 ▾'));rest.append(sm,box);
+            all('#kjshu a[data-i]',template.content).forEach((a,i)=>{
               const url=a.getAttribute('href');
-              if (!/^\/(?!\/)/.test(url)) continue;
+              if (!/^\/(?!\/)/.test(url)) return;
               const b=link('',url);
               b.append(create('b','',$('b',a).textContent),create('span','',$('small',a).textContent));
               if (path.startsWith(url)) b.setAttribute('aria-current','true');
-              shelf.append(b);
-            }
+              (i<6?shelf:box).append(b);
+            });
+            if (box.children.length) shelf.append(rest);
           }).catch(()=>{});
         }
         for (const a of all('nav > a:not(.nvbk):not([href="/kaifang.html"])',top)) move(a,more);
         const group=add(create('div','fy-work-title'),article);
-        group.append(create('b','','引文核对 · '+title),create('span','',where));
+        const chName=(()=>{const h=document.querySelector('h1');if(!h)return '';const c=h.cloneNode(true);const no=c.querySelector('.no');if(no)no.remove();return c.textContent.trim()})();
+        group.append(create('b','','引文核对 · '+title+(chName&&title.indexOf(chName)<0?'　'+chName:'')),create('span','',where));
         add(addresses,article);
         controls.prepend(imageName,focusLabel,originalLink);
       }

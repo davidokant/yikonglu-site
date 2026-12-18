@@ -127,9 +127,9 @@ def lobby(s):
     books = re.findall(r'<a href="(/[\w-]+/)" data-i="([\w-]+)"[^>]*><b>([^<]+)</b><small>([^<]+)</small></a>', s)
     if not books or not config["g"].startswith("/assets/"):
         raise ValueError("开卷")
-    head = '<main class="fy-lobby">'
+    head = '<main class="fy-lobby"><p class="fy-lede">点古书原页上的句子，看原文、读音、白话和出处。</p>'  # 12-18 访客走查：首页一句话说明
     head += (f'<section class="fy-resume"><div><small>从这里读起</small><h1>论语</h1>'
-             f'<p>学而第一章</p><a href="{START}">接着读{icon("arrow")}</a></div>'
+             f'<p>学而第一章</p><a href="{START}">从第一章读{icon("arrow")}</a></div>'
              f'<a href="{START}"><img alt="论语 学而第一章" src="{escape(config["g"])}" width="110" height="160">'
              '<span class="fy-cover" hidden><b> </b><small> </small></span></a></section>'
              '<section class="fy-lesson"><div class="fy-row"><h2>今日一课</h2><time><b> </b> 月 <b> </b> 日</time></div>'
@@ -194,10 +194,14 @@ def button(cls, glyph, label, text=""):
 def workbench(s, path, title, src, w, h, pid):
     # 宽屏首画。原文仍在 article 内，右栏使用同一个原页区。
     books = ""
-    for key, row in list(library(ROOT).items())[:6]:
+    rest = ""  # 12-18 访客走查：前 6 部平铺，其余收进“全部 ▾”
+    for i, (key, row) in enumerate(library(ROOT).items()):
         dest = "/" + row["u"].split("/")[1] + "/"
         active = ' aria-current="true"' if path.startswith(dest) else ''
-        books += f'<a href="{escape(dest)}"{active}><b>{escape(row["b"])}</b><span>{escape(row["n"])}</span></a>'
+        a = f'<a href="{escape(dest)}"{active}><b>{escape(row["b"])}</b><span>{escape(row["n"])}</span></a>'
+        if i < 6: books += a
+        else: rest += a
+    if rest: books += f'<details class="fy-allbooks"><summary><b>全部</b><span>书目 ▾</span></summary><div>{rest}</div></details>'
     extra = ('<span class="fy-wide fy-badge">查证台</span>'
              '<form class="fy-wide fy-search" action="/search.html" role="search">'
              '<input name="q" aria-label="检索" placeholder="经文 / 字词 / 章号"><button type="submit">检索</button></form>'
@@ -209,8 +213,10 @@ def workbench(s, path, title, src, w, h, pid):
     code = re.search(r'<p class="yyf">.*?<code>(.*?)</code>', s, re.S)
     citation = plain(code[1]) if code else ""
     where = re.search(r"卷[^[]+(?=\[)", citation)
+    _h1 = re.search(r'<h1>(?:<span class="no">.*?</span>)?(.*?)</h1>', s, re.S)
+    chname = ('　' + escape(plain(_h1[1]))) if _h1 and plain(_h1[1]) and plain(_h1[1]) not in title else ''  # 12-18 访客走查：顶部写章句名
     heading = (f'<div class="fy-wide fy-addresses"><a href="{url}">URL: {url}</a><a href="{src}">IMG: {src}</a></div>'
-               f'<div class="fy-wide fy-work-title"><b>引文核对 · {title}</b><span>{escape(where[0]) if where else ""}</span></div>'
+               f'<div class="fy-wide fy-work-title"><b>引文核对 · {title}{chname}</b><span>{escape(where[0]) if where else ""}</span></div>'
                f'<div class="fy-wide fy-chapter-title"><strong>{title}</strong></div>')
     s = s.replace("<article>", "<article>" + heading, 1)
     figure = re.search(r'<figure class="yuanwen[^>]+>.*?</figure>', s, re.S)
@@ -334,6 +340,7 @@ def transform(html, rel):
             if 'class="yypane"' in body:
                 classes.append("fy-scan")
         classes.extend(("fy", "fy-home" if home else "fy-shell"))
+        if rel in ("shumu/index.html", "search.html"): classes.append("fy-clean")  # 12-18 访客走查：书架、检索去旧顶栏（手机）与今日条
         body = body.replace(tag[0], f'<body class="{" ".join(classes)}" data-fy-shell="1">', 1)
         notes = 'id="pizhu"' in body or ('class="yuanwen' in body and '<nav class="pn"' in body)
         account, nav = menu(path, home, notes)

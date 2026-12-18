@@ -156,7 +156,7 @@ ZH_UI = {
  "reads": "读音", "th_zi": "字", "th_pos": "位置", "th_du": "读", "shots": "底本原页",
  "kw": "本章勘误", "kw_note": "", "cite": "引用本页", "copy": "复制", "copied": "已复制",
  "checked": "本页最后核对：{d}。改动记在", "errata_page": "勘误页",
- "video": "看这一章的视频", "wj_vid": "这一章的视频正在制作，上线后就放在这里。先关注一孔录，出片第一时间看到：", "ddj_lead": "王弼本八十一章：道经第 1—37 章，德经第 38—81 章。每章原文、白话、注与底本原页。", "bk_prog_wj": "原文全 · 视频制作中", "wj_pane": "原页", "video_in": "这一章在一孔录《{ep}》里讲：", "cn_note": "（大陆请点哔哩哔哩）",
+ "video": "看这一章的视频", "wj_vid": "这一章的视频正在制作，上线后就放在这里。先关注一孔录，出片第一时间看到：", "ddj_lead": "王弼本八十一章：道经第 1—37 章，德经第 38—81 章。每章原文、白话、注与底本原页。", "bk_prog_wj": "原文全 · 讲读视频陆续更新", "wj_pane": "原页", "video_in": "这一章在一孔录《{ep}》里讲：", "cn_note": "（大陆请点哔哩哔哩）",
  "prev": "上一章", "next": "下一章", "chapter_no": "{book} · 第 {n} 章", "book_no": "《论语》第 {n} 篇 · {total} 章",
  "source_line": f"原文与注据{SOURCE}", "rendering": "",
  "errata_title": "公开勘误", "errata_sub": "原文·引文·出处·读音·读法",
@@ -2530,7 +2530,7 @@ LY_UI = {
         "more": "書架にはほかに：", "soon": "ほか {n} 部を準備中 ›", "open": "『論語』を開く", "strip": "今日の『論語』", "read": "この章を読む →", "close": "今日は表示しない", "wk": "今週読んだ日：{n} 日", "wk0": "今週はまだ読んでいません", "cal": "", "shelf": "書架"},
 }
 def lyui(L): return dict(LY_UI["en"], **{k: v for k, v in ((FILL.get(L.code) or {}).get("ly") or {}).items() if LY_UI["en"].get(k) and k != "nav"}, nav=L.t("lunyu").replace("The ", "")) if L.code not in LY_UI else LY_UI[L.code]
-SZJ_PROG = {"zh-Hans": "原文全 · 视频制作中", "zh-Hant": "原文全 · 視頻製作中", "en": "{n} lectures online", "ja": "全 {n} 講を掲載",
+SZJ_PROG = {"zh-Hans": "原文全 · 讲读视频陆续更新", "zh-Hant": "原文全 · 講讀視頻陸續更新", "en": "{n} lectures online", "ja": "全 {n} 講を掲載",
             "ko": "{n}강 모두 공개", "fr": "{n} leçons en ligne", "es": "{n} lecciones en línea", "de": "Alle {n} Lektionen online",
             "vi": "Đủ {n} bài", "id": "{n} pelajaran tersedia", "ru": "Все {n} уроков"}
 WJ_PROG = {"en": "{n} / {total} chapters online", "ja": "{n} / {total} 章を掲載", "ko": "{n} / {total}장 공개", "fr": "{n} / {total} chapitres en ligne", "es": "{n} / {total} capítulos en línea",
@@ -4531,6 +4531,13 @@ def build_lang(L, D, write):
     if L.code in CANREAD:  # 最上面一格放已经能读的书，手机上不用往下翻找（11-13 各语言一致）
         shelves = (f'<section class="shelf"><h2 class="ph">{LU["shelf"] if L.code in LY_UI else CANREAD[L.code]}</h2><div class="shrow">' + "".join(tome(sl, zh, True) for _, bs in BOOK_GROUPS for sl, zh in bs if sl in LB and sl != "lunyu") + "</div></section>") + shelves
     shelves = f'<section class="shelf zsshelf"><h2 class="ph">{LU["h"]}</h2>{zhushu(False)}</section>' + shelves
+    if L.code.startswith("zh"):  # 12-18 访客走查（主人点卡）：书架只列已上线的书，顺序同首页书目表；筹备中的收成末尾一行折叠
+        _ord = ["lunyu", "mengzi", "daxue", "zhongyong", "zhouyi", "daodejing", "sunzi", "zizhi", "xinjing", "sanzijing"]
+        _live = sorted([(sl, zh) for _, bs in BOOK_GROUPS for sl, zh in bs if sl in LB and sl != "lunyu"], key=lambda x: _ord.index(x[0]) if x[0] in _ord else 99)
+        _soon = "".join(f'<section class="shelf"><h2 class="ph">{L.t(gk)}</h2><div class="shrow">' + "".join(tome(sl, zh, False) for sl, zh in bs if sl not in LB) + "</div></section>" for gk, bs in BOOK_GROUPS if any(sl not in LB for sl, _ in bs))
+        shelves = (f'<section class="shelf zsshelf"><h2 class="ph">{LU["h"]}</h2>{zhushu(False)}</section>'
+                   f'<section class="shelf"><h2 class="ph">{CANREAD[L.code]}</h2><div class="shrow">' + "".join(tome(sl, zh, True) for sl, zh in _live) + "</div></section>"
+                   f'<details class="soonfold"><summary>{"另有" if L.code == "zh-Hans" else "另有"} {n_soon} 部筹备中</summary>{_soon}</details>')
     MINE = {"zh-Hans": "你读过 {n} 章", "zh-Hant": "你讀過 {n} 章", "en": "You've read {n}", "ja": "{n} 章読了", "ko": "{n}장 읽음", "fr": "{n} lus", "es": "{n} leídos", "de": "{n} gelesen", "vi": "Đã đọc {n} chương", "id": "{n} bab dibaca", "ru": "Прочитано: {n}"}.get(L.code, "")
     shelf_js = ("<script>(function(){try{var S=JSON.parse(localStorage.getItem('yk_xd')||'{}');S=S.b||{}}catch(e){return}"
                 "document.querySelectorAll('.tome.on').forEach(function(a){var n=((S[a.dataset.bk]||{}).seen||[]).length,m=a.querySelector('.mine');if(n&&m){m.textContent=" + json.dumps(MINE) + ".replace('{n}',n);m.hidden=false;a.classList.add('read')}})})();</script>") if MINE else ""

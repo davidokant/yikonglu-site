@@ -87,8 +87,19 @@ def run(outdir):
                 for k in info["pages"]:
                     if k not in out["seq"]: out["seq"].append(k)
                 cl.append({"id": cid, "url": url, **info})
-            out["pians"].append({"key": pk, "url": purl, "chapters": cl})
+            _h = re.search(r"<aside><h3>(.*?)</h3>", open(chs[0][1], encoding="utf-8").read()) if chs else None
+            out["pians"].append({"key": pk, "url": purl, "name": re.sub(r"<[^>]+>", "", _h.group(1)) if _h else pk, "chapters": cl})
         n0 = len(out["seq"]); out["seq"] = fill_gaps(out["seq"], out["scans"])
+        if len(out["pians"]) > 1:  # 12-18 访客走查：章页目录（手机“目录”面板就是这一栏）加换篇，各篇首章直达
+            for pi in out["pians"]:
+                links = "".join(f'<a href="{q["chapters"][0]["url"] if q["chapters"] else q["url"]}"{' aria-current="true"' if q is pi else ""}>{q["name"]}</a>' for q in out["pians"])
+                box = f'<details class="pianx"><summary>换一篇（共 {len(out["pians"])} 篇）</summary><nav>{links}</nav></details>'
+                for c in pi["chapters"]:
+                    f = os.path.join(outdir, c["url"].lstrip("/") + ("index.html" if c["url"].endswith("/") else ""))
+                    if not os.path.exists(f): continue
+                    h = open(f, encoding="utf-8").read()
+                    if 'class="pianx"' in h or "</ol></aside>" not in h: continue
+                    open(f, "w", encoding="utf-8").write(h.replace("</ol></aside>", "</ol>" + box + "</aside>", 1))
         json.dump(out, open(os.path.join(od, b + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         rep.append(f"{nm} {nch} 章（有逐字框 {nz}）原页 {len(out['seq'])}（补整页注文 {len(out['seq']) - n0}）")
     print("  翻读索引：" + "；".join(rep))

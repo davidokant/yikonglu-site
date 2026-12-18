@@ -1471,3 +1471,11 @@ main p,main li{overflow-wrap:break-word}main p a,main li a,main p code,main li c
 .hsidx small{display:block;color:var(--mute,#6b6357)}
 .hsback{margin:1.2em 0;font-size:.95em}
 .hsback a{display:block;padding:4px 0}
+/* 12-18 书架：筹备中折叠 */
+details.soonfold{margin:24px 0;border-top:1px solid var(--line,#d8cfbf);padding-top:12px}
+details.soonfold>summary{cursor:pointer;font-size:15px;color:var(--mute,#6b6357)}
+/* 12-18 章页目录换篇 */
+details.pianx{margin:12px 0}
+details.pianx>summary{cursor:pointer;font-size:14px;color:var(--accent,#a8261d)}
+details.pianx nav{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:14px}
+details.pianx nav a[aria-current]{font-weight:700;text-decoration:none}
