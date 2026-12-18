@@ -1615,7 +1615,13 @@
         }
         if (tab===0) {
           for (const [k,entry] of Object.entries(current.chars)) {
-            if (k.startsWith(n+'.')) content.append(create('p','',entry.filter(Boolean).join('　')));
+            if (!k.startsWith(n+'.')) continue;
+            const zy=all('.reads small.zhuy',current.main).find(e=>e.dataset.zi===entry[0]&&e.dataset.du===entry[1]);
+            if (!zy) { content.append(create('p','',entry.filter(Boolean).join('　'))); continue; }
+            const p=create('p','',entry[0]+'　'+entry[1]+'　'+zy.firstChild.textContent);
+            const pg=zy.dataset.p;
+            if (pg && current.scans.some(s=>/^p\d+$/.test(s.pid) && +s.pid.slice(1)===+pg)) p.append(button('fy-ref','看原页',()=>openPanel('原页',pg)));
+            content.append(p);
           }
         }
         if (tab===2) {

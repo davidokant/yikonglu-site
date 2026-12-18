@@ -1292,6 +1292,18 @@ def langdu_html(code, c, book="lunyu"):  # 没有“译”按钮的页（外文�
     return f'<div class="dztools ldonly">{b}</div>' if b else ""
 ZD_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "zidian.json")  # 论语难字字典（11-11 主人要提前做）：点字看读音、朱注训诂、全书出处；读音与原文朗读同一张表
 ZD = json.load(open(ZD_FILE, encoding="utf-8")) if os.path.exists(ZD_FILE) else {"occ": {}, "per": {}}
+import zhuyin_biao as ZYB  # 12-18 访客走查可选 4：读音标朱注来源
+ZYB_BUDUI = []  # 对不上、不标的行，建站末写清单
+def zhuy_cell(L, c, x, pg):
+    if not L.code.startswith("zh") or "." not in c: return ""
+    st, s, p = ZYB.row_lab(ZD["per"].get(c), x["zi"], x["du"])
+    if st == "none": return ""
+    if st != "ok":
+        if L.code == "zh-Hans": ZYB_BUDUI.append((c, x["zi"], x["pos"], x["du"], st, s))
+        return ""
+    du0 = re.sub(r"（.*?）", "", x["du"]).strip().split()[0]
+    t = f"朱注读 {du0}：“{s}”"
+    return f'<small class="zhuy" data-zi="{esc(x["zi"])}" data-du="{esc(du0)}" data-p="{p}">{esc(t)}{(" " + pg([p]).replace(L.t("pg", n=p), "看原页")) if p else ""}</small>'
 def _zd_occ_from_zhuyin(ZD):
     """12-13 全站审查 P0-3：zidian.json 的 occ 只收了“有朱注或字典标注”的章（仁 rén 只 4 章，实有 59 章），难字页“全书共 N 章”与点字弹层“全书出处”都少算。
     改用逐字注音（数据/网站素材/_注音/<章>.json，与章页注音同一份）重算：某字某音在哪些章出现，就算哪些章；旧 occ 的章并进来（实测旧的全是新的子集）。"""
@@ -4095,7 +4107,7 @@ def build_lang(L, D, write):
                       + (YWK_JS.replace('<div id="ywk" class="ywk" hidden', f"<div id=\"ywk\" class=\"ywk\" data-l='{json.dumps(YWK_LAB.get(L.code, YWK_LAB['en']), ensure_ascii=False)}' data-z='{json.dumps(YWK['_sz'])}' hidden", 1) if _yk and 'data-k=' in "".join(pgk(x) for x in g["cites"] if x["pages"]) else ""))
         if g["reads"]:
             extra += (f'<section class="sec reads"><h2><i>音</i>{L.t("reads")}</h2><table><thead><tr><th>{L.t("th_zi")}</th><th>{L.t("th_pos")}</th><th>{L.t("th_du")}</th></tr></thead><tbody>'
-                      + "".join(f'<tr><td class="zi">{esc(x["zi"])}</td><td>{esc(x["pos"])}</td><td>{esc(x["du"])}{f'<small class="jin">（朱注音，今多读 {esc(x["jin"])}）</small>' if x.get("jin") and L.code.startswith("zh") else ""}</td></tr>' for x in g["reads"]) + "</tbody></table></section>")
+                      + "".join(f'<tr><td class="zi">{esc(x["zi"])}</td><td>{esc(x["pos"])}</td><td>{esc(x["du"])}{f'<small class="jin">（朱注音，今多读 {esc(x["jin"])}）</small>' if x.get("jin") and L.code.startswith("zh") else ""}{zhuy_cell(L, c, x, pg)}</td></tr>' for x in g["reads"]) + "</tbody></table></section>")
         allpages = sorted({x for r in g["cites"] for x in r["pages"]} | set(g.get("qw_pages", [])), key=int)
         imgs = "".join(f'<a href="/yuanye/p{int(x):03d}.jpg" target="_blank"><img loading="lazy" src="/yuanye/p{int(x):03d}.jpg" alt="{f"论语 {c} 朱熹集注原页：四部备要本第 {x} 页" if L.code.startswith("zh") else L.t("pg", n=x)}"><span>{L.t("pg", n=x)}</span></a>' for x in allpages if x in pages_avail)
         # 11-17 主人：上层已有原页小窗，查证区“底本原页”一栏去掉；本章涉及的全部原页（含朱注接续页）改列在原文下的出处行里，可点开大图
@@ -5900,6 +5912,9 @@ def main(zdir, outdir, kanwu=None):
         urls += build_lang(Lang(code, ui, tr), D, writer(code))
     kj_post(outdir, to_hant)  # 12-11 首页“开卷”：全站章页都写完了，再取十书示例句写四种首页
     print(f'  名句核查卡章页反链 {__import__("heshi").backlinks(outdir)} 页')
+    _zyb = sorted(set(ZYB_BUDUI), key=lambda r: [int(x) for x in r[0].split(".")])
+    open("/tmp/zhuyin_budui.tsv", "w", encoding="utf-8").write("章\t字\t位置\t本站读\t原因\t朱注原话\n" + "".join("\t".join(r) + "\n" for r in _zyb))
+    print(f'  读音标朱注：对不上或分不清、未标 {len(_zyb)} 行（清单 /tmp/zhuyin_budui.tsv）')
     __import__("chetui").run(outdir)  # 12-14 主人：撤题名、小游戏、年历栏目、人物、难字、专题，旧页换跳转页、别处去链接
 
     # 站点地图里写各语种互指（只指真有的页），谷歌、必应据此把同一章的七语版本认作一组

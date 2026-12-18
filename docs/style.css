@@ -1479,3 +1479,4 @@ details.pianx{margin:12px 0}
 details.pianx>summary{cursor:pointer;font-size:14px;color:var(--accent,#a8261d)}
 details.pianx nav{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:14px}
 details.pianx nav a[aria-current]{font-weight:700;text-decoration:none}
+.reads small.zhuy{display:block;margin-top:3px;font-size:13px;color:var(--mute);line-height:1.5}.reads small.zhuy a.pg{margin-left:4px;font-size:13px}
