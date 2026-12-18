@@ -1452,3 +1452,22 @@ main p,main li{overflow-wrap:break-word}main p a,main li a,main p code,main li c
 .zitab .mute{color:var(--mute)}
 .kwgo{margin:.4em 0 0;font-size:.92em}.kwgo a{margin-right:1em}.kwgo .mute{color:var(--mute)}
 .tmsel{border:1px solid var(--fg);padding:10px 14px;margin:0 0 18px;border-radius:6px}.tmsel .tmselh{margin:0 0 .3em;font-weight:600}
+/* 12-18 名句核查卡 /heshi/ */
+.heshi h2{font-size:1.05rem;margin:1.6em 0 .5em}
+.heshi .hsyj{color:var(--mute,#6b6357);margin:.2em 0 .8em}
+.heshi .hsgx{margin:.6em 0}
+.hstag{display:inline-block;border:1.5px solid var(--ink,#1d1b18);padding:1px 8px;margin-right:8px;font-weight:600;font-size:.9em}
+.heshi .hsjl{background:var(--paper,#fff);border-left:3px solid var(--line,#d8cfbf);padding:10px 14px;line-height:1.8}
+.heshi .hsyw{font-size:1.3rem;line-height:1.9;margin:.3em 0}
+.heshi .hspy span{margin-right:12px}
+.heshi .hsl{padding-left:1.1em;line-height:1.8}
+.heshi .hsl small{color:var(--mute,#6b6357);margin-left:4px}
+.heshi .hsst{display:block;font-size:12px}
+.heshi .hspane{max-width:420px}
+.heshi .hspane svg{width:100%;height:auto}
+.hsidx{list-style:none;padding:0}
+.hsidx li{padding:10px 0;border-bottom:1px solid var(--line,#d8cfbf);line-height:1.7}
+.hsidx li a{margin-right:8px}
+.hsidx small{display:block;color:var(--mute,#6b6357)}
+.hsback{margin:1.2em 0;font-size:.95em}
+.hsback a{display:block;padding:4px 0}

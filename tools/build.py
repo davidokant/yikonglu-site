@@ -5208,6 +5208,7 @@ go.onclick=function(){{S.plan={{id:"bairi",s:Date.now()}};save();show()}};show()
         urls += LX.build(L, D, D["lx"], write, page, P, href, ctitle, tx, pubset, PIAN, DOMAIN, json.load(open(ZD_FILE, encoding="utf-8"))["per"] if os.path.exists(ZD_FILE) else {})
         LX.write_data(L, D["lx"], globals().get("OUT_ROOT"), href, tx, D["baihua"])
         write("jieru/index.html", jieru_page(L, P)); urls.append(f"{DOMAIN}/{L.prefix}jieru/")
+        urls += __import__("heshi").build(L, write, page, P, globals().get("OUT_ROOT"))  # 12-18 名句核查卡 /heshi/（主人在核查卡线程点“交网站线程排上线”）
         if ZD_ON: urls += ZZ.build(L, ZD, write, page, P, href, ctitle, tx, split_ju, DOMAIN)
         routes = (f'<h2 class="ph">课本</h2><p class="note">按语文课读：课文里的每一章，原文、翻译、读音、朱熹注。</p><p><a href="{P}zhuanti/keben.html"><b>语文课本里的《论语》</b></a>：七年级上册、高中必修下册、高中选择性必修上册，3 课 25 章</p>') + routes  # 主人 11-08：不放单字网格
         body = body_zt_index(zlist)
@@ -5891,6 +5892,7 @@ def main(zdir, outdir, kanwu=None):
         ui = dict((FILL.get(code) or {}).get("ui") or {}); ui.update(EXTRA_UI.get(code, {})); ui.update(tr["ui"]); ui.update(WJ_UI.get(code, {}))
         urls += build_lang(Lang(code, ui, tr), D, writer(code))
     kj_post(outdir, to_hant)  # 12-11 首页“开卷”：全站章页都写完了，再取十书示例句写四种首页
+    print(f'  名句核查卡章页反链 {__import__("heshi").backlinks(outdir)} 页')
     __import__("chetui").run(outdir)  # 12-14 主人：撤题名、小游戏、年历栏目、人物、难字、专题，旧页换跳转页、别处去链接
 
     # 站点地图里写各语种互指（只指真有的页），谷歌、必应据此把同一章的七语版本认作一组
