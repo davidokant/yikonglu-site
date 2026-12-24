@@ -21,6 +21,9 @@ def shudan(top):
     if top not in _shudan:
         p = os.path.join(W, DIRS[top], "书单.json")
         _shudan[top] = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else None
+        if top == "daodejing" and _shudan[top] and _DDJ_WYD and _DDJ_CFG.get("ye_ban"):
+            _shudan[top]["底本"]["版本"] = _DDJ_CFG["ye_ban"]
+            if _DDJ_CFG.get("ye_ban_en") and (_shudan[top].get("英文") or {}).get("底本"): _shudan[top]["英文"]["底本"]["版本"] = _DDJ_CFG["ye_ban_en"]
     return _shudan[top]
 
 
@@ -57,6 +60,11 @@ def _cn(n):
 YWPG = {"daxue": "_大学/_原文/大学原文-v1.json", "zhongyong": "_中庸/_原文/中庸原文-v1.json", "mengzi": "_孟子/_原文/孟子原文-v1.json",
         "lunyu": "_原文/论语原文-集注分章-v1.json", "daodejing": "_道德经/_原文/道德经原文-v*.json"}  # 11-27 主人点卡孟子、论语、道德经一起修
 _jl = {}
+# 12-24 主人点卡：道德经原页换武英殿聚珍版。书单.json（共享盘）仍写四库本，换本上线后可把书单改过来、去掉这一段；
+# 之前由 tools/ddj.json 的 ye_ban 和 tools/ddj_wyd.json 的 pages 盖过，免得“引用本页”写着旧本的页码。
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_DDJ_CFG = json.load(open(os.path.join(_HERE, "ddj.json"), encoding="utf-8")) if os.path.exists(os.path.join(_HERE, "ddj.json")) else {}
+_DDJ_WYD = json.load(open(os.path.join(_HERE, "ddj_wyd.json"), encoding="utf-8")) if _DDJ_CFG.get("ye") and os.path.exists(os.path.join(_HERE, "ddj_wyd.json")) else {}
 
 
 def pages(top, cid):
@@ -77,6 +85,7 @@ def pages(top, cid):
         _jl.setdefault(top, json.load(open(ywf[0], encoding="utf-8")))
         q = _jl[top].get(cid) if isinstance(_jl[top].get(cid), dict) else {}
         pg = q.get("pages") or ([q["pdf_page"]] if q.get("pdf_page") else [])
+        if top == "daodejing" and (_DDJ_WYD.get("pages") or {}).get(cid): pg = _DDJ_WYD["pages"][cid]; ps = []
         if pg: ps += [int(x) for x in (json.loads(pg) if isinstance(pg, str) else pg)]
     ye = [(m.group(1), _cnum(m.group(2))) for s in srcs for m in re.finditer(r"([上下]經|[^\s，、；《》]{1,5}?傳|[^\s，、；《》]{1,3}卦)第([〇一二三四五六七八九十]+)葉", s)]
     if not ps and not ye:

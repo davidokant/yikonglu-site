@@ -44,8 +44,8 @@ def _page_label(key, span):
 
 
 def _src_head(cap):
-    c = re.sub(r"^(原文与注据|原文據|原文与注據|原文與注據|原文据)", "", _strip(cap)).strip()
-    c = re.split(r"　|。|，底本|，已与|，已與|，右边|，右邊|；", c)[0]
+    c = re.sub(r"^(原文与注据|原文據|原文与注據|原文與注據|原文据|书页为|書頁為)", "", _strip(cap)).strip()  # 12-24 道德经换本：图说以“书页为武英殿聚珍版…”打头
+    c = re.split(r"　|。|，底本|，已与|，已與|，右边|，右邊|，图经|，圖經|；", c)[0]
     return c.rstrip("，")
 
 

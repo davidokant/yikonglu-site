@@ -2156,6 +2156,31 @@ def content_fp(text):
 
 DDJ_DIR = os.environ.get("YK_DDJ_DIR") or os.path.join(GAO_DIR, "_道德经")  # 道德经网站素材（内容线程交，结构同论语）
 DDJ_CFG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ddj.json")  # {"live": false, "src": 底本名, "img": 原页图根地址}
+_DDJ_TK = re.compile(r"p\d{3}(?:—p\d{3})?")
+DDJ_YE_LAB = ["四库本"]  # 注文出处页码前的本子名；换本后 load_ddj 改成 ddj.json 的 ye_short
+def ddj_wyd_gai(jd, wyd):
+    """12-24 换本：讲读稿（共享盘，不改原件）里的页码记号是旧四库本扫描件的页，照 tools/ddj_wyd.json 的 gai 依次改成武英殿本页码。
+    记号数对不上（讲读稿后来动过）就停，免得旧页码配上新本名字发出去。"""
+    bad = []
+    def sub(t, new, tag):
+        if len(_DDJ_TK.findall(t)) != len(new): bad.append(tag); return t
+        it = iter(new); return _DDJ_TK.sub(lambda m: next(it), t)
+    for c, d in jd.items():
+        g = (wyd.get("gai") or {}).get(c) or {}
+        for j, rows in (d.get("逐句注") or {}).items():
+            gg = (g.get("逐句注") or {}).get(j) or []
+            if len(gg) != len(rows): bad.append(f"{c} 逐句注 {j}"); continue
+            d["逐句注"][j] = [[t, sub(p, new, f"{c} 逐句注 {j}")] for (t, p), new in zip(rows, gg)]
+        for k in ("字眼", "别本"):
+            if not d.get(k): continue
+            t = json.dumps(d[k], ensure_ascii=False)
+            if _DDJ_TK.search(t) or g.get(k): t = sub(t, g.get(k) or [], f"{c} {k}")
+            for a, b in ((wyd.get("gaizi") or {}).get(c) or {}).get(k) or []: t = t.replace(a, b)
+            d[k] = json.loads(t.replace("四库原页", "原页"))  # 页上现在是武英殿本；经文两本只差 61 章一字，这几处已逐条对过新本
+        for k, v in d.items():
+            if k not in ("逐句注", "字眼", "别本", "核") and _DDJ_TK.search(json.dumps(v, ensure_ascii=False)): bad.append(f"{c} {k}（新出现的页码）")
+    if bad: sys.exit("道德经换本：讲读稿页码记号与 tools/ddj_wyd.json 对不上：" + "；".join(bad[:20]) + "。请重出 ddj_wyd.json 的 gai 再建。")
+
 def load_ddj():
     """主人 11-08 定：网站这条线开始做道德经，不等视频。ddj.json live 为 true 且有原文才出页；原文到前一页不出。"""
     cfg = json.load(open(DDJ_CFG, encoding="utf-8")) if os.path.exists(DDJ_CFG) else {}
@@ -2178,12 +2203,17 @@ def load_ddj():
             if r.get("章号") and r.get("内容"):
                 hj.setdefault(r["章号"].strip(), {}).setdefault((r.get("句") or "1").strip().lstrip("s"), []).append([r.get("类别", "").strip(), r["内容"].strip(), (r.get("出处") or "").strip(), (r.get("链接") or "").strip()])
     pm = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ddj_pages.json")  # 原页图尺寸 {"p001": [w, h]}，出图时写
+    wyd = json.load(open(wf, encoding="utf-8")) if cfg.get("ye") and os.path.exists(wf := os.path.join(os.path.dirname(os.path.abspath(__file__)), "ddj_wyd.json")) else {}  # 12-24 主人点卡：原页换武英殿聚珍版（日本国立公文书馆藏）；录文仍据四库本
+    for c_, pp_ in (wyd.get("pages") or {}).items():  # 各章所占页（含只有注文的页）跟新本走，不改共享盘原文文件
+        if c_ in qw: qw[c_] = dict(qw[c_], pages=pp_, pdf_page=pp_[0])
     jd = rd("_讲读")  # 讲读札记（11-16 主人：讲读不等视频先补齐；评审/2026-11-16-道德经三字经网页讲读/ 札记转出）：盖过 _未讲 的一孔之见、初稿白话
     an = rd("_未讲")
+    if wyd: ddj_wyd_gai(jd, wyd)
     for c_, d_ in jd.items():
         if d_.get("片里落点"): an[c_] = {k_: re.sub(r"〔[^〕]*〕", "", d_[k_]) for k_ in ("片里落点", "常见读法", "字眼") if d_.get(k_)}
         if d_.get("白话"): bh[c_] = d_["白话"]; bh_ok.add(c_)
-    return {"qw": qw, "bh": bh, "bh_ok": bh_ok, "zj": rd("_逐句"), "an": an, "jd": jd, "hj": hj, "src": cfg.get("src", ""), "img": cfg.get("img", ""), "zhu": cfg.get("zhu") or "注文",
+    if wyd and cfg.get("ye_short"): DDJ_YE_LAB[0] = cfg["ye_short"]
+    return {"qw": qw, "bh": bh, "bh_ok": bh_ok, "zj": rd("_逐句"), "an": an, "jd": jd, "hj": hj, "src": cfg.get("src", ""), "img": cfg.get("img", ""), "zhu": cfg.get("zhu") or "注文", "ye": cfg.get("ye", "") if wyd else "", "wu": (wyd.get("wu") or {}),
             "pages": json.load(open(pm, encoding="utf-8")) if os.path.exists(pm) else {},
             "jl": json.load(open(jl, encoding="utf-8")) if os.path.exists(jl := os.path.join(os.path.dirname(os.path.abspath(__file__)), "ddj_julie.json")) else {},
             "jz": json.load(open(jz, encoding="utf-8")) if os.path.exists(jz := os.path.join(os.path.dirname(os.path.abspath(__file__)), "ddj_julie-zhuzi.json")) else {}}  # 逐句原页框（11-19 第三棒重量）；jz 逐字框（开卷飞字）
@@ -2195,6 +2225,7 @@ DDJ_UI = {
         "lead": "Laozi’s Daodejing (Tao Te Ching) in 81 chapters: the original text of the Siku Quanshu edition with Wang Bi’s commentary, a scan of every page, and a draft English translation that follows Wang Bi’s reading.",
         "tr_h": "Translation", "tr_note": "Draft translation following Wang Bi’s commentary; it will be revised when the chapter is taught.",
         "cap": "Original text from the Siku Quanshu edition of the Laozi Daodejing with Wang Bi’s commentary, page {p} of the base edition.",
+        "cap_ye": "Page images: Wuyingdian Juzhen (Palace movable-type) edition of the Laozi Daodejing with Wang Bi’s commentary, National Archives of Japan (Naikaku Bunko), cropped and deskewed by Yikonglu; page {p}. Text transcribed from the Siku Quanshu edition.",
         "bh_note": "Draft plain-Chinese rendering following Wang Bi; it will be checked when the chapter is taught.",
         "bt": "Daodejing (Tao Te Ching): original text, page scans and translation | 81 chapters | 一孔录 Yikonglu",
         "bd": "Laozi’s Daodejing chapter by chapter: the Wang Bi base text, a scan of each page, and an English translation.",
@@ -2203,6 +2234,7 @@ DDJ_UI = {
         "lead": "老子『道徳経』八十一章。四庫全書本（王弼注）の原文、全ページの原本画像、王弼注の読みに沿った日本語訳（初稿）を載せています。",
         "tr_h": "現代語訳", "tr_note": "訳は初稿です。王弼注の読みに沿って訳し、講読のときに見直します。",
         "cap": "原文は四庫全書本『老子道徳経』（王弼注）、底本第 {p} ページによる。",
+        "cap_ye": "画像は武英殿聚珍版『老子道徳経』（王弼注、国立公文書館 内閣文庫蔵）、一孔録が切り抜き・傾き補正、第 {p} ページ。原文は四庫全書本による。",
         "bh_note": "現代中国語訳は王弼注に沿った初稿です。講読時に見直します。",
         "bt": "『道徳経』原文・原本・現代語訳｜八十一章｜一孔録",
         "bd": "老子『道徳経』を一章ずつ。王弼注本の原文、各ページの原本画像、日本語訳。",
@@ -2282,7 +2314,7 @@ def ddj_jd_html(jd, Y=lambda x: x):
     """道德经章页讲读四块（11-16）：注里的关键字、别本怎么写、诸家怎么说、一孔之见（含照今）。数据 _讲读/<章>.json，没有就不出。"""
     if not jd: return ""
     sec = lambda mark, h, inner: f'<section class="sec sec-{mark}"><h2><i>{mark}</i>{h}</h2>{inner}</section>'
-    pg = lambda t: re.sub(r"〔(p\d{3}(?:—p\d{3})?)〕", lambda m: f'<small class="pgref">（四库本 {m.group(1)}）</small>', esc(t))
+    pg = lambda t: re.sub(r"〔(p\d{3}(?:—p\d{3})?)〕", lambda m: f'<small class="pgref">（{DDJ_YE_LAB[0]} {m.group(1)}）</small>', esc(t))
     out = ""
     if jd.get("字眼"): out += sec("注", "王弼注里的关键字", f"<p>{pg(jd['字眼'])}</p>")
     if jd.get("别本"):
@@ -2293,7 +2325,7 @@ def ddj_jd_html(jd, Y=lambda x: x):
         out += sec("说", "诸家怎么说", "".join(f'<p class="zj1">{quotes(x)}</p>' for x in zj))
     if jd.get("一孔之见"):
         out += sec("读", "一孔之见", f"<p>{quotes(jd['一孔之见'])}</p>" + (f'<p class="zhaojin"><b>放到今天：</b>{quotes(jd["照今"])}</p>' if jd.get("照今") else ""))
-    return re.sub(r"〔(p\d{3}[^〕]*)〕", lambda m: f'<small class="pgref">（四库本 {m.group(1)}）</small>', out)
+    return re.sub(r"〔(p\d{3}[^〕]*)〕", lambda m: f'<small class="pgref">（{DDJ_YE_LAB[0]} {m.group(1)}）</small>', out)
 
 def du_up(jd_html, h2="这一章讲什么"):  # 11-17 主人定：道德经、三字经的“一孔之见”跟论语一样放上层“这一章讲什么”处；查证区不再重复
     m = re.search(r'<section class="sec sec-读"><h2>.*?</h2>(.*?)</section>', jd_html, re.S)
@@ -2356,8 +2388,12 @@ def build_ddj(L, D, write, P, S_IDX=None):
         tr = TRD.get(c, "")
         sents = split_ju(text); hjd = {j_: [[h[0], Y(h[1]), h[2] if hant else _t2s(h[2]), h[3]] for h in v_] for j_, v_ in G["hj"].get(c, {}).items()}
         pgs = [int(x) for x in (q.get("pages") or ([q["pdf_page"]] if q.get("pdf_page") else []))]
-        cap = (esc(DU["cap"].format(p=", ".join(str(x) for x in pgs) if L.code == "en" else "、".join(str(x) for x in pgs))) if F
-               else f'原文据{esc(G["src"])}' + (f'，底本第 {"、".join(str(x) for x in pgs)} 页' if pgs else "") + "。" if G["src"] else L.t("source_line"))
+        if G.get("ye"):  # 12-24 换本：录文据四库本，书页是武英殿聚珍版；照藏馆条款写出处并标明加工
+            cap = (esc(DU["cap_ye"].format(p=", ".join(str(x) for x in pgs) if L.code == "en" else "、".join(str(x) for x in pgs))) if F
+                   else (f'书页为{esc(G["ye"])}，图经一孔录裁切校平，第 {"、".join(str(x) for x in pgs)} 页；' if pgs else "") + f'原文据{esc(G["src"])}录。' + esc(Y(G["wu"].get(c, ""))))  # “书页为”打头：首页开卷（kjhome._src_head）取这一截当出处
+        else:
+            cap = (esc(DU["cap"].format(p=", ".join(str(x) for x in pgs) if L.code == "en" else "、".join(str(x) for x in pgs))) if F
+                   else f'原文据{esc(G["src"])}' + (f'，底本第 {"、".join(str(x) for x in pgs)} 页' if pgs else "") + "。" if G["src"] else L.t("source_line"))
         jl = G["jl"].get(c) if len(G["jl"].get(c) or []) == len(sents) else []  # 点句亮列：每句在原页上的框
         hlr = lambda pp: "".join(f'<rect class="hl" data-s="{i}" x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" rx="6"/>' for i, bx in enumerate(jl, 1) for (p_, x0, y0, x1, y1) in bx if p_ == pp)
         pane = "".join(f'<a class="yyp" href="{G["img"]}p{x:03d}.jpg" target="_blank" data-p="p{x:03d}"><svg viewBox="0 0 {G["pages"][f"p{x:03d}"][0]} {G["pages"][f"p{x:03d}"][1]}" role="img" aria-label="{lab} {x}"><image href="{G["img"]}p{x:03d}.jpg" width="{G["pages"][f"p{x:03d}"][0]}" height="{G["pages"][f"p{x:03d}"][1]}"/>{hlr(f"p{x:03d}")}</svg><span>{lab} {x}</span></a>'
@@ -2372,7 +2408,7 @@ def build_ddj(L, D, write, P, S_IDX=None):
             for j, x in enumerate(sents, 1):
                 d = {k_: zs[j-1].get(k_) for k_ in ("bh", "zhu", "jj", "yk") if zs[j-1].get(k_)} if zs else {}
                 jz = ((G.get("jd") or {}).get(c) or {}).get("逐句注", {}).get(str(j))
-                if jz and not d.get("zhu"): d["zhu"] = [[Y(t_), f"四库本 {pg_}" if pg_ else ""] for t_, pg_ in jz]
+                if jz and not d.get("zhu"): d["zhu"] = [[Y(t_), f"{DDJ_YE_LAB[0]} {pg_}" if pg_ else ""] for t_, pg_ in jz]
                 d["hj"] = [[f"{h[0]}：{h[1]}", h[2], ""] for h in hjd.get(str(j), [])]
                 rows.append(d)
         ju_html = "".join(f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(Y(x))}</span>' + (f'<span class="yi" hidden>{esc(rows[j-1]["bh"])}</span>' if rows and rows[j-1].get("bh") else "") for j, x in enumerate(sents, 1))
@@ -5298,7 +5334,7 @@ go.onclick=function(){{S.plan={{id:"bairi",s:Date.now()}};save();show()}};show()
         _cb = (f'<div class="chhead"><div class="wrap">{MT(L)}<h1><span class="no">每本书的原页从哪里来、能怎么用</span>原页出处与许可</h1></div></div>'
                f'<main class="wrap prose"><p>一孔录网站和视频上的原页图，都取自公开的古籍扫描件。下表每本书一行或几行：主底本是上屏的原页，对校、对字只用来核字，不上屏。“取得路径”写扫描件所在处，“许可标记”照来源页所标。</p>'
                f'<div class="tw"><table class="zitab mrec"><thead><tr><th>书</th><th>用途</th><th>版本</th><th>藏馆</th><th>取得路径</th><th>许可标记</th><th>我们怎么用</th></tr></thead><tbody>{_cr}</tbody></table></div>'
-               f'<p class="note">写“待核”的是还没查清的：《道德经》四库本王弼注的扫描来源、《三字经》1831 年和刻本扫描件的来源，以及国家图书馆“商用需书面许可”的条款对 Commons 上的转存件是否适用。查清后在这里更新。</p>'
+               f'<p class="note">写“待核”的是还没查清的：《三字经》1831 年和刻本扫描件的来源，以及国家图书馆“商用需书面许可”的条款对 Commons 上的转存件是否适用。查清后在这里更新。</p>'
                f'<p class="note">原页图上角的一孔印和“一孔录 yikonglu.com · 卷页”那行字，是方便读者回来核对的，转用时请保留。一孔录自己写的白话、一孔之见等文字的许可见<a href="{P}kaifang.html">开放数据</a>。发现这里写错了，请按页尾邮箱来信。</p></main>')
         write("yuanye-chuchu.html", page(L, "原页出处与许可｜一孔录", "一孔录各书原页图的出处：底本版本、藏馆、扫描件所在处、许可标记，以及本站怎么用。", "yuanye-chuchu.html", _cb, codes=["zh-Hans", "zh-Hant"])); urls.append(f"{DOMAIN}/{L.prefix}yuanye-chuchu.html")
     # 读音索引页撤掉（11-13 主人：读者不会一个个字看下来）；旧地址转到检索页，不进站点地图。章页读音、难字字典不动
@@ -5468,7 +5504,7 @@ def where_html(L):
 def img_sitemap(outdir):
     """图片站点地图（11-08 推广建议第 6 条）：简体页面里引到的原页图（img 域名 yuanye/、ddj/），按页面列 image:image，robots.txt 加一行。外语页同图不重复列。"""
     pre = {LANGS[k][0].strip("/") for k in LANGS if LANGS[k][0]}
-    rx = re.compile(r'(?:href|src)="(https://img\.yikonglu\.com/(?:yuanye|ddj)/[^"?]+\.jpg)(?:\?v=\w+)?"')
+    rx = re.compile(r'(?:href|src)="(https://img\.yikonglu\.com/(?:yuanye|ddj|ddj-wyd)/[^"?]+\.jpg)(?:\?v=\w+)?"')
     rows = []
     for root, dirs, files in os.walk(outdir):
         relr = os.path.relpath(root, outdir)
@@ -5547,7 +5583,7 @@ def img_out(outdir):
     import hashlib
     yd = os.path.join(outdir, "yuanye")
     YV = {f[:-4]: hashlib.md5(open(os.path.join(yd, f), "rb").read()).hexdigest()[:8] for f in os.listdir(yd) if f.endswith(".jpg")} if os.path.isdir(yd) else {}
-    XV = {s: {f[:-4]: hashlib.md5(open(os.path.join(IMG_DIR, s, f), "rb").read()).hexdigest()[:8] for f in os.listdir(os.path.join(IMG_DIR, s)) if f.endswith(".jpg")} if os.path.isdir(os.path.join(IMG_DIR, s)) else {} for s in ("ddj", "sanzijing")}
+    XV = {s: {f[:-4]: hashlib.md5(open(os.path.join(IMG_DIR, s, f), "rb").read()).hexdigest()[:8] for f in os.listdir(os.path.join(IMG_DIR, s)) if f.endswith(".jpg")} if os.path.isdir(os.path.join(IMG_DIR, s)) else {} for s in ("ddj", "ddj-wyd", "sanzijing")}
     for f in glob.glob(os.path.join(outdir, "**", "*.*"), recursive=True):
         if not f.endswith((".html", ".xml", ".json", ".js")) or f.endswith("sw.js"): continue
         t = open(f, encoding="utf-8").read(); t0 = t
@@ -5558,8 +5594,8 @@ def img_out(outdir):
                 t = t.replace(f"{q}/{sub}", f"{q}{IMG}/{sub}")
         if f.endswith(".html") and "/yuanye/p" in t:  # 原页图带内容版本号：换图（如 11-13 校平）后浏览器和 sw.js 缓存里的旧图不再顶替
             t = re.sub(r'(/yuanye/(p\d+)\.jpg)(?=["\')])', lambda m: m.group(1) + ("?v=" + YV[m.group(2)] if m.group(2) in YV else ""), t)
-        if f.endswith(".html") and ("/ddj/p" in t or "/sanzijing/p" in t):  # 道德经、三字经原页（只在图片仓库）同样带版本号：11-13 切白边后框坐标跟新图走
-            t = re.sub(r'(/(ddj|sanzijing)/(p\d+)\.jpg)(?=["\')])', lambda m: m.group(1) + ("?v=" + XV[m.group(2)][m.group(3)] if m.group(3) in XV[m.group(2)] else ""), t)
+        if f.endswith(".html") and ("/ddj/p" in t or "/ddj-wyd/p" in t or "/sanzijing/p" in t):  # 道德经、三字经原页（只在图片仓库）同样带版本号：11-13 切白边后框坐标跟新图走
+            t = re.sub(r'(/(ddj-wyd|ddj|sanzijing)/(p\d+)\.jpg)(?=["\')])', lambda m: m.group(1) + ("?v=" + XV[m.group(2)][m.group(3)] if m.group(3) in XV[m.group(2)] else ""), t)
         if f.endswith(".html") and '<iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/' in t:  # 12-13 审美第二批：其余视频块也先放封面，点了才插 YouTube
             t = re.sub(r'<iframe loading="lazy" src="(https://www\.youtube-nocookie\.com/embed/[^"]+)" title="([^"]*)" allowfullscreen></iframe>',
                        lambda m: f'<button type="button" class="vcov noimg" data-g="1" data-yt="{m.group(1)}" data-ti="{m.group(2)}" aria-label="▶ {m.group(2)}"><span class="vplay" aria-hidden="true"></span><span class="vcap">{m.group(2)}</span></button>', t)
