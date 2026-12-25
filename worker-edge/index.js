@@ -8,7 +8,7 @@ const BOTS = [["gptbot","gptbot"],["chatgpt-user","chatgpt"],["oai-searchbot","o
   ["bingbot","bingbot"],["baiduspider","baiduspider"],["yandex","yandex"],["applebot","applebot"],["amazonbot","amazonbot"],["meta-externalagent","meta"],["facebookexternalhit","facebook"],["ccbot","ccbot"],
   ["petalbot","petalbot"],["duckduckbot","duckduckbot"],["sogou","sogou"],["360spider","so360"],["yisouspider","yisou"],["semrushbot","semrush"],["ahrefsbot","ahrefs"],["mj12bot","mj12"],["dotbot","dotbot"],
   ["diffbot","diffbot"],["cohere-ai","cohere"],["youbot","youbot"],["mistralai-user","mistral"],["deepseekbot","deepseek"],["kimi","kimi"],["timpibot","timpi"],["imagesiftbot","imagesift"],["bot","otherbot"],["spider","otherbot"],["crawl","otherbot"]];
-const VER = "2612242153";  // 推 main 后改成新值再部署，旧边缘缓存全部作废
+const VER = "2612251310";  // 推 main 后改成新值再部署，旧边缘缓存全部作废
 const VERIFY = { "www.yikonglu.com": "shenma-site-verification:a5e7bb02c2a161c7fe33c178f0f96ed5_1795511830", "yikonglu.com": "shenma-site-verification:f005659bf9e0a2c96251cd7da2796949_1795513544" };
 export default {
   async fetch(req, env, ctx) {
@@ -41,7 +41,9 @@ export default {
     if (req.method === "GET") {
       try {
         const u = new URL(req.url), p = u.pathname;
-        const ok = s => s === 200 || s === 301 || s === 302 || s === 404;
+        // 12-25：区域没开“始终用 HTTPS”，http 请求会走到这里，源站回 301 跳 https；旧缓存键不分协议，把这条 301 存成了 https 的缓存，https 访客就拿到跳回自己的 301。http 一律先跳 https，3xx 不再进缓存。
+        if (u.protocol === "http:") { u.protocol = "https:"; return Response.redirect(u.toString(), 301); }
+        const ok = s => s === 200 || s === 404;
         const ttl = (/^\/([a-z]{2}(-[a-z]+)?\/)?(index\.html)?$/.test(p) || p.startsWith("/data/")) ? 600 : 86400;
         const key = new Request("https://" + u.hostname + "/__edge/" + VER + p + u.search);
         const cache = caches.default;
