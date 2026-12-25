@@ -629,14 +629,15 @@ body.fy.fy-stream{
 /* 点句后的释读卡是贴底抽屉：通栏、盖住底栏，宽高固定（占屏高 46%，不低于 300、不高于 420），只有正文一栏滚动。
    原页由脚本上下移、必要时缩小，让所点的句子露在抽屉上方（fanyue.js 的 positionCard）。 */
 .fy-stream .fy-note-card{
-  position:fixed;z-index:8;inset:auto 0 0 0;margin:0 auto;max-width:560px;
+  position:fixed;z-index:8;inset:auto 0 0 0;margin:0 auto;
   height:calc(clamp(300px,46dvh,420px) + env(safe-area-inset-bottom,0px));
   display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden;
   background:var(--fy-card);color:var(--fy-ink);border:0;border-top:1px solid var(--fy-edge);border-radius:0;
   padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
   box-shadow:0 -10px 28px #0000001f;overflow-wrap:anywhere;font:15px/1.5 var(--fy-ui)
 }
-@media (min-width:700px){.fy-stream .fy-note-card{border-inline:1px solid var(--fy-edge)}}
+/* 宽过 700 的竖屏平板：抽屉不再通栏，居中宽 560 */
+@media (min-width:701px){.fy-stream .fy-note-card{max-width:560px;border-inline:1px solid var(--fy-edge)}}
 .fy-stream .fy-note-card :is(.fy-card-head,.fy-card-tabs,.fy-card-actions){
   display:flex;align-items:center;justify-content:space-between;gap:2px
 }
@@ -656,7 +657,7 @@ body.fy.fy-stream{
 .fy-stream .fy-card-body rt{font:400 13px/1.15 var(--fy-ui);color:var(--fy-sub)}
 .fy-stream .fy-card-body .fy-word{min-height:0;vertical-align:baseline;font:inherit;text-decoration:underline;text-decoration-color:var(--fy-edge);text-underline-offset:5px}
 .fy-stream .fy-card-body small{display:block;font:14px/1.6 var(--fy-ui);color:var(--fy-sub)}
-.fy-stream .fy-card-body .fy-ref{min-height:40px;font:15px var(--fy-ui);margin-right:14px;text-decoration:underline;text-underline-offset:4px}
+.fy-stream .fy-card-body .fy-ref{min-height:46px;font:15px var(--fy-ui);margin-right:14px;text-decoration:underline;text-underline-offset:4px}
 .fy-stream .fy-note-card .fy-card-tabs{border-block:1px solid var(--fy-line);padding:0 8px}
 .fy-stream .fy-card-tabs button{flex:1;min-height:48px;white-space:nowrap;border-bottom:2px solid transparent}
 .fy-stream .fy-card-tabs button[aria-pressed=true]{font-weight:700;border-bottom-color:var(--fy-ink)}
@@ -670,6 +671,9 @@ body.fy.fy-stream{
 }
 .fy-stream .fy-panel-bar{min-height:50px;justify-content:space-between;border-bottom:1px solid var(--fy-ink)}
 .fy-stream .fy-panel-bar select{font:inherit;border:1px solid var(--fy-line);padding:5px;background:none;color:inherit}
+/* 竖屏阅读页没有底栏四格，“我的”（账号、显示、语言、书签）的入口放在面板顶条右端 */
+.fy-stream .fy-panel-end{display:flex;align-items:center;gap:6px}
+.fy-stream .fy-panel-bar .fy-mine{min-width:44px;height:44px;padding-inline:6px}
 .fy-stream .fy-source-frame{display:block;width:100%;height:100%;border:0;background:var(--fy-bg)}
 body.fy-embedded main.chapter aside{display:block;position:static;max-height:none}
 body.fy-embedded .a2hs{display:none!important}
@@ -786,7 +790,7 @@ html.fy-embedded body.fy-bound .fy-preview>*{padding:0}
 body.fy-bound.fy-stream{
   --fy-volume:grid;--fy-strip:flex;--fy-sheet:grid;--fy-label:block;--fy-page-size:100%;--fy-caption:none
 }
-body.fy-bound.fy-stream>:not(.fy-stage,main,script,style,link,template),
+body.fy-bound.fy-stream>:not(.fy-stage,main,script,style,link,template,dialog.fy-me[open]),
 body.fy-bound.fy-stream>main>:not(article),
 body.fy-bound.fy-stream>main>article>:not(.fy-stage,.fy-original-text,figure.yuanwen),
 body.fy-bound.fy-stream figure.yuanwen>:not(.dzgrid),
@@ -847,13 +851,20 @@ body.fy-clean .lystrip{display:none!important}
 /* 夜间原页。页内的朱框、压暗、逐字框一律照日间的颜色画，再把整张图连框一起变换：
    黑白排印本（论语、孟子、大学中庸的《四部备要》排印本）反色成黑底白字，彩色书影只压暗，认不出来的按彩色算。
    日间这两个滤镜变量都是 none。滤镜加在外层 svg 上，不加在 svg 里面的 image 上。 */
-.fy :is(a.yyp>svg,.fy-paper>svg,svg.kjpg){
+.fy :is(a.yyp>svg,.fy-paper>svg,svg.kjpg,.yylbb svg,.ywkb svg){
   --fy-ink:#22231f;--fy-sub:#4a4b44;--fy-red:#a8311c;--fg:#22231f;--zhu:#22231f;--mute:#4a4b44;
   filter:var(--fy-scan-filter)
 }
 .fy a.yyp:is([href*="/yuanye/"],[href*="/mengzi/zhuzhu/"],[href*="/daxue-zhongyong/zhuzhu-c/"])>svg,
 .fy .fy-sheet:is([data-page^="yuanye/"],[data-page^="mengzi/zhuzhu/"],[data-page^="daxue-zhongyong/zhuzhu-c/"]) .fy-paper>svg{filter:var(--fy-mono-filter)}
 .fy svg.kjpg{filter:var(--fy-mono-filter)}
+/* 以普通图片出现的原页（带读页、札记页的原页缩图等）同样处理：三种黑白排印本反色，其余各书的书影压暗 */
+.fy img:is([src*="img.yikonglu.com/ddj"],[src*="img.yikonglu.com/sanzijing/"],[src*="img.yikonglu.com/sunzi/"],[src*="img.yikonglu.com/tongjian/"],
+  [src*="img.yikonglu.com/xinjing/"],[src*="img.yikonglu.com/zhouyi/"],[src*="img.yikonglu.com/mengzi/"],[src*="img.yikonglu.com/daxue-zhongyong/"],
+  [src*="zhuben.yikonglu.com/"]){filter:var(--fy-scan-filter)}
+.fy img:is([src*="img.yikonglu.com/yuanye/"],[src*="img.yikonglu.com/mengzi/zhuzhu/"],[src*="img.yikonglu.com/daxue-zhongyong/zhuzhu-c/"]){filter:var(--fy-mono-filter)}
+/* 原页大图、引文到行两个弹层里的整页图同样处理；黑白本靠 :has() 认，不认 :has() 的旧浏览器退成只压暗 */
+.fy :is(.yylbb,.ywkb) svg:has(image:is([href*="/yuanye/"],[href*="/mengzi/zhuzhu/"],[href*="/daxue-zhongyong/zhuzhu-c/"])){filter:var(--fy-mono-filter)}
 .fy :is(.fy-resume,.kjriver) img{filter:var(--fy-scan-filter)}
 .fy :is(.fy-resume,.kjriver) img:is([src*="/yuanye/"],[src*="/mengzi/zhuzhu/"],[src*="/daxue-zhongyong/zhuzhu-c/"],
   [src*="/kj/lunyu-"],[src*="/kj/r-lunyu-"],[src*="/kj/mengzi-"],[src*="/kj/r-mengzi-"],
@@ -872,6 +883,10 @@ body.fy-clean .lystrip{display:none!important}
 .fy-me .fy-theme-set button:first-child{border-left:0}
 .fy-me .fy-theme-set button[aria-pressed=true]{background:var(--fy-ink);color:var(--fy-bg);font-weight:700}
 .fy-me .fy-a2hs{margin-top:14px;min-height:44px;width:100%}
+.fy-me .fy-a2hs[hidden]{display:none}
+.fy-me .fy-langs{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:2px}
+.fy-me .fy-langs button{min-height:44px;padding:0 2px;border:0;font-size:15px}
+.fy-me .fy-langs button[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:5px}
 
 /* 阅读页顶栏：书名、章名（点开目录）、翻页、书签、日夜键 */
 .fy-stream .fy-stream-top strong{flex:none;margin-right:2px}
@@ -920,14 +935,14 @@ body.fy-clean .lystrip{display:none!important}
 @keyframes fyhit{0%,55%{background:var(--fy-wash)}100%{background:transparent}}
 .fy .ju.hit{animation-name:fyhit}
 @media (prefers-reduced-motion:reduce){.fy .ju.hit{background:var(--fy-wash)}}
-.fy .hd3big .yk{background:var(--fy-pale)}
+.fy .hd3big .yk,.fy .ctas a{background:var(--fy-pale)}
 /* 占位字用次要灰；输入框、下拉框的边线用看得见的那档灰 */
 .fy ::placeholder{color:var(--fy-sub);opacity:1}
 .fy :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=hidden]),select,textarea){border-color:var(--fy-edge)}
 
 /* 手机上的字不小于 13 像素。下面这串是旧样式表（style.css、kj.css）里设在 13 以下的各处，手机宽度下统一抬到 13；
-   封面上的题签当图看，不在其内。新写的规则直接用 13 起。 */
-@media (max-width:760px){
+   封面上的题签当图看，不在其内。新写的规则直接用 13 起。横放的手机（屏高不到 520）同样算手机。 */
+@media (max-width:760px), (orientation:landscape) and (max-height:520px){
   .fy .lyp .pcard em,.fy .para,.fy .zbt .kind,.fy .cp,.fy a.bb,.fy .jubar .hj b,.fy .jubar .hjd i,.fy .sure,.fy .wjtag,.fy .bcard.soon em,
   .fy .shumu-home .bcard small,.fy .yxfind em small,.fy .yxfind .row>span small,.fy .yxch a small,.fy .gsep,.fy .gscard em,.fy .zcard .ov,
   .fy .gsmap .spot.now::after,.fy .a2steps li::before,.fy .a2steps small,.fy .a2steps li.a2n,.fy .freuse,.fy .yxline-s,.fy .dchip small,.fy .dchip em,
@@ -941,4 +956,6 @@ body.fy-clean .lystrip{display:none!important}
   .fy .kwo small,.fy .kwn small,.fy th small{font-size:13px}
   .fy table.mrec td[data-h]::before{font-size:max(13px,.85em)}
   .fy table.bybook small{font-size:max(13px,.78em)}
+  /* 横放手机的录文栏：多音字头上那几个默认就显示的注音抬到 13；逐字全拼（读音工具里打开）受字格宽度限制，不硬抬 */
+  .fy.fy-read .fy-pinyin .ju :is(.zpoly,.nz .zc)::before{font-size:max(13px,.62em)}
 }

@@ -99,8 +99,9 @@ def run(outdir):
                     if not os.path.exists(f): continue
                     h = open(f, encoding="utf-8").read()
                     # 12-25 换篇提到目录顶上（篇名下面、章列表上面）：原先垫在二三十章的列表后面，手机上要划到底才看得见
-                    if 'class="pianx"' in h or "</h3><ol>" not in h.split("<aside>", 1)[-1].split("</aside>", 1)[0]: continue
+                    if 'class="pianx"' in h or "<aside>" not in h: continue
                     a, rest = h.split("<aside>", 1)
+                    if "</h3><ol>" not in rest.split("</aside>", 1)[0]: continue
                     open(f, "w", encoding="utf-8").write(a + "<aside>" + rest.replace("</h3><ol>", "</h3>" + box + "<ol>", 1))
         json.dump(out, open(os.path.join(od, b + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         rep.append(f"{nm} {nch} 章（有逐字框 {nz}）原页 {len(out['seq'])}（补整页注文 {len(out['seq']) - n0}）")

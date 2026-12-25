@@ -420,31 +420,36 @@
       undo.push(() => el.remove());
       return el;
     }
-    if (portrait()) {stream();return;}
-    if (!stamped) {
-      body.classList.add('fy');
-      body.classList.toggle('fy-home',!!home);
-      body.classList.toggle('fy-shell',!home && !read);
-      undo.push(() => body.classList.remove('fy','fy-home','fy-shell'));
-    }
-    if (read || !stamped) {
-      body.classList.toggle('fy-desk',desk);
-      if (stamped && $('.fy-stage .yyp')) body.classList.remove('fy-shell');
-      undo.push(() => {
-        body.classList.remove('fy-read','fy-desk','fy-side','fy-quiet','fy-drawn','fy-high');
-        if (stamped) body.classList.add('fy-shell');
-      });
-    }
-    const player = $('.ykdb');
-    if (player && window.ResizeObserver) {
-      const ro = new ResizeObserver(() => {
-        if (player.offsetHeight) body.style.setProperty('--fy-player',player.offsetHeight+'px');
-      });
-      ro.observe(player);
-      undo.push(() => { ro.disconnect(); body.style.removeProperty('--fy-player'); });
+    // 竖屏阅读页（stream）没有底栏四格，“我的”从释读面板顶条进，所以对话框照样要装好。
+    // 旧缓存页（没套静态外壳）在竖屏下整页被搬走重排，没有这份对话框，不给入口。
+    const streaming = portrait();
+    if (streaming && !stamped) {stream();return;}
+    if (!streaming) {
+      if (!stamped) {
+        body.classList.add('fy');
+        body.classList.toggle('fy-home',!!home);
+        body.classList.toggle('fy-shell',!home && !read);
+        undo.push(() => body.classList.remove('fy','fy-home','fy-shell'));
+      }
+      if (read || !stamped) {
+        body.classList.toggle('fy-desk',desk);
+        if (stamped && $('.fy-stage .yyp')) body.classList.remove('fy-shell');
+        undo.push(() => {
+          body.classList.remove('fy-read','fy-desk','fy-side','fy-quiet','fy-drawn','fy-high');
+          if (stamped) body.classList.add('fy-shell');
+        });
+      }
+      const player = $('.ykdb');
+      if (player && window.ResizeObserver) {
+        const ro = new ResizeObserver(() => {
+          if (player.offsetHeight) body.style.setProperty('--fy-player',player.offsetHeight+'px');
+        });
+        ro.observe(player);
+        undo.push(() => { ro.disconnect(); body.style.removeProperty('--fy-player'); });
+      }
     }
     const top = $('.top .wrap'), more = $('.top nav .more div');
-    if (more && !desk && read) d.querySelectorAll('.top nav > a:not(.nvss)').forEach(a => move(a,more));
+    if (more && !desk && read && !streaming) d.querySelectorAll('.top nav > a:not(.nvss)').forEach(a => move(a,more));
     const login = home ? '/zhanghao/' : '/zhanghao/?r=' + encodeURIComponent(path);
     const {account,me,status,marks,nav}=stamped ? {
       account:$('.fy-login',top),me:$('dialog.fy-me'),status:$('.fy-me a'),
@@ -456,19 +461,50 @@
     if (!$('.fy-theme-set',me)) {
       const extra=[create('h3','','显示'),themeSet()];
       // 加到桌面的提示条只在首页自己出，别处从这里手动叫出来（a2hs.js 只在手机浏览器里给出这个入口）
-      if (window.ykA2hs) {
-        const install=create('button','fy-a2hs','把一孔录加到桌面');
-        install.onclick=()=>{me.close();window.ykA2hs();};
-        extra.push(install);
+      // a2hs.js 和本脚本都是 defer，谁先跑不一定：先按现状定，页面装载完再看一次
+      const install=create('button','fy-a2hs','把一孔录加到桌面');
+      const offer=()=>{install.hidden=!window.ykA2hs;};
+      install.onclick=()=>{me.close();window.ykA2hs?.();};
+      offer();
+      window.addEventListener('load',offer,{once:true});
+      undo.push(()=>window.removeEventListener('load',offer));
+      extra.push(install);
+      // 语言：阅读页的“全章释读”下拉不再列语言，入口收在这里。点了就去点顶栏里原来那条链接（它带着记语言、带锚点的逻辑）；
+      // 翻读层原地换过章的，先把链接里的旧章路径换成眼下这一章。
+      const tongues=all('.top .lang:not(.more) a[href]');
+      if (tongues.length>1) {
+        const box=create('div','fy-langs');
+        let shown=path;
+        for (const a of tongues) {
+          const b=create('button','',a.textContent.trim());
+          b.type='button';
+          if (a.dataset.lang) b.lang=a.dataset.lang;
+          if (a.classList.contains('cur')) b.setAttribute('aria-current','true');
+          b.onclick=()=>{
+            const here=location.pathname;
+            if (here!==shown) {
+              const swap=u=>u && u.endsWith(shown) ? u.slice(0,-shown.length)+here : u;
+              for (const x of tongues) {
+                if (x.dataset.to) x.dataset.to=swap(x.dataset.to);
+                x.setAttribute('href',swap(x.getAttribute('href')));
+              }
+              shown=here;
+            }
+            me.close();
+            a.click();
+          };
+          box.append(b);
+        }
+        extra.push(create('h3','','语言'),box);
       }
       me.append(...extra);
       undo.push(()=>{for (const el of extra) el.remove();});
     }
     theme.apply();
-    function bookmarks() {
+    function bookmarks(toggleable = true) {
       const data = get('yk_fy_marks');
       marks.replaceChildren();
-      if (candidate) {
+      if (candidate && toggleable) {
         const toggle = create('button','',data[path] ? '移除本章书签' : '收藏本章');
         toggle.onclick = () => {
           if (data[path]) delete data[path]; else data[path] = d.title;
@@ -484,9 +520,10 @@
     function session() {
       fetch('/api/zh/me',{credentials:'same-origin',cache:'no-store'})
         .then(r => r.json()).then(j => {
+          const back = home ? login : '/zhanghao/?r=' + encodeURIComponent(location.pathname);
           for (const a of [account,status]) {
             text(a,j.ok ? '已登录' : '登录');
-            a.href = j.ok ? '/zhanghao/' : login;
+            a.href = j.ok ? '/zhanghao/' : back;
           }
         }).catch(() => { text(account,'账号'); text(status,'账号'); });
     }
@@ -532,6 +569,18 @@
       bookmarks();
       me.showModal();
     });
+    if (streaming) {
+      stream({me,open() {
+        const to = '/zhanghao/?r=' + encodeURIComponent(location.pathname);
+        if (!me.showModal) {location.assign(to);return;}
+        // 翻读层原地换过章的，登录后回到眼下这一章（已登录时链接是 /zhanghao/，不动）
+        if (status.getAttribute('href') !== '/zhanghao/') status.href = to;
+        bookmarks(false);
+        session();
+        me.showModal();
+      }});
+      return;
+    }
     on(window,'pageshow',e => { if (e.persisted) { session(); keep.href = resume(); } });
     if (home) lobby();
     else if (read) reader();
@@ -1026,7 +1075,7 @@
     }
 
     // 相邻章共用原页。只有本页和前后两页持有图与交互节点。
-    function stream() {
+    function stream(mine) {
       const {chapters,pages,urls,name}=volume;
       const group=p=>pages[p]?.group || [];
       const chapterURL=ch=>chapters[ch].url;
@@ -1754,6 +1803,12 @@
         returnFocus?.focus?.({preventScroll:true});
         returnFocus=null;
       }
+      // “我的”里的“本章批注”原是页内锚点；竖屏下章页藏着，改成打开面板的批注一栏
+      if (mine) on(mine.me,'click',e=>{
+        if (!e.target.closest('a[href="#pizhu"]')) return;
+        e.preventDefault();
+        openPanel('批注');
+      });
       function openPanel(section='录文',param) {
         voice.pause();
         const ch=current.ch, n=selected?.n||1;
@@ -1774,7 +1829,12 @@
         const direct=link('打开章页',url+(section==='批注'?'#pizhu':'#s'+n));
         direct.target='_blank';
         direct.rel='noopener';
-        bar.append(back,select,direct);
+        // 竖屏阅读页没有底栏四格：账号、显示、语言、书签都收在“我的”里，入口放在这条的右端
+        if (mine) {
+          const end=create('span','fy-panel-end');
+          end.append(direct,button('fy-mine','我的',mine.open));
+          bar.append(back,select,end);
+        } else bar.append(back,select,direct);
         const view=create('iframe','fy-source-frame');
         frame=view;
         view.title=current.label+' 全文';
@@ -2052,7 +2112,7 @@
       // 先让叶面有实际几何，再在同一任务内定位、测句卡，不给中间帧绘制机会。
       html.classList.remove('fy-jump');
       restore(false);
-      // 12-18 访客走查：提示常驻在底栏上方，点过一次句子才收，以后不再出
+      // 12-18 访客走查：提示常驻，点过一次句子才收，以后不再出。12-25 起位置在顶栏下一行（原先压在底栏上方，挡原页下沿）
       if (get('yk_fy_stream_intro')!==1) {
         tip.textContent='点原页上的句子，看原文、读音、白话和出处；左右滑翻书。'+(current?.src?'“动读”＝朗读正文并逐句走框。':'');
         tip.hidden=false;
