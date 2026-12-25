@@ -1770,7 +1770,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
         if not isinstance(d, dict) or d.get("@type") in (None, "Organization", "BreadcrumbList", "Person"): return d
         if yk and d.get("@type") == "Article": d = dict(d, **YY.ld_extra(*yk, DATE_TOK))
         return dict(d, copyrightHolder={"@type": "Organization", "name": "一孔录", "url": DOMAIN},
-                    license="https://creativecommons.org/licenses/by/4.0/", identifier=f"yikonglu:{fp}")
+                    license="https://creativecommons.org/licenses/by/4.0/", identifier=(d.get("@type") == "Dataset" and d.get("identifier")) or f"yikonglu:{fp}")  # 12-25 数据集留自己的 DOI，别被页号盖掉
     if isinstance(jsonld, dict):
         jsonld = dict(jsonld, **{"@graph": [_own(x) for x in jsonld["@graph"]]}) if "@graph" in jsonld else _own(jsonld)
     ld = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False)}</script>' if jsonld else ""
