@@ -27,8 +27,19 @@ ICONS = {
     "play": "M7 4l12 8-12 8Z", "list": "M3 5h.5M3 12h.5M3 19h.5M7 5h14M7 12h14M7 19h14",
     "speaker": "M2 9h4l5-5v16l-5-5H2zM15 8q4 4 0 8M18 5q7 7 0 14",
     "mark": "M5 3h14v19l-7-5-7 5z", "note": "M3 3h18v18H3zM7 8h10M7 12h10M7 16h6",
-    "expand": "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"
+    "expand": "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+    "moon": "M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z",
+    "sun": ("M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"
+            "M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4")
 }
+# 右上角的日夜键。日间画月亮、夜间画太阳（画的是“点了会去哪”），两个图标都写进去，由样式按 html 的 data-theme 取一个。
+# 手选存 localStorage 的 yk_theme；首帧前设 data-theme 的小脚本在 build.py 的公共页头里。旧缓存页由 fanyue.js 补建这个键。
+THEME = ('<button type="button" class="fy-theme" aria-label="切换到夜间模式">'
+         + "".join(f'<svg viewBox="0 0 24 24" class="fy-icon fy-{k}" aria-hidden="true"><path d="{ICONS[k]}"/></svg>'
+                   for k in ("moon", "sun")) + '</button>')
+# 浏览器顶色（theme-color）：公共页头写的是旧底色，套了外壳的页换成外壳的日夜两个底色。
+TINT = (('content="#fdfdfb" media="(prefers-color-scheme: light)"', 'content="#f2f1ea" media="(prefers-color-scheme: light)"'),
+        ('content="#121212" media="(prefers-color-scheme: dark)"', 'content="#141412" media="(prefers-color-scheme: dark)"'))
 # 只识别旧发布器的片段。不能吞掉相邻内联脚本或样式。
 WAIT = re.compile(r'<style>html\.fy-wait body\{opacity:0\}</style>\s*<script>[^<]*?fy-wait[^<]*?</script>\s*')
 STYLE = re.compile(r'<link rel="stylesheet" href="/fanyue/(?:fanyue|desk)\.css(?:\?[^"]*)?">')
@@ -283,15 +294,17 @@ def chapter(s, path, book):
         raise ValueError("无原页")
     audio = 'class="ldbtn"' in s
     speech = ("动读" if audio else "本章暂无朗读")
-    voice = button("fy-voice", "speaker", speech, speech)
+    voice = button("fy-voice", "speaker", speech, "动读" if audio else "暂无朗读")
     if not audio:
         voice = voice.replace('<button ', '<button disabled ')
+    where = title[len(name) + 1:] if title.startswith(name + " ") else title  # 书名已在左边，章名里不再重复
     root = ('<div class="fy-stage fy-stream"><div class="fy-volume">'
+            # 顶栏中间是章名（点它开目录），页号是次要信息、放左下角小标签；两个节点沿用旧类名，脚本和旧缓存页才对得上
             f'<div class="fy-stream-top"><a href="/" aria-label="返回书架">{icon("prev")}</a><strong>{name}</strong>'
-            f'{button("fy-prev","prev","上一页")}<button type="button" class="fy-sheet-index">{label}</button>'
-            f'{button("fy-next","next","下一页")}{button("fy-mark","mark","本章书签")}</div>'
+            f'{button("fy-prev","prev","上一页")}<button type="button" class="fy-sheet-index" aria-label="{title}，打开目录">{where}</button>'
+            f'{button("fy-next","next","下一页")}{button("fy-mark","mark","本章书签")}{THEME}</div>'
             f'<div class="fy-strip" role="region" aria-label="{name}原页">{sheets}</div>'
-            f'<span class="fy-chapter-number" aria-live="polite">{title}</span>'
+            f'<span class="fy-chapter-number" aria-live="polite" data-ch="{title}">{label}</span>'
             '<nav class="fy-stream-nav" aria-label="阅读工具">'
             f'{button("fy-list","list","目录","目录")}{voice}{button("fy-text","note","释读","释读")}'
             f'{button("fy-full","expand","全屏","全屏")}</nav></div></div>')
@@ -344,7 +357,9 @@ def transform(html, rel):
         body = body.replace(tag[0], f'<body class="{" ".join(classes)}" data-fy-shell="1">', 1)
         notes = 'id="pizhu"' in body or ('class="yuanwen' in body and '<nav class="pn"' in body)
         account, nav = menu(path, home, notes)
-        body = body.replace("</div></header>", account + "</div></header>", 1)
+        body = body.replace("</div></header>", account + THEME + "</div></header>", 1)
+        for old, new in TINT:
+            head = head.replace(old, new, 1)
         head += "".join(f'<link rel="stylesheet" href="/fanyue/{x}?v={VERSION}">' for x in ASSETS[:2])
         script = f'<script defer src="/fanyue/fanyue.js?v={VERSION}"></script>'
         return head + "</head>" + body + nav + script + "</body>" + end

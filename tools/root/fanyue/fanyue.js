@@ -1,6 +1,40 @@
 /* 一孔录 · 同一份静态章页。静态页原位绑定。旧缓存页保留动态建壳。 */
 (() => {
   'use strict';
+  // 日夜：手选记在 localStorage 的 yk_theme（light 或 dark，没有就跟随系统）。新页 head 里有一段小脚本
+  // 抢在首帧前给 html 写 data-theme（window.ykTheme）；这里兜住还没有那段脚本的旧缓存页，并管日夜键。
+  const theme=(()=>{
+    const key='yk_theme', media=window.matchMedia ? matchMedia('(prefers-color-scheme:dark)') : null;
+    const choice=()=>{
+      try {const v=localStorage.getItem(key);return v==='light' || v==='dark' ? v : 'auto';}
+      catch {return 'auto';}
+    };
+    const now=()=>{const v=choice();return v==='auto' ? (media?.matches ? 'dark' : 'light') : v;};
+    function apply() {
+      const t=now(), v=choice();
+      if (window.ykTheme) window.ykTheme();
+      else {
+        document.documentElement.setAttribute('data-theme',t);
+        const metas=document.querySelectorAll('meta[name="theme-color"]');
+        if (metas.length>1) {
+          for (const m of metas) if (!m.dataset.c) m.dataset.c=m.content;
+          const c=metas[t==='dark'?1:0].dataset.c;
+          for (const m of metas) m.content=c;
+        }
+      }
+      const label=t==='dark' ? '切换到日间模式' : '切换到夜间模式';
+      for (const b of document.querySelectorAll('.fy-theme')) {b.setAttribute('aria-label',label);b.title=label;}
+      for (const b of document.querySelectorAll('.fy-theme-set button')) b.setAttribute('aria-pressed',String(b.dataset.v===v));
+    }
+    function set(v) {
+      try {if (v==='light' || v==='dark') localStorage.setItem(key,v); else localStorage.removeItem(key);} catch {}
+      apply();
+    }
+    media?.addEventListener?.('change',apply);
+    window.addEventListener('storage',e=>{if (!e.key || e.key===key) apply();});
+    apply();
+    return {apply,set,toggle:()=>set(now()==='dark' ? 'light' : 'dark')};
+  })();
   if (window.frameElement?.classList.contains('fy-source-frame')) {
     document.body.classList.add('fy-embedded');
     window.frameElement.dispatchEvent(new Event('fy-ready'));
@@ -33,7 +67,9 @@
     speaker:'M2 9h4l5-5v16l-5-5H2zM15 8q4 4 0 8M18 5q7 7 0 14',
     mark:'M5 3h14v19l-7-5-7 5z', note:'M3 3h18v18H3zM7 8h10M7 12h10M7 16h6',
     expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6', close:'M5 5l14 14M19 5 5 19',
-    copy:'M10 10h11v11H10zM6 15H3V3h12v3'
+    copy:'M10 10h11v11H10zM6 15H3V3h12v3',
+    moon:'M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z',
+    sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4'
   };
   function icon(name) {
     const svg = d.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -45,6 +81,40 @@
     svg.append(p);
     return svg;
   }
+  // 右上角的日夜键：日间画月亮，夜间画太阳，画的是“点了会去哪”。新页由建站器静态写好，旧缓存页由脚本补一个。
+  function themeButton() {
+    const b=d.createElement('button'), moon=icon('moon'), sun=icon('sun');
+    const label=html.getAttribute('data-theme')==='dark' ? '切换到日间模式' : '切换到夜间模式';
+    b.type='button';
+    b.className='fy-theme';
+    b.setAttribute('aria-label',label);
+    b.title=label;
+    moon.classList.add('fy-moon');
+    sun.classList.add('fy-sun');
+    b.append(moon,sun);
+    return b;
+  }
+  function themeSet() {
+    const box=d.createElement('div');
+    box.className='fy-theme-set';
+    box.setAttribute('role','group');
+    box.setAttribute('aria-label','显示模式');
+    for (const [v,label] of [['auto','跟随系统'],['light','日间'],['dark','夜间']]) {
+      const b=d.createElement('button');
+      b.type='button';
+      b.dataset.v=v;
+      b.textContent=label;
+      box.append(b);
+    }
+    return box;
+  }
+  d.addEventListener('click',e=>{
+    const t=e.target.closest?.('.fy-theme,.fy-theme-set button');
+    if (!t) return;
+    e.preventDefault();
+    if (t.matches('.fy-theme')) theme.toggle();
+    else theme.set(t.dataset.v);
+  });
   // 只在本站简体章页取本书索引。加载或校验失败时保留整页和外壳。
   const bookKey=path.split('/')[1];
   const candidate=!!(body.matches('.pg-chapter') && $('main.chapter > article') &&
@@ -350,31 +420,36 @@
       undo.push(() => el.remove());
       return el;
     }
-    if (portrait()) {stream();return;}
-    if (!stamped) {
-      body.classList.add('fy');
-      body.classList.toggle('fy-home',!!home);
-      body.classList.toggle('fy-shell',!home && !read);
-      undo.push(() => body.classList.remove('fy','fy-home','fy-shell'));
-    }
-    if (read || !stamped) {
-      body.classList.toggle('fy-desk',desk);
-      if (stamped && $('.fy-stage .yyp')) body.classList.remove('fy-shell');
-      undo.push(() => {
-        body.classList.remove('fy-read','fy-desk','fy-side','fy-quiet','fy-drawn','fy-high');
-        if (stamped) body.classList.add('fy-shell');
-      });
-    }
-    const player = $('.ykdb');
-    if (player && window.ResizeObserver) {
-      const ro = new ResizeObserver(() => {
-        if (player.offsetHeight) body.style.setProperty('--fy-player',player.offsetHeight+'px');
-      });
-      ro.observe(player);
-      undo.push(() => { ro.disconnect(); body.style.removeProperty('--fy-player'); });
+    // 竖屏阅读页（stream）没有底栏四格，“我的”从释读面板顶条进，所以对话框照样要装好。
+    // 旧缓存页（没套静态外壳）在竖屏下整页被搬走重排，没有这份对话框，不给入口。
+    const streaming = portrait();
+    if (streaming && !stamped) {stream();return;}
+    if (!streaming) {
+      if (!stamped) {
+        body.classList.add('fy');
+        body.classList.toggle('fy-home',!!home);
+        body.classList.toggle('fy-shell',!home && !read);
+        undo.push(() => body.classList.remove('fy','fy-home','fy-shell'));
+      }
+      if (read || !stamped) {
+        body.classList.toggle('fy-desk',desk);
+        if (stamped && $('.fy-stage .yyp')) body.classList.remove('fy-shell');
+        undo.push(() => {
+          body.classList.remove('fy-read','fy-desk','fy-side','fy-quiet','fy-drawn','fy-high');
+          if (stamped) body.classList.add('fy-shell');
+        });
+      }
+      const player = $('.ykdb');
+      if (player && window.ResizeObserver) {
+        const ro = new ResizeObserver(() => {
+          if (player.offsetHeight) body.style.setProperty('--fy-player',player.offsetHeight+'px');
+        });
+        ro.observe(player);
+        undo.push(() => { ro.disconnect(); body.style.removeProperty('--fy-player'); });
+      }
     }
     const top = $('.top .wrap'), more = $('.top nav .more div');
-    if (more && !desk && read) d.querySelectorAll('.top nav > a:not(.nvss)').forEach(a => move(a,more));
+    if (more && !desk && read && !streaming) d.querySelectorAll('.top nav > a:not(.nvss)').forEach(a => move(a,more));
     const login = home ? '/zhanghao/' : '/zhanghao/?r=' + encodeURIComponent(path);
     const {account,me,status,marks,nav}=stamped ? {
       account:$('.fy-login',top),me:$('dialog.fy-me'),status:$('.fy-me a'),
@@ -382,10 +457,54 @@
     } : legacyMenu();
     on($('button',me),'click',()=>me.close());
     on(me,'click',e=>{if (e.target.closest('a')) me.close();});
-    function bookmarks() {
+    if (!$('.fy-theme',top)) add(themeButton(),top);
+    if (!$('.fy-theme-set',me)) {
+      const extra=[create('h3','','显示'),themeSet()];
+      // 加到桌面的提示条只在首页自己出，别处从这里手动叫出来（a2hs.js 只在手机浏览器里给出这个入口）
+      // a2hs.js 和本脚本都是 defer，谁先跑不一定：先按现状定，页面装载完再看一次
+      const install=create('button','fy-a2hs','把一孔录加到桌面');
+      const offer=()=>{install.hidden=!window.ykA2hs;};
+      install.onclick=()=>{me.close();window.ykA2hs?.();};
+      offer();
+      window.addEventListener('load',offer,{once:true});
+      undo.push(()=>window.removeEventListener('load',offer));
+      extra.push(install);
+      // 语言：阅读页的“全章释读”下拉不再列语言，入口收在这里。点了就去点顶栏里原来那条链接（它带着记语言、带锚点的逻辑）；
+      // 翻读层原地换过章的，先把链接里的旧章路径换成眼下这一章。
+      const tongues=all('.top .lang:not(.more) a[href]');
+      if (tongues.length>1) {
+        const box=create('div','fy-langs');
+        let shown=path;
+        for (const a of tongues) {
+          const b=create('button','',a.textContent.trim());
+          b.type='button';
+          if (a.dataset.lang) b.lang=a.dataset.lang;
+          if (a.classList.contains('cur')) b.setAttribute('aria-current','true');
+          b.onclick=()=>{
+            const here=location.pathname;
+            if (here!==shown) {
+              const swap=u=>u && u.endsWith(shown) ? u.slice(0,-shown.length)+here : u;
+              for (const x of tongues) {
+                if (x.dataset.to) x.dataset.to=swap(x.dataset.to);
+                x.setAttribute('href',swap(x.getAttribute('href')));
+              }
+              shown=here;
+            }
+            me.close();
+            a.click();
+          };
+          box.append(b);
+        }
+        extra.push(create('h3','','语言'),box);
+      }
+      me.append(...extra);
+      undo.push(()=>{for (const el of extra) el.remove();});
+    }
+    theme.apply();
+    function bookmarks(toggleable = true) {
       const data = get('yk_fy_marks');
       marks.replaceChildren();
-      if (candidate) {
+      if (candidate && toggleable) {
         const toggle = create('button','',data[path] ? '移除本章书签' : '收藏本章');
         toggle.onclick = () => {
           if (data[path]) delete data[path]; else data[path] = d.title;
@@ -401,9 +520,10 @@
     function session() {
       fetch('/api/zh/me',{credentials:'same-origin',cache:'no-store'})
         .then(r => r.json()).then(j => {
+          const back = home ? login : '/zhanghao/?r=' + encodeURIComponent(location.pathname);
           for (const a of [account,status]) {
             text(a,j.ok ? '已登录' : '登录');
-            a.href = j.ok ? '/zhanghao/' : login;
+            a.href = j.ok ? '/zhanghao/' : back;
           }
         }).catch(() => { text(account,'账号'); text(status,'账号'); });
     }
@@ -449,6 +569,18 @@
       bookmarks();
       me.showModal();
     });
+    if (streaming) {
+      stream({me,open() {
+        const to = '/zhanghao/?r=' + encodeURIComponent(location.pathname);
+        if (!me.showModal) {location.assign(to);return;}
+        // 翻读层原地换过章的，登录后回到眼下这一章（已登录时链接是 /zhanghao/，不动）
+        if (status.getAttribute('href') !== '/zhanghao/') status.href = to;
+        bookmarks(false);
+        session();
+        me.showModal();
+      }});
+      return;
+    }
     on(window,'pageshow',e => { if (e.persisted) { session(); keep.href = resume(); } });
     if (home) lobby();
     else if (read) reader();
@@ -943,7 +1075,7 @@
     }
 
     // 相邻章共用原页。只有本页和前后两页持有图与交互节点。
-    function stream() {
+    function stream(mine) {
       const {chapters,pages,urls,name}=volume;
       const group=p=>pages[p]?.group || [];
       const chapterURL=ch=>chapters[ch].url;
@@ -1053,6 +1185,14 @@
         back.setAttribute('aria-label','返回书架');
         back.append(icon('prev'));
         top.append(back,create('strong','',name),prev,pageButton,next,mark);
+      }
+      if (!$('.fy-theme',top)) {
+        const night=themeButton();
+        top.append(night);
+        undo.push(()=>night.remove());
+        theme.apply();
+      }
+      if (!stage) {
         strip.setAttribute('role','region');
         strip.setAttribute('aria-label',name+'原页');
         dock.setAttribute('aria-label','阅读工具');
@@ -1066,7 +1206,7 @@
       const explanation=bind('fy-text','释读',()=>openPanel('录文'),'note');
       if (!stage) dock.append(list,play,explanation,expand);
       const panel=create('section','fy-reading-panel');
-      panel.setAttribute('aria-label','展开全文');
+      panel.setAttribute('aria-label','全章释读');
       card.setAttribute('aria-label','句子释读');
       for (const el of [card,toast,tip,reset,follow,panel]) el.hidden=true;
       if (!stage) root.append(top,strip,label,dock);
@@ -1087,83 +1227,6 @@
 
       // 卡片与 SVG 句框都用视口坐标。枚举各框左右边界之间的空带，
       // 再从每条空带扣除相交框的纵向区间，利用跨列句留下的空角。
-      function cardPosition(boxes,W,H,safeTop=0,safeBottom=0,point,control) {
-        const l=6, t=Math.ceil(safeTop)+6, r=W-6, b=H-Math.ceil(safeBottom)-6;
-        const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
-        const blocks=boxes.map(q=>({
-          left:Math.floor(q.left)-4,top:Math.floor(q.top)-4,
-          right:Math.ceil(q.right)+4,bottom:Math.ceil(q.bottom)+4
-        }));
-        const cx=point?.x ?? (blocks.length ? (Math.min(...blocks.map(q=>q.left))+Math.max(...blocks.map(q=>q.right)))/2 : W/2);
-        const cy=point?.y ?? (blocks.length ? (Math.min(...blocks.map(q=>q.top))+Math.max(...blocks.map(q=>q.bottom)))/2 : H/2);
-        const play={left:control?Math.floor(control.left)-4:r-56,
-          top:control?Math.floor(control.top)-4:b-48,right:r,bottom:b};
-        const wantW=Math.min(396,Math.max(272,Math.round(W*.78)));
-        const wantH=Math.min(324,Math.floor(H*.4));
-        let best, high=-Infinity;
-        function fit(x0,x1,y0,y1) {
-          const width=Math.min(wantW,x1-x0), height=Math.min(wantH,y1-y0);
-          if (width<=0 || height<=0) return;
-          const left=clamp(Math.round(cx-width/2),x0,x1-width);
-          const top=clamp(Math.round(cy-height/2),y0,y1-height);
-          const distance=Math.hypot(cx-clamp(cx,left,left+width),cy-clamp(cy,top,top+height));
-          // 优先保证 200px 宽、可滚的正文高度和动读键；空间紧张时贴底。
-          const clear=left+width<=play.left || top+height<=play.top;
-          const score=(width>=200 && height>=64 ? 20000:0)+(width>=200 ? 5000:0)+(height>=140 ? 900:0)+(clear ? 2000:0)
-            + Math.min(height,200)*2+height*.4+width*.75-distance*.9
-            + (height<140 && y1===b ? 160:0);
-          if (score>high) {high=score;best={left,top,width,height};}
-        }
-        for (const obstacles of [[...blocks,play],blocks]) {
-          const sorted=obstacles.slice().sort((a,b)=>a.top-b.top);
-          for (const x0 of [l,...obstacles.map(q=>q.right)]) {
-            for (const x1 of [r,...obstacles.map(q=>q.left)]) {
-              if (x0<l || x1>r || x1<=x0) continue;
-              let y=t;
-              for (const q of sorted) {
-                if (x1<=q.left || x0>=q.right) continue;
-                fit(x0,x1,y,Math.min(q.top,b));
-                y=Math.max(y,q.bottom);
-              }
-              fit(x0,x1,y,b);
-            }
-          }
-        }
-        return best;
-      }
-
-      // 极长句可能占满全页，先用纸面与视口换算判定。只在首次排这张纸、
-      // 旋转或收放栏时预留底边，不在点句时缩图或移动原页。
-      function reserve(sheet) {
-        if (!sheet?.svg || !sheet.parts.length) return;
-        if (stage && !quiet) {
-          sheet.el.classList.remove('fy-reserve');
-          sheet.geometry=null;
-          return;
-        }
-        const W=innerWidth,H=innerHeight;
-        const r=strip.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        const key=[W,H,r.width,r.height,r.top,sheet.parts.length,quiet].join('/');
-        if (sheet.geometry===key) return;
-        sheet.geometry=key;
-        const scale=Math.min(r.width/sheet.w,r.height/sheet.h);
-        const ox=r.left+(r.width-sheet.w*scale)/2,oy=r.top+(r.height-sheet.h*scale)/2;
-        const sentences=new Map();
-        for (const q of sheet.parts) {
-          const id=q.ch+'/'+q.n;
-          if (!sentences.has(id)) sentences.set(id,[]);
-          sentences.get(id).push({left:ox+q.x*scale,top:oy+q.y*scale,
-            right:ox+(q.x+q.w)*scale,bottom:oy+(q.y+q.h)*scale});
-        }
-        const control=quiet?recite.getBoundingClientRect():{left:W,top:H};
-        const tight=Array.from(sentences.values()).some(boxes=>{
-          const fit=cardPosition(boxes,W,H,r.top,H-r.bottom,null,control);
-          return !fit || fit.width<200 || fit.height<64;
-        });
-        sheet.el.classList.toggle('fy-reserve',tight);
-      }
-
       const readyBeforeControl=new Set(), queue=new Map(), notFound=new Set();
       let inFlight=0;
       function cached(ch) {
@@ -1359,7 +1422,7 @@
               status(voice.active(),voice.away());
               remember();
             }
-            if (page===p || reading?.ch===ch) {reserve(sheet);highlight();positionCard();}
+            if (page===p || reading?.ch===ch) {highlight();positionCard();}
           },()=>{
             if (sheets.get(p)!==sheet || disposed) return;
             sheet.jobs.delete(ch);
@@ -1406,6 +1469,15 @@
         return a+'—'+(a.split(' ')[0]===b.split(' ')[0]?b.slice(b.indexOf(' ')+1):b);
       }
 
+      // 顶栏中间写章名，点它开目录；页号是次要信息，放左下角小标签。全屏时顶栏收起，小标签前面带上章名。
+      // 两个节点沿用旧类名（fy-sheet-index、fy-chapter-number），旧缓存页的静态结构才对得上。
+      function titles(p,book) {
+        const where=range(p,book);
+        text(pageButton,where.startsWith(name+' ') ? where.slice(name.length+1) : where);
+        pageButton.setAttribute('aria-label',where+'，打开目录');
+        text(label,pages[p].text?'录文页':sheetLabel(pages[p].pid));
+        label.dataset.ch=where;
+      }
       // 切换只提交最新请求。页码保留物理扫描页，同一页可分别属于多个章。
       function highlight() {
         const soft=!selected && hint?.ch===current?.ch ? hint : null;
@@ -1433,7 +1505,7 @@
         }
         root.classList.toggle('fy-speaking-now',!!reading);
         if (coord) {
-          label.textContent=range(page,current);
+          titles(page,current);
           coord.active_page=pages[page].key;
           coord.active_sentence=selected?.n || (reading?.ch===current.ch?reading.n:null);
           machine.textContent=JSON.stringify(coord);
@@ -1445,7 +1517,7 @@
         canonical.href=url;
         root.dataset.ch=ch;
         mark.setAttribute('aria-pressed',String(!!get('yk_fy_marks')[chapterURL(ch)]));
-        label.textContent=book.label;
+        text(pageButton,book.label.startsWith(name+' ') ? book.label.slice(name.length+1) : book.label);
         // 首章保持静态 SVG 就地。真正跨章时才抽出阅读器，避免两个 main 和重复 id。
         if (stage && first.main.contains(stage) && book!==first) {
           move(stage,body);
@@ -1467,7 +1539,6 @@
       }
       function align() {
         strip.scrollLeft=Math.min(page-1,2)*strip.clientWidth;
-        reserve(sheets.get(page));
         positionCard();
       }
       function commit(book,p,choice,mode='read') {
@@ -1485,8 +1556,7 @@
         root.dataset.page=pages[p].key;
         warm(p);
         for (const [num,s] of sheets) s.el.inert=num!==p;
-        pageButton.textContent=pages[p].text?'录文页':sheetLabel(pages[p].pid);
-        label.textContent=range(p,book);
+        titles(p,book);
         selected=choice && book.lines[choice.n-1] ? choice : null;
         if (!selected) {card.hidden=true;card.replaceChildren();}
         align();
@@ -1550,6 +1620,7 @@
         if (!selected) return;
         selected=null;
         card.hidden=true;
+        positionCard();
         highlight();
         saveEntry();
       }
@@ -1559,24 +1630,55 @@
         tip.hidden=true;
         align();
       }
+      // 释读卡是贴底抽屉，宽高固定，不再躲着句子找空当；改成移动原页，让所点的句子露在顶栏（或提示条）与抽屉之间。
+      // 句子本来就露着：不动。露不全：上下平移最小的距离。句子比这段空当还高：整页缩小（最多缩到一半）后把句子居中。
+      // 位置全按未变换时的版面算，过渡动画走到一半再点下一句也不会量错。
+      function unfit(paper) {
+        if (!paper?.classList.contains('fy-fit')) return;
+        paper.classList.remove('fy-fit');
+        paper.style.transform='';
+      }
       function positionCard() {
-        if (!selected || card.hidden) return;
-        const boxes=sheets.get(page).parts.filter(q=>q.ch===selected.ch && q.n===selected.n)
-          .map(q=>q.b.getBoundingClientRect());
-        const line=all('.fy-text-line',sheets.get(page).paper).find(b=>+b.dataset.s===selected.n);
-        if (line) boxes.push(line.getBoundingClientRect());
-        const style=getComputedStyle(root);
-        const safe=k=>parseFloat(style.getPropertyValue('--safe-'+k))||0;
-        // 12-14 体验审查：卡不压顶栏底栏（返回键），动读浮钮隐藏时不当障碍
-        const topBar=d.querySelector('.fy-stream-top'), dock=d.querySelector('.fy-stream-nav');
-        const tb=!quiet && topBar && topBar.offsetHeight ? topBar.getBoundingClientRect().bottom : safe('top');
-        const bb=!quiet && dock && dock.offsetHeight ? innerHeight-dock.getBoundingClientRect().top : safe('bottom');
-        const rr=recite.getBoundingClientRect();
-        const bounds=cardPosition(boxes,innerWidth,innerHeight,tb,bb,selected.point,rr.width ? rr : {left:innerWidth,top:innerHeight});
-        if (!bounds) return;
-        for (const [key,v] of Object.entries(bounds)) card.style[key==='height'?'maxHeight':key]=v+'px';
-        card.style.height='auto';
-        card.classList.toggle('fy-compact',bounds.height<150);
+        const open=!!selected && !card.hidden;
+        root.classList.toggle('fy-carded',open);
+        const sheet=sheets.get(page);
+        for (const s of sheets.values()) if (s!==sheet || !open || zoomed) unfit(s.paper);
+        if (!open || zoomed || !sheet) return;
+        const topBar=$('.fy-stream-top',root);
+        let top=!quiet && topBar?.offsetHeight ? topBar.getBoundingClientRect().bottom : parseFloat(getComputedStyle(root).getPropertyValue('--safe-top'))||0;
+        if (!tip.hidden) top=Math.max(top,tip.getBoundingClientRect().bottom);
+        top+=8;
+        const bottom=card.getBoundingClientRect().top-8, room=bottom-top;
+        if (room<40) return;
+        const paper=sheet.paper;
+        if (!sheet.svg) {
+          // 录文页是可滚的文字，不缩不移，把那一行滚进空当
+          const line=all('.fy-text-line',paper).find(b=>+b.dataset.s===selected.n);
+          if (!line) return;
+          const r=line.getBoundingClientRect();
+          if (r.bottom>bottom) paper.scrollTop+=r.bottom-bottom;
+          else if (r.top<top) paper.scrollTop-=top-r.top;
+          return;
+        }
+        const parts=sheet.parts.filter(q=>q.ch===selected.ch && q.n===selected.n);
+        const host=sheet.el.getBoundingClientRect(), pw=paper.offsetWidth, ph=paper.offsetHeight;
+        if (!parts.length || !pw || !ph) {unfit(paper);return;}
+        const py=host.top+sheet.el.clientTop+paper.offsetTop, k=ph/sheet.h;
+        const y0=py+Math.min(...parts.map(q=>q.y))*k, y1=py+Math.max(...parts.map(q=>q.y+q.h))*k;
+        let scale=1, shift=0;
+        if (y1-y0>room) {
+          scale=Math.max(.5,room/(y1-y0));
+          const centre=py+ph/2, mid=centre+((y0+y1)/2-centre)*scale;
+          shift=(top+bottom)/2-mid;
+          // 缩小后整页都放得下，就让整页居中；放不下也别把页边推进空当里
+          const half=ph*scale/2;
+          if (ph*scale<=room) shift=(top+bottom)/2-centre;
+          else shift=Math.max(bottom-(centre+half),Math.min(top-(centre-half),shift));
+        } else if (y0<top) shift=top-y0;
+        else if (y1>bottom) shift=bottom-y1;
+        if (scale===1 && Math.abs(shift)<1) {unfit(paper);return;}
+        paper.classList.add('fy-fit');
+        paper.style.transform='translateY('+shift.toFixed(1)+'px) scale('+scale.toFixed(4)+')';
       }
       function normalize(text) {
         return String(text||'').replace(/转述|[\s\p{P}\p{S}]/gu,'');
@@ -1589,7 +1691,7 @@
       function fillCard() {
         const {ch,n,tab}=selected, line=current.lines[n-1];
         const caption=create('div','fy-card-head');
-        const full=button('fy-open-text','展开全文',()=>openPanel(['录文','白话','注家','引用'][tab]));
+        const full=button('fy-open-text','全章释读',()=>openPanel(['录文','白话','注家','引用'][tab]));
         const close=button('fy-card-close','',closeCard,'close');
         close.setAttribute('aria-label','关闭解释');
         caption.append(create('small','',current.label+' · 第 '+n+' 句'),full,close);
@@ -1686,7 +1788,6 @@
         if (action) (action.disabled?full:action).focus({preventScroll:true});
         card.hidden=false;
         positionCard();
-        card.scrollTop=0;
       }
 
       // 批注、分享、音频和视频脚本在各自的静态章页初始化，避免沿用前一章的闭包。
@@ -1702,6 +1803,12 @@
         returnFocus?.focus?.({preventScroll:true});
         returnFocus=null;
       }
+      // “我的”里的“本章批注”原是页内锚点；竖屏下章页藏着，改成打开面板的批注一栏
+      if (mine) on(mine.me,'click',e=>{
+        if (!e.target.closest('a[href="#pizhu"]')) return;
+        e.preventDefault();
+        openPanel('批注');
+      });
       function openPanel(section='录文',param) {
         voice.pause();
         const ch=current.ch, n=selected?.n||1;
@@ -1710,17 +1817,24 @@
         const bar=create('div','fy-panel-bar');
         const back=button('fy-return','回到原页',closePanel,'prev');
         const select=create('select');
-        select.setAttribute('aria-label','选择全文栏目');
+        select.setAttribute('aria-label','跳到哪一栏');
         const sections={'录文':'#s'+n,'白话':'.sec-白','注家':'.sec-注,.cites','引用':'.citeit',
           '更多':'.ykan,.deep','查证':'.deep','批注':'#pizhu','分享':'.sharebox',
-          '视频':'.video','目录':'aside','语言':'.top .lang:not(.more)','账号':'#pizhu'};
-        for (const label of Object.keys(sections)) select.append(create('option','',label));
+          '视频':'.video','目录':'aside'};
+        const shown=['录文','白话','注家','引用','视频','目录'];
+        if (sections[section] && !shown.includes(section)) shown.push(section);
+        for (const label of shown) select.append(create('option','',label));
         select.value=sections[section]?section:'录文';
         const url=chapterURL(ch);
         const direct=link('打开章页',url+(section==='批注'?'#pizhu':'#s'+n));
         direct.target='_blank';
         direct.rel='noopener';
-        bar.append(back,select,direct);
+        // 竖屏阅读页没有底栏四格：账号、显示、语言、书签都收在“我的”里，入口放在这条的右端
+        if (mine) {
+          const end=create('span','fy-panel-end');
+          end.append(direct,button('fy-mine','我的',mine.open));
+          bar.append(back,select,end);
+        } else bar.append(back,select,direct);
         const view=create('iframe','fy-source-frame');
         frame=view;
         view.title=current.label+' 全文';
@@ -1758,21 +1872,7 @@
             if (e.target.closest('.vcov,.vswap,video')) $('.ldbtn[data-src]',doc)?.ykA?.pause();
           },true);
           doc.addEventListener('play',()=>voice.pause(),true);
-          select.onchange=()=>{
-            $('.fy-languages',panel)?.remove();
-            if (select.value==='账号') location.assign('/zhanghao/?r='+encodeURIComponent(url));
-            else if (select.value==='语言') {
-              const list=create('div','fy-languages');
-              for (const a of all('.top .lang:not(.more) a[href]',doc)) {
-                const dest=link(a.textContent,a.href);
-                if (a.classList.contains('cur')) dest.setAttribute('aria-current','page');
-                list.append(dest);
-              }
-              panel.append(list);
-              list.querySelector('a')?.focus();
-            }
-            else go(doc,select.value);
-          };
+          select.onchange=()=>go(doc,select.value);
           go(doc,section);
         }
         view.onload=bindPage;
@@ -1815,9 +1915,9 @@
       }
       function status(active,away) {
         const unavailable=!active && !current?.src;
-        const title=unavailable?'本章暂无朗读':active?'暂停':'动读';
-        if (play.textContent!==title) play.replaceChildren(icon('speaker'),title);
-        recite.textContent=title;
+        const title=unavailable?'本章暂无朗读':active?'暂停':'动读', shown=unavailable?'暂无朗读':title;
+        if (play.textContent!==shown) play.replaceChildren(icon('speaker'),shown);
+        recite.textContent=shown;
         for (const el of [play,recite]) {
           el.disabled=unavailable;
           el.setAttribute('aria-label',title);
@@ -1854,6 +1954,7 @@
       function zoom(value,x,y) {
         if (value) {
           closeCard();
+          unfit(sheets.get(page).paper);
           const r=sheets.get(page).paper.getBoundingClientRect();
           dx=(r.left+r.width/2-x)*2.6;
           dy=(r.top+r.height/2-y)*2.6;
@@ -1862,6 +1963,7 @@
         root.classList.toggle('fy-enlarged',value);
         reset.hidden=!value;
         pan();
+        if (!value) positionCard();
       }
       let drag, lastTap, ignoreUntil=0;
       function endDrag(e) {
@@ -2010,7 +2112,7 @@
       // 先让叶面有实际几何，再在同一任务内定位、测句卡，不给中间帧绘制机会。
       html.classList.remove('fy-jump');
       restore(false);
-      // 12-18 访客走查：提示常驻在底栏上方，点过一次句子才收，以后不再出
+      // 12-18 访客走查：提示常驻，点过一次句子才收，以后不再出。12-25 起位置在顶栏下一行（原先压在底栏上方，挡原页下沿）
       if (get('yk_fy_stream_intro')!==1) {
         tip.textContent='点原页上的句子，看原文、读音、白话和出处；左右滑翻书。'+(current?.src?'“动读”＝朗读正文并逐句走框。':'');
         tip.hidden=false;
@@ -2175,7 +2277,7 @@
       on(me,'close',refreshMark);
       const menu=()=>{ open(4); reveal(contents); };
       const hide=()=>{ if (magnified) zoom(false); quiet(true); };
-      header.append(back,pict('list','目录',menu,'fy-menu'),caption,mark,pict('expand','全屏',hide,'fy-expand'));
+      header.append(back,pict('list','目录',menu,'fy-menu'),caption,mark,themeButton(),pict('expand','全屏',hide,'fy-expand'));
       const controls=add(create('div','fy-pages'),main);
       const before=pict('prev','上一页',()=>turn(index-1),'fy-prev');
       const detail=tool('','fy-detail',()=>picker.showModal(),'选择原页');
