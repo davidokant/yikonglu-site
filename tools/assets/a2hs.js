@@ -1,4 +1,5 @@
-/* 手机访客“加到桌面”提示：第二次来访或看满三页才出；可关，关后 30 天不出；已从桌面打开的不出；电脑不出。 */
+/* 手机访客“加到桌面”提示：只在首页、第二次来访起才自己出；可关，关后 30 天不出；已从桌面打开的不出；电脑不出。
+   别的页不自己出，新外壳“我的”里有一项可以手动叫出来（window.ykA2hs）。 */
 (function(){
 var LS={g:function(k){try{return localStorage.getItem(k)}catch(e){return null}},s:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 var ua=navigator.userAgent||"",now=Date.now(),DAY=864e5;
@@ -8,7 +9,8 @@ if(standalone){LS.s("yk_a2hs_inst","1");return}
 if(!ios&&!and)return;
 var pv=+(LS.g("yk_pv")||0)+1,last=+(LS.g("yk_last")||0),vis=+(LS.g("yk_vis")||0);
 if(now-last>18e5)vis++;LS.s("yk_pv",pv);LS.s("yk_vis",vis);LS.s("yk_last",now);
-if(LS.g("yk_a2hs_inst")||now-(+(LS.g("yk_a2hs_off")||0))<30*DAY)return;
+if(LS.g("yk_a2hs_inst"))return;
+var home=/(^|\s)pg-home(\s|$)/.test(document.body?document.body.className:""),auto=home&&vis>=2&&now-(+(LS.g("yk_a2hs_off")||0))>=30*DAY;
 var T={
 "zh-Hans":{h:"把一孔录加到桌面",p:"下次一点就开，像 App 一样，看过的章节离线也能读。",go:"加到桌面",how:"怎么加",s0:"点地址栏旁的“···”菜单按钮",s1:"点“共享”",s2:"选“添加到主屏幕”（没看到就往下滑）",s1b:"旧版 Safari 底栏直接有共享按钮，可跳过第一步",man:"在浏览器菜单（⋮ 或 ≡）里选“添加到桌面”或“添加到主屏幕”。",wx:"微信里加不了：点右上角 ··· ，选用浏览器打开，再加到桌面。",x:"关闭"},
 "zh-Hant":{h:"把一孔錄加到主畫面",p:"下次一點就開，像 App 一樣，看過的章節離線也能讀。",go:"加到主畫面",how:"怎麼加",s0:"點網址列旁的「···」選單按鈕",s1:"點「分享」",s2:"選「加入主畫面」（沒看到就往下滑）",s1b:"舊版 Safari 底欄直接有分享按鈕，可略過第一步",man:"在瀏覽器選單（⋮ 或 ≡）裡選「加到主畫面」。",wx:"微信裡加不了：點右上角 ··· ，選用瀏覽器開啟，再加到主畫面。",x:"關閉"},
@@ -24,9 +26,9 @@ var SH='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path
 var PL='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 var DT='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="7.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="16.5" cy="12" r="1.4" fill="currentColor"/></svg>';
 var ev=null,bar=null;
-function off(){LS.s("yk_a2hs_off",Date.now());if(bar)bar.remove()}
-function show(kind){
-  if(bar||!(pv>=3||vis>=2))return;
+function off(){LS.s("yk_a2hs_off",Date.now());if(bar){bar.remove();bar=null}}
+function show(kind,manual){
+  if(bar||!(manual||auto))return;
   bar=document.createElement("div");bar.className="a2hs";bar.setAttribute("role","dialog");
   var act=kind==="prompt"?'<button class="a2go">'+t.go+'</button>':kind==="ios"?'<button class="a2go">'+t.how+'</button>':"";
   var msg=kind==="inapp"?t.wx:kind==="manual"?t.man:t.p;
@@ -35,11 +37,12 @@ function show(kind){
   bar.querySelector(".a2x").onclick=off;
   var g=bar.querySelector(".a2go");
   if(g)g.onclick=function(){
-    if(kind==="prompt"&&ev){ev.prompt();ev.userChoice.then(function(r){if(r&&r.outcome==="accepted")LS.s("yk_a2hs_inst","1");bar.remove()});ev=null}
+    if(kind==="prompt"&&ev){ev.prompt();ev.userChoice.then(function(r){if(r&&r.outcome==="accepted")LS.s("yk_a2hs_inst","1");if(bar){bar.remove();bar=null}});ev=null}
     else{bar.querySelector(".a2steps").hidden=false;g.remove()}};
   document.body.appendChild(bar);
 }
-addEventListener("appinstalled",function(){LS.s("yk_a2hs_inst","1");if(bar)bar.remove()});
+addEventListener("appinstalled",function(){LS.s("yk_a2hs_inst","1");if(bar){bar.remove();bar=null}});
+window.ykA2hs=function(){if(bar){bar.remove();bar=null}show(inapp?"inapp":ios?"ios":ev?"prompt":"manual",true)};
 if(inapp){setTimeout(function(){show("inapp")},1500);return}
 if(ios){setTimeout(function(){show("ios")},1500);return}
 addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;setTimeout(function(){show("prompt")},800)});

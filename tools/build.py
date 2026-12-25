@@ -1730,6 +1730,14 @@ document.addEventListener("click",function(e){if(e.button||e.ctrlKey||e.metaKey|
 var o2=a;if(a.classList.contains("pg")){var m=(a.getAttribute("href")||"").match(/p(\d+)\.jpg/);if(!m)return;var y=document.querySelector('a.yyp[data-p="p'+m[1]+'"]');if(!y)return;a=y}if(lbOpen(a,o2))e.preventDefault()});
 if(/^zh/.test(document.documentElement.lang))document.addEventListener("click",function(e){var s=e.target.closest&&e.target.closest("span.tome[aria-disabled]");if(!s)return;var b=s.querySelector(".cap b"),n=b?b.textContent:"",x=document.getElementById("ykzt");if(!x){x=document.createElement("div");x.id="ykzt";x.setAttribute("role","status");document.body.appendChild(x)}
 var hz=/hant/i.test(document.documentElement.lang);x.innerHTML="";x.appendChild(document.createTextNode(n+(hz?"籌備中。想先讀這部，":"筹备中。想先读这部，")));var a=document.createElement("a");a.href=(hz?"/zh-hant":"")+"/about.html#wen";a.textContent=hz?"來信說 ›":"来信说 ›";x.appendChild(a);x.className="on";clearTimeout(x._t);x._t=setTimeout(function(){x.className=""},3000)})})();</script>"""
+# 12-25 日夜切换：这段必须在页头、样式表之前同步跑，首帧前就给 html 写好 data-theme，夜间才不会先闪一下白。
+# 手选存 localStorage 的 yk_theme（light 或 dark），没有就跟随系统；浏览器顶色（两条 theme-color）跟着统一成当前那条。
+# 故意压在 800 字节以内：chou_js.py 只抽 800 字节以上的内嵌脚本，这段要留在页里，不能变成外链多等一次请求。
+# 日夜键和“我的”里的三选一在 tools/root/fanyue/fanyue.js，改完调 window.ykTheme()。
+THEME_JS = """<script>(function(){var k="yk_theme",h=document.documentElement,m=window.matchMedia&&matchMedia("(prefers-color-scheme:dark)");function a(){var v,i,c;try{v=localStorage.getItem(k)}catch(e){}var t=v=="dark"||v=="light"?v:m&&m.matches?"dark":"light",q=document.querySelectorAll('meta[name="theme-color"]');h.setAttribute("data-theme",t);if(q.length>1){for(i=0;i<q.length;i++)if(!q[i].getAttribute("data-c"))q[i].setAttribute("data-c",q[i].content);c=q[t=="dark"?1:0].getAttribute("data-c");for(i=0;i<q.length;i++)q[i].content=c}return t}a();window.ykTheme=a;if(m)m.addEventListener?m.addEventListener("change",a):m.addListener&&m.addListener(a);addEventListener("storage",function(e){if(!e.key||e.key==k)a()})})();</script>"""
+assert len(THEME_JS.encode()) < 800 + len("<script></script>"), "THEME_JS 超过 800 字节会被 chou_js 抽成外链"
+
+
 def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None, head_extra="", codes=None):
     """rel：不带语种前缀的站内路径（"" 为首页）。"""
     if (misc_noidx(L.code, rel) or jl_noidx(L.code, rel)) and 'name="robots"' not in head_extra: head_extra = FL_NOIDX + head_extra
@@ -1801,6 +1809,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
 <link rel="apple-touch-icon" href="/assets/seal-180.png">
 <link rel="manifest" href="/{L.prefix}manifest.webmanifest">
 <meta name="theme-color" content="#fdfdfb" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+{THEME_JS}
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="一孔录">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">

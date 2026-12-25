@@ -1,6 +1,6 @@
 /* 和主样式并列，较宽的横屏平板用查证台。首页不跟随 900px 横屏分界。 */
 @media (width > 1400px), (width > 1100px) and (pointer:fine), (width > 1100px) and (pointer:none), (orientation:landscape) and (min-width:900px) {
-  body.fy:is(.fy-desk,.fy-shell[data-fy-shell]){--fy-bar:0px;--fy-bg:#f2f1e9;--fy-ink:#1b1a18;--fy-line:#c8c5b9;--pale:#ebe8df;--bright:#f8f7f1}
+  body.fy:is(.fy-desk,.fy-shell[data-fy-shell]){--fy-bar:0px}
   :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-nav{display:none}
   body:is(.fy-desk.fy-read,.fy-scan.fy-shell:not(:where(.fy-embedded *)))>.top{display:block;position:relative;flex:none;z-index:10;background:var(--fy-bg);border-bottom:1px solid var(--fy-ink)}
   :is(.fy-desk.fy-read,.fy-scan.fy-shell:not(:where(.fy-embedded *)))>.top .wrap{width:100%;max-width:none;margin:0;display:flex;align-items:center;gap:12px;flex-wrap:nowrap;padding:7px 1.65vw;height:55px;font:13px var(--fy-ui)}
@@ -13,6 +13,7 @@
   :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *)))>.top .lshort{display:inline}
   :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-badge,:is(.fy-desk.fy-read,.fy-scan.fy-shell:not(:where(.fy-embedded *)))>.top .fy-login{border:1px solid var(--fy-ink);line-height:1.7;white-space:nowrap;padding:0 6px;font-size:12px;color:inherit}
   :is(.fy-desk.fy-read,.fy-scan.fy-shell:not(:where(.fy-embedded *)))>.top .fy-login{order:4;padding:4px 10px}
+  :is(.fy-desk.fy-read,.fy-scan.fy-shell:not(:where(.fy-embedded *)))>.top .fy-theme{order:5;width:34px;height:34px;margin-left:-4px}
   :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-search{display:flex;margin-left:auto;width:29vw;max-width:560px;min-width:15vw;border:1px solid var(--fy-ink);height:34px}
   :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-search input{min-width:0;flex:1;padding:0 12px;font:16px var(--fy-song);background:var(--bright);color:inherit;border:none}
   :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-search button{background:var(--fy-ink);color:var(--bright);border:none;padding:0 18px}
@@ -40,14 +41,14 @@
     border-bottom:1px solid var(--fy-ink);font:13px/1.4 var(--fy-ui);background:var(--bright)
   }
   :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-addresses{order:-3;min-height:38px;background:var(--pale);border-color:var(--fy-line)}
-  :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-addresses a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;font:11px var(--fy-ui);color:#4e4b44}
+  :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-addresses a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;font:12px var(--fy-ui);color:var(--fy-sub)}
   :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-work-title{order:-2}
   :is(.fy-desk,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-work-title span{font-size:12px;color:var(--fy-sub)}
   :is(.fy-desk.fy-read.fy-side,.fy-scan.fy-shell:not(:where(.fy-embedded *))) :is(.fy-panel,.fy-sounds){display:grid;grid-template-columns:clamp(90px,8vw,125px) minmax(0,1fr);gap:0;padding:0;border-bottom:1px solid var(--fy-line);margin:0}
   :is(.fy-desk.fy-read.fy-side,.fy-scan.fy-shell:not(:where(.fy-embedded *))) :is(.fy-panel,.fy-sounds)>*{grid-column:2;padding:12px 1.4vw;margin:0;min-width:0}
   :is(.fy-desk.fy-read.fy-side,.fy-scan.fy-shell:not(:where(.fy-embedded *))) :is(.fy-panel,.fy-sounds)>.fy-label{
     grid-column:1;grid-row:1/span 5;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
-    padding:12px 1.1vw;font:700 13px/1.5 var(--fy-ui);color:#494740;background:var(--pale);
+    padding:12px 1.1vw;font:700 13px/1.5 var(--fy-ui);color:var(--fy-sub);background:var(--pale);
     border-right:1px solid var(--fy-line);letter-spacing:0;
   }
   :is(.fy-desk.fy-read.fy-side,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-label small{display:block;font:11px/1.5 var(--fy-ui)}
@@ -107,9 +108,6 @@
   :is(.fy-desk.fy-read.fy-side,.fy-scan.fy-shell:not(:where(.fy-embedded *))) .fy-panel .fy-label{padding-inline:10px}
 }
 
-@media (width > 1400px), (width > 1100px) and (pointer:fine), (width > 1100px) and (pointer:none){
-  body.fy-home[data-fy-shell]{--fy-bg:#f2f1e9;--fy-ink:#1b1a18;--fy-line:#c8c5b9;--pale:#ebe8df;--bright:#f8f7f1}
-}
 @media (width > 1400px), (width > 1100px) and (pointer:fine), (width > 1100px) and (pointer:none),
        (orientation:landscape) and (min-width:900px){
   .fy.fy-shell[data-fy-shell]>.fy-nav{display:none}
@@ -180,7 +178,7 @@
   html.fy-js .fy-scan.fy-shell .fy-sheet~.fy-sheet{display:none}
   html.fy-js .fy-scan.fy-shell main.chapter{
     display:block;width:54%;height:100dvh;overflow:auto;margin:0 0 0 46%;padding:0 12px;
-    border-left:1px solid var(--fy-line);background:#f8f7f0
+    border-left:1px solid var(--fy-line);background:var(--fy-card)
   }
   html.fy-js .fy-scan.fy-shell .fy-chapter-title{
     display:flex;align-items:center;height:clamp(46px,9.15dvh,75px);border-bottom:1px solid var(--fy-line)
