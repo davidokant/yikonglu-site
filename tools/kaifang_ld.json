@@ -107,6 +107,31 @@
   },
   {
    "@type": "Dataset",
+   "@id": "https://yikonglu.com/kaifang.html#pingce",
+   "name": "一孔录 智器古籍错法评测题库 v1（公开半） Yikonglu Source-Fidelity Eval for AI Answers on Chinese Classics v1 (public split)",
+   "description": "检查智器（AI）回答古书问题时，出处、说话人、原文字句、注家归属、读音是否属实的评测题库，分九种错法，公开 32 题，附参考答案、判分要点与依据。32 public items in nine error types for checking whether AI answers about Chinese classics, mainly the Analects, get verifiable details right.",
+   "url": "https://yikonglu.com/kaifang.html#pingce",
+   "sameAs": [
+    "https://doi.org/10.5281/zenodo.25622749",
+    "https://zenodo.org/records/25622750"
+   ],
+   "identifier": "https://doi.org/10.5281/zenodo.25622750",
+   "version": "v1",
+   "datePublished": "2026-12-25",
+   "license": "https://creativecommons.org/licenses/by/4.0/",
+   "isAccessibleForFree": true,
+   "inLanguage": [
+    "zh-Hans",
+    "lzh"
+   ],
+   "creator": {
+    "@type": "Organization",
+    "name": "一孔录 Yikonglu",
+    "url": "https://yikonglu.com/"
+   }
+  },
+  {
+   "@type": "Dataset",
    "@id": "https://yikonglu.com/kaifang.html#mengzi",
    "name": "一孔录《孟子》逐章开放数据 Yikonglu Mencius Open Data",
    "description": "《孟子》260 章，逐章对齐朱熹《孟子集注》（《四部备要》本）并引赵岐注，含原文、分句、白话、注家引文及其底本页码、原页图地址。The 260 chapters of the Mencius aligned with Zhu Xi's Mengzi jizhu (Sibu beiyao edition), with Zhao Qi's commentary: text, sentences, modern Chinese rendering, commentary quotations with source page numbers, and page-scan URLs.",
