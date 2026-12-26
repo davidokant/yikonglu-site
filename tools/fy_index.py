@@ -5,7 +5,7 @@ seq 按章序首次出现排，两张 pNNN 之间缺的号若图仓里有图（�
 import os, re, json, sys
 
 BOOKS = {"lunyu": "论语", "mengzi": "孟子", "daodejing": "道德经", "sanzijing": "三字经", "daxue": "大学", "zhongyong": "中庸",
-         "sunzi": "孙子兵法", "xinjing": "心经", "tongjian": "资治通鉴"}
+         "sunzi": "孙子兵法", "xinjing": "心经", "tongjian": "资治通鉴", "shijing": "诗经"}
 IMGROOT = "/home/user/yikonglu-img"
 YYP = re.compile(r'<a class="yyp"[^>]*?data-p="([^"]+)"[^>]*><svg viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*><image href="https://img\.yikonglu\.com/([^"?]+)(\?[^"]*)?"')
 
@@ -30,7 +30,7 @@ def listing(b, bd):
     """返回 [(篇键, 篇网址, [(章id, 文件, 网址)])]，按书序。"""
     idx = open(os.path.join(bd, "index.html"), encoding="utf-8").read()
     sub = []
-    for s in re.findall(rf'href="/{b}/([a-z-]+)/"', idx):
+    for s in re.findall(rf'href="/{b}/([a-z][a-z0-9-]*)/"', idx):
         if s not in sub and os.path.exists(os.path.join(bd, s, "1.html")): sub.append(s)
     if sub:  # 论语式：/书/篇/N.html
         return [(s, f"/{b}/{s}/", [(f"{s}/{k}", os.path.join(bd, s, f"{k}.html"), f"/{b}/{s}/{k}.html")
@@ -47,6 +47,13 @@ def listing(b, bd):
         for f in sorted(dl, key=lambda f: tuple(int(x) for x in f.split("-"))):
             g.setdefault(f.split("-")[0], []).append((f, os.path.join(bd, f, "index.html"), f"/{b}/{f}/"))
         return [(k, f"/{b}/{k}/" if os.path.exists(os.path.join(bd, k, "index.html")) else f"/{b}/", v) for k, v in g.items()]
+    tl = sorted(f for f in os.listdir(bd) if re.fullmatch(r"\d{3}", f) and os.path.exists(os.path.join(bd, f, "index.html")))
+    if tl:  # 诗经式：/书/三位篇序/，按面包屑里的组（周南、召南）分
+        g = {}
+        for f in tl:
+            p = os.path.join(bd, f, "index.html"); m = re.search(rf'<p class="crumb">.*?href="/{b}/([a-z][a-z0-9-]*)/"', open(p, encoding="utf-8").read(), re.S)
+            g.setdefault(m.group(1), []).append((f, p, f"/{b}/{f}/"))
+        return [(k, f"/{b}/{k}/", v) for k, v in g.items()]
     fl = sorted((f for f in os.listdir(bd) if re.fullmatch(r"\d+\.html", f)), key=lambda f: int(f[:-5]))
     return [("", f"/{b}/", [(f[:-5], os.path.join(bd, f), f"/{b}/{f}") for f in fl])]
 
@@ -93,7 +100,7 @@ def run(outdir):
         if len(out["pians"]) > 1:  # 12-18 访客走查：章页目录（手机“目录”面板就是这一栏）加换篇，各篇首章直达
             for pi in out["pians"]:
                 links = "".join(f'<a href="{q["chapters"][0]["url"] if q["chapters"] else q["url"]}"{' aria-current="true"' if q is pi else ""}>{q["name"]}</a>' for q in out["pians"])
-                box = f'<details class="pianx"><summary>换一篇（共 {len(out["pians"])} 篇）</summary><nav>{links}</nav></details>'
+                box = f'<details class="pianx"><summary>{"换一组" if b == "shijing" else "换一篇"}（共 {len(out["pians"])} {"组" if b == "shijing" else "篇"}）</summary><nav>{links}</nav></details>'
                 for c in pi["chapters"]:
                     f = os.path.join(outdir, c["url"].lstrip("/") + ("index.html" if c["url"].endswith("/") else ""))
                     if not os.path.exists(f): continue

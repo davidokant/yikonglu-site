@@ -12,7 +12,7 @@ import sys as _sys
 _sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "yuanye_wm"))
 import wm as WM  # 原页切边、角标（11-14）
 
-SRC = "/mnt/project-files/一孔学-内-自媒体/数据/网站素材"
+SRC = os.environ.get("YK_SUCAI") or "/mnt/project-files/一孔学-内-自媒体/数据/网站素材"
 JL_DIR = os.path.join(SRC, "_句列")
 ZJ_DIR = os.path.join(SRC, "_逐句")
 HERE = os.path.dirname(os.path.abspath(__file__))

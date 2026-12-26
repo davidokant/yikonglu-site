@@ -855,16 +855,16 @@ body.fy-clean .lystrip{display:none!important}
   --fy-ink:#22231f;--fy-sub:#4a4b44;--fy-red:#a8311c;--fg:#22231f;--zhu:#22231f;--mute:#4a4b44;
   filter:var(--fy-scan-filter)
 }
-.fy a.yyp:is([href*="/yuanye/"],[href*="/mengzi/zhuzhu/"],[href*="/daxue-zhongyong/zhuzhu-c/"])>svg,
-.fy .fy-sheet:is([data-page^="yuanye/"],[data-page^="mengzi/zhuzhu/"],[data-page^="daxue-zhongyong/zhuzhu-c/"]) .fy-paper>svg{filter:var(--fy-mono-filter)}
+.fy a.yyp:is([href*="/yuanye/"],[href*="/mengzi/zhuzhu/"],[href*="/daxue-zhongyong/zhuzhu-c/"],[href*="/shijing/yb/"])>svg,
+.fy .fy-sheet:is([data-page^="yuanye/"],[data-page^="mengzi/zhuzhu/"],[data-page^="daxue-zhongyong/zhuzhu-c/"],[data-page^="shijing/yb/"]) .fy-paper>svg{filter:var(--fy-mono-filter)}
 .fy svg.kjpg{filter:var(--fy-mono-filter)}
 /* 以普通图片出现的原页（带读页、札记页的原页缩图等）同样处理：三种黑白排印本反色，其余各书的书影压暗 */
 .fy img:is([src*="img.yikonglu.com/ddj"],[src*="img.yikonglu.com/sanzijing/"],[src*="img.yikonglu.com/sunzi/"],[src*="img.yikonglu.com/tongjian/"],
   [src*="img.yikonglu.com/xinjing/"],[src*="img.yikonglu.com/zhouyi/"],[src*="img.yikonglu.com/mengzi/"],[src*="img.yikonglu.com/daxue-zhongyong/"],
   [src*="zhuben.yikonglu.com/"]){filter:var(--fy-scan-filter)}
-.fy img:is([src*="img.yikonglu.com/yuanye/"],[src*="img.yikonglu.com/mengzi/zhuzhu/"],[src*="img.yikonglu.com/daxue-zhongyong/zhuzhu-c/"]){filter:var(--fy-mono-filter)}
+.fy img:is([src*="img.yikonglu.com/yuanye/"],[src*="img.yikonglu.com/mengzi/zhuzhu/"],[src*="img.yikonglu.com/daxue-zhongyong/zhuzhu-c/"],[src*="img.yikonglu.com/shijing/yb/"]){filter:var(--fy-mono-filter)}
 /* 原页大图、引文到行两个弹层里的整页图同样处理；黑白本靠 :has() 认，不认 :has() 的旧浏览器退成只压暗 */
-.fy :is(.yylbb,.ywkb) svg:has(image:is([href*="/yuanye/"],[href*="/mengzi/zhuzhu/"],[href*="/daxue-zhongyong/zhuzhu-c/"])){filter:var(--fy-mono-filter)}
+.fy :is(.yylbb,.ywkb) svg:has(image:is([href*="/yuanye/"],[href*="/mengzi/zhuzhu/"],[href*="/daxue-zhongyong/zhuzhu-c/"],[href*="/shijing/yb/"])){filter:var(--fy-mono-filter)}
 .fy :is(.fy-resume,.kjriver) img{filter:var(--fy-scan-filter)}
 .fy :is(.fy-resume,.kjriver) img:is([src*="/yuanye/"],[src*="/mengzi/zhuzhu/"],[src*="/daxue-zhongyong/zhuzhu-c/"],
   [src*="/kj/lunyu-"],[src*="/kj/r-lunyu-"],[src*="/kj/mengzi-"],[src*="/kj/r-mengzi-"],

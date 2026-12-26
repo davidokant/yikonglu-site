@@ -1,5 +1,5 @@
 /* ykrare 起：tools/yk_rare.py 生成，别手改 */
-@font-face{font-family:"YKRare";src:url(/fonts/ykrare-a.woff2) format("woff2");unicode-range:U+3437,U+3444,U+3479,U+34BA,U+34D9,U+34DC,U+3558,U+35D6,U+3760,U+386C,U+3898,U+38A4,U+38AE,U+38F2,U+3966,U+398D,U+39B8,U+39D1,U+39DE,U+39F0,U+3AD6,U+3B25,U+3B30,U+3B93,U+3BB4,U+3C4A,U+3C69,U+3CC2,U+3CD9,U+3CFA,U+3D0E,U+3E6A,U+3E8D,U+3FCA,U+4048,U+4093,U+40C5,U+4102,U+4120,U+41FF,U+4225,U+42B8,U+42F2,U+4338,U+4339,U+4350,U+4455,U+44CA,U+44E8,U+4543,U+456B,U+4576,U+460F,U+4612,U+4616,U+462E,U+463A,U+465D,U+470C,U+471B,U+471F,U+4723,U+4729,U+4734,U+4749,U+4759,U+4760,U+47E6,U+47FD,U+481E,U+4820,U+48DB,U+48F1,U+4908,U+49DF,U+4AA5,U+4AC7,U+4BC4,U+4C20,U+4C78,U+4C94,U+4CA1,U+4D77;font-display:swap}
+@font-face{font-family:"YKRare";src:url(/fonts/ykrare-a.woff2) format("woff2");unicode-range:U+3437,U+3444,U+3479,U+34BA,U+34D9,U+34DC,U+3558,U+35D6,U+3760,U+386C,U+3898,U+38A4,U+38AE,U+38F2,U+3966,U+398D,U+39B8,U+39D1,U+39DE,U+39F0,U+3AD6,U+3B25,U+3B30,U+3B93,U+3BB4,U+3C4A,U+3C69,U+3CC2,U+3CD9,U+3CFA,U+3D0E,U+3E6A,U+3E8D,U+3FCA,U+4048,U+4093,U+40C5,U+4102,U+4120,U+41FF,U+4225,U+42B8,U+42F2,U+4338,U+4339,U+4350,U+4455,U+44CA,U+44E8,U+4543,U+456B,U+456F,U+4576,U+460F,U+4612,U+4616,U+462E,U+463A,U+465D,U+470C,U+471B,U+471F,U+4723,U+4729,U+4734,U+4749,U+4759,U+4760,U+47E6,U+47FD,U+481E,U+4820,U+48DB,U+48F1,U+4908,U+49DF,U+4A90,U+4AA5,U+4AC7,U+4BC4,U+4C20,U+4C78,U+4C94,U+4CA1,U+4D77;font-display:swap}
 @font-face{font-family:"YKRare";src:url(/fonts/ykrare-b.woff2) format("woff2");unicode-range:U+202B1,U+203BF,U+2054B,U+20860,U+2171F,U+21C25,U+2239E,U+22838,U+22841,U+229F5,U+22FCB,U+248E5,U+24A0F,U+2620E,U+26221,U+2653B,U+26548,U+2664D,U+26D55,U+28051,U+284DA,U+28795,U+2B359,U+2B413,U+2B4E7,U+2B5B9,U+2B5DE,U+2B5E6,U+2B5E7,U+2B6DE,U+2C288,U+2C4AE,U+2C621,U+2C64A,U+2C90A,U+2CA0E,U+2CBCE,U+2CD8D;font-display:swap}
 /* ykrare 止 */
 :root{--bg:#f2f1ea;--paper:#fbfaf5;--fg:#1f2421;--mute:#69716b;--accent:#23503f;--accent2:#8a5a2c;--gold:#9a7f45;--line:#dcded2;--shadow:0 1px 2px rgba(30,45,38,.06),0 8px 24px rgba(30,45,38,.06)}
@@ -1133,7 +1133,7 @@ details.legge p.note{font-style:normal;font-size:.82em;color:var(--mute,#666)}
 .citeit.yy .yyf{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:.5em 0}
 .citeit.yy .yyl{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:0 8px;color:var(--mute);white-space:nowrap}
 .citeit.yy code{flex:1 1 280px;white-space:normal;word-break:break-all;line-height:1.8}
-.ywl{list-style:none;padding:0;margin:0}.ywl li{padding:10px 0;border-bottom:1px solid var(--line)}.ywl li p{margin:2px 0}.ywl small{color:var(--muted,#777);margin-left:4px}
+.ywl{list-style:none;padding:0;margin:0}.ywl li{padding:10px 0;border-bottom:1px solid var(--line)}.ywl li p{margin:2px 0}.ywl small{color:inherit;opacity:.8;margin-left:4px}
 .zdan{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","SimSun-ExtB","MingLiU-ExtB","HanaMinB","YKRare",serif}
 /* 12-11 勘误改版：句旁“改”、段页“本段改过”、勘误页筛选 */
 .ju.kwj{text-decoration:underline dotted color-mix(in srgb,var(--accent2) 70%,transparent);text-underline-offset:.25em}
@@ -1251,7 +1251,7 @@ rect.hl,polygon.hl{stroke:var(--zhu)}
 footer{background:none;border-top:1px solid var(--fg)}
 .follow{border-top:1px solid var(--line)}
 .follow img{border-color:var(--line)}
-.langbar{background:var(--fg)}
+.langbar{background:var(--fg)}html[data-theme=dark] .langbar :is(a,button,span){color:#141412}
 
 /* 十、扫出来的写死色值，逐个收回三色 */
 main.chapter .yuanwen{border:0;border-top:2px solid var(--fg);border-bottom:1px solid var(--fg)}
@@ -1483,3 +1483,6 @@ details.pianx>summary{cursor:pointer;font-size:14px;color:var(--accent,#a8261d)}
 details.pianx nav{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:14px}
 details.pianx nav a[aria-current]{font-weight:700;text-decoration:none}
 .reads small.zhuy{display:block;margin-top:3px;font-size:13px;color:var(--mute);line-height:1.5}.reads small.zhuy a.pg{margin-left:4px;font-size:13px}
+
+/* 12-26 诗经：一句一行，分章处空半行 */
+.fy .yuanwen.shi blockquote .ju,.yuanwen.shi blockquote .ju{display:block!important;width:fit-content}.yuanwen.shi blockquote .zhj{display:block;height:.75em}@media (max-width:480px){.yuanwen.shi blockquote{font-size:21px}}

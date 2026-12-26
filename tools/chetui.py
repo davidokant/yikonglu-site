@@ -14,7 +14,7 @@ FIXED = {"wenyi": "zhouyi/", "dufa": "about.html#dufa", "gongju": "search.html",
 LP = "(?:/(?:" + "|".join(LANGP) + "))?"
 SEC_RE = "(?:" + "|".join(SECS) + ")(?:/(?:[^\"#?]*/)?(?:[^\"#?./]+\\.html)?)?|shuyuan\\.html"  # 只认页面；年历 PDF、日历文件照留
 A_RE = re.compile(r'<a\b[^>]*?\bhref="(' + LP + r'/(?:' + SEC_RE + r')(?:[?#][^"]*)?)"[^>]*>(.*?)</a>', re.S)
-CH_RE = re.compile(r'href="(' + LP + r'/(?:lunyu|mengzi|daodejing|sanzijing|daxue|zhongyong|zhouyi|sunzi|xinjing|tongjian)/[^"#?]+/\d+\.html)')
+CH_RE = re.compile(r'href="(' + LP + r'/(?:lunyu|mengzi|daodejing|sanzijing|daxue|zhongyong|zhouyi|sunzi|xinjing|tongjian|shijing)/[^"#?]+/\d+\.html)')
 MENU_CLS = re.compile(r'class="[^"]*\b(sylink|btn|ztcard|ztc|zcard|sycard|dbcover|yxban|ykban)\b')
 
 

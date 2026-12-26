@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "docs" if (HERE.parent / "docs").is_dir() else HERE.parent
-BOOKS = frozenset("lunyu mengzi daodejing sanzijing daxue zhongyong sunzi xinjing tongjian".split())
+BOOKS = frozenset("lunyu mengzi daodejing sanzijing daxue zhongyong sunzi xinjing tongjian shijing".split())
 SKIP = frozenset("zh-hant en ja ko fr es de vi id ru fanyue data assets oauth fonts".split())
 START = "/lunyu/xue-er/1.html"
 TOP = '<header class="top"><div class="wrap">'
@@ -187,6 +187,8 @@ def transcript(s, title):
 def chapter_title(s, name, book):
     no = plain(re.search(r'<span class="no">(.*?)</span>', s)[1])
     num = re.search(r'\d+(?:\.\d+)?', no)[0]
+    if book == "shijing":  # 组名加篇名：周南 关雎
+        return no.split("·")[1].split("第")[0].strip() + " " + plain(re.search(r'<h1>.*?</span>(.*?)</h1>', s, re.S)[1])
     if book == "lunyu":
         return no.split("·")[1].strip() + " " + num
     if book in ("sunzi", "xinjing", "tongjian"):
@@ -223,7 +225,7 @@ def workbench(s, path, title, src, w, h, pid):
     # 标题、录文、读音、白话和首句注解直接占据查证台原有的栅格。
     code = re.search(r'<p class="yyf">.*?<code>(.*?)</code>', s, re.S)
     citation = plain(code[1]) if code else ""
-    where = re.search(r"卷[^[]+(?=\[)", citation)
+    where = re.search(r"卷[〇一二三四五六七八九十]+第[^[]+(?=\[)", citation) or re.search(r"卷[^[]+(?=\[)", citation)  # 诗经有篇名叫“卷耳”
     _h1 = re.search(r'<h1>(?:<span class="no">.*?</span>)?(.*?)</h1>', s, re.S)
     chname = ('　' + escape(plain(_h1[1]))) if _h1 and plain(_h1[1]) and plain(_h1[1]) not in title else ''  # 12-18 访客走查：顶部写章句名
     heading = (f'<div class="fy-wide fy-addresses"><a href="{url}">URL: {url}</a><a href="{src}">IMG: {src}</a></div>'

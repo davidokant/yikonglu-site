@@ -3,7 +3,7 @@
 # 只出简繁两种中文页；外文页照旧。访问日期由读者打开页面时填。
 import glob, html, json, os, re
 
-W = "/mnt/project-files/一孔学-内-自媒体/数据/网站素材"
+W = os.environ.get("YK_SUCAI") or "/mnt/project-files/一孔学-内-自媒体/数据/网站素材"
 # 网址第一段 → 书单目录
 DIRS = {"lunyu": "_论语", "mengzi": "_孟子", "daxue": "_大学", "zhongyong": "_中庸", "daodejing": "_道德经", "sanzijing": "_三字经", "zhouyi": "_周易", "sunzi": "_孙子"}
 ZD = {c["slug"]: c["dir"] for c in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "zhangdan.json"), encoding="utf-8")).values()}  # 12-04 通用章单的书（孙子、心经…）从 zhangdan.json 认
@@ -38,6 +38,8 @@ def key_of(rel, pian):
     if m and m.group(1) in ZY_ZHUAN: return ("zhouyi", f"{ZY_ZHUAN[m.group(1)]}-{m.group(2)}")
     m = re.fullmatch(r"([a-z]+)/(\d{2,3}-\d{2})/(?:index\.html)?", rel)  # 12-03 起通用章单的书段页（一段一页）
     if m and m.group(1) in ZD: return (m.group(1), m.group(2))
+    m = re.fullmatch(r"(shijing)/(\d{3})/(?:index\.html)?", rel)  # 诗经：一篇一页，三位篇序
+    if m: return (m.group(1), m.group(2))
     m = re.fullmatch(r"(mengzi|daxue|zhongyong|daodejing|sanzijing|zhouyi)/([\d.]+)\.html", rel)
     return (m.group(1), m.group(2)) if m else None
 
@@ -72,6 +74,18 @@ def pages(top, cid):
     k = (top, cid)
     if k in _pages: return _pages[k]
     d = DIRS[top]; out = ""
+    if top == "shijing":  # 本篇首句到末句所在的真叶号，附扫描页
+        for f in glob.glob(os.path.join(W, d, "章", "*.json")):
+            ss = [s for s in json.load(open(f, encoding="utf-8"))["句"] if s["id"].startswith(cid + ".")]
+            if ss:
+                o = lambda x: (x["册"], x["卷"], x["叶"], x["面"] == "下", x["行"])
+                a, es = ss[0]["出处"]["起"], [z["出处"][k] for s in ss for z in [s] + s["注"] for k in ("起", "止")]
+                b = max(es, key=o); tu = [x for x in es if x["图"]]; c, h = min(tu, key=o), max(tu, key=o)  # 图号 0＝扫描本缺的半叶
+                e = "" if (a["卷"], a["叶"]) == (b["卷"], b["叶"]) else "至" + (f'卷{_cn(b["卷"])}' if a["卷"] != b["卷"] else "") + f'第{_cn(b["叶"])}叶'
+                g = f'第 {c["册"]} 册第 {c["图"]}' + ("" if c["图"] == h["图"] and c["册"] == h["册"] else f'—{h["图"]}' if c["册"] == h["册"] else f' 页至第 {h["册"]} 册第 {h["图"]}')
+                out = f'卷{_cn(a["卷"])}第{_cn(a["叶"])}叶{e}（扫描{g} 页{"" if len(tu) == len(es) else "，所缺半叶用国图藏同版宋刻补"}）'
+        _raw[k] = None; _pages[k] = out
+        return out
     zj = os.path.join(W, "" if top == "lunyu" else d, "_逐句", f"{cid}.json")
     srcs = []
     if os.path.exists(zj):
