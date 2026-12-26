@@ -55,6 +55,9 @@ def target_for(rel, h):
     return home
 
 
+BAN = []
+
+
 def strip_links(h):
     n0 = len(h)
     # 年历一栏（章页侧栏 <dt>年历</dt><dd>…</dd>）
@@ -73,6 +76,13 @@ def strip_links(h):
         if MENU_CLS.search(tag) or _menu_word(txt): return ""
         if not re.search(r"/(renwu|zi|zhuanti)/[^?#]", m.group(1)): return ""  # 题名、游戏、年历的链接整条去掉，人名、字、专题题目留字
         return m.group(2)
+    # 12-26 断句闸：整条去掉的链接若夹在一句话中间（前面的字紧挨着，不是分隔号），记下来，免得留半句话
+    for m in A_RE.finditer(h):
+        if a(m) == "":
+            q = re.split(r"</?(?:p|li|div|dd|dt|ul|section|small|td|h\d|summary|details|nav|main)\b[^>]*>", h[max(0, m.start() - 600):m.start()])[-1]
+            if q.rstrip().endswith(">"): continue  # 前面紧挨着的是标签（菜单里一个个并列的链接），不是句子
+            q = re.sub(r"<[^>]+>", "", q).rstrip()
+            if q and q[-1] not in "·|｜。，；！？.;!?›»": BAN.append((q[-40:], re.sub(r"<[^>]+>", "", m.group(2)), re.sub(r"<[^>]+>", "", h[m.end():m.end() + 80])[:20]))
     h = A_RE.sub(a, h)
     h = h.replace("读本与年历", "读本").replace("讀本與年曆", "讀本")
     h = re.sub(r"\s*·\s*(</p>|</div>|</small>)", r"\1", h)
@@ -125,6 +135,8 @@ def run(outdir):
             h2, ch = strip_links(h)
             if ch:
                 open(p, "w", encoding="utf-8").write(h2); n_fix += 1
+    from collections import Counter
+    for k, n in Counter(BAN).most_common(40): print(f"  撤栏目后可能留半句 {n} 处：{k[0]!r}＋去掉 {k[1]!r}＋{k[2]!r}")
     print(f"  撤栏目：跳转页 {n_stub} 个，去链接 {n_fix} 页")
 
 

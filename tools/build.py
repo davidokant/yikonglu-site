@@ -3454,7 +3454,7 @@ def build_zhouyi(L, write, P, S_IDX=None):
     groups = pian_layer(L, P, write, ZYX["urls"], "zhouyi", "周易", items, f"{P}zhouyi/1.html", zy_page, cover)
     body = f"""<div class="chhead bk"><div class="wrap">{cover}<p class="crumb"><a href="{P}shumu/">{L.t("nav_books")}</a></p>
 <h1><span class="no">《周易》 · 朱熹《周易本义》 · {len(gs)} 卦与系辞以下 {len(zs_all)} 章</span>周易</h1></div></div>
-<main class="wrap narrow"><p class="lead">《周易》经文分上下两篇，共 {len(gs)} 卦；彖传、象传、文言传随卦附在本卦页里，照通行本次序。系辞上下传、说卦传、序卦传、杂卦传另立篇卡，照朱熹《周易本义》分 {len(zs_all)} 章。每页有原文、宋本原页、朱熹本义与白话，注家分歧处列出争议读法。</p>{groups}<p class="note">想用《周易》起一卦，看占到的卦怎么说，到<a href="{ZYX["wenyi"]}">问易</a>。</p></main>"""
+<main class="wrap narrow"><p class="lead">《周易》经文分上下两篇，共 {len(gs)} 卦；彖传、象传、文言传随卦附在本卦页里，照通行本次序。系辞上下传、说卦传、序卦传、杂卦传另立篇卡，照朱熹《周易本义》分 {len(zs_all)} 章。每页有原文、宋本原页、朱熹本义与白话，注家分歧处列出争议读法。</p>{groups}</main>"""
     _og = OG.make3("zy.book", "《周易》 · 朱熹本义 · 宋本原页对读", "天行健，君子以自強不息。", "", "", "从《论语》开始 · 对着原页读经典") if OG.available() else None
     write("zhouyi/index.html", page(L, f"《周易》原文、本义与白话｜一孔录{ZYX['pvt']}", f"《周易》{len(gs)} 卦与系辞以下 {len(zs_all)} 章：逐章原文、宋本原页、朱熹本义与白话。", "zhouyi/", body,
                                     {"@context": "https://schema.org", "@type": "Book", "name": "周易", "url": f"{DOMAIN}/{L.prefix}zhouyi/", "inLanguage": L.hreflang}, "pg-book", og_img=_og, head_extra=ZYX["noidx"], codes=ZYX["codes"]))
