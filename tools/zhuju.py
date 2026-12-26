@@ -55,7 +55,7 @@ def swap_pages(Z, ydir):
     return done
 
 
-_VAR = str.maketrans({"於": "于", "覆": "复", "脩": "修", "愼": "慎", "闲": "间", "閒": "间", "衞": "卫", "雕": "彫", "衆": "众", "犂": "犁", "甯": "寗", "縲": "缧", "絏": "绁", "䯄": "騧", "泛": "汎", "𫐐": "輗", "𫐄": "軏", "𦰏": "蓧", "乾": "干", "𫐓": "輮", "𫗧": "餗", "𬘡": "絪", "𬯎": "隤", "𬙊": "纆", "𦈡": "繻", "𫇴": "刍"})
+_VAR = str.maketrans({"於": "于", "覆": "复", "脩": "修", "愼": "慎", "闲": "间", "閒": "间", "衞": "卫", "雕": "彫", "衆": "众", "犂": "犁", "甯": "寗", "縲": "缧", "絏": "绁", "䯄": "騧", "泛": "汎", "𫐐": "輗", "𫐄": "軏", "𦰏": "蓧", "乾": "干", "𫐓": "輮", "𫗧": "餗", "𬘡": "絪", "𬯎": "隤", "𬙊": "纆", "𦈡": "繻", "𫇴": "刍", "匵": "椟", "朞": "期", "誾": "訚"})  # 末三个 12-26：9.12、13.10、10.2 页面与字框表写法不同，字框没挂上
 def _vn(t): return t.translate(_VAR)
 
 
@@ -70,7 +70,7 @@ def spans_of(c, sents, Z):
     for s in sents:
         need = PUNCT.sub("", s)
         got = chars[k:k + len(need)]; k += len(need)
-        if _vn(t2s("".join(x[0] for x in got))) != _vn(need):  # 底本异体字（脩/修、愼/慎、閒/间、衞/卫、雕/彫）不算对不上
+        if _vn(t2s("".join(x[0] for x in got))) != _vn(t2s(need)):  # 底本异体字（脩/修、愼/慎、閒/间、衞/卫、雕/彫）不算对不上
             print(f"  句列对不上 {c}：{need} ≠ {''.join(x[0] for x in got)}")
         boxes = []
         for ch, p, col, x0, y0, x1, y1 in got:
@@ -226,14 +226,14 @@ def kj_data(c, sents, Z, ydir):
     t2s = __import__("fanjian").t2s
     text = "".join(sents); zs = CJK.findall(text)
     chars = d.get("chars") or [ch for s in d.get("sentences", []) for ch in s.get("chars", [])]
-    if len(chars) < len(zs) or _vn(t2s("".join(x[0] for x in chars[:len(zs)]))) != _vn("".join(zs)): return None
+    if len(chars) < len(zs) or _vn(t2s("".join(x[0] for x in chars[:len(zs)]))) != _vn(t2s("".join(zs))): return None
     z = []
     for ch, p, col, x0, y0, x1, y1 in chars[:len(zs)]:
         sx, sy = _shift(p, ydir, d["pages"][p]["w"])
         z.append([p, round(x0 - sx, 1), round(y0 - sy, 1), round(x1 - x0, 1), round(y1 - y0, 1)])
     out = {"z": z}
     tm = timing(c)
-    if tm and len(tm["chars"]) == len(zs) and _vn(t2s("".join(x[0] for x in tm["chars"]))) == _vn("".join(zs)):
+    if tm and len(tm["chars"]) == len(zs) and _vn(t2s("".join(x[0] for x in tm["chars"]))) == _vn(t2s("".join(zs))):
         out["t"] = [[round(a, 3), round(b, 3)] for _, a, b in tm["chars"]]
         k, i = [], 0
         for txt, a, b in tm.get("clauses") or []:

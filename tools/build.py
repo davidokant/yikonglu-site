@@ -79,7 +79,18 @@ HANT_POST = [("中國曆代度量衡", "中國歷代度量衡"), ("通道不篤"
     ("亞飯幹", "亞飯干"), ("難與併為仁", "難與並為仁"), ("可以托六尺", "可以託六尺"), ("不捨晝夜", "不舍晝夜"), ("舊谷既沒", "舊穀既沒"),
     ("新谷既升", "新穀既升"), ("不至於谷", "不至於穀"), ("邦有道，谷", "邦有道，穀"), ("邦無道，谷", "邦無道，穀"), ("必覆命", "必復命"),
     ("寧媚於灶", "寧媚於竈"), ("媚於灶", "媚於竈"), ("冠不以吊", "冠不以弔"), ("不撤姜食", "不撤薑食"), ("李鬱", "李郁"),
-    ("離不了姜", "離不了薑"), (">姜</b>食", ">薑</b>食"), ("姜，通神明", "薑，通神明"), ("謂姜通神明", "謂薑通神明"), ("畢姜碟", "畢薑碟"), ("佔辭", "占辭"), ("玩其佔", "玩其占")]  # 12-26 论语 10.8、13.22
+    ("離不了姜", "離不了薑"), (">姜</b>食", ">薑</b>食"), ("姜，通神明", "薑，通神明"), ("謂姜通神明", "謂薑通神明"), ("畢姜碟", "畢薑碟"), ("佔辭", "占辭"), ("玩其佔", "玩其占"),
+    # 12-26 总库查出的四书原文转错（辟、欲、幸、个，底本如此），连同周易、道德经里同类的几处
+    ("“闢”是開墾", "“辟”是開墾"), ("“闢”讀作譬", "“辟”讀作譬"), ("君闢土地", "君辟土地"), ("“闢土地”", "“辟土地”"), ("賢者闢", "賢者辟"), ("其次闢", "其次辟"), ("便闢", "便辟"), ("從闢", "從辟"), ("而闢焉", "而辟焉"), ("闢則為天下", "辟則為天下"), ("知闢也", "知辟也"), ("闢如", "辟如"),
+    ("之慾其死", "之欲其死"), ("之慾明明德", "之欲明明德"), ("之慾孝其親", "之欲孝其親"), ("善人慾仁", "善人欲仁"), ("愛慾其周", "愛欲其周"), ("書之慾其不忘", "書之欲其不忘"),
+    ("以徼倖", "以徼幸"), ("一個臣，", "一个臣，"), ("“若有一個臣", "“若有一个臣"), ("儉德闢難", "儉德辟難"), ("以闢小人", "以辟小人"), ("以闢咎", "以辟咎"), ("立闢以攻末", "立辟以攻末")]  # 12-26 论语 10.8、13.22
+_SISHU_HANT = re.compile(r'rel="canonical" href="[^"]*/zh-hant/(?:lunyu|daxue|zhongyong)/')
+_BI_RE = re.compile(r"(?<![開地精翕])闢(?![佛謠])")
+def hant_bi(t):
+    """12-26：论语、大学、中庸繁体页里的“辟”都是避、僻、譬、便辟、辟公，一律回“辟”；开闢、地闢、“辭而闢之”“聞而闢之”（批驳）留着。"""
+    if "闢" not in t or not _SISHU_HANT.search(t): return t
+    for k in ("辭而闢之", "聞而闢之"): t = t.replace(k, k.replace("闢", "\ue014"))
+    return _BI_RE.sub("辟", t).replace("\ue014", "闢")
 HANT_PROTECT = ["范祖禹", "范氏", "游酢", "游氏", "坐如尸", "尸", "咸", "丑", "干禄", "云：", "云，", "子云", "诗云", "余力", "余，", "余者", "托看"]
 _HANT_CC = []
 # 11-17 主人同意：已发视频有内容错，在章页视频下公开一行勘误（只中文页；全部勘误仍记在 数据/网站勘误.md、勘误页）
@@ -2988,12 +2999,12 @@ def build_mengzi(L, write, P, S_IDX=None):
     def sents_of(c):
         """句按朱注分段（_逐句）；跨页拆开、句末没标点又没注的半句并到下一句。"""
         rows = (MZ["zj"].get(c) or {}).get("句") or []
-        out = []
-        for r in rows:
+        out = []  # src＝这一句由 _逐句 的哪几行并成；_讲读“逐句注”的键是原行号，挂注时按它换算（12-26 总库查出 105 章挂错）
+        for i, r in enumerate(rows, 1):
             if out and not out[-1]["zhu"] and not re.search(r"[。！？”’：；]$", out[-1]["yw"]):
-                out[-1] = {"yw": out[-1]["yw"] + r["yw"], "zhu": list(r.get("zhu") or [])}
-            else: out.append({"yw": r["yw"], "zhu": list(r.get("zhu") or [])})
-        if "".join(x["yw"] for x in out) != qw[c]["text"]: return [{"yw": qw[c]["text"], "zhu": []}]
+                out[-1] = {"yw": out[-1]["yw"] + r["yw"], "zhu": list(r.get("zhu") or []), "src": out[-1]["src"] + [i]}
+            else: out.append({"yw": r["yw"], "zhu": list(r.get("zhu") or []), "src": [i]})
+        if "".join(x["yw"] for x in out) != qw[c]["text"]: return [{"yw": qw[c]["text"], "zhu": [], "src": list(range(1, len(rows) + 1))}]
         return out
     def side(c0):
         p0 = pian_of[c0]
@@ -3026,7 +3037,9 @@ def build_mengzi(L, write, P, S_IDX=None):
         pane = "".join(f'<a class="yyp" href="{img}p{x:03d}.jpg" target="_blank" data-p="p{x:03d}"><svg viewBox="0 0 {MZ["pages"][f"p{x:03d}"][0]} {MZ["pages"][f"p{x:03d}"][1]}" role="img" aria-label="原页 {x}"><image href="{img}p{x:03d}.jpg" width="{MZ["pages"][f"p{x:03d}"][0]}" height="{MZ["pages"][f"p{x:03d}"][1]}"/>{hlr(f"p{x:03d}")}</svg><span>原页 {x}</span></a>'
                        for x in pgs if img and f"p{x:03d}" in MZ["pages"])
         jd = MZ["jd"].get(c) or {}; jz = jd.get("逐句注") or {}
-        rows = [{"zhu": ([[PZ(t_), ZY(s_)] for t_, s_ in jz[str(j)]] if jz.get(str(j)) else [[Y(z[0]), z[1]] for z in x["zhu"]]), "hj": []} for j, x in enumerate(ss, 1)]
+        jzs = [[y for i in x["src"] for y in (jz.get(str(i)) or [])] for x in ss]
+        if sum(map(len, jzs)) != sum(map(len, jz.values())): raise SystemExit(f"孟子 {c} 逐句注有挂不上的句号，查 _讲读/{c}.json")
+        rows = [{"zhu": ([[PZ(t_), ZY(s_)] for t_, s_ in jj_] if jj_ else [[Y(z[0]), z[1]] for z in x["zhu"]]), "hj": []} for jj_, x in zip(jzs, ss)]
         _jd = mz_jd_html(jd, ZY); _du, _jdr = du_up(_jd, "这一章讲什么") if _jd else ("", "")
         zy_ = ZJ.zhuyin_book("孟子", c, sents)
         _p, _n = (int(v) for v in c.split(".")); bk_share_x("mz." + c, k + 1, _p, _n)
@@ -5741,7 +5754,12 @@ def main(zdir, outdir, kanwu=None):
             gao.setdefault(c, {"cites": [], "reads": []}); gao[c]["cites"] += [x for x in v["cites"] if (x["text"], x["src"]) not in {(y["text"], y["src"]) for y in gao[c]["cites"]}]; gao[c]["reads"] += [x for x in v["reads"] if (x["zi"], x["pos"]) not in {(y["zi"], y["pos"]) for y in gao[c]["reads"]}]; gao[c].setdefault("qw_pages", []).extend(v.get("qw_pages", []))  # 11-23：同一章出现在两份稿里（9.4—9.6）时引文不重列
     for c, rows in json.load(open(os.path.join(HERE, "duyin_ding.json"), encoding="utf-8")).items():  # 11-16 主人定：照朱注音，另注今读
         if c.startswith("_") or c not in gao: continue
-        for zi, pos, du, jin in rows:
+        for zi, pos, du, jin, *chai in rows:
+            if chai:  # 12-26：一行里几处读法不同（10.6 亵裘长 cháng、长一身有半 zhàng），拆出这一处
+                for i, r in enumerate(gao[c]["reads"]):
+                    ps = r["pos"].split("、")
+                    if r["zi"] == zi and pos in ps and len(ps) > 1:
+                        r["pos"] = "、".join(x for x in ps if x != pos); gao[c]["reads"].insert(i + 1, {**r, "pos": pos}); break
             for r in gao[c]["reads"]:
                 if r["zi"] == zi and (not pos or pos in r["pos"]): r["du"], r["jin"] = du, jin
     ch2ep = {c: (name, e) for name, e in eps.items() for c in e["chapters"]}
@@ -5926,6 +5944,7 @@ def main(zdir, outdir, kanwu=None):
         t = cc.convert(text)
         for i, w in enumerate(PROTECT): t = t.replace(f"\ue000{i}\ue001", HANT_FIX.get(w, w))
         for a_, b_ in HANT_POST: t = t.replace(a_, b_)
+        t = hant_bi(t)
         if ZY_HANT_MARK in t:  # 11-21 周易繁体页：s2twp 把白话里的“占（占卜）”“凶”“征凶”“消息（消长）”等转错，只在周易页回正
             for a_, b_ in ZY_HANT_POST: t = t.replace(a_, b_)
             t = t.replace(ZY_HANT_MARK, "")
