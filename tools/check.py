@@ -22,6 +22,7 @@ for f in glob.glob(os.path.join(out, "**", "*.*"), recursive=True):
     if not f.endswith((".html", ".json", ".xml", ".js", ".css", ".txt")): continue
     n += f.endswith(".html")
     t = open(f, encoding="utf-8").read()
+    t = re.sub(r"塞外[参參]狼", "", t)  # 12-26 通鉴 049“廣漢塞外參狼羌”，参狼是羌人部名
     t = re.sub(r"[木铁石陶织绣]工坊", "", t)  # 讲稿今例里的“木工坊”等是普通词，不是内部说法
     jr = "/jieru/" in f.replace(os.sep, "/")  # 12-18 接入页列客户端名（OpenAI Codex 命令行），只这页放行 Codex
     for w in WORDS:
