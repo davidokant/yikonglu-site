@@ -530,6 +530,19 @@ var x=document.createElement('button');x.type='button';x.className='fx';x.setAtt
 def seo_q(text):  # 问句用的短首句：第一个分句，≤12 字
     return re.split(r"[，。？！；：]", seo_head(text, 40))[0][:12]
 
+def bh_of(rows, sents, text):
+    """逐句白话：按 _逐句 的 bh 归到页面的句（几行并成一句的，bh 记在头一行）。连起来不等于整章白话，就整章不挂；个别句整章白话没单译的，留空。"""
+    out = []; i = 0
+    for x in sents:
+        t = ""; b = ""
+        while i < len(rows) and len(t) < len(x): t += rows[i]["yw"]; b += rows[i].get("bh") or ""; i += 1
+        out.append(b)
+    return out if i == len(rows) and any(out) and "".join(out) == (text or "").replace("\n", "") else [""] * len(sents)
+
+
+YIBTN = '<button type="button" class="yibtn" aria-pressed="false" title="每句下面显示白话">译</button>'
+
+
 def split_ju(text):
     """原文按句切：句末是 。？！ 或其后紧跟的引号。"""
     out = re.findall(r"[^。？！]+[。？！]+[”’」』]*|[^。？！]+$", text)
@@ -3040,15 +3053,18 @@ def build_mengzi(L, write, P, S_IDX=None):
         jzs = [[y for i in x["src"] for y in (jz.get(str(i)) or [])] for x in ss]
         if sum(map(len, jzs)) != sum(map(len, jz.values())): raise SystemExit(f"孟子 {c} 逐句注有挂不上的句号，查 _讲读/{c}.json")
         rows = [{"zhu": ([[PZ(t_), ZY(s_)] for t_, s_ in jj_] if jj_ else [[Y(z[0]), z[1]] for z in x["zhu"]]), "hj": []} for jj_, x in zip(jzs, ss)]
+        _bhs = bh_of((MZ["zj"].get(c) or {}).get("句") or [], sents, (MZ["bh"].get(c) or {}).get("text", ""))
+        for _r, _b in zip(rows, _bhs):
+            if _b: _r["bh"] = _b
         _jd = mz_jd_html(jd, ZY); _du, _jdr = du_up(_jd, "这一章讲什么") if _jd else ("", "")
         zy_ = ZJ.zhuyin_book("孟子", c, sents)
         _p, _n = (int(v) for v in c.split(".")); bk_share_x("mz." + c, k + 1, _p, _n)
         TRI_TXT["mz." + c] = {"h": f"《孟子·{_t2s(pt)}》{c} · Mencius {c} · 孟子 {c}", "y": Y(text), "en": (MZ["tri"].get(c) or {}).get("en", ""), "ja": (MZ["tri"].get(c) or {}).get("ja", "")}  # 11-19 多语卡接英日
         cite_src = f"孟子 {c} · 一孔录"
         bq = f'<blockquote lang="{"zh-Hant" if hant else "zh-Hans"}" data-src="{esc(cite_src)}" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
-        ju_html = "".join(f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(Y(x))}</span>' for j, x in enumerate(sents, 1))
+        ju_html = "".join(f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(Y(x))}</span>' + (f'<span class="yi" hidden>{esc(_bhs[j-1])}</span>' if _bhs[j-1] else "") for j, x in enumerate(sents, 1))
         cap = f'原文据《四部备要》本朱熹《孟子集注》' + (f'，底本第 {"、".join(str(x) for x in pgs)} 页' if pgs else "") + "。点一句，原页上框出这一句，下面看朱注。"
-        fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(Y(pt))} · 第 {c} 章</span>{langdu_btn(L.code, c, "mengzi")}</div>'
+        fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(Y(pt))} · 第 {c} 章</span>{YIBTN if any(_bhs) else ""}{langdu_btn(L.code, c, "mengzi")}</div>'
                f'<div class="dzgrid"><div>{bq}{ju_html}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
                f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{zy_tag(zy_)}{mz_kj_tag(MZ["jz"].get(c), sents) if pane else ""}</figure>')
         b = (MZ["bh"].get(c) or {}).get("text", "")
@@ -3080,7 +3096,7 @@ def build_mengzi(L, write, P, S_IDX=None):
 </article>
 <aside><h3>{esc(Y(pt))}</h3><ol>{side(c)}</ol></aside>
 </main><i id="rc" data-c="mz.{c}" hidden></i>"""
-        js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["zhu", "朱注"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied")) + (ZJ.KJ_JS if (zy_ or 'class="zjkj"' in fig) else "")
+        js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["bh", "白话"], ["zhu", "朱注"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied")) + (ZJ.KJ_JS if (zy_ or 'class="zjkj"' in fig) else "")
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"孟子 {c} {Y(ttl_of(c))}", "inLanguage": L.hreflang, "url": url, "author": {"@type": "Organization", "name": "一孔录", "url": DOMAIN}, "about": {"@type": "Book", "name": "孟子"}}
         write(rel_of(c), page(L, f"{Y(seo_head(text))}｜原文与朱注｜孟子 {c}｜一孔录", f"{Y(text[:70])}……《孟子》{c} 原文、朱熹集注与白话。", rel_of(c), body + js, ld, "pg-chapter pg-wj", og_img=OG.make3("mz." + c, f"《孟子·{_t2s(pt)}》{c} · Mencius {c} · 孟子 {c}", _t2s(text), (MZ["tri"].get(c) or {}).get("en", ""), (MZ["tri"].get(c) or {}).get("ja", ""), "逐字读经典原文"), head_extra=NOIDX, codes=MZ_CODES()))
         if is_open: urls.append(url)
@@ -3129,7 +3145,7 @@ def build_dxzy(L, write, P, S_IDX, slug):
     B = DXZY.get(slug); M = DXZY_META[slug]
     if not B or not L.code.startswith("zh"): return []
     hant = L.code == "zh-Hant"; _t2s = __import__("fanjian").t2s
-    Y = (lambda s_: s_) if hant else _t2s
+    Y = (lambda s_: f"\ue010{s_}\ue011" if s_ else s_) if hant else _t2s
     ZY = (lambda t: re.sub(r"“([^”]+)”", lambda m: f"“{hant_only_simp(m.group(1))}”" if _t2s(m.group(1)) != m.group(1) else m.group(0), t) if t else t) if hant else _t2s
     PZ = (lambda s_: f"{hant_only_simp(s_)}" if s_ else s_) if hant else _t2s
     if hant:
@@ -3218,14 +3234,17 @@ def build_dxzy(L, write, P, S_IDX, slug):
         pane = "".join(f'<a class="yyp" href="{img}p{x:03d}.jpg" target="_blank" data-p="p{x:03d}"><svg viewBox="0 0 {DXZY_PAGES[f"p{x:03d}"][0]} {DXZY_PAGES[f"p{x:03d}"][1]}" role="img" aria-label="原页 {x}"><image href="{img}p{x:03d}.jpg" width="{DXZY_PAGES[f"p{x:03d}"][0]}" height="{DXZY_PAGES[f"p{x:03d}"][1]}"/>{hlr(f"p{x:03d}")}</svg><span>原页 {x}</span></a>'
                        for x in pgs if img and f"p{x:03d}" in DXZY_PAGES)
         rows = [{"zhu": [[Y(z[0]), z[1]] for z in x["zhu"]], "hj": []} for x in ss]
+        _bhs = bh_of((B["zj"].get(c) or {}).get("句") or [], sents, (B["bh"].get(c) or {}).get("text", ""))
+        for _r, _b in zip(rows, _bhs):
+            if _b: _r["bh"] = _b
         zy_ = ZJ.zhuyin_book(bk, c, sents)
         bk_share_x(key, k + 1, M["pn"], int(c))
         hd = f"《{bk}》{_t2s(q.get('章名', '')).split(chr(12288))[0] or ('第 ' + c + ' 章')}"
         TRI_TXT[key] = {"h": hd, "y": Y(text), "en": "", "ja": ""}
         bq = f'<blockquote lang="{"zh-Hant" if hant else "zh-Hans"}" data-src="{esc(bk + " " + c + " · 一孔录")}" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
-        ju_html = "".join(f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(Y(x))}</span>' for j, x in enumerate(sents, 1))
+        ju_html = "".join(f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(Y(x))}</span>' + (f'<span class="yi" hidden>{esc(_bhs[j-1])}</span>' if _bhs[j-1] else "") for j, x in enumerate(sents, 1))
         cap = f'原文据《四部备要》本{M["src"]}' + (f'，底本第 {"、".join(str(x) for x in pgs)} 页' if pgs else "") + "。点一句，原页上框出这一句，下面看朱注。"
-        fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(zm_name(c))}</span></div>'
+        fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(zm_name(c))}</span>{YIBTN if any(_bhs) else ""}</div>'
                f'<div class="dzgrid"><div>{bq}{ju_html}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
                f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{zy_tag(zy_)}{mz_kj_tag(B["jz"].get(c), sents) if pane else ""}</figure>')
         b = (B["bh"].get(c) or {}).get("text", "")
@@ -3270,7 +3289,7 @@ def build_dxzy(L, write, P, S_IDX, slug):
 </article>
 <aside><h3>{esc(p[1])}</h3><ol>{side(c)}</ol></aside>
 </main><i id="rc" data-c="{key}" hidden></i>"""
-        js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["zhu", "朱注"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied")) + (ZJ.KJ_JS if (zy_ or 'class="zjkj"' in fig) else "") + (DXZY_FJ_JS if extra else "")
+        js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["bh", "白话"], ["zhu", "朱注"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied")) + (ZJ.KJ_JS if (zy_ or 'class="zjkj"' in fig) else "") + (DXZY_FJ_JS if extra else "")
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"{bk} {c} {Y(ttl_of(c))}", "inLanguage": L.hreflang, "url": url, "author": {"@type": "Organization", "name": "一孔录", "url": DOMAIN}, "about": {"@type": "Book", "name": bk},
               "isBasedOn": {"@type": "Book", "name": M["src"].split("《")[1].rstrip("》"), "author": {"@type": "Person", "name": "朱熹"}}}
         write(rel_of(c), page(L, f"{Y(seo_head(text))}｜原文与朱注｜{bk} {c}｜一孔录", f"{Y(text[:70])}……《{bk}》{_t2s(q.get('章名', ''))} 原文、朱熹章句与白话。", rel_of(c), body + js, ld, "pg-chapter pg-wj",
@@ -3491,16 +3510,16 @@ def _zhouyi_one(L, write, P, gua, gs, QW, qw, zj, jd, bh, jl, hb, zyq, ywl, hj):
         if x["kind"] == "文言" and x.get("节名"): k = "文言传 · " + x["节名"].replace("文言", "")  # 11-21 主人：文言传拆六节
         if k != last and not (x["kind"] == "小象"): ju_html += ("<br>" if j > 1 else "") + f'<em class="zyk"{f" title={chr(34)}{esc(x[chr(33410)+chr(35828)])}{chr(34)}" if x.get(chr(33410)+chr(35828)) else ""}>{esc(k)}</em>'
         last = k
-        ju_html += f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(x["yw"])}</span>'
+        ju_html += f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(x["yw"])}</span>' + (f'<span class="yi" hidden>{esc(x["bh"])}</span>' if x.get("bh") else "")
     # 原页：宋本半叶，红框是多边形
     used = list(dict.fromkeys(h for bx in jl for h, _ in bx))
     def hl(h): return "".join(f'<polygon class="hl" data-s="{i}" points="{" ".join(f"{a},{b}" for a, b in poly)}"/>' for i, bx in enumerate(jl, 1) for h_, polys in bx if h_ == h for poly in polys)
     pane = "".join(f'<a class="yyp" href="{ZYX['img']}{h}.webp" target="_blank" data-p="{h}"><svg viewBox="0 0 {hb[h]["W"]} {hb[h]["H"]}" role="img" aria-label="{esc(hb[h]["name"])}"><image href="{ZYX['img']}{h}.webp" width="{hb[h]["W"]}" height="{hb[h]["H"]}"/>{hl(h)}</svg><span>{esc(hb[h]["name"])}</span></a>' for h in used if h in hb) if len(jl) == len(sents) else ""
-    rows = [{"zhu": [[z[0], z[1]] for z in (x.get("zhu") or [])], "hj": []} for x in zj]
+    rows = [{**({"bh": x["bh"]} if x.get("bh") else {}), "zhu": [[z[0], z[1]] for z in (x.get("zhu") or [])], "hj": []} for x in zj]
     zy_ = ZJ.zhuyin_book("周易", c, sents)
     cap = "原文据宋咸淳元年吴革刻本朱熹《周易本义》（中华再造善本）。点一句，原页上框出这一句，下面看本义注。"
     bq = f'<blockquote lang="zh-Hant" data-src="周易 · {esc(name)}卦 · 一孔录" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
-    fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pt)} · 第 {c} 卦 · {esc(qw["上下"])}</span></div>'
+    fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pt)} · 第 {c} 卦 · {esc(qw["上下"])}</span>{YIBTN}</div>'
            f'<div class="dzgrid"><div>{bq}{ju_html}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
            f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{zy_tag(zy_)}</figure>')
     b = bh.get("text", "")
@@ -3555,7 +3574,7 @@ def _zhouyi_one(L, write, P, gua, gs, QW, qw, zj, jd, bh, jl, hb, zyq, ywl, hj):
 <aside><h3>{esc(pt)}</h3><ol>{"".join(f'<li class="{"cur " if g == c else ""}wj" data-c="zy.{g}"><a href="{P}zhouyi/{g}.html"><em>{g}</em>{esc(QW[g]["卦"])}</a></li>' for g in gs if QW[g]["篇"] == pt)}</ol></aside>
 </main><i id="rc" data-c="zy.{c}" hidden></i>
 <style>.zyk{{display:inline-block;margin:.9em .5em .2em 0;font-style:normal;font-size:13px;letter-spacing:.08em;color:var(--accent2);border:1px solid var(--line);border-radius:999px;padding:0 8px;line-height:1.7}}.yuanwen blockquote .zyk:first-child{{margin-top:0}}.zyding{{font-size:13px;font-weight:normal;color:var(--accent2);margin-left:.4em;letter-spacing:.05em}}@media (min-width:900px){{.yuanwen .yypane:has(.yyp ~ .yyp){{max-height:82vh;overflow-y:auto;position:sticky;top:12px}}}}</style>"""
-    js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["zhu", "本义"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied"))
+    js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["bh", "白话"], ["zhu", "本义"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied"))
     zy_reg(L, P, "zy." + c, gs.index(c) + 1, f"周易 第 {c} 卦 · {zy_gname(name)}", zy_gname(name), f"zhouyi/{c}.html", url, sents, b, f"《周易·{pt}》第 {c} 卦 · {zy_gname(name)}")
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"周易 {zy_gname(name)}", "inLanguage": L.hreflang, "url": url, "author": {"@type": "Organization", "name": "一孔录", "url": DOMAIN}, "about": {"@type": "Book", "name": "周易"},
           "isBasedOn": {"@type": "Book", "name": "周易本义", "author": {"@type": "Person", "name": "朱熹"}}}
@@ -3587,16 +3606,16 @@ def _zhouyi_zhuan(L, write, P, c, zs, QW, zj, jd, bh, jl, hb, zyq, ywl, hj):
     ju_html = ""
     for j, x in enumerate(zj, 1):
         if x["kind"] == "章旨": ju_html += f'<br><em class="zyk">朱熹章旨</em><span class="ju zz" id="s{j}" data-n="{j}" tabindex="0">{esc(x["yw"])}</span>'
-        else: ju_html += f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(x["yw"])}</span>'
+        else: ju_html += f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(x["yw"])}</span>' + (f'<span class="yi" hidden>{esc(x["bh"])}</span>' if x.get("bh") else "")
     used = list(dict.fromkeys(h for bx in jl for h, _ in bx))
     def hl(h): return "".join(f'<polygon class="hl" data-s="{i}" points="{" ".join(f"{a},{b}" for a, b in poly)}"/>' for i, bx in enumerate(jl, 1) for h_, polys in bx if h_ == h for poly in polys)
     pane = "".join(f'<a class="yyp" href="{ZYX['img']}{h}.webp" target="_blank" data-p="{h}"><svg viewBox="0 0 {hb[h]["W"]} {hb[h]["H"]}" role="img" aria-label="{esc(hb[h]["name"])}"><image href="{ZYX['img']}{h}.webp" width="{hb[h]["W"]}" height="{hb[h]["H"]}"/>{hl(h)}</svg><span>{esc(hb[h]["name"])}</span></a>' for h in used if h in hb) if len(jl) == len(zj) else ""
-    rows = [{"zhu": [[z[0], z[1]] for z in (x.get("zhu") or [])] or ([[x["yw"], "朱熹章旨"]] if x["kind"] == "章旨" else []), "hj": []} for x in zj]
+    rows = [{**({"bh": x["bh"]} if x.get("bh") else {}), "zhu": [[z[0], z[1]] for z in (x.get("zhu") or [])] or ([[x["yw"], "朱熹章旨"]] if x["kind"] == "章旨" else []), "hj": []} for x in zj]
     zy_ = ZJ.zhuyin_book("周易", c, sents)
     cap = "原文据宋咸淳元年吴革刻本朱熹《周易本义》（中华再造善本）。点一句，原页上框出这一句，下面看本义注。"
     tz = qw.get("篇题注", "") if c.endswith("-1") else ""
     bq = f'<blockquote lang="zh-Hant" data-src="周易 · {esc(pt)}{esc(zh)} · 一孔录" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
-    fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pt)} · {esc(zh)}</span></div>'
+    fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pt)} · {esc(zh)}</span>{YIBTN}</div>'
            f'<div class="dzgrid"><div>' + (f'<p class="zytz" lang="zh-Hant"><b>朱熹题注</b>{esc(tz)}</p>' if tz else "") + f'{bq}{ju_html}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
            f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{zy_tag(zy_)}</figure>')
     b = bh.get("text", "")
@@ -3644,7 +3663,7 @@ def _zhouyi_zhuan(L, write, P, c, zs, QW, zj, jd, bh, jl, hb, zyq, ywl, hj):
 <aside><h3>{esc(pt)}</h3><ol>{"".join(f'<li class="{"cur " if g == c else ""}wj" data-c="zy.{g}"><a href="{P}{zy_zrel(g)}"><em>{esc(g.split("-")[-1] if "-" in g else "1")}</em>{esc(QW[g].get("章名", ""))}</a></li>' for g in same)}</ol></aside>
 </main><i id="rc" data-c="zy.{c}" hidden></i>
 <style>.zyk{{display:inline-block;margin:.9em .5em .2em 0;font-style:normal;font-size:13px;letter-spacing:.08em;color:var(--accent2);border:1px solid var(--line);border-radius:999px;padding:0 8px;line-height:1.7}}.yuanwen blockquote .ju.zz{{font-size:.82em;color:var(--muted,#6e6a60)}}.zytz{{font-size:14px;color:var(--muted,#6e6a60);margin:0 0 .8em;line-height:1.8}}.zytz b{{font-weight:normal;color:var(--accent2);margin-right:.6em}}.muted{{color:var(--muted,#6e6a60)}}@media (min-width:900px){{.yuanwen .yypane:has(.yyp ~ .yyp){{max-height:82vh;overflow-y:auto;position:sticky;top:12px}}}}</style>"""
-    js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["zhu", "本义"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied"))
+    js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["bh", "白话"], ["zhu", "本义"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied"))
     zy_reg(L, P, "zy." + c, 64 + zs.index(c) + 1, f"周易 · {pt}{zh}", zm, rel, url, sents, b, f"《周易·{pt}》{zh} · {zm}")
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"周易 {pt}{zh} {zm}", "inLanguage": L.hreflang, "url": url, "author": {"@type": "Organization", "name": "一孔录", "url": DOMAIN}, "about": {"@type": "Book", "name": "周易"},
           "isBasedOn": {"@type": "Book", "name": "周易本义", "author": {"@type": "Person", "name": "朱熹"}}}
@@ -5606,7 +5625,7 @@ def img_out(outdir):
     import filecmp
     if not IMG:
         print("  图片留在本站（YK_IMG 为空，回退）"); return
-    if not os.path.isdir(os.path.join(IMG_DIR, ".git")):  # 别悄悄把两百多兆图片又塞回网站仓库
+    if not os.path.exists(os.path.join(IMG_DIR, ".git")):  # 别悄悄把两百多兆图片又塞回网站仓库
         sys.exit(f"没有图片仓库 {os.path.abspath(IMG_DIR)}：先 git clone https://github.com/davidokant/yikonglu-img 到那里（或设 YK_IMG_DIR），要回退就设 YK_IMG= 。")
     import hashlib
     yd = os.path.join(outdir, "yuanye")

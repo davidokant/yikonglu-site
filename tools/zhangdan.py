@@ -458,6 +458,9 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     write(f"{slug}/index.html", page(L, f"《{bk}》原文、白话与{ZM}｜一孔录", ftm(W.get("书描述", "《{bk}》分段原文、白话、一孔之见与原页。")), f"{slug}/", body, None, "pg-book", head_extra=NOIDX, codes=CODES))
     if is_open: urls.append(f"{BM.DOMAIN}/{L.prefix}{slug}/")
 
+    _myp = os.path.join(SRC, c["dir"], "明引连线-v1.json"); MY = {}
+    for x in (_j(_myp)["条"] if os.path.exists(_myp) else []): MY.setdefault(x["zhang"], []).append(x)
+    MYM = _j(os.path.join(HERE, "mingyin_ming.json")) if MY else {}
     # 段页
     for k, (p, dn) in enumerate(allduan):
         ss = duan_sents(B, dn); key = f"{c.get('键', 'sz')}.{dn['id']}"; rel = rel_d(dn); url = f"{BM.DOMAIN}/{L.prefix}{rel}"
@@ -514,6 +517,17 @@ def build_book(BM, B, L, write, P, S_IDX=None):
             yw_html = (f'<section class="sec sec-异"><h2><i>异</i>{esc(W.get("异文题", "这一段的异文"))}</h2><ul class="ywl">' + "".join(
                 f'<li><p>{esc((lambda t: t if r.get("类") == "用字" and not hant else Y(t))(s["bd"]))}</p><p><b>{esc(W.get("对校名", "对校本"))}</b>：{esc((lambda t: t if r.get("类") == "用字" and not hant else JZ(t))(r.get("宋本") or r.get("读法", "")))}<small>（{esc(r.get("类", ""))}；{esc(JZ(r.get("出处", "")))}）</small></p></li>' for s, r in ywl)
                 + f'</ul><p class="note">{esc(W.get("异文说明", "原文照底本，不据对校本改字。"))}</p></section>')
+        # 12-27 明引连线：本段原文或注家引了站上别的书，列出对方原话和链接（数据 _<书>/明引连线-v1.json）；给建站看的附注不上页
+        myl = MY.get(dn["id"], [])
+        if myl:
+            def my_li(x):
+                nt = "；".join(t for t in re.split("[；]", x.get("note", "")) if t and not re.search("互见-|录文|q 是|本条", t))
+                nt = re.sub("，$", "", nt)
+                wz = "/" + (P.strip("/") + "/" if P.strip("/") else "") + x["对方网址"].split(".com/")[1]
+                yj = Y("".join(z["bd"] for z in ss[x["ju"] - 1:x.get("至ju", x["ju"])])) if not x.get("注家") else Y(x["q"])
+                nm = MYM.get(x["对书"] + " " + x["c"], x["c"])
+                return (f'<li><p>{(esc(Y(x["注家"])) + "注引：") if x.get("注家") else ""}{esc(yj)}</p><p><b>《{x["对书"]}》{esc(nm)}</b>：{esc(Y("".join(x["对方原话"])))}<small>（{x["引法"]}{esc("；" + nt) if nt else ""}）</small> <a href="{wz}">对着原页看 ›</a></p></li>')
+            yw_html += f'<section class="sec sec-引"><h2><i>引</i>这一{UD}引了哪本书</h2><ul class="ywl">{"".join(my_li(x) for x in myl)}</ul></section>'
         deep = BM.ZJ.zy_section(dkey(dn), sents, zy_, [{"bh": s.get("bh", "")} for s in ss], esc, "读音照今音为准，注家音注与今字典不合的按今音。") if zy_ else ""
         zhu_all = ""
         for s, t in zip(ss, sents):

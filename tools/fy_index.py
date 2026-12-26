@@ -6,7 +6,7 @@ import os, re, json, sys
 
 BOOKS = {"lunyu": "论语", "mengzi": "孟子", "daodejing": "道德经", "sanzijing": "三字经", "daxue": "大学", "zhongyong": "中庸",
          "sunzi": "孙子兵法", "xinjing": "心经", "tongjian": "资治通鉴", "shijing": "诗经"}
-IMGROOT = "/home/user/yikonglu-img"
+IMGROOT = os.environ.get("YK_IMG_DIR", "/home/user/yikonglu-img")
 YYP = re.compile(r'<a class="yyp"[^>]*?data-p="([^"]+)"[^>]*><svg viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*><image href="https://img\.yikonglu\.com/([^"?]+)(\?[^"]*)?"')
 
 
