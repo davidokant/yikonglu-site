@@ -1,5 +1,5 @@
 /* 一孔录 · 部署在站点根目录。发布时随 build.py 更新版本。 */
-const VER = "090238a59c";
+const VER = "546a6b3ff0";
 const PREFIXES = ["", "zh-hant/", "en/", "ja/", "ko/", "fr/", "es/", "de/", "vi/", "id/", "ru/"];
 const CORE = "yk-core-" + VER, PAGES = "yk-pages", STATIC = "yk-static";
 const IMAGES = "yk-images", FONTS = "yk-fonts";
