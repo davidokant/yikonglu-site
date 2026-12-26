@@ -58,6 +58,15 @@ try:
     if old and new < old * 0.97 and not os.environ.get("YK_SM_SHRINK"): bad.append(f"sitemap 页数从 {old} 掉到 {new}（构建依赖缺了？）")
 except Exception as e:
     pass
+# 12-26 逐句闸：章单出的书（孙子、心经、通鉴）每段的每一句都要有逐句拼音和逐句白话；卷四十四上站时漏跑 zhangdan.py zhuyin，67 段都没有
+_zy = {}
+for f in glob.glob(os.path.join(out, "**", "*-*", "index.html"), recursive=True):
+    m = re.search(r"/(tongjian|sunzi|xinjing)/(\d+)-\d+/index\.html$", f.replace(os.sep, "/"))
+    if not m: continue
+    t = open(f, encoding="utf-8").read()
+    k = len(re.findall(r'<span [^>]*\bid="s\d+" data-n', t))
+    if not (k and k == t.count('class="zyju"') == len(re.findall(r'<p class="zypy">[^<]*\w', t)) == t.count("<b>意思：</b>")): _zy.setdefault(f"{m[1]} 第 {m[2]} 卷（篇）", []).append(f)
+for k, v in sorted(_zy.items()): bad.append(f"{k} 有 {len(v)} 段缺逐句拼音或逐句白话，如 {v[0]}：先跑 python3 tools/zhangdan.py zhuyin <书名> 再重建")
 for b in bad[:50]: print("✗", b)
 print(f"检查 {n} 个页面：" + ("通过" if not bad else f"{len(bad)} 处问题"))
 sys.exit(1 if bad else 0)
