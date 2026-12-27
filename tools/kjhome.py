@@ -113,7 +113,7 @@ def _extract(docs, pre, slug, f, ns, py_from=None):
             py = py0
         if not py or len(py) != len(ch): return None, f"第 {n} 句拼音 {len(py or [])} 与字数 {len(ch)} 不合"
         o = {"x": txt, "p": py, "y": yi.get(n) or mean}
-        if z and len(z) == off:
+        if z and len(z) == off and all(z[a:b]):  # 周易有几处原页没刻、录文补的字，框是 null，那句照整句框画
             bx = z[a:b]; pages |= {x[0] for x in bx}
             o["z"] = [[round(x[1]), round(x[2]), round(x[3]), round(x[4])] for x in bx]
             if t and len(t) == off: o["t"] = [[round(u[0], 3), round(u[1], 3)] for u in t[a:b]]

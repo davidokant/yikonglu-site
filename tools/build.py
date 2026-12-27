@@ -926,6 +926,8 @@ YKAN = {  # 主人 11-09 晚：署名只写“一孔之见”，不带括号解�
 }
 _ykn = os.path.join(HERE, "yikong_lunyu.json")
 YKNEW = json.load(open(_ykn, encoding="utf-8")) if os.path.exists(_ykn) else {}  # 12-27 主人点定的论语新稿 {章: 文}：中文页整则用它，不再拼“常有人问……”；外文页仍用译过的旧短答
+YKNEW_L = {l_: json.load(open(f_, encoding="utf-8")) for l_ in ("en", "ja") if os.path.exists(f_ := os.path.join(HERE, f"yikong_lunyu-{l_}.json"))}  # 12-27 英日新译 {章: 文}，整则替换
+YK_OLD_TR = False  # 12-27 韩法西德越印尼俄七种的旧译跟中文新稿对不上，不显示，改出中文新稿；旧译留在 i18n/<语种>.json，要开回来改成 True
 YKAN_LEN = {"zh": (60, 120), "ja": (60, 130), "ko": (70, 160)}  # 其他语种按 (150, 330) 字母算
 _QO, _QC = "“‘「『«„（(《", "”’」』»“）)》"
 def qsplit(t, seps):
@@ -3522,6 +3524,19 @@ def build_zhouyi(L, write, P, S_IDX=None):
     if zs: print(f"周易{'' if ZY_OPEN else '预览'}（{L.code}）：传 {len(zs)} 章")
     return ZYX["urls"]
 
+_ZYJZ = {}
+def zy_kj_tag(c, zj):
+    """12-27 周易开卷飞字：逐字原页框 zy_julie-逐字.json，每字 [字, 半叶, 栏, x0, y0, x1, y1]；原页没刻、录文补的字是 [字, null]，照给 null（kaijuan.js 会跳过）。朱熹章旨页上不逐字包，框也不给。"""
+    if not _ZYJZ:
+        f = os.path.join(ZY_DIR, "zy_julie-逐字.json"); _ZYJZ.update(json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {"": 0})
+    chars = _ZYJZ.get(c); z = []; i = 0
+    if not isinstance(chars, list): return ""
+    for x in zj:
+        hs = ZJ.CJK.findall(x["yw"]); cs = chars[i:i + len(hs)]; i += len(hs)
+        if [q[0] for q in cs] != hs: print("  ✗ 周易逐字框对不上", c, x["yw"][:8]); return ""
+        if x["kind"] != "章旨": z += [[q[1], q[3], q[4], round(q[5] - q[3], 1), round(q[6] - q[4], 1)] if q[1] else None for q in cs]
+    if i != len(chars): print("  ✗ 周易逐字框多字", c, i, len(chars)); return ""
+    return f'<script type="application/json" class="zjkj">{json.dumps({"z": z}, ensure_ascii=False, separators=(",", ":"))}</script>'
 def _zhouyi_one(L, write, P, gua, gs, QW, qw, zj, jd, bh, jl, hb, zyq, ywl, hj):
     c, name, pt = gua, qw["卦"], qw["篇"]
     sents = [x["yw"] for x in zj]; url = f"{DOMAIN}/{L.prefix}zhouyi/{c}.html"; ttl = f'{chr(0x4DC0 + int(c) - 1)} {zy_gname(name)}'
@@ -3544,7 +3559,7 @@ def _zhouyi_one(L, write, P, gua, gs, QW, qw, zj, jd, bh, jl, hb, zyq, ywl, hj):
     bq = f'<blockquote lang="zh-Hant" data-src="周易 · {esc(name)}卦 · 一孔录" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
     fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pt)} · 第 {c} 卦 · {esc(qw["上下"])}</span>{YIBTN}</div>'
            f'<div class="dzgrid"><div>{bq}{ju_html}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
-           f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{zy_tag(zy_)}</figure>')
+           f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{zy_tag(zy_)}{zy_kj_tag(c, zj) if pane else ""}</figure>')
     b = bh.get("text", "")
     bh_html = (f'<section class="sec sec-白"><h2><i>白</i>{L.t("baihua")}：{esc(name)}卦是什么意思</h2><p lang="zh-Hans">{esc(b)}</p><p class="note">按朱熹《周易本义》的读法讲；彖、象、文言的逐句白话点原文看，也见下面“逐句拼音、注音与意思”。注家有分歧的地方，见争议读法。</p></section>') if b else ""
     # 讲读：一孔之见上提“这一卦讲什么”，别本、诸家进查证区
@@ -3597,7 +3612,7 @@ def _zhouyi_one(L, write, P, gua, gs, QW, qw, zj, jd, bh, jl, hb, zyq, ywl, hj):
 <aside><h3>{esc(pt)}</h3><ol>{"".join(f'<li class="{"cur " if g == c else ""}wj" data-c="zy.{g}"><a href="{P}zhouyi/{g}.html"><em>{g}</em>{esc(QW[g]["卦"])}</a></li>' for g in gs if QW[g]["篇"] == pt)}</ol></aside>
 </main><i id="rc" data-c="zy.{c}" hidden></i>
 <style>.zyk{{display:inline-block;margin:.9em .5em .2em 0;font-style:normal;font-size:13px;letter-spacing:.08em;color:var(--accent2);border:1px solid var(--line);border-radius:999px;padding:0 8px;line-height:1.7}}.yuanwen blockquote .zyk:first-child{{margin-top:0}}.zyding{{font-size:13px;font-weight:normal;color:var(--accent2);margin-left:.4em;letter-spacing:.05em}}@media (min-width:900px){{.yuanwen .yypane:has(.yyp ~ .yyp){{max-height:82vh;overflow-y:auto;position:sticky;top:12px}}}}</style>"""
-    js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["bh", "白话"], ["zhu", "本义"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied"))
+    js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["bh", "白话"], ["zhu", "本义"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied")) + (ZJ.KJ_JS if 'class="zjkj"' in fig else "")
     zy_reg(L, P, "zy." + c, gs.index(c) + 1, f"周易 第 {c} 卦 · {zy_gname(name)}", zy_gname(name), f"zhouyi/{c}.html", url, sents, b, f"《周易·{pt}》第 {c} 卦 · {zy_gname(name)}")
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"周易 {zy_gname(name)}", "inLanguage": L.hreflang, "url": url, "author": {"@type": "Organization", "name": "一孔录", "url": DOMAIN}, "about": {"@type": "Book", "name": "周易"},
           "isBasedOn": {"@type": "Book", "name": "周易本义", "author": {"@type": "Person", "name": "朱熹"}}}
@@ -3640,7 +3655,7 @@ def _zhouyi_zhuan(L, write, P, c, zs, QW, zj, jd, bh, jl, hb, zyq, ywl, hj):
     bq = f'<blockquote lang="zh-Hant" data-src="周易 · {esc(pt)}{esc(zh)} · 一孔录" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
     fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pt)} · {esc(zh)}</span>{YIBTN}</div>'
            f'<div class="dzgrid"><div>' + (f'<p class="zytz" lang="zh-Hant"><b>朱熹题注</b>{esc(tz)}</p>' if tz else "") + f'{bq}{ju_html}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
-           f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{zy_tag(zy_)}</figure>')
+           f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{zy_tag(zy_)}{zy_kj_tag(c, zj) if pane else ""}</figure>')
     b = bh.get("text", "")
     bh_html = (f'<section class="sec sec-白"><h2><i>白</i>{L.t("baihua")}：{esc(pt)}{esc(zh)}是什么意思</h2><p lang="zh-Hans">{esc(b)}</p><p class="note">按朱熹《周易本义》的读法讲；逐句白话点原文看，也见下面“逐句拼音、注音与意思”。</p></section>') if b else ""
     sec = lambda mark, h, inner: f'<section class="sec sec-{mark}"><h2><i>{mark}</i>{h}</h2>{inner}</section>'
@@ -3686,7 +3701,7 @@ def _zhouyi_zhuan(L, write, P, c, zs, QW, zj, jd, bh, jl, hb, zyq, ywl, hj):
 <aside><h3>{esc(pt)}</h3><ol>{"".join(f'<li class="{"cur " if g == c else ""}wj" data-c="zy.{g}"><a href="{P}{zy_zrel(g)}"><em>{esc(g.split("-")[-1] if "-" in g else "1")}</em>{esc(QW[g].get("章名", ""))}</a></li>' for g in same)}</ol></aside>
 </main><i id="rc" data-c="zy.{c}" hidden></i>
 <style>.zyk{{display:inline-block;margin:.9em .5em .2em 0;font-style:normal;font-size:13px;letter-spacing:.08em;color:var(--accent2);border:1px solid var(--line);border-radius:999px;padding:0 8px;line-height:1.7}}.yuanwen blockquote .ju.zz{{font-size:.82em;color:var(--muted,#6e6a60)}}.zytz{{font-size:14px;color:var(--muted,#6e6a60);margin:0 0 .8em;line-height:1.8}}.zytz b{{font-weight:normal;color:var(--accent2);margin-right:.6em}}.muted{{color:var(--muted,#6e6a60)}}@media (min-width:900px){{.yuanwen .yypane:has(.yyp ~ .yyp){{max-height:82vh;overflow-y:auto;position:sticky;top:12px}}}}</style>"""
-    js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["bh", "白话"], ["zhu", "本义"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied"))
+    js = SHARE_JS + FOLD_JS + ZJ.ZJ_JS.replace("@IMG@", "做成分享图").replace("@TABS@", json.dumps([["bh", "白话"], ["zhu", "本义"]], ensure_ascii=False)).replace("@NONE@", "这一句下面朱熹没有出注。").replace("@COPY@", L.t("ju_copy")).replace("@LINK@", L.t("ju_link")).replace("@DONE@", L.t("copied")) + (ZJ.KJ_JS if 'class="zjkj"' in fig else "")
     zy_reg(L, P, "zy." + c, 64 + zs.index(c) + 1, f"周易 · {pt}{zh}", zm, rel, url, sents, b, f"《周易·{pt}》{zh} · {zm}")
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"周易 {pt}{zh} {zm}", "inLanguage": L.hreflang, "url": url, "author": {"@type": "Organization", "name": "一孔录", "url": DOMAIN}, "about": {"@type": "Book", "name": "周易"},
           "isBasedOn": {"@type": "Book", "name": "周易本义", "author": {"@type": "Person", "name": "朱熹"}}}
@@ -4154,7 +4169,9 @@ def build_lang(L, D, write):
             if k == "片里落点":  # 一页两层：落点放上半，当“这一章讲什么”
                 _cm, _ct = field(c, "常见读法"); _ky, _ = field(c, "字眼")
                 an_lab, an_txt = ykan(L.code if translated else "zh", v, _cm if (_ct == translated) else None, _ky)
-                if c in YKNEW and not translated: an_txt = YKNEW[c]  # 12-27 外文页没译过的，直接用中文新稿
+                if c in YKNEW and not L.code.startswith("zh"):
+                    if c in YKNEW_L.get(L.code, {}): an_lab, an_txt, translated = YKAN[L.code][0], YKNEW_L[L.code][c], True
+                    elif not translated or not YK_OLD_TR: an_lab, an_txt, translated = YKAN["zh"][0], YKNEW[c], False  # 没译过的、旧译停用的，直接用中文新稿
                 gist_html = f'<section class="gist ykan" id="ykan"><h2>{L.t("ch_gist")}</h2><p{"" if translated or L.code=="zh-Hans" else " lang=zh-Hans"}><b class="anlab">{esc(an_lab)}</b>{quotes(an_txt)}</p>{"" if L.code.startswith("zh") else YKCITE if L.code.startswith("zh") else ""}</section>'
                 continue
             secs += f'<section class="sec sec-{mark}"><h2><i>{mark}</i>{L.t(lab)}</h2><p{"" if translated or L.code=="zh-Hans" else " lang=zh-Hans"}>{quotes(v)}</p></section>'

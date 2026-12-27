@@ -80,10 +80,12 @@ def pages(top, cid):
             if ss:
                 o = lambda x: (x["册"], x["卷"], x["叶"], x["面"] == "下", x["行"])
                 a, es = ss[0]["出处"]["起"], [z["出处"][k] for s in ss for z in [s] + s["注"] for k in ("起", "止")]
+                bu = [z for z in es if "善成堂" in (z.get("卷名") or "")] if "善成堂" not in (a.get("卷名") or "") else []; es = [z for z in es if z not in bu]
                 b = max(es, key=o); tu = [x for x in es if x["图"]]; c, h = min(tu, key=o), max(tu, key=o)  # 图号 0＝扫描本缺的半叶
                 e = "" if (a["卷"], a["叶"]) == (b["卷"], b["叶"]) else "至" + (f'卷{_cn(b["卷"])}' if a["卷"] != b["卷"] else "") + f'第{_cn(b["叶"])}叶'
                 g = f'第 {c["册"]} 册第 {c["图"]}' + ("" if c["图"] == h["图"] and c["册"] == h["册"] else f'—{h["图"]}' if c["册"] == h["册"] else f' 页至第 {h["册"]} 册第 {h["图"]}')
                 out = f'{a.get("卷名") or "卷" + _cn(a["卷"])}第{_cn(a["叶"])}叶{e}（扫描{g} 页{"" if len(tu) == len(es) else "，所缺半叶用国图藏同版宋刻补"}）'
+                if bu: out += f'，末段用{bu[0]["卷名"]}第{_cn(bu[0]["叶"])}叶（扫描第 {bu[0]["册"]} 册第 {bu[0]["图"]} 页）补'
         _raw[k] = None; _pages[k] = out
         return out
     zj = os.path.join(W, "" if top == "lunyu" else d, "_逐句", f"{cid}.json")
@@ -140,7 +142,7 @@ def cn2n(t): return _CNUM[t] if len(t) == 1 else (10 + _CNUM.get(t[1], 0) if t[0
 
 def diben(top, cid=None):
     s = shudan(top)
-    if s and cid in (s.get("补本") or {}): return s["补本"][cid]
+    if s and cid in (s.get("补本") or {}) and not s["补本"][cid].get("只补"): return s["补本"][cid]
     return s["底本"] if s else None
 
 
