@@ -129,10 +129,8 @@ def _jj_line(l, href, all_ch):
 def _jj_page(x, L, write, page, P, href, DOMAIN, outdir, all_ch):
     no = x["no"]; rel = f"zhaji/jingji/{no}/"; url = f"{DOMAIN}/{rel}"
     os.makedirs(os.path.join(outdir, rel), exist_ok=True)
-    for im in x["imgs"]:
-        for fn in (im["img"] + ".webp", im["img"] + "-s.webp"):
-            shutil.copy(os.path.join(HERE, "zhaji", "jj", fn), os.path.join(outdir, rel, fn))
-    figs = "".join(f'<figure class="zj-fig"><a href="{im["img"]}.webp" target="_blank" rel="noopener"><img src="{im["img"]}-s.webp" width="{im["w"]}" height="{im["h"]}" alt="{esc(im["cap"])}" loading="lazy"></a><figcaption>{esc(im["cap"])}点图看大图。</figcaption></figure>' for im in x["imgs"])
+    T = "https://img.yikonglu.com/zhaji/jj/"  # 12-27 发布站上限 1GB：图放图片仓 zhaji/jj/，不再随站发布
+    figs = "".join(f'<figure class="zj-fig"><a href="{T}{im["img"]}.webp" target="_blank" rel="noopener"><img src="{T}{im["img"]}-s.webp" width="{im["w"]}" height="{im["h"]}" alt="{esc(im["cap"])}" loading="lazy"></a><figcaption>{esc(im["cap"])}点图看大图。</figcaption></figure>' for im in x["imgs"])
     secs = ""
     for sc in x["secs"]:
         if sc["h"] == "朱熹怎么注": secs += figs
@@ -150,7 +148,7 @@ def _jj_page(x, L, write, page, P, href, DOMAIN, outdir, all_ch):
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": x["title"], "inLanguage": "zh-Hans", "url": url, "datePublished": x["date"],
           "author": {"@type": "Organization", "name": "一孔录", "url": DOMAIN}, "publisher": {"@type": "Organization", "name": "一孔录", "url": DOMAIN},
           "license": "https://creativecommons.org/licenses/by/4.0/", "abstract": x["zhaiyao"], "about": {"@type": "Book", "name": "论语"},
-          "image": f"{url}{x['imgs'][0]['img']}-s.webp" if x["imgs"] else None}
+          "image": f"{T}{x['imgs'][0]['img']}-s.webp" if x["imgs"] else None}
     write(rel + "index.html", page(L, f'{x["title"]}｜儒家经济学札记｜一孔录', x["zhaiyao"], rel, body, jsonld={k: v for k, v in ld.items() if v}, codes=["zh-Hans"]))
     return url
 

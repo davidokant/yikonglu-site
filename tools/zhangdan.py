@@ -491,7 +491,9 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     for x in (_j(_myp)["条"] if os.path.exists(_myp) else []): MY.setdefault(x["zhang"], []).append(x)
     MYM = _j(os.path.join(HERE, "mingyin_ming.json")) if MY else {}
     # 段页
+    W0, src0 = W, src
     for k, (p, dn) in enumerate(allduan):
+        W = {**W0, **(c.get("词篇") or {}).get(p["篇号"], {})}; src = W.get("src", src0)  # 12-27 千家诗：七言、五言两个底本，按组换说法
         ss = duan_sents(B, dn); key = f"{c.get('键', 'sz')}.{dn['id']}"; rel = rel_d(dn); url = f"{BM.DOMAIN}/{L.prefix}{rel}"
         sents = [t2s(s["bd"]) for s in ss]
         zy_ = BM.ZJ.zhuyin_book(c["dir"][1:], dkey(dn), sents)
@@ -541,6 +543,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         yw_html = ""  # 12-07 “用字”异文两边都显示原字形（转简会变成同一个字）。12-04 通鉴：对校本异文（_<书>/异文.json：{"句": {句id: [{宋本, 类, 出处}]}}），正文照底本不改字
         # 12-26 诗经：校记是一孔写的简体话，繁体页整句转繁，只护住引号里的原字；其余书照旧整条走 Y
         JZ = (lambda t: re.sub("“([^”]*)”", lambda m: "“" + Y(m.group(1).replace("艺", "藝").replace("荠", "薺").replace("木虫", "木蟲")) + "”", t)) if hant and W.get("诗") else Y
+        if W.get("校记入栏"): JZ = lambda t: t  # 12-27 千家诗：校记引号里也写简体，繁体页整条转繁；简体页也照录校记原话，免得“打毬”变“打球”
         ywl = [(s, r) for s in ss for r in (YW.get(s["id"]) or [])]
         if ywl:
             yw_html = (f'<section class="sec sec-异"><h2><i>异</i>{esc(W.get("异文题", "这一段的异文"))}</h2><ul class="ywl">' + "".join(
@@ -570,7 +573,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         side = "".join(f'<li class="{"cur" if x is dn else ""}"><a href="{P}{rel_d(x)}"><em>{x["id"].split(".")[-1]}</em>{esc(ttl(x))}</a></li>' for x in p["段"])
         body = f"""<div class="chhead bk"><div class="wrap">{cover_s}
 <p class="crumb"><a href="{P}shumu/">{L.t("nav_books")}</a> › <a href="{P}{slug}/">{bk}</a> › <a href="{P}{rel_p(p)}">{esc(pnm(p))}</a></p>
-<h1><span class="no">{bk} {dn["id"]} · {esc(pnm(p))}第 {dno(p, dn)} {UD}{esc(" · " + Y(dn["章句"][len(dn["题"]):]) if shi and dn.get("章句") else "")}</span>{esc(ttl(dn))}</h1>
+<h1><span class="no">{bk} {dn["id"]} · {esc(pnm(p))}第 {dno(p, dn)} {UD}{esc(" · " + Y(dn.get("作者") or dn["章句"][len(dn["题"]):]) if shi and (dn.get("作者") or dn.get("章句")) else "")}</span>{esc(ttl(dn))}</h1>
 {kw_tag(kwl, P) if kwl else ""}</div></div>
 <main class="wrap chapter">
 <article>

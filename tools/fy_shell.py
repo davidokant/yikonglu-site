@@ -150,6 +150,7 @@ def lobby(s):
     covers = rows = ""
     for href, key, name, count in books:
         edition = library(ROOT).get(key, {}).get("s", "").rsplit("，", 1)[0]
+        if key == "qianjiashi": edition = "七言：绿荫堂刊《千家詩音釋》；五言：同德堂刊《新鐫五言千家詩箋註》"  # 两个底本，首页取的那一首只带得出一个
         covers += f'<a href="{href}" class="fy-cover"><b>{name}</b><small>{count}</small></a>'
         rows += (f'<tr><th scope="row"><a href="{href}">{name}</a></th><td>{count}</td>'
                  f'<td>{escape(edition)}</td><td><a href="{href}">开始读</a></td></tr>')
