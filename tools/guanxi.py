@@ -29,6 +29,18 @@ def load():
 def _c(x): return x.split(":", 1)[1]
 
 
+ZY_BARE = {"en": "Commentators read this passage differently; Yikonglu has settled on one reading.", "ja": "この章は読みが分かれる。一孔録はそのうち一つを採る。", "ko": "이 장은 풀이가 갈립니다. 일공록은 그중 하나를 택했습니다.",
+           "fr": "Les commentateurs lisent ce passage différemment ; Yikonglu a retenu une lecture.", "es": "Los comentaristas leen este pasaje de distintas maneras; Yikonglu ha elegido una lectura.", "de": "Die Kommentatoren lesen diese Stelle verschieden; Yikonglu hat sich für eine Lesart entschieden.",
+           "vi": "Các nhà chú giải hiểu đoạn này khác nhau; Yikonglu đã chọn một cách hiểu.", "id": "Para penafsir membaca bagian ini secara berbeda; Yikonglu memilih satu tafsiran.", "ru": "Комментаторы толкуют это место по-разному; Yikonglu выбрал одно из толкований."}
+def zy_bare(r):
+    """选定读法只写了甲乙代号（内部方案编号），没写读法内容。12-27 挑错：外文页曾把它直出成 A、甲説。"""
+    p = re.sub(r"^[甲乙丙丁戊]\s*", "", r.get("pick", "") or "").strip()
+    return not p or bool(re.search(r"[甲乙丙丁]", p))
+def zy_text(code, r, x, S):
+    if zy_bare(r): return ZY_BARE.get(code, ZY_BARE["en"])
+    return S["gx_zy_pick"].replace("{p}", (x or {}).get("pick") or re.sub(r"^[甲乙丙丁戊]\s*", "", r.get("pick", "")))
+
+
 def section(G, c, P, href, short):
     """章页一栏。href(c)→论语章网址；short(c)→章的短题（原文头几个字）。"""
     if not G: return ""
@@ -233,7 +245,7 @@ def section_f(G, c, P, href, short, L):
             ch.append(f'<a href="{P}lunyu/guanxi/#p-{r.get("group")}">{esc(nm)}{f"<small>{esc(S["gx_nch"].replace("{n}", str(n)))}</small>" if n > 1 else ""}</a>')
         row.append(("人物", '<p class="gxchips">' + "".join(ch) + "</p>"))
     if K["争议"]:
-        row.append(("争议", "<ul>" + "".join(f'<li>{esc(S["gx_zy_pick"].replace("{p}", (X.get(r["_i"]) or {}).get("pick") or re.sub(r"^[甲乙丙丁戊]\s*", "", r.get("pick", ""))))} <a href="#ykan">{esc(S["gx_zy_link"])}</a></li>' for r in K["争议"]) + "</ul>"))
+        row.append(("争议", "<ul>" + "".join(f'<li>{esc(zy_text(L.code, r, X.get(r["_i"]), S))} <a href="#ykan">{esc(S["gx_zy_link"])}</a></li>' for r in K["争议"]) + "</ul>"))
     if K["异文"]:
         row.append(("异文", "<ul>" + "".join(f'<li>{esc((X.get(r["_i"]) or {}).get("note") or r["note"])}</li>' for r in K["异文"]) + "</ul>"))
     if not row: return ""

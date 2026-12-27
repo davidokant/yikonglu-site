@@ -9,9 +9,7 @@
 没有任何 CSV 时整栏不出。先只出简繁两语。
 """
 import csv, glob, os, re, html
-try:
-    from pypinyin import lazy_pinyin  # 人名转拼音作网址；没装就退到 r1、r2……
-except ImportError: lazy_pinyin = None
+lazy_pinyin = None  # 12-27：人物页网址一直是 r1、r2……，不跟着“装没装 pypinyin”变（12-26 建卷四十三时装着，全站人物页被改成拼音名，旧网址断了一天）
 HAN = lambda t: re.sub(r"[^\u4e00-\u9fff]", "", t or "")
 PY_FIX = {"曾": "zeng", "参": "shen", "适": "kuo", "单": "shan", "乐": "yue"}  # 人名里的姓氏读法与常用读法不同者
 def pinyin_id(n):

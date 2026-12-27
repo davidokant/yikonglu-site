@@ -8,7 +8,7 @@
   "s1": [
    "<b>先通读，再开讲</b>：每本书开讲之前，先把诸家注本、出土本、异文通读一遍，逐章做成底册，再定体例、再写稿。不凭单一底本开工，也不用来历不明的网络文本做底本。",
    "<b>《论语》</b>：经文与朱熹注用《四部备要》本《论语集注》。古注用公版古刻本，比如皇侃《论语义疏》用清知不足斋丛书本和日本宽延三年和刻本。版权期内的现代注本，杨伯峻《论语译注》、钱穆《论语新解》，只短引对照，注明页码。",
-   "<b>《道德经》</b>：底本用《四库全书》本王弼注。逐章对读河上公注、马王堆帛书甲乙本、郭店楚简、北大汉简，以及严遵、唐玄宗、苏辙，还有焦竑《老子翼》所集诸家。",
+   "<b>《道德经》</b>：录文据《四库全书》本王弼注，原页用武英殿聚珍版（日本国立公文书馆藏），两本经文只差一字。逐章对读河上公注、马王堆帛书甲乙本、郭店楚简、北大汉简，以及严遵、唐玄宗、苏辙，还有焦竑《老子翼》所集诸家。",
    "<b>《三字经》</b>：原文据一孔录《三字经·父亲讲义》，逐组对照王相《三字经训诂》（1831 年和刻本）。王相本没有的组、字句不同的组，都在页上标明。贺兴思《三字经注解备要》、章太炎《重订三字经》等本子陆续对读。",
    "各本的来历见<a href=\"{p}banben/\">版本与许可</a>。"
   ],
@@ -119,9 +119,9 @@
   "lyhj_main": "主经",
   "lyhj": "{n} 条",
   "chg": "{r}%<br><small>{e} 集 {s} 段，改 {c} 段</small>",
-  "chg0": "还没出片",
+  "chg0": "还没统计",
   "u_ji": " 集",
-  "ect": "错误记录：{n} 条。每查出一个错，就记下现象、原因、新加的检查，并把四本书和短片里同类的地方回扫一遍。",
+  "ect": "错误记录：{n} 条。每查出一个错，就记下现象、原因、新加的检查，并把各本书和短片里同类的地方回扫一遍。",
   "chk": "自动检查：{n} 项。能写成程序的错，都写成出片前的自动检查，一项不过，片子不上台。"
  },
  "en": {
@@ -133,7 +133,7 @@
   "s1": [
    "<b>Read everything first</b>: before a book begins, we read through the commentaries, excavated manuscripts and textual variants, build a chapter-by-chapter workbook, and only then fix the format and write. We never start from a single base text, and never use web texts of unknown origin as a base.",
    "<b>Analects</b>: the text and Zhu Xi's commentary follow the Sibu Beiyao edition of the Lunyu Jizhu. Older commentaries use public-domain woodblock editions, e.g. Huang Kan's Lunyu Yishu in the Zhibuzu Zhai edition and a 1750 Japanese edition. Modern commentaries still in copyright (Yang Bojun, Qian Mu) are quoted only briefly, with page numbers.",
-   "<b>Daodejing</b>: the base is Wang Bi's commentary in the Siku Quanshu edition, read chapter by chapter against Heshang Gong, the Mawangdui silk manuscripts A and B, the Guodian bamboo slips, the Peking University Han slips, and Yan Zun, Emperor Xuanzong, Su Zhe and the commentators collected in Jiao Hong's Laozi Yi.",
+   "<b>Daodejing</b>: the text follows Wang Bi's commentary in the Siku Quanshu edition; the page images are from the Wuyingdian Juzhen edition (National Archives of Japan), whose main text differs in only one character. It is read chapter by chapter against Heshang Gong, the Mawangdui silk manuscripts A and B, the Guodian bamboo slips, the Peking University Han slips, and Yan Zun, Emperor Xuanzong, Su Zhe and the commentators collected in Jiao Hong's Laozi Yi.",
    "<b>Three Character Classic</b>: the text follows Yikonglu's Father's Lecture Notes, checked group by group against Wang Xiang's Sanzijing xungu (1831 Japanese reprint). Groups missing from Wang Xiang's text, and groups worded differently, are marked on the page. Other editions, such as He Xingsi's Sanzijing zhujie beiyao and Zhang Taiyan's revised Sanzijing, are being read in turn.",
    "Where each edition comes from: <a href=\"{p}banben/\">Editions & licenses</a>."
   ],
@@ -250,8 +250,8 @@
   "lyhj_main": "Main classic",
   "lyhj": "{n} entries",
   "chg": "{r}%<br><small>{e} episodes, {s} segments, {c} changed</small>",
-  "chg0": "No videos yet",
-  "ect": "Error log: {n} entries. Each time we find a mistake, we record what went wrong, why, and the new check we added, then sweep the four books and the short videos for the same kind of mistake.",
+  "chg0": "Not counted yet",
+  "ect": "Error log: {n} entries. Each time we find a mistake, we record what went wrong, why, and the new check we added, then sweep all the books and the short videos for the same kind of mistake.",
   "chk": "Automatic checks: {n}. Every mistake that can be caught by a program becomes an automatic check run before a video is released; if any check fails, the video does not go out."
  },
  "ja": {
@@ -380,8 +380,8 @@
   "lyhj_main": "主経",
   "lyhj": "{n} 件",
   "chg": "{r}%<br><small>{e} 回 {s} 段中 {c} 段</small>",
-  "chg0": "動画未公開",
-  "ect": "誤りの記録：{n} 件。誤りを一つ見つけるたびに、現象、原因、新たに加えた点検を書き留め、四冊の書と短編動画の同類の箇所を見直します。",
+  "chg0": "未集計",
+  "ect": "誤りの記録：{n} 件。誤りを一つ見つけるたびに、現象、原因、新たに加えた点検を書き留め、各書と短編動画の同類の箇所を見直します。",
   "chk": "自動点検：{n} 項目。プログラムで見つけられる誤りは、すべて公開前の自動点検にしました。一つでも通らなければ、その動画は公開しません。"
  },
  "ko": {
@@ -393,7 +393,7 @@
   "s1": [
    "<b>먼저 통독, 그다음 강독</b>: 한 책을 시작하기 전에 여러 주석서와 출토본, 이문을 통독하고 장별 대장을 만든 뒤에 체제를 정하고 원고를 씁니다. 저본 하나만으로 시작하지 않으며, 출처를 알 수 없는 인터넷 텍스트를 저본으로 쓰지 않습니다.",
    "<b>『논어』</b>: 경문과 주희 주는 『사부비요』본 『논어집주』를 따릅니다. 옛 주석은 공유 고판본을 쓰는데, 예컨대 황간 『논어의소』는 청나라 지부족재총서본과 일본 간엔 3년 화각본입니다. 저작권이 남은 현대 주석서(양보쥔 『논어역주』, 첸무 『논어신해』)는 짧게 인용해 대조만 하고 쪽수를 밝힙니다.",
-   "<b>『도덕경』</b>: 저본은 『사고전서』본 왕필 주입니다. 장마다 하상공 주, 마왕퇴 백서 갑·을본, 곽점 초간, 북경대 소장 한간, 그리고 엄준·당 현종·소철과 초횡 『노자익』에 모인 제가를 대조해 읽습니다.",
+   "<b>『도덕경』</b>: 본문은 『사고전서』본 왕필 주를 따르고, 원본 면은 무영전 취진판(일본 국립공문서관 소장)을 씁니다. 두 판본의 경문은 한 글자만 다릅니다. 장마다 하상공 주, 마왕퇴 백서 갑·을본, 곽점 초간, 북경대 소장 한간, 그리고 엄준·당 현종·소철과 초횡 『노자익』에 모인 제가를 대조해 읽습니다.",
    "<b>『삼자경』</b>: 원문은 일공록 『삼자경·아버지의 강의』를 따르고, 왕상 『삼자경훈고』(1831년 화각본)와 조별로 대조합니다. 왕상본에 없는 조와 자구가 다른 조는 페이지에 밝혀 둡니다. 하흥사 『삼자경주해비요』, 장타이옌 『중정삼자경』 등도 차례로 대조합니다.",
    "각 판본의 내력은 <a href=\"{p}banben/\">판본과 라이선스</a>를 보십시오."
   ],
@@ -510,8 +510,8 @@
   "lyhj_main": "주경",
   "lyhj": "{n}건",
   "chg": "{r}%<br><small>{e}회 {s}단락 중 {c}단락</small>",
-  "chg0": "영상 없음",
-  "ect": "오류 기록: {n}건. 오류를 하나 찾을 때마다 현상, 원인, 새로 추가한 점검을 기록하고, 네 책과 짧은 영상에서 같은 유형의 부분을 다시 살핍니다.",
+  "chg0": "아직 집계 전",
+  "ect": "오류 기록: {n}건. 오류를 하나 찾을 때마다 현상, 원인, 새로 추가한 점검을 기록하고, 각 책과 짧은 영상에서 같은 유형의 부분을 다시 살핍니다.",
   "chk": "자동 점검: {n}항목. 프로그램으로 잡을 수 있는 오류는 모두 공개 전 자동 점검으로 만들었습니다. 하나라도 통과하지 못하면 영상을 공개하지 않습니다."
  },
  "fr": {
@@ -523,7 +523,7 @@
   "s1": [
    "<b>Tout lire d’abord</b> : avant d’ouvrir un livre, nous lisons les commentaires, les manuscrits exhumés et les variantes, nous en tirons un cahier chapitre par chapitre, et seulement ensuite nous fixons la forme et écrivons. Nous ne partons jamais d’un seul texte de base, ni d’un texte en ligne d’origine inconnue.",
    "<b>Entretiens</b> : le texte et le commentaire de Zhu Xi suivent l’édition Sibu Beiyao du Lunyu Jizhu. Les commentaires anciens viennent d’éditions xylographiques du domaine public, par exemple le Lunyu Yishu de Huang Kan dans l’édition Zhibuzu Zhai et une édition japonaise de 1750. Les commentaires modernes encore protégés (Yang Bojun, Qian Mu) ne sont cités que brièvement, avec la page.",
-   "<b>Daodejing</b> : la base est le commentaire de Wang Bi dans l’édition du Siku Quanshu, lue chapitre par chapitre avec Heshang Gong, les manuscrits sur soie A et B de Mawangdui, les fiches de bambou de Guodian, les fiches Han de l’université de Pékin, ainsi que Yan Zun, l’empereur Xuanzong, Su Zhe et les commentateurs réunis dans le Laozi Yi de Jiao Hong.",
+   "<b>Daodejing</b> : le texte suit le commentaire de Wang Bi dans l’édition du Siku Quanshu ; les images de pages viennent de l’édition Wuyingdian Juzhen (Archives nationales du Japon), dont le texte ne diffère que d’un caractère. Lecture chapitre par chapitre avec Heshang Gong, les manuscrits sur soie A et B de Mawangdui, les fiches de bambou de Guodian, les fiches Han de l’université de Pékin, ainsi que Yan Zun, l’empereur Xuanzong, Su Zhe et les commentateurs réunis dans le Laozi Yi de Jiao Hong.",
    "<b>Classique des trois caractères</b> : le texte suit les Notes de cours du père de Yikonglu, vérifiées groupe par groupe sur le Sanzijing xungu de Wang Xiang (réimpression japonaise de 1831). Les groupes absents chez Wang Xiang et ceux dont le libellé diffère sont signalés sur la page. D’autres éditions, comme le Sanzijing zhujie beiyao de He Xingsi et le Sanzijing révisé de Zhang Taiyan, sont lues à leur tour.",
    "Provenance de chaque édition : <a href=\"{p}banben/\">Éditions et licences</a>."
   ],
@@ -640,8 +640,8 @@
   "lyhj_main": "Classique principal",
   "lyhj": "{n} renvois",
   "chg": "{r} %<br><small>{e} épisodes, {s} segments, {c} modifiés</small>",
-  "chg0": "Pas encore de vidéo",
-  "ect": "Journal des erreurs : {n} entrées. À chaque erreur trouvée, nous notons ce qui s'est passé, pourquoi, et la vérification ajoutée, puis nous repassons les quatre livres et les vidéos courtes pour le même type d'erreur.",
+  "chg0": "Pas encore compté",
+  "ect": "Journal des erreurs : {n} entrées. À chaque erreur trouvée, nous notons ce qui s'est passé, pourquoi, et la vérification ajoutée, puis nous repassons tous les livres et les vidéos courtes pour le même type d'erreur.",
   "chk": "Vérifications automatiques : {n}. Toute erreur qu'un programme peut détecter devient une vérification automatique avant la mise en ligne ; si une seule échoue, la vidéo ne sort pas."
  },
  "es": {
@@ -653,7 +653,7 @@
   "s1": [
    "<b>Primero leerlo todo</b>: antes de empezar un libro leemos los comentarios, los manuscritos excavados y las variantes, hacemos un cuaderno capítulo por capítulo y solo entonces fijamos la forma y escribimos. Nunca partimos de un único texto base, ni de textos de internet de origen desconocido.",
    "<b>Analectas</b>: el texto y el comentario de Zhu Xi siguen la edición Sibu Beiyao del Lunyu Jizhu. Los comentarios antiguos usan xilografías de dominio público, por ejemplo el Lunyu Yishu de Huang Kan en la edición Zhibuzu Zhai y una edición japonesa de 1750. Los comentarios modernos aún protegidos (Yang Bojun, Qian Mu) solo se citan brevemente, con página.",
-   "<b>Daodejing</b>: la base es el comentario de Wang Bi en la edición del Siku Quanshu, leído capítulo a capítulo junto a Heshang Gong, los manuscritos en seda A y B de Mawangdui, las tablillas de bambú de Guodian, las tablillas Han de la Universidad de Pekín, y Yan Zun, el emperador Xuanzong, Su Zhe y los comentaristas reunidos en el Laozi Yi de Jiao Hong.",
+   "<b>Daodejing</b>: el texto sigue el comentario de Wang Bi en la edición del Siku Quanshu; las imágenes de página son de la edición Wuyingdian Juzhen (Archivos Nacionales de Japón), cuyo texto difiere en un solo carácter. Se lee capítulo a capítulo junto a Heshang Gong, los manuscritos en seda A y B de Mawangdui, las tablillas de bambú de Guodian, las tablillas Han de la Universidad de Pekín, y Yan Zun, el emperador Xuanzong, Su Zhe y los comentaristas reunidos en el Laozi Yi de Jiao Hong.",
    "<b>Clásico de los tres caracteres</b>: el texto sigue las Notas de clase del padre de Yikonglu, cotejadas grupo por grupo con el Sanzijing xungu de Wang Xiang (reimpresión japonesa de 1831). Los grupos que faltan en Wang Xiang y los que difieren en la redacción se señalan en la página. Otras ediciones, como el Sanzijing zhujie beiyao de He Xingsi y el Sanzijing revisado de Zhang Taiyan, se van cotejando.",
    "Procedencia de cada edición: <a href=\"{p}banben/\">Ediciones y licencias</a>."
   ],
@@ -770,8 +770,8 @@
   "lyhj_main": "Clásico principal",
   "lyhj": "{n} entradas",
   "chg": "{r} %<br><small>{e} episodios, {s} segmentos, {c} cambiados</small>",
-  "chg0": "Aún sin vídeos",
-  "ect": "Registro de errores: {n} entradas. Cada vez que encontramos un error, anotamos qué pasó, por qué y la nueva comprobación añadida, y revisamos los cuatro libros y los vídeos cortos en busca del mismo tipo de error.",
+  "chg0": "Aún sin contar",
+  "ect": "Registro de errores: {n} entradas. Cada vez que encontramos un error, anotamos qué pasó, por qué y la nueva comprobación añadida, y revisamos todos los libros y los vídeos cortos en busca del mismo tipo de error.",
   "chk": "Comprobaciones automáticas: {n}. Todo error que un programa puede detectar se convierte en una comprobación automática antes de publicar; si una sola falla, el vídeo no se publica."
  }
 }

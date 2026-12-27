@@ -227,7 +227,8 @@
     "8.4",
     "15.10",
     "15.14",
-    "16.13"
+    "16.13",
+    "17.25"
    ]
   },
   {
@@ -1167,7 +1168,6 @@
    "jie": "“去声”是古代四声之一，大体相当于今天的第四声，这里读 bì，不读 pì。",
    "jie_en": "Zhu Xi marks it qusheng (departing tone), roughly today's fourth tone: read bì, not pì.",
    "also": [
-    "3.2",
     "18.5",
     "18.6"
    ]
@@ -1318,8 +1318,8 @@
    "i": 1,
    "zhu": "沮，七余反。",
    "page": 246,
-   "jie": "“七余反”是反切：取“七”字的声母、“余”字的韵母和声调，拼出这个字的音。照今天的拼音拼，正好是 jū。不读 jǔ。",
-   "jie_en": "Fanqie 七余反 (initial of 七 + rhyme and tone of 余): read jū today, not jǔ.",
+   "jie": "“七余反”是反切：取“七”字的声母、“余”字的韵母和声调。照今天的拼音直接拼是 qū，但这个字今天通读 jū，是人名“长沮”的读法。不读 jǔ。",
+   "jie_en": "Fanqie 七余反 (initial of 七 + rhyme and tone of 余) would give qū in today's pinyin; the standard modern reading in the name 长沮 is jū, not jǔ.",
    "also": []
   },
   {

@@ -891,7 +891,7 @@ LINKS_DS_EN = (f'<p><b>Yikonglu verifiable links table</b> (2026-12-09, fourth r
                f'Download on <a href="{HF_DATASET}/tree/main" rel="noopener" target="_blank">Hugging Face</a> (lunyu-links.csv/json, shujian-links.csv/json); DOI <a href="https://doi.org/{LINKS_DOI}" rel="noopener" target="_blank">{LINKS_DOI}</a> (always resolves to the latest release).</p>')
 # 12-09 智器线程：六本书各有 Zenodo 单书记录（主人已发布）与 HF 数据集；开放数据页各列一行
 SHU_DS = [("论语", "Analects", "lunyu", "24993807", "498 章"), ("孟子", "Mencius", "mengzi", "24993815", "260 章"), ("道德经", "Daodejing", "daodejing", "24993831", "81 章"),
-          ("三字经", "Three Character Classic", "sanzijing", "24993801", "38 讲（全书 39 讲，第 18 讲“画一条轴”是串讲，没有原文）"), ("大学中庸", "Great Learning and Doctrine of the Mean", "daxue-zhongyong", "24993835", "44 章"), ("周易", "Book of Changes", "zhouyi", "24993841", "101 章（64 卦＋十翼 37 章）")]
+          ("三字经", "Three Character Classic", "sanzijing", "24993801", "38 讲（全书 39 讲，第 18 讲“画一条轴”是串讲，没有原文）"), ("大学中庸", "Great Learning and Doctrine of the Mean", "daxue-zhongyong", "24993835", "44 章"), ("周易", "Book of Changes", "zhouyi", "24993841", "101 章（64 卦＋系辞以下 37 章）")]
 # 12-14 全站审查第三批 E06：各书一览（开放数据页、接入页同一张表），书数不再单写“六部”“七部”；DOI 取 SHU_DS，英文检索看 DDJ_TR/SZJ_TR，连接器看 MCP_BOOKS
 MCP_BOOKS = ["论语", "孟子", "道德经", "三字经", "大学", "中庸", "周易"]
 SHU10 = [("论语", "lunyu/"), ("孟子", "mengzi/"), ("大学", "daxue/"), ("中庸", "zhongyong/"), ("道德经", "daodejing/"), ("三字经", "sanzijing/"), ("周易", "zhouyi/"), ("孙子兵法", "sunzi/"), ("心经", "xinjing/"), ("资治通鉴", "tongjian/"), ("诗经", "shijing/")]
@@ -908,7 +908,7 @@ def shu_matrix(P):
             f'<div class="tw"><table class="zitab mrec"><thead><tr><th>书</th><th>在线读</th><th>可检索</th><th>下载数据</th><th>连接器</th></tr></thead><tbody>{rows}</tbody></table></div>')
 def shu_ds_html(zh):
     r = "".join(f'<tr><td>{"《" + a + "》" if zh else b}</td><td>{n if zh else n.split(" ")[0]}</td><td><a href="https://doi.org/10.5281/zenodo.{d}" rel="noopener" target="_blank">10.5281/zenodo.{d}</a></td><td><a href="https://huggingface.co/datasets/yikonglu/{h}" rel="noopener" target="_blank">yikonglu/{h}</a></td></tr>' for a, b, h, d, n in SHU_DS)
-    hd = ("<h2>各书逐章数据</h2><p>下表列了 DOI 的书各有一份逐章数据（每本书能读、能查、能下载到哪一步，见上面的“各书一览”）：原文、分句、白话、注家引文及其底本页码、原页图地址，CC BY 4.0。每本书一个 DOI，学术引用可引到具体某本书。</p>", "书", "章数", "Zenodo DOI", "Hugging Face") if zh else ("<h2>Per-book chapter data</h2><p>Each book listed below has its own chapter-by-chapter dataset (text, sentences, modern Chinese rendering, commentary quotations with base-edition pages, page-scan URLs; CC BY 4.0), with its own DOI.</p>", "Book", "Chapters", "Zenodo DOI", "Hugging Face")
+    hd = ("<h2>各书逐章数据</h2><p>下表列了 DOI 的书各有一份逐章数据（每本书能读、能查、能下载到哪一步，见上面的“各书一览”）：原文、分句、白话、注家引文及其底本页码、原页图地址，CC BY 4.0。每一行一个 DOI（《大学》《中庸》合用一个），学术引用可引到具体某本书。</p>", "书", "章数", "Zenodo DOI", "Hugging Face") if zh else ("<h2>Per-book chapter data</h2><p>Each book listed below has its own chapter-by-chapter dataset (text, sentences, modern Chinese rendering, commentary quotations with base-edition pages, page-scan URLs; CC BY 4.0), with its own DOI.</p>", "Book", "Chapters", "Zenodo DOI", "Hugging Face")
     return f'{hd[0]}<div class="tw"><table class="zitab"><thead><tr><th>{hd[1]}</th><th>{hd[2]}</th><th>{hd[3]}</th><th>{hd[4]}</th></tr></thead><tbody>{r}</tbody></table></div>'
 SAME_AS = ["https://www.youtube.com/@yikonglu", "https://x.com/yikonglu", "https://ko-fi.com/yikonglu", HF_DATASET]  # 各平台账号另由 PLAT_LINKS 补进（见 main 里的首页 Organization）
 # 一孔之见署名短答（智器引用，主人 11-08 定）：落点（片里落点）作首句结论，第二句说与通行读法差在哪；素材只取札记里已有的“片里落点”“常见读法”“字眼”，不另编。
@@ -925,6 +925,22 @@ YKAN = {  # 主人 11-09 晚：署名只写“一孔之见”，不带括号解�
  "ru": ("Прочтение Yikonglu: ", "Обычное прочтение — «{c}»; Yikonglu ставит акцент иначе.", "Обычное прочтение: {c}. Yikonglu ставит акцент иначе.", "Часто спрашивают: «{c}»; выше — ответ Yikonglu.", "Комментарий Чжу Си: "),
 }
 YKAN_LEN = {"zh": (60, 120), "ja": (60, 130), "ko": (70, 160)}  # 其他语种按 (150, 330) 字母算
+_QO, _QC = "“‘「『«„（(《", "”’」』»“）)》"
+def qsplit(t, seps):
+    """按分隔符切，引号和括号里面不切（12-27 挑错：朱注引文曾被切断半句，引号不闭合）。"""
+    out, cur, dep, i, dq = [], "", 0, 0, False
+    while i < len(t):
+        sp = next((x for x in seps if t.startswith(x, i)), None)
+        if sp and dep == 0 and not dq: out.append(cur); cur = ""; i += len(sp); continue
+        ch = t[i]
+        if ch == '"': dq = not dq
+        elif ch in "“‘「『«（(《": dep += 1
+        elif ch in "”」』»）)》" or (ch == "’" and not (cur[-1:].isalpha() and cur[-1:].isascii())): dep = max(0, dep - 1)
+        cur += ch; i += 1
+    if dep or dq: return [t]  # 引号本身不成对（德文等 „…“）：不切
+    return out + [cur]
+
+
 def ykan(code, ours, common, keys, basis=None):
     """返回 (署名开头, 正文)。正文＝落点（首句结论）＋一句与通行读法的差别；太短再补朱注原话（取札记“字眼”，按分号截）。"""
     k = "zh" if code.startswith("zh") or code not in YKAN else code
@@ -939,20 +955,24 @@ def ykan(code, ours, common, keys, basis=None):
         if cut > 30: o = o[:cut]
     if o and o[-1] not in "。！？.!?": o += "。" if cjk else "."
     c = (common or "").strip(); second = ""
+    if re.match(r"(no|none|nothing)\b[^.;]{0,30}(misread|misunderst)|(とくに|特に|目立った|明らかな)?(誤読|誤解)は(とくに|特に)?(ない|見られない)", c, re.I): c = ""  # 12-27 挑错：英日的“没有常见误读”同样不出
     if re.match(r"(无|無)(明显|明顯)?(误读|誤讀)?([；;，,。（(]|$)", c): c = ""  # 11-23 常见读法写“无明显误读”是编辑备注，不出补句；12-03 挑错 E05：“无（重出……）”同样不出
     if c:
-        isq = c[-1] in "？?"
+        if zh and "？；" in c: c = c.split("？；")[0] + "？"  # 问句后面又跟陈述的，只留问句
+        isq = c[-1] in "？?" or (zh and bool(re.search(r"([一-鿿])不\1|是[^，。；]{1,12}还是|谁的|好在哪|为什么", re.sub(r"“[^”]*”", "“”", c.split("；")[0]))))  # 12-27 挑错：没打问号的议题也按问句说
+        if isq and c[-1] not in "？?": c = c.split("；")[0] + "？"
         c = c.rstrip("。.？?！!；; ")
         if len(c) > ((40 if isq else 24) if cjk else 90):  # 常见读法太长：陈述只取第一分句；问句（40 字内整句留）取最后一个分句，问的是哪件事在句末
             for sep in ("；", "; ", "，", ", "):
-                if sep in c: c = (c.split(sep)[-1] if isq else c.split(sep)[0]); break
+                qs = qsplit(c, (sep,))
+                if len(qs) > 1: c = qs[-1] if isq else qs[0]; break
         inner = any(q in c for q in "“”「」«»„\"")
         if isq and len(c) < (9 if cjk else 24): second = ""  # “为什么？”这类离了上下文看不懂的短问句不放，改由朱注原话补足
         elif isq and inner and zh: second = f"常有人问：{c}？上面是一孔的回答。"  # 问句里已有引号，不再外套一层
         else: second = (qt if isq else (st2 if inner else st)).format(c=c)
     out = (o + sp + second).strip()
     if len(out) < lo and keys:  # 太短：补朱注原话，按分号一段段加，不超上限
-        segs = [x.strip(" ；;") for x in re.split(r"；|; ", keys) if x.strip(" ；;")]
+        segs = [x.strip(" ；;") for x in qsplit(keys, ("；", "; ")) if x.strip(" ；;")]
         add = ""
         for g in segs:
             t = (add + ("；" if cjk else "; ") + g) if add else g
@@ -5381,7 +5401,7 @@ go.onclick=function(){{S.plan={{id:"bairi",s:Date.now()}};save();show()}};show()
         _cb = (f'<div class="chhead"><div class="wrap">{MT(L)}<h1><span class="no">每本书的原页从哪里来、能怎么用</span>原页出处与许可</h1></div></div>'
                f'<main class="wrap prose"><p>一孔录网站和视频上的原页图，都取自公开的古籍扫描件。下表每本书一行或几行：主底本是上屏的原页，对校、对字只用来核字，不上屏。“取得路径”写扫描件所在处，“许可标记”照来源页所标。</p>'
                f'<div class="tw"><table class="zitab mrec"><thead><tr><th>书</th><th>用途</th><th>版本</th><th>藏馆</th><th>取得路径</th><th>许可标记</th><th>我们怎么用</th></tr></thead><tbody>{_cr}</tbody></table></div>'
-               f'<p class="note">写“待核”的是还没查清的：《三字经》1831 年和刻本扫描件的来源，以及国家图书馆“商用需书面许可”的条款对 Commons 上的转存件是否适用。查清后在这里更新。</p>'
+               f'<p class="note">写“待核”的是还没查清的：静嘉堂本《武经七书》和早稻田大学藏皇侃《论语义疏》两件扫描件的许可标记。另外，国家图书馆“商用需书面许可”的条款对 Commons 上的转存件是否适用，也还没查清。查清后在这里更新。</p>'
                f'<p class="note">原页图上角的一孔印和“一孔录 yikonglu.com · 卷页”那行字，是方便读者回来核对的，转用时请保留。一孔录自己写的白话、一孔之见等文字的许可见<a href="{P}kaifang.html">开放数据</a>。发现这里写错了，请按页尾邮箱来信。</p></main>')
         write("yuanye-chuchu.html", page(L, "原页出处与许可｜一孔录", "一孔录各书原页图的出处：底本版本、藏馆、扫描件所在处、许可标记，以及本站怎么用。", "yuanye-chuchu.html", _cb, codes=["zh-Hans", "zh-Hant"])); urls.append(f"{DOMAIN}/{L.prefix}yuanye-chuchu.html")
     # 读音索引页撤掉（11-13 主人：读者不会一个个字看下来）；旧地址转到检索页，不进站点地图。章页读音、难字字典不动
@@ -5772,8 +5792,13 @@ def main(zdir, outdir, kanwu=None):
         for c, v in parse_gao(f, yw).items():
             gao.setdefault(c, {"cites": [], "reads": []}); gao[c]["cites"] += [x for x in v["cites"] if (x["text"], x["src"]) not in {(y["text"], y["src"]) for y in gao[c]["cites"]}]; gao[c]["reads"] += [x for x in v["reads"] if (x["zi"], x["pos"]) not in {(y["zi"], y["pos"]) for y in gao[c]["reads"]}]; gao[c].setdefault("qw_pages", []).extend(v.get("qw_pages", []))  # 11-23：同一章出现在两份稿里（9.4—9.6）时引文不重列
     for c, rows in json.load(open(os.path.join(HERE, "duyin_ding.json"), encoding="utf-8")).items():  # 11-16 主人定：照朱注音，另注今读
-        if c.startswith("_") or c not in gao: continue
+        if c.startswith("_"): continue
         for zi, pos, du, jin, *chai in rows:
+            if chai == ["补"]:  # 12-27：读音表原来没有这一行的，补上（17.25 远）
+                rd = gao.setdefault(c, {"cites": [], "reads": []})["reads"]
+                if not any(r["zi"] == zi and pos in r["pos"] for r in rd): rd.append({"zi": zi, "pos": pos, "du": du, "jin": jin})
+                continue
+            if c not in gao: continue
             if chai:  # 12-26：一行里几处读法不同（10.6 亵裘长 cháng、长一身有半 zhàng），拆出这一处
                 for i, r in enumerate(gao[c]["reads"]):
                     ps = r["pos"].split("、")

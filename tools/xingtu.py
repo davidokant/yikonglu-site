@@ -1,7 +1,9 @@
 """《论语》星图（11-15 主人定：首页招牌，；11-15 晚主人：关系图页撤掉星图栏，改名“同问异答与人物”）。
 498 章排成一圈玉璧，人物、同一个问题、场合、别的书是圈里圈外的星。数据＝tools/lunyu_guanxi.json，做法照炫技演示 prep.py 的“星图”一段。
 页面：xt_html() 出画布和控件；脚本 /assets/xingtu.js 进入视口才取 <语种前缀>/data/xingtu.json、才开动画；减少动态效果时停成静态。只简繁。"""
-import json, os, math, hashlib, collections, html
+import json, os, re, math, hashlib, collections, html
+import guanxi as _GX
+GX_ZY = (_GX.zy_bare, _GX.ZY_BARE)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JS_FILE = os.path.join(HERE, "assets", "xingtu.js")
@@ -95,7 +97,7 @@ def data(G, PIAN, pub, href, title_of, tx, X, code=None, gxtr=None, ztx=None):
         if r["type"] == "互见" and r.get("b", "").startswith("lunyu:") and cc(r["b"]) in idx:
             b = cc(r["b"]); edges.append([idx[a], idx[b], "h", r.get("note", "")]); deg[idx[a]] += 1; deg[idx[b]] += 1
         elif r["type"] == "异文": flags[a].append(["y", (xo(r) if F else "") or r.get("note", "")])
-        elif r["type"] == "争议": flags[a].append(["z", ((xo(r, "pick") or xo(r)) if F else "") or r.get("pick", "") or r.get("note", "")])
+        elif r["type"] == "争议": flags[a].append(["z", ((GX_ZY[1].get(code, GX_ZY[1]["en"]) if GX_ZY[0](r) else (xo(r, "pick") or xo(r))) if F else "") or (r.get("note", "") if GX_ZY[0](r) else re.sub(r"^[甲乙丙丁戊]\s*", "", r.get("pick", ""))) or r.get("note", "")])
     ring_big, ring_mid = [], []
     for p in gx["groups"]["renwu"]:
         cids = [cc(c) for c in p["chs"] if cc(c) in idx]
