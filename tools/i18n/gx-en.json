@@ -386,8 +386,8 @@
 "rel": "Mentioned or in dialogue in the text; see this chapter"
 },
 "蘧瑗": {
-"name": "Qu Yuan",
-"common": "Qu Yuan",
+"name": "Qu Boyu",
+"common": "Qu Boyu",
 "alias": "Qu Boyu",
 "role": "Man of Wei",
 "rel": "Mentioned or in dialogue in the text; see this chapter"
@@ -687,10 +687,10 @@
 "rel": "See this chapter"
 },
 "陈司败": {
-"name": "Minister of Justice of Chen",
-"common": "Minister of Justice of Chen",
-"alias": "Minister of Justice (sibai)",
-"role": "Minister of Justice (sibai) of the state of Chen; name unknown",
+"name": "Minister of Crime of Chen",
+"common": "Minister of Crime of Chen",
+"alias": "Minister of Crime (sibai)",
+"role": "Minister of Crime (sibai) of the state of Chen; name unknown",
 "rel": "Mentioned in or converses in the text; see this chapter"
 },
 "鲁昭公": {
@@ -862,15 +862,15 @@
 "rel": "Mentioned in the text or in dialogue; see this chapter"
 },
 "直躬": {
-"name": "Zhi Gong",
-"common": "Zhi Gong",
+"name": "The upright man of She",
+"common": "The upright man of She",
 "alias": "",
 "role": "Man the Duke of She describes as testifying that his father stole a sheep; name unknown",
 "rel": "Cited by the Duke of She"
 },
 "直躬之父": {
-"name": "Father of Zhi Gong",
-"common": "Father of Zhi Gong",
+"name": "Father of the upright man of She",
+"common": "Father of the upright man of She",
 "alias": "",
 "role": "Specific person recorded in the text; name or identity unknown",
 "rel": "See the account in this chapter"
@@ -1456,7 +1456,7 @@
 {
 "c": "lunyu:12.1",
 "who": "Yan Yuan",
-"a": "To overcome the self and return to ritual is humaneness."
+"a": "To restrain oneself and return to ritual is humaneness."
 },
 {
 "c": "lunyu:12.2",
@@ -2205,7 +2205,7 @@
 },
 "182": {
 "book": "Daodejing",
-"note": "Su Zhe explains “one who conquers himself is strong” as “able to overcome the self and restore one's nature” (克己复性), clearly adapting Confucius's “overcome the self and return to ritual” (克己复礼)."
+"note": "Su Zhe explains “one who conquers himself is strong” as “able to overcome the self and restore one's nature” (克己复性), clearly adapting Confucius's “restrain oneself and return to ritual” (克己复礼)."
 },
 "183": {
 "book": "Daodejing",
