@@ -144,6 +144,9 @@ def _syl(py):
     return out
 
 
+HU = str.maketrans("於穀拚麴", "于谷拼曲")  # 12-27 简体页护住不转的字：读音库的行单字转简后是“于”，两边都归成同一个字再对，不然库里的读音落空
+
+
 def duyin_rules(d):
     """读音库 → [(字串, 读音音节列表, 适用句id集合或None, 上下文短语列表, 依据)]。读不懂的行打印出来交人改库，不猜。"""
     rules, bad = [], []
@@ -173,7 +176,7 @@ def duyin_rules(d):
             if part.startswith("其余"): only = sids or None
             whole = ctx.strip() == "全书"
             if whole: phr = []
-            rules.append((t2s(w), syl, only, ["".join(HAN.findall(t2s(x))) for x in phr], yj, bool(sid1), part.startswith("其余") or whole))
+            rules.append((t2s(w).translate(HU), syl, only, ["".join(HAN.findall(t2s(x))).translate(HU) for x in phr], yj, bool(sid1), part.startswith("其余") or whole))
             phr = [x for x in ctxs if not SID.match(x)]
     return rules, bad
 
@@ -187,6 +190,7 @@ def zhuyin_text(text_s, sid, rules):
     py = [x[0] for x in pinyin(plain, style=Style.TONE, errors=lambda s_: ["?"] * len(s_))]
     hetero = [len(set(x)) > 1 for x in pinyin(plain, style=Style.TONE, heteronym=True, errors=lambda s_: [["?"]] * len(s_))]
     src = [""] * len(hz)
+    plain = plain.translate(HU)
     # 先排“其余”，再排一般，最后排指名句 id 的：后写的盖前面
     order = sorted(rules, key=lambda r: (0 if r[6] else 1 if not r[5] else 2))
     for w, syl, only, phr, yj, exact, rest in order:
@@ -218,13 +222,19 @@ def zhuyin_text(text_s, sid, rules):
 def zhuyin(name):
     c = cfg()[name]; B = load(name, c); d = B["dir"]
     rules, bad = duyin_rules(d)
+    gen, bys = [], {}  # 限句的行按句号分好，每句只看全书行和自己的行，次序照库（通鉴三万多行，逐句全扫太慢）
+    for i, r in enumerate(rules):
+        if r[2] is None: gen.append((i, r))
+        else:
+            for x in r[2]: bys.setdefault(x, []).append((i, r))
+    of = lambda sid: [r for _, r in sorted(gen + bys.get(sid, []), key=lambda x: x[0])]
     od = os.path.join(d, "_注音"); os.makedirs(od, exist_ok=True)
     rep = ["段\t句id\t字\t读音\t来源"]
     for p in B["pian"]:
         for dn in p["段"]:
             zi = []
             for s in duan_sents(B, dn):
-                rows = zhuyin_text(t2s(s["bd"]), s["id"], rules)
+                rows = zhuyin_text(t2s(s["bd"]), s["id"], of(s["id"]))
                 zi += rows
                 rep += [f"{dn['id']}\t{s['id']}\t{r[0]}\t{r[1]}\t{r[4] or '默认（pypinyin）'}" for r in rows if r[3]]
             json.dump({"x": "".join(t2s(s["bd"]) for s in duan_sents(B, dn)), "段": dn["id"], "zi": zi}, open(os.path.join(od, dkey(dn) + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -241,7 +251,7 @@ def chuchu(o, short=False, main=None):
     if not o: return ""
     a, b = o["起"], o["止"]
     if "叶" in a:  # 12-26 诗经：真叶号加扫描页，如“卷一第二叶上第 5 行，扫描第 1 册第 6 页”
-        yp = lambda x: f'卷{cn_num(x["卷"])}第{cn_num(x["叶"])}叶{x["面"]}'
+        yp = lambda x: f'{x.get("卷名") or "卷" + cn_num(x["卷"])}第{cn_num(x["叶"])}叶{x["面"]}'
         t = f'第 {a["册"]} 册第 {a["图"]}' + (f'—{b["图"]}' if a["图"] != b["图"] and a["册"] == b["册"] else "") + " 页" + (f'至第 {b["册"]} 册第 {b["图"]} 页' if a["册"] != b["册"] else "")
         if yp(a) == yp(b): h = yp(a) + f'第 {a["行"]}' + (f'—{b["行"]}' if a["行"] != b["行"] else "") + " 行"
         else: h = yp(a) + f'第 {a["行"]} 行至' + (yp(b) if a["卷"] != b["卷"] else yp(b).split("卷" + cn_num(b["卷"]))[1]) + f'第 {b["行"]} 行'
@@ -260,7 +270,7 @@ def chuchu(o, short=False, main=None):
 
 
 def hy_key(x):
-    if "叶" in x: return f'{x["卷"]}-{x["叶"]:02d}{"a" if x["面"] == "上" else "b"}'  # 12-26 诗经：卷-叶、a 上半叶 b 下半叶
+    if "叶" in x: return f'{str(x["卷"]) + {"上": "1", "下": "2"}[x["卷名"][-1]] if x.get("卷名", "")[-1:] in ("上", "下") else x["卷"]}-{x["叶"]:02d}{"a" if x["面"] == "上" else "b"}'  # 12-26 诗经：卷-叶、a 上半叶 b 下半叶
     return _hy_key(x)
 def _hy_key(x):  # 12-04 心经半叶图名不补零（21R）；12-05 通鉴卷四起第 2 册，键加前缀 cw2_（免和第 1 册撞名）
     if "影宋本PDF页" in x: return f'{x["影宋本PDF页"]:03d}{x["半叶"]}'
@@ -272,6 +282,11 @@ def hy_ord(k): c, n, s = hy_parse(k); return (c, n, 0 if s == "R" else 1)  # 一
 CN_NUM = "〇一二三四五六七八九十"
 def cn_num(n):  # 12-10 第十一册起超过十
     return CN_NUM[n] if n <= 10 else ("" if n < 20 else CN_NUM[n // 10]) + "十" + (CN_NUM[n % 10] if n % 10 else "")
+
+
+_YB2 = os.path.join(HERE, "yuanye_yb2.txt")  # 12-27 转正后重出的半叶：一行一个键，图在同书 yb2/ 下（旧图留在 yb/，外面缓存着的旧页不受影响）
+YB2 = set(open(_YB2, encoding="utf-8").read().split()) if os.path.exists(_YB2) else set()
+def yb_url(img, k): return (img[:-3] + "yb2/" if k in YB2 and img.endswith("/tongjian/yb/") else img) + k + ".webp"
 
 
 def yuanye_pane(ss, K, img, esc, ZK=None):
@@ -315,8 +330,8 @@ def yuanye_pane(ss, K, img, esc, ZK=None):
     for k in used:
         c_, n_, s_ = hy_parse(k); nm = f'原页 {"第" + cn_num(c_) + "册" if c_ > 1 else ""}第 {n_} 页{"右" if s_ == "R" else "左"}半叶'
         if K[k].get("名"): nm = "原页 " + K[k]["名"]  # 12-26 诗经：框表自带叶名
-        out += (f'<a class="yyp" href="{img}{k}.webp" target="_blank" data-p="{k}"><svg viewBox="0 0 {K[k]["W"]} {K[k]["H"]}" role="img" aria-label="{esc(nm)}">'
-                f'<image href="{img}{k}.webp" width="{K[k]["W"]}" height="{K[k]["H"]}"/>{"".join(hl[k])}</svg><span>{esc(nm)}</span></a>')
+        out += (f'<a class="yyp" href="{yb_url(img, k)}" target="_blank" data-p="{k}"><svg viewBox="0 0 {K[k]["W"]} {K[k]["H"]}" role="img" aria-label="{esc(nm)}">'
+                f'<image href="{yb_url(img, k)}" width="{K[k]["W"]}" height="{K[k]["H"]}"/>{"".join(hl[k])}</svg><span>{esc(nm)}</span></a>')
     return out
 
 
@@ -421,7 +436,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     W = c.get("词", {}); ZM = W.get("注名", "注"); MAIN = pians[0]["句"][0]["出处"].get("本") if pians and pians[0]["句"] else None  # 12-04 书不同的说法放 zhangdan.json 的“词”，不写进代码
     UD, UP = W.get("段名", "段"), W.get("篇名", "篇")  # 12-26 诗经：一段就是一篇（關雎），上一层是“周南”这样的组
     shi = bool(W.get("诗"))  # 诗：一句一行、分章空行，篇号三位通排（组内次序另数）
-    dno = lambda p, dn: p["段"].index(dn) + 1 if shi else int(dn["id"].split(".")[-1])
+    dno = lambda p, dn: dn.get("次") or p["段"].index(dn) + 1 if shi else int(dn["id"].split(".")[-1])
     did = lambda dn: dn["id"].split(".")[-1]
     ftm = lambda t: t.format(bk=bk, np=len(pians), nd=len(allduan))
     cz = lambda o: chuchu(o, main=MAIN)
@@ -460,7 +475,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         write(f"{slug}/{sl}/index.html", page(L, f"《{t2s(bk)}·{nm}》原文、白话与{ZM}｜一孔录", f"《{bk}·{nm}》分{UD}原文、白话、一孔之见与{ftm(W.get('注说', ZM))}。", f"{slug}/{sl}/", body, None, "pg-book", head_extra=NOIDX, codes=CODES))
         if is_open: urls.append(f"{BM.DOMAIN}/{L.prefix}{slug}/{sl}/")
     groups = BM.pian_layer(L, P, write, urls, slug, bk, items, f"{P}{rel_d(allduan[0][1])}", bk_page, cover)
-    if c.get("词", {}).get("诗"): groups = groups.replace("从第一章读起", "从第一篇读起", 1)
+    if c.get("词", {}).get("诗"): groups = groups.replace("从第一章读起", f"从第一{UD}读起", 1)
     nsent = sum(len(p["句"]) for p in pians)
     lead = (ftm(W.get("导语", "《{bk}》一段一页：原文带拼音，逐句白话，一孔之见。"))
             + W.get("来源", "原文、注文照{src}录出").format(src=esc(src)) + f"，白话{esc(meta['白话依据']['值'])}。")

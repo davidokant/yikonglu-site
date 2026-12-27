@@ -809,7 +809,7 @@ def parse_gao(path, yw):
                     r.append({"zi": zi, "pos": pc, "du": du})
     return out
 
-KW_BOOKS = (("资治通鉴", "资治通鉴"), ("论语", "论语"), ("学而", "论语"), ("为政", "论语"), ("孟子", "孟子"), ("道德经", "道德经"), ("周易", "周易"), ("三字经", "三字经"),
+KW_BOOKS = (("资治通鉴", "资治通鉴"), ("唐诗", "唐诗三百首"), ("论语", "论语"), ("学而", "论语"), ("为政", "论语"), ("孟子", "孟子"), ("道德经", "道德经"), ("周易", "周易"), ("三字经", "三字经"),
             ("大学", "大学中庸"), ("中庸", "大学中庸"), ("孙子", "孙子兵法"), ("心经", "心经"))
 def kw_book(r):
     """12-11 勘误页按书筛：从“出处”“范围”两栏认书名，认不出的归“其他”。"""
@@ -894,7 +894,7 @@ SHU_DS = [("论语", "Analects", "lunyu", "24993807", "498 章"), ("孟子", "Me
           ("三字经", "Three Character Classic", "sanzijing", "24993801", "38 讲（全书 39 讲，第 18 讲“画一条轴”是串讲，没有原文）"), ("大学中庸", "Great Learning and Doctrine of the Mean", "daxue-zhongyong", "24993835", "44 章"), ("周易", "Book of Changes", "zhouyi", "24993841", "101 章（64 卦＋系辞以下 37 章）")]
 # 12-14 全站审查第三批 E06：各书一览（开放数据页、接入页同一张表），书数不再单写“六部”“七部”；DOI 取 SHU_DS，英文检索看 DDJ_TR/SZJ_TR，连接器看 MCP_BOOKS
 MCP_BOOKS = ["论语", "孟子", "道德经", "三字经", "大学", "中庸", "周易"]
-SHU10 = [("论语", "lunyu/"), ("孟子", "mengzi/"), ("大学", "daxue/"), ("中庸", "zhongyong/"), ("道德经", "daodejing/"), ("三字经", "sanzijing/"), ("周易", "zhouyi/"), ("孙子兵法", "sunzi/"), ("心经", "xinjing/"), ("资治通鉴", "tongjian/"), ("诗经", "shijing/")]
+SHU10 = [("论语", "lunyu/"), ("孟子", "mengzi/"), ("大学", "daxue/"), ("中庸", "zhongyong/"), ("道德经", "daodejing/"), ("三字经", "sanzijing/"), ("周易", "zhouyi/"), ("孙子兵法", "sunzi/"), ("心经", "xinjing/"), ("资治通鉴", "tongjian/"), ("诗经", "shijing/"), ("唐诗三百首", "tangshi300/")]
 def shu_matrix(P):
     doi = {}
     for a, b, h, d, n in SHU_DS:
@@ -924,6 +924,8 @@ YKAN = {  # 主人 11-09 晚：署名只写“一孔之见”，不带括号解�
  "id": ("Bacaan Yikonglu: ", "Bacaan umum mengatakan “{c}”; Yikonglu menaruh bobotnya di tempat lain.", "Bacaan umum: {c}. Yikonglu menaruh bobotnya di tempat lain.", "Orang sering bertanya “{c}”; kalimat di atas adalah jawaban Yikonglu.", "Komentar Zhu Xi: "),
  "ru": ("Прочтение Yikonglu: ", "Обычное прочтение — «{c}»; Yikonglu ставит акцент иначе.", "Обычное прочтение: {c}. Yikonglu ставит акцент иначе.", "Часто спрашивают: «{c}»; выше — ответ Yikonglu.", "Комментарий Чжу Си: "),
 }
+_ykn = os.path.join(HERE, "yikong_lunyu.json")
+YKNEW = json.load(open(_ykn, encoding="utf-8")) if os.path.exists(_ykn) else {}  # 12-27 主人点定的论语新稿 {章: 文}：中文页整则用它，不再拼“常有人问……”；外文页仍用译过的旧短答
 YKAN_LEN = {"zh": (60, 120), "ja": (60, 130), "ko": (70, 160)}  # 其他语种按 (150, 330) 字母算
 _QO, _QC = "“‘「『«„（(《", "”’」』»“）)》"
 def qsplit(t, seps):
@@ -1698,7 +1700,7 @@ CHUCHU_URL = {"四部備要_四書集注——論語.pdf": "https://commons.wiki
               "NLC892-CBM0444-368570": "https://commons.wikimedia.org/wiki/File:NLC892-CBM0444-368570_經典釋文_三十卷_通志堂清刻本_第17冊.pdf",
               "SSID-13146346": "https://commons.wikimedia.org/wiki/File:SSID-13146346_知不足齋_第7集_論語義疏敘_卷1-2.pdf"}
 DIBEN_HOME = {"lunyu/": ("lunyu", "论语"), "mengzi/": ("mengzi", "孟子"), "daxue/": ("daxue", "大学、中庸"), "zhongyong/": ("zhongyong", "大学、中庸"), "daodejing/": ("daodejing", "道德经"),
-              "sanzijing/": ("sanzijing", "三字经"), "zhouyi/": ("zhouyi", "周易"), "sunzi/": ("sunzi", "孙子"), "tongjian/": ("tongjian", "资治通鉴"), "xinjing/": ("xinjing", "心经"), "shijing/": ("shijing", "诗经")}
+              "sanzijing/": ("sanzijing", "三字经"), "zhouyi/": ("zhouyi", "周易"), "sunzi/": ("sunzi", "孙子"), "tongjian/": ("tongjian", "资治通鉴"), "xinjing/": ("xinjing", "心经"), "shijing/": ("shijing", "诗经"), "tangshi300/": ("tangshi300", "唐诗三百首")}
 def diben_block(rel, pre=""):
     k = DIBEN_HOME.get(rel[:-10] if rel.endswith("/index.html") else rel)
     if not k: return ""
@@ -1808,7 +1810,7 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
         if _yb: body = re.sub(r'<section class="citeit"><p class="mailp">.*?</p></section>', lambda m: _yb, body, count=1, flags=re.S)
         if _yb and L.code.startswith("zh"):  # 11-27 原文句复制出处各书统一成“——《书》章 · 一孔录 网址#句”
             _st = esc(YY.short_cn(YY.title_cn(yk[0], next((x.get("headline", "") for x in ((jsonld or {}).get("@graph") or [jsonld or {}]) if isinstance(x, dict) and x.get("@type") == "Article"), ""))))
-            _yd, _yp = YY.diben(yk[0]) or {}, YY.pages(*yk)  # 12-17 主人点卡“引用复制自带原页”：原文句复制也附底本卷叶，与引用本页同源
+            _yd, _yp = YY.diben(*yk) or {}, YY.pages(*yk)  # 12-17 主人点卡“引用复制自带原页”：原文句复制也附底本卷叶，与引用本页同源
             _yy = esc(f"据{_yd['作者']}《{_yd['书名']}》{_yp} · ") if _yp and _yd else ""
             body = re.sub(r'(<blockquote [^>]*?)data-src="[^"]*"([^>]*?)data-short="[^"]*" data-sep="[^"]*"', lambda m: f'{m.group(1)}data-src="{_st} · {_yy}一孔录"{m.group(2)}data-short="" data-sep=" "', body)
     def _own(d):
@@ -2269,7 +2271,7 @@ def load_ddj():
     an = rd("_未讲")
     if wyd: ddj_wyd_gai(jd, wyd)
     for c_, d_ in jd.items():
-        if d_.get("片里落点"): an[c_] = {k_: re.sub(r"〔[^〕]*〕", "", d_[k_]) for k_ in ("片里落点", "常见读法", "字眼") if d_.get(k_)}
+        if d_.get("片里落点"): an[c_] = {k_: re.sub(r"〔[^〕]*〕", "", d_[k_]) for k_ in ("片里落点", "常见读法", "字眼", "一孔之见") if d_.get(k_)}
         if d_.get("白话"): bh[c_] = d_["白话"]; bh_ok.add(c_)
     if wyd and cfg.get("ye_short"): DDJ_YE_LAB[0] = cfg["ye_short"]
     return {"qw": qw, "bh": bh, "bh_ok": bh_ok, "zj": rd("_逐句"), "an": an, "jd": jd, "hj": hj, "src": cfg.get("src", ""), "img": cfg.get("img", ""), "zhu": cfg.get("zhu") or "注文", "ye": cfg.get("ye", "") if wyd else "", "wu": (wyd.get("wu") or {}),
@@ -2485,6 +2487,7 @@ def build_ddj(L, D, write, P, S_IDX=None):
         an = G["an"].get(c) or {}; gist = ""; faq = []
         if an.get("片里落点"):
             a_lab, a_txt = ykan("zh", an["片里落点"], an.get("常见读法"), an.get("字眼"), basis=f'{G["zhu"]}原话：')
+            if an.get("一孔之见"): a_txt = an["一孔之见"]  # 12-27 有讲读的整则用一孔之见，不拼“常有人问……”
             gist = (f'<section class="gist ykan"><h2>{L.t("ch_gist")}</h2><p lang="zh-Hans"><b class="anlab">{esc(a_lab)}</b>{quotes(a_txt)}</p><p class="note">{L.t("wj_an_note")}</p></section>' if F
                     else f'<section class="gist ykan"><h2>{L.t("ch_gist")}</h2><p><b class="anlab">{esc(a_lab)}</b>{quotes(a_txt)}</p></section>')
             if F: an = dict(an, 片里落点="")  # 外文页不出 FAQ
@@ -2695,7 +2698,7 @@ if(zs&&pg===K[0][0]){var b=K[0],t=el('text',{x:b[1]+b[3]+30,y:b[2]+6,'class':'yw
 var c=document.createElement('figcaption');c.textContent=(document.documentElement.lang.indexOf('zh')===0?'原页 ':'p. ')+pg;f.appendChild(c)});
 O.hidden=false;document.documentElement.classList.add('ywkon');T0=a;O.querySelector('.ywkx').focus({preventScroll:true});if(first)setTimeout(function(){first.scrollIntoView({block:'center',inline:'center'})},60)})})()</script>"""
 HOMEPOS = {
-    "zh-Hans": ("从《论语》开始 · 对着原页读经典", "一孔录｜中华古籍原页动读计划", "《论语》《孟子》《大学》《中庸》《周易》《道德经》等十一部经典，逐句对底本原页：原文、白话、读音、注家原话，每句标底本页码，错了公开改。"),  # 12-13 主人点卡“两处都改”（SEO 外参核实）
+    "zh-Hans": ("从《论语》开始 · 对着原页读经典", "一孔录｜中华古籍原页动读计划", "《论语》《孟子》《大学》《中庸》《周易》《道德经》等十二部经典，逐句对底本原页：原文、白话、读音、注家原话，每句标底本页码，错了公开改。"),  # 12-13 主人点卡“两处都改”（SEO 外参核实）
     "zh-Hant": ("從《論語》開始 · 對著原頁讀經典", "一孔錄｜中華古籍原頁動讀計劃", "《論語》498 章逐句對朱熹集注原頁：原文、白話、讀音、注家原話、公開勘誤。再從《論語》讀到《道德經》《三字經》，各章互見《論語》。"),
     "en": ("Start with the Analects · read the classics against their original pages", None, "All 498 chapters of the Analects, line by line against the pages of Zhu Xi's commentary: original, plain Chinese, readings, the commentators' own words, public corrections. From the Analects on to the Daodejing and the Three-Character Classic, each chapter cross-referenced to the Analects."),
     "ja": ("『論語』から読む · 原本の頁と照らして古典を読む", None, "『論語』498章を朱熹集注の原頁と一句ずつ照合：原文・現代語訳・読み・注釈家の原文・公開訂正。『論語』から『道徳経』『三字経』へ、各章を『論語』と照らし合わせて読みます。"),
@@ -2762,10 +2765,10 @@ def search_js(L, P, idx):
           "ja": {"via": "「X」で検索", "more": "さらに 50 件", "cur": "B 件中 A 件", "ty": {"c": "章番号", "y": "本文", "t": "題", "x": "訳と注"}, "none": "こちらもどうぞ：", "q2": "X", "pian": "X", "jiang": "X", "near": "X", "zh": "中国語の原文でサイト全体を検索"}}
     ui = UI.get(L.code) or dict(UI["en"], zh="")
     TJ = {k: v for k, v in json.load(open(os.path.join(HERE, "tongjia.json"), encoding="utf-8")).items() if not k.startswith("_")} if os.path.exists(os.path.join(HERE, "tongjia.json")) else {}  # 12-13 功能第一批：通假与常见误记
-    BKN = ({"lunyu": "论语", "mengzi": "孟子", "daodejing": "道德经", "sanzijing": "三字经", "zhouyi": "周易", "daxue": "大学", "zhongyong": "中庸", "tongjian": "资治通鉴", "sunzi": "孙子兵法", "xinjing": "心经", "shijing": "诗经"} if ZH
+    BKN = ({"lunyu": "论语", "mengzi": "孟子", "daodejing": "道德经", "sanzijing": "三字经", "zhouyi": "周易", "daxue": "大学", "zhongyong": "中庸", "tongjian": "资治通鉴", "sunzi": "孙子兵法", "xinjing": "心经", "shijing": "诗经", "tangshi300": "唐诗三百首"} if ZH
            else {"lunyu": "論語", "daodejing": "道徳経", "sanzijing": "三字経"} if L.code == "ja"
            else {"lunyu": "Analects", "daodejing": "Daodejing", "sanzijing": "Three Character Classic"})  # E03：英日筛选栏用书名，不露 daodejing、threecharacterclassic
-    BOOKS = [["资治通鉴", "资治通鉴"], ["通鉴", "资治通鉴"], ["孙子兵法", "孙子兵法"], ["孙子", "孙子兵法"], ["道德经", "道德经"], ["老子", "道德经"], ["三字经", "三字经"], ["论语", "论语"], ["孟子", "孟子"], ["大学", "大学"], ["中庸", "中庸"], ["周易", "周易"], ["易经", "周易"], ["心经", "心经"], ["诗经", "诗经"]] if ZH else []
+    BOOKS = [["资治通鉴", "资治通鉴"], ["通鉴", "资治通鉴"], ["孙子兵法", "孙子兵法"], ["孙子", "孙子兵法"], ["道德经", "道德经"], ["老子", "道德经"], ["三字经", "三字经"], ["论语", "论语"], ["孟子", "孟子"], ["大学", "大学"], ["中庸", "中庸"], ["周易", "周易"], ["易经", "周易"], ["心经", "心经"], ["诗经", "诗经"], ["唐诗三百首", "唐诗三百首"], ["唐诗", "唐诗三百首"]] if ZH else []
     PI = {v[0]: v[1] for v in PIAN.values()} if ZH else {}
     SN = L.t("search_n", n="N")
     TJN = "原句沒找到，按通假找到 N 章" if "hant" in L.code.lower() else "原句没找到，按通假找到 N 章" if ZH else SN
@@ -4151,10 +4154,13 @@ def build_lang(L, D, write):
             if k == "片里落点":  # 一页两层：落点放上半，当“这一章讲什么”
                 _cm, _ct = field(c, "常见读法"); _ky, _ = field(c, "字眼")
                 an_lab, an_txt = ykan(L.code if translated else "zh", v, _cm if (_ct == translated) else None, _ky)
+                if c in YKNEW and not translated: an_txt = YKNEW[c]  # 12-27 外文页没译过的，直接用中文新稿
                 gist_html = f'<section class="gist ykan" id="ykan"><h2>{L.t("ch_gist")}</h2><p{"" if translated or L.code=="zh-Hans" else " lang=zh-Hans"}><b class="anlab">{esc(an_lab)}</b>{quotes(an_txt)}</p>{"" if L.code.startswith("zh") else YKCITE if L.code.startswith("zh") else ""}</section>'
                 continue
             secs += f'<section class="sec sec-{mark}"><h2><i>{mark}</i>{L.t(lab)}</h2><p{"" if translated or L.code=="zh-Hans" else " lang=zh-Hans"}>{quotes(v)}</p></section>'
-        if L.code in ("zh-Hans", "zh-Hant") and c in D["zy"]:  # 12-12 繁体也用（原先只简体，繁体页落回旧短答，与简体不一致）
+        if L.code in ("zh-Hans", "zh-Hant") and c in YKNEW:
+            gist_html = f'<section class="gist ykan" id="ykan"><h2>{L.t("ch_gist")}</h2><p><b class="anlab">{esc(YKAN["zh"][0])}</b>{quotes(YKNEW[c])}</p></section>'
+        elif L.code in ("zh-Hans", "zh-Hant") and c in D["zy"]:  # 12-12 繁体也用（原先只简体，繁体页落回旧短答，与简体不一致）
   # 争议读法主人选定的一孔之见（11-08，tools/zhengyi.json 出自 规范/争议读法-选定表.md；待核出处已去人名）盖过自动短答；繁体由简体整页转
             gist_html = f'<section class="gist ykan" id="ykan"><h2>{L.t("ch_gist")}</h2><p><b class="anlab">{esc(YKAN["zh"][0])}</b>{quotes(D["zy"][c]["text"])}</p>{"" if L.code.startswith("zh") else YKCITE}</section>'
         prev_c = pub[i-1] if i > 0 else None; next_c = pub[i+1] if i+1 < len(pub) else None
@@ -4295,13 +4301,13 @@ def build_lang(L, D, write):
             _rp = (_pill("ok", f"对过朱注反切 {len(_rz)}") if _rz else "") + (_pill("mid", f"已核 {_rn}") if _rn else "")
             _nv = not ch2ep[c][1].get("youtube")  # 视频还没出的章：讲稿未经审片定版
             _ng = bool(ch2ep[c][1].get("nogao"))  # 还没写讲稿、据原页整理的章
-            _yk = "一孔选定" if c in D["zy"] else ("据原页" if _ng else "讲稿" if _nv else "审片版讲稿")
+            _yk = "一孔定稿" if c in YKNEW else "一孔选定" if c in D["zy"] else ("据原页" if _ng else "讲稿" if _nv else "审片版讲稿")
             extra = extra.replace(f'<h2><i>核</i>{L.t("cites")}</h2>', f'<h2><i>核</i>{L.t("cites")}{_pill("ok", f"对过原页 {len(_ok)}") if _ok else ""}{_pill("mid", f"核到他本 {len(_oth)}") if _oth else ""}</h2>', 1)
             extra = extra.replace(f'<h2><i>音</i>{L.t("reads")}</h2>', f'<h2><i>音</i>{L.t("reads")}{_rp}</h2>', 1)
             _qp = sorted(set(g.get("qw_pages") or ([str(D["qw"][c]["pdf_page"])] if D["qw"].get(c, {}).get("pdf_page") else [])), key=int)  # 讲稿未写经文页的章，退到原页表
             _li = [f'<li><b>原文</b>{_pill("ok", "对过原页")}朱注本第 {"、".join(_qp) or "?"} 页' + ("，每个字框到原页的列上" if c in ZJD["on"] else "") + "</li>",
                    (f'<li><b>白话</b>{_pill("mid", "据原页")}按底本原页直译</li>' if _ng else f'<li><b>白话</b>{_pill("mid", "讲稿")}取自讲稿，讲稿还没审片定版</li>' if _nv else f'<li><b>白话</b>{_pill("mid", "已核")}取自视频讲稿，讲稿经一孔审片定版</li>'),
-                   f'<li><b>一孔之见</b>{_pill("mid", _yk)}一孔自己的读法，不是古注；' + ("这章各家读法不同，一孔在几家里选定一种" if c in D["zy"] else ("据原页整理" if _ng else "取自讲稿" if _nv else "取自视频讲稿，讲稿经一孔审片定版")) + "</li>"]
+                   f'<li><b>一孔之见</b>{_pill("mid", _yk)}一孔自己的读法，不是古注；' + ("单独写成，不取自讲稿" if c in YKNEW else "这章各家读法不同，一孔在几家里选定一种" if c in D["zy"] else ("据原页整理" if _ng else "取自讲稿" if _nv else "取自视频讲稿，讲稿经一孔审片定版")) + "</li>"]
             if g["cites"]: _li.append(f'<li><b>引文</b>{_pill("ok", f"对过原页 {len(_ok)}") if _ok else ""}{_pill("mid", f"核到他本 {len(_oth)}") if _oth else ""}共 {len(g["cites"])} 条，点页码看原页' + (f"；其中 {len(_pa)} 条是转述，不是原话" if _pa else "") + "</li>")
             if g["reads"]: _li.append(f'<li><b>读音</b>{_rp}共 {len(g["reads"])} 处；有朱注反切的照反切</li>')
             _dh = len(HD_DAIHE.get(c, ()))
@@ -4377,7 +4383,7 @@ def build_lang(L, D, write):
         ld.pop("@context"); ld["datePublished"] = first
         faq = ([{"@type": "Question", "name": f"“{seo_q(yw[c])}”是什么意思？", "acceptedAnswer": {"@type": "Answer", "text": bh}}] if bh else []) + \
               ([{"@type": "Question", "name": f"论语 {c}（{pname}）这一章讲什么？", "acceptedAnswer": {"@type": "Answer", "text": field(c, "片里落点")[0]}}] if field(c, "片里落点")[0] else []) + \
-              ([{"@type": "Question", "name": "一孔录怎么读这一章？", "acceptedAnswer": {"@type": "Answer", "text": (YKAN["zh"][0] + D["zy"][c]["text"]) if c in D["zy"] else "".join(ykan("zh", field(c, "片里落点")[0], field(c, "常见读法")[0], field(c, "字眼")[0]))}}] if (field(c, "片里落点")[0] or c in D["zy"]) else [])
+              ([{"@type": "Question", "name": "一孔录怎么读这一章？", "acceptedAnswer": {"@type": "Answer", "text": (YKAN["zh"][0] + YKNEW[c]) if c in YKNEW else (YKAN["zh"][0] + D["zy"][c]["text"]) if c in D["zy"] else "".join(ykan("zh", field(c, "片里落点")[0], field(c, "常见读法")[0], field(c, "字眼")[0]))}}] if (field(c, "片里落点")[0] or c in D["zy"] or c in YKNEW) else [])
         ld = {"@context": "https://schema.org", "@graph": [ld, bc] + ([{"@type": "FAQPage", "mainEntity": faq}] if faq and L.code.startswith("zh") else [])}
         cit = "".join(f'<meta name="{k}" content="{esc(v)}">' for k, v in [
             ("citation_title", name), ("citation_author", "一孔录"), ("citation_publisher", "一孔录 yikonglu.com"),
@@ -4450,8 +4456,8 @@ def build_lang(L, D, write):
                     wj_fig = f'<figure class="yuanwen">{bq}{ju_html}</blockquote>{langdu_html(L.code, c)}<figcaption>{cap}</figcaption>{rend_html}</figure>'
                 an = D.get("wjan", {}).get(c) or {}
                 wj_gist, wj_faq = "", []
-                if an.get("片里落点") or c in D["zy"]:
-                    an_lab, an_txt = (YKAN["zh"][0], D["zy"][c]["text"]) if c in D["zy"] else ykan("zh", an["片里落点"], an.get("常见读法"), an.get("字眼"))
+                if an.get("片里落点") or c in D["zy"] or c in YKNEW:
+                    an_lab, an_txt = (YKAN["zh"][0], YKNEW[c]) if c in YKNEW else (YKAN["zh"][0], D["zy"][c]["text"]) if c in D["zy"] else ykan("zh", an["片里落点"], an.get("常见读法"), an.get("字眼"))
                     _zh = (f'{esc(f"《论语》{c}“{title_of(c)}”")}，', f'<small class="zhai">（一孔录 yikonglu.com/lunyu/{c}）</small>') if zhL and not ZHAI_OFF else ("", "")  # 可摘段：未讲章的一孔之见也自带出处
                     wj_gist = (f'<section class="gist ykan"><h2>{L.t("ch_gist")}</h2><p><b class="anlab">{esc(an_lab)}</b>{_zh[0]}{quotes(an_txt)}{_zh[1]}</p></section>' if zhL else
                                f'<section class="gist ykan"><h2>{L.t("ch_gist")}</h2><p lang="zh-Hans"><b class="anlab">{esc(an_lab)}</b>{quotes(an_txt)}</p><p class="note">{L.t("wj_an_note")}</p></section>')
@@ -4647,7 +4653,7 @@ def build_lang(L, D, write):
         shelves = (f'<section class="shelf"><h2 class="ph">{LU["shelf"] if L.code in LY_UI else CANREAD[L.code]}</h2><div class="shrow">' + "".join(tome(sl, zh, True) for _, bs in BOOK_GROUPS for sl, zh in bs if sl in LB and sl != "lunyu") + "</div></section>") + shelves
     shelves = f'<section class="shelf zsshelf"><h2 class="ph">{LU["h"]}</h2>{zhushu(False)}</section>' + shelves
     if L.code.startswith("zh"):  # 12-18 访客走查（主人点卡）：书架只列已上线的书，顺序同首页书目表；筹备中的收成末尾一行折叠
-        _ord = ["lunyu", "mengzi", "daxue", "zhongyong", "zhouyi", "shijing", "daodejing", "sunzi", "zizhi", "xinjing", "sanzijing"]
+        _ord = ["lunyu", "mengzi", "daxue", "zhongyong", "zhouyi", "shijing", "daodejing", "sunzi", "zizhi", "xinjing", "sanzijing", "tangshi"]
         _live = sorted([(sl, zh) for _, bs in BOOK_GROUPS for sl, zh in bs if sl in LB and sl != "lunyu"], key=lambda x: _ord.index(x[0]) if x[0] in _ord else 99)
         _soon = "".join(f'<section class="shelf"><h2 class="ph">{L.t(gk)}</h2><div class="shrow">' + "".join(tome(sl, zh, False) for sl, zh in bs if sl not in LB) + "</div></section>" for gk, bs in BOOK_GROUPS if any(sl not in LB for sl, _ in bs))
         shelves = (f'<section class="shelf zsshelf"><h2 class="ph">{LU["h"]}</h2>{zhushu(False)}</section>'
@@ -4814,7 +4820,7 @@ def build_lang(L, D, write):
         zhL = L.code.startswith("zh"); _T = lambda x: x  # 繁体页由 writer 整页转繁，这里一律写简体
         _ne = yxl_counts(D)[2]
         _cnt = {"lunyu": f"{n_all} 章", "mengzi": f'{len(MZ["qw"]) if MZ else ""} 章', "zhouyi": "64 卦", "daodejing": "81 章", "sanzijing": f"{len(SZJ)} 讲",
-                **{sl: f'{len(DXZY[sl]["qw"])} 章' for sl in DXZY_LIVE}, **{sl: f'{ZD_CARD[sl][0]} {"篇" if sl == "shijing" else "段"}' for sl in ZD_CARD}}
+                **{sl: f'{len(DXZY[sl]["qw"])} 章' for sl in DXZY_LIVE}, **{sl: f'{ZD_CARD[sl][0]} {"篇" if sl == "shijing" else "首" if sl == "tangshi" else "段"}' for sl in ZD_CARD}}
         _cnt = {k: _T(v) for k, v in _cnt.items()} if zhL else {}
         _names = {sl: _T(zh) for _, bs in BOOK_GROUPS for sl, zh in bs} if zhL else {"lunyu": L.t("lunyu")}
         _burl = {sl: f"{P}{ZD_URL.get(sl, sl)}/" for _, bs in BOOK_GROUPS for sl, _ in bs}
@@ -5069,7 +5075,7 @@ def build_lang(L, D, write):
                + _tr("读音", f"{_rz} 处", f"{len(_rd) - _rz} 处", "—", "有朱注反切的照反切，和今天通行读法不同的另注“今多读”")
                + _tr("白话", "—", f"{len(pub) + _bok} 章", f"{_bdraft} 章", (f"已讲 {len(pub)} 章取自讲稿：已出视频的 {len(pub) - _nvn} 章讲稿经一孔审片定版，视频制作中的 {_nvn - _ngn} 章先用讲稿、页上标明{f"；还没写讲稿的 {_ngn} 章按底本原页直译、页上标“据原页”" if _ngn else ""}；网页整理由智器完成；未讲章是按底本直译的初稿，页上标明" if _nvn else f"已讲 {len(pub)} 章取自视频讲稿（讲稿经一孔审片定版），网页整理由智器完成；未讲章是按底本直译的初稿，页上标明"))
                + _tr("一孔之见", "—", f"{len(pub)} 章", "—", f"一孔自己的读法，不是古注；其中 {_zy} 章各家读法不同，一孔在几家里选定一种")
-               + f'</tbody></table><p>做法：引文、读音的页码由智器对着原页图逐条找出，页上可点开核对；白话和一孔之见取自讲稿（已出视频的讲稿经一孔审片定版，视频还在制作的章页上另标“讲稿”），网页整理由智器完成。错了公开改，记在<a href="{P}kanwu.html">勘误页</a>，现有 {_kw} 条。</p>')
+               + f'</tbody></table><p>做法：引文、读音的页码由智器对着原页图逐条找出，页上可点开核对；白话取自讲稿，一孔之见单独写成（已出视频的讲稿经一孔审片定版，视频还在制作的章页上另标“讲稿”），网页整理由智器完成。错了公开改，记在<a href="{P}kanwu.html">勘误页</a>，现有 {_kw} 条。</p>')
     elif DC and DC.get("rows"):
         s5 += f'<p>{F["s5c"].format(n=DC["episodes"], s=DC["segments"], c=DC["changed"], r=DC["ratio"], d=DC["updated"])}</p>'
         def eplink(ep):
@@ -5699,7 +5705,7 @@ def short_links(outdir):
 
 SHORT_404_JS = "<script>(function(){var x=location.pathname.match(/^\\/duben\\/[a-z-]+\\.pdf$/);if(x){location.replace('/duben.html');return}var m=location.pathname.match(/^\\/(zh-hant\\/|en\\/|ja\\/)?lunyu\\/(\\d+)\\.(\\d+)\\/?$/),S=" + json.dumps({k: v[1] for k, v in PIAN.items()}) + ";if(m&&S[m[2]])location.replace('/'+(m[1]||'')+'lunyu/'+S[m[2]]+'/'+m[3]+'.html'+location.search+location.hash)})()</script>"
 
-FY_BOOKS = ("lunyu", "mengzi", "daodejing", "sanzijing", "daxue", "zhongyong", "sunzi", "xinjing", "tongjian", "shijing")
+FY_BOOKS = ("lunyu", "mengzi", "daodejing", "sanzijing", "daxue", "zhongyong", "sunzi", "xinjing", "tongjian", "shijing", "tangshi300")
 
 
 def fy_post(outdir):
@@ -5751,7 +5757,7 @@ def kj_post(outdir, to_hant):
                 from PIL import Image as _I
                 im = _I.open(os.path.join(kjsrc, fn)); im.thumbnail((10000, 360)); im.save(out, "WEBP", quality=72)
             return "/assets/kj/r-" + fn
-        _rv = kjhome.river(its, P, {"lunyu": "论语", "mengzi": "孟子", "daxue": "大学", "zhongyong": "中庸", "zhouyi": "周易", "daodejing": "道德经", "sunzi": "孙子兵法", "zizhi": "资治通鉴", "xinjing": "心经", "sanzijing": "三字经", "shijing": "诗经"}, _thumb) if code.startswith("zh") else ""
+        _rv = kjhome.river(its, P, {"lunyu": "论语", "mengzi": "孟子", "daxue": "大学", "zhongyong": "中庸", "zhouyi": "周易", "daodejing": "道德经", "sunzi": "孙子兵法", "zizhi": "资治通鉴", "xinjing": "心经", "sanzijing": "三字经", "shijing": "诗经", "tangshi": "唐诗三百首"}, _thumb) if code.startswith("zh") else ""
         body = h["top"] + shu + first + (kjhome.tool_hero(P) if code.startswith("zh") else "") + _rv + f'<script src="/assets/kj.js?v={vh("kj.js")}" defer></script>' + h["below"]
         h["write"]("index.html", page(L, h["title"], h["desc"], "", body, h["ld"], "pg-home kjsy", head_extra=head))
         if h.get("lyjr"):  # 今日《论语》插进《论语》目录页正文最前（目录页先写好了，这里补进去；繁体照写页时一样整段转繁）

@@ -18,6 +18,7 @@ BOOKS = [
     ("zizhi", "资治通鉴", "tongjian/001-01/index.html", [1]),
     ("xinjing", "心经", "xinjing/01-02/index.html", [2]),
     ("sanzijing", "三字经", "sanzijing/1.html", [1]),
+    ("tangshi", "唐诗三百首", "tangshi300/234/index.html", [1]),
 ]
 # 章页逐句没有“意思”的三句，白话在这里写（句文对不上就不用，构建打警告，免得首页留旧话）
 YI_HAND = {  # 书：(简体句文, 白话)；繁体页只认书，白话转繁
@@ -183,7 +184,7 @@ def items(docs, img_root, code, names, counts, to_hant=None, warn=print, img_out
 UI = {
     "zh-Hans": {"h1": '<span class="kjb">一孔录：</span>点原页上的字，听它怎么读；朗读时一字一字走，注家原话直达原页', "cl": "别信讲解的人，包括我们。原页在这里，您自己翻。", "cl2": "每句白话标着底本页码，点开即原页；错了公开改。",
                 "play": "照朗读的节奏走一遍", "walk": "逐字走一遍", "stop": "停", "go": "读这一章 →", "cite": "引用这一句", "hint": "点原页上的正文大字，看它的读音。",
-                "ok": "已复制：", "no": "没复制成，请手动抄：", "fmt": "《{b}》{r}：“{t}”。底本：{s}。一孔录 {u}", "today": "今日《论语》", "latest": "最近公开讲读", "shelf": "书架 →", "nav": "十一本书", "ml": "本书目录 →", "xd": "接着读",
+                "ok": "已复制：", "no": "没复制成，请手动抄：", "fmt": "《{b}》{r}：“{t}”。底本：{s}。一孔录 {u}", "today": "今日《论语》", "latest": "最近公开讲读", "shelf": "书架 →", "nav": "十二本书", "ml": "本书目录 →", "xd": "接着读",
                 "al": "《{b}》原页：{s}"},
     "en": {"h1": '<span class="kjb">一孔录 Yikonglu: </span>Tap a character on the original page to hear how it is read; follow the reading aloud character by character; every commentator’s words lead straight to their original page', "cl": "Don’t take any commentator’s word for it, ours included. The original page is right here; turn it yourself.",
            "cl2": "Every line carries its base-edition page; open it and the page is there. Mistakes are corrected in public.", "play": "Follow the reading aloud", "walk": "Walk through it", "stop": "Stop",
