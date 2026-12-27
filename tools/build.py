@@ -4089,6 +4089,8 @@ def build_lang(L, D, write):
     def field(c, k):
         v = L.ch(c).get(k)
         return (v, True) if v else (notes[c]["fields"].get(k), False)
+    _zsf = os.path.join(HERE, "i18n", f"zhushi-{L.code}.json")  # {章: {字眼/诸家/常见读法: 译文}}
+    ZHUSHI_TR = json.load(open(_zsf, encoding="utf-8")) if os.path.exists(_zsf) else {}
     _nqf = os.path.join(HERE, "nextq.json" if L.code.startswith("zh") else f"nextq-{L.code}.json")  # 英日问句译文（11-13 主人定做）：nextq-en/ja.json
     NEXTQ = json.load(open(_nqf, encoding="utf-8")) if os.path.exists(_nqf) else {}  # 11-13 主人要每章都有问句，逐章写在 nextq.json
     ZJY_TW = __import__("opencc").OpenCC("s2tw") if L.code == "zh-Hant" else None
@@ -4165,6 +4167,7 @@ def build_lang(L, D, write):
         secs = ""; gist_html = ""
         for k, lab, mark in FIELDS:
             v, translated = field(c, k)
+            if not translated and k != "片里落点" and ZHUSHI_TR.get(c, {}).get(k): v, translated = ZHUSHI_TR[c][k], True  # 英文注释栏补译（12-27，359 章）
             if not v: continue
             if k == "片里落点":  # 一页两层：落点放上半，当“这一章讲什么”
                 _cm, _ct = field(c, "常见读法"); _ky, _ = field(c, "字眼")
