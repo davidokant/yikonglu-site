@@ -50,7 +50,7 @@
       [
         "《资治通鉴》",
         "tongjian/",
-        "原文、白话与胡注读音，卷一至卷七十二（周纪、秦纪、汉纪全部，接魏纪一至四）"
+        "原文、白话与胡注读音，卷一至卷七十六（周纪、秦纪、汉纪全部，接魏纪一至八）"
       ],
       [
         "《诗经》",
@@ -60,7 +60,7 @@
       [
         "《唐诗三百首》",
         "tangshi300/",
-        "卷五七律 54 首、卷六绝句 97 首，原文、白话与章燮注摘录"
+        "六卷 321 首，原文、白话与章燮注摘录"
       ]
     ],
     "接口": [
@@ -142,7 +142,7 @@
       [
         "Zizhi tongjian",
         "tongjian/",
-        "text, plain reading and Hu Sanxing's sound glosses; juan 1–72, all Zhou, Qin and Han annals and Wei 1–3 (Chinese pages)",
+        "text, plain reading and Hu Sanxing's sound glosses; juan 1–76, all Zhou, Qin and Han annals and Wei 1–3 (Chinese pages)",
         false
       ]
     ],
