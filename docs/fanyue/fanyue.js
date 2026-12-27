@@ -189,7 +189,7 @@
     const no=$('.chhead .no',doc)?.textContent.trim() || '';
     const prog=$('.dztools .prog',doc)?.textContent || '';
     const num=no.match(/\d+(?:\.\d+)?/)?.[0];
-    if (/^\d{3}$/.test(c.id) && c.url.startsWith('/tangshi300/')) return no.split('·').pop().trim()+' '+$('.chhead h1',doc).lastChild.textContent.trim();
+    if (/^\d{3}$/.test(c.id) && /^\/(tangshi300|qianjiashi)\//.test(c.url)) return no.split('·').pop().trim()+' '+$('.chhead h1',doc).lastChild.textContent.trim();
     if (/^\d{3}$/.test(c.id)) return no.split('·')[1].split('第')[0].trim()+' '+$('.chhead h1',doc).lastChild.textContent.trim();
     if (c.id.includes('/')) {
       const part=no.split('·')[1]?.trim() || prog.split('第')[0].trim() || volume.name;
@@ -2258,7 +2258,7 @@
       const bookName=volume.name, edition=sourceBook.edition || '',title=sourceBook.label;
       const source=sourceBook.citation;
       const scrollName = source.match(/卷[一二三四五六七八九十]+/)?.[0] || '';
-      const where = (source.match(/卷[〇一二三四五六七八九十]+[上下]?第[^[]+?(?=\[|$)/) || source.match(/卷[^[]+?(?=\[|$)/))?.[0] || '';
+      const where = (source.match(/卷(?:[〇一二三四五六七八九十]+[上下]?|[上下])第[^[]+?(?=\[|$)/) || source.match(/卷[^[]+?(?=\[|$)/))?.[0] || '';
       const canonical=sourceBook.canonical;
       const pageTitle=[scrollName,title].filter(Boolean).join(' · ');
       function pict(name,label,fn,cls='') {
