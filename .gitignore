@@ -1,2 +1,5 @@
 tools/gao/
 __pycache__/
+# 通鉴网页由 Cloudflare R2 桶 yikonglu-ye 出（12-27 主人准搬），照常建，不进仓
+docs/tongjian/
+docs/zh-hant/tongjian/

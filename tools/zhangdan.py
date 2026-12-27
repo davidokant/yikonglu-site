@@ -258,7 +258,7 @@ def chuchu(o, short=False, main=None):
         yp = lambda x: f'{x.get("卷名") or "卷" + cn_num(x["卷"])}第{cn_num(x["叶"])}叶{x["面"]}'
         if "善成堂" in (b.get("卷名") or "") and "善成堂" not in (a.get("卷名") or ""):
             return f'{yp(a)}第 {a["行"]} 行起，扫描第 {a["册"]} 册第 {a["图"]} 页起；末段用{yp(b)}补，到第 {b["行"]} 行，扫描第 {b["册"]} 册第 {b["图"]} 页'
-        t = ("第" if a.get("卷名") in ("卷上", "卷下") else f'第 {a["册"]} 册第') + f' {a["图"]}' + (f'—{b["图"]}' if a["图"] != b["图"] and a["册"] == b["册"] else "") + " 页" + (f'至第 {b["册"]} 册第 {b["图"]} 页' if a["册"] != b["册"] else "")
+        t = ("第" if a.get("卷名") in ("卷上", "卷下", "百家姓考略") else f'第 {a["册"]} 册第') + f' {a["图"]}' + (f'—{b["图"]}' if a["图"] != b["图"] and a["册"] == b["册"] else "") + " 页" + (f'至第 {b["册"]} 册第 {b["图"]} 页' if a["册"] != b["册"] else "")
         if yp(a) == yp(b): h = yp(a) + f'第 {a["行"]}' + (f'—{b["行"]}' if a["行"] != b["行"] else "") + " 行"
         else: h = yp(a) + f'第 {a["行"]} 行至' + (yp(b) if a["卷"] != b["卷"] else "第" + yp(b).split("第", 1)[1]) + f'第 {b["行"]} 行'
         if not (a["图"] and b["图"]):  # 12-26 诗经：扫描本缺的半叶（卷五第十四叶下、第十五叶上）图号记 0，“补”写拿什么补的
@@ -440,6 +440,16 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     src = c.get("src") or meta["底本"]["名"].split("，")[0]
     pians = B["pian"]; allduan = [(p, dn) for p in pians for dn in p["段"]]
     W = c.get("词", {}); ZM = W.get("注名", "注"); MAIN = pians[0]["句"][0]["出处"].get("本") if pians and pians[0]["句"] else None  # 12-04 书不同的说法放 zhangdan.json 的“词”，不写进代码
+    if hant and W.get("姓护字"):  # 百家姓：繁体页白话里做姓、做名的字照本句原文，不按今字转（范姓不能成“範姓”）；只在这次出页的副本上改
+        HU_ = set(W["姓护字"]); FAN = re.compile("后(?=[来代])|(?<=这)里")
+        def bhh(s):
+            if not s.get("bh"): return s
+            for a_, b_ in W.get("姓护词", {}).items(): s = {**s, "bh": s["bh"].replace(a_, "\ue010" + b_ + "\ue011")}
+            m = {}
+            for ch in zheng(s["bd"]): m.setdefault(t2s(ch), set()).add(ch)
+            no = {q.start() for q in FAN.finditer(s["bh"])} | {i for q in re.finditer("\ue010.*?\ue011", s["bh"]) for i in range(*q.span())}
+            return {**s, "bh": "".join("\ue010" + next(iter(m[ch])) + "\ue011" if ch in HU_ and i not in no and len(m.get(ch, ())) == 1 else ch for i, ch in enumerate(s["bh"]))}
+        B = {**B, "sent": {k: bhh(s) for k, s in B["sent"].items()}}
     UD, UP = W.get("段名", "段"), W.get("篇名", "篇")  # 12-26 诗经：一段就是一篇（關雎），上一层是“周南”这样的组
     shi = bool(W.get("诗"))  # 诗：一句一行、分章空行，篇号三位通排（组内次序另数）
     dno = lambda p, dn: dn.get("次") or p["段"].index(dn) + 1 if shi else int(dn["id"].split(".")[-1])
@@ -450,16 +460,17 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     rel_d = lambda dn: f"{slug}/{dkey(dn)}/"
     rel_p = lambda p: f"{slug}/{p['篇号']}/"
     def ttl(dn):
+        if hant and W.get("分段") and dn.get("题"): return Y(dn["题"])  # 百家姓：姓不能按今字转（范、余、于、干）
         if dn.get("题"): return t2s(dn["题"])  # 12-04 通鉴：段有题（如“三家分晋：初命晋大夫为诸侯”）就用题
         return cut16(dn)
     def cut16(dn):
-        t = "".join(t2s(s["bd"]) for s in duan_sents(B, dn))
+        t = "".join(zheng(s["bd"]) if hant and W.get("姓护字") else t2s(s["bd"]) for s in duan_sents(B, dn))
         h = BM.seo_head(t, 99)  # 12-04 补挑错：标题截到句读处，不截在词中间
         if len(h) > 16:
             cut = max((i for i, ch in enumerate(h[:16]) if ch in "，、；：。？！" and i >= 5), default=None)
             if cut is None: cut = next((i for i, ch in enumerate(h) if ch in "，、；：。？！" and 16 <= i <= 26), None)  # 12-07 修改单：前 16 字没有句读，就延到 26 字内第一个句读，不截半个词
             h = (h[:cut] if cut else h[:15]) + "…"
-        return h.rstrip("，、；：")
+        return Y(h.rstrip("，、；：")) if hant and W.get("姓护字") else h.rstrip("，、；：")
     cover = BM.mcv(P, "", True, slug, bk); cover_s = BM.mcv(P, "", False, slug, bk)
     jnote = lambda: '<p class="note">原文据' + esc(src) + "；简体栏转简体，繁体栏照底本字形。标点为一孔录所加。</p>"
 
@@ -485,9 +496,11 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     nsent = sum(len(p["句"]) for p in pians)
     lead = (ftm(W.get("导语", "《{bk}》一段一页：原文带拼音，逐句白话，一孔之见。"))
             + W.get("来源", "原文、注文照{src}录出").format(src=esc(src)) + f"，白话{esc(meta['白话依据']['值'])}。")
+    xs = [(a, dn, sid) for p in pians for dn in p["段"] for a, sid in dn.get("姓", [])]  # 百家姓：按姓查，直接跳到那一页里这个姓的头一句
+    xing = ('<section class="sec"><h2>按姓查</h2><p class="xingb">' + " ".join(f'<a href="{P}{rel_d(dn)}#s{int(sid.split(".")[-1])}">{esc(Y(a) if hant else t2s(a))}</a>' for a, dn, sid in xs) + "</p></section>") if xs else ""
     body = f"""<div class="chhead bk"><div class="wrap">{cover}<p class="crumb"><a href="{P}shumu/">{L.t("nav_books")}</a></p>
 <h1><span class="no">《{bk}》 · {len(pians)} {UP} {len(allduan)} {UD} {nsent} 句</span>{bk}</h1></div></div>
-<main class="wrap narrow"><p class="lead">{lead}</p>{groups}</main>"""
+<main class="wrap narrow"><p class="lead">{lead}</p>{xing}{groups}</main>"""
     write(f"{slug}/index.html", page(L, f"《{bk}》原文、白话与{ZM}｜一孔录", ftm(W.get("书描述", "《{bk}》分段原文、白话、一孔之见与原页。")), f"{slug}/", body, None, "pg-book", head_extra=NOIDX, codes=CODES))
     if is_open: urls.append(f"{BM.DOMAIN}/{L.prefix}{slug}/")
 
@@ -521,7 +534,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         ju = "".join(zf(j, s) + f'<span class="ju{" kwj" if s["id"] in KWZ else ""}" id="s{j}" data-n="{j}" data-id="{s["id"]}" tabindex="0">{esc(Y(s["bd"]) if hant else sents[j - 1])}</span>' for j, s in enumerate(ss, 1))
         cc_ = {"起": ss[0]["出处"]["起"], "止": ss[-1]["出处"]["止"]}
         pane = yuanye_pane(ss, KU, img, esc, ZK)  # 12-03 影宋本半叶图（img 空或框表没有就不出）
-        cap = f"原文据{src}，底本{chuchu(cc_)}。点一句，" + ("右边原页框出这一句，" if pane else "") + f"下面看这一句的{ZM}。"
+        cap = f"原文据{src}，底本{chuchu(cc_)}。点一句，" + ("右边原页框出这一句，" if pane else "") + f"下面看这一句的{W.get('点句看', ZM)}。"
         kj = ""  # 12-04 开卷飞字：有逐字框且字数与页面原文汉字一一对上的句子才飞；对不上的句子填空（kaijuan.js 跳过空框），整段没有一句对上就不给
         if pane and ss:
             _shown = [Y(s["bd"]) if hant else sents[j] for j, s in enumerate(ss)]
@@ -529,7 +542,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
             _ok = [s["id"] in ZK and len(ZK[s["id"]]) == n for s, n in zip(ss, _n)]
             if any(_ok):
                 kj = '<script type="application/json" class="zjkj">' + json.dumps({"z": [b for s, n, o in zip(ss, _n, _ok) for b in (ZK[s["id"]] if o else [None] * n)]}, ensure_ascii=False, separators=(",", ":")) + "</script>"
-        fig = (f'<figure class="yuanwen dz zdan{"" if pane else " nopane"}{" shi" if shi else ""}"><div class="dztools"><span class="prog">{esc(pnm(p))} · 第 {dno(p, dn)} {UD}</span></div>'
+        fig = (f'<figure class="yuanwen dz zdan{"" if pane else " nopane"}{" shi" if shi and not W.get("文") else ""}{" duan" if W.get("分段") else ""}"><div class="dztools"><span class="prog">{esc(pnm(p))} · 第 {dno(p, dn)} {UD}</span></div>'
                f'<div class="dzgrid"><div>{bq}{ju}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
                f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{kj}{BM.zy_tag(zy_)}</figure>')
         bh = "".join(s.get("bh", "") for s in ss)
@@ -537,7 +550,10 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         if shi: bhp = "".join(f'<p lang="zh-Hans">{esc("".join(s.get("bh", "") for s in ss if s.get("章") == z))}</p>' for z in dict.fromkeys(s.get("章") for s in ss))
         bh_html = f'<section class="sec sec-白"><h2><i>白</i>{L.t("baihua")}：“{esc(re.sub(r"[“”‘’…]", "", cut16(dn)).rstrip("，、；：。"))}”是什么意思</h2>{bhp}<p class="note">逐句直译，{esc(meta["白话依据"]["值"])}。</p></section>' if bh else ""
         yk = dn.get("yk", "")
-        yk_html = f'<section class="gist ykan" id="ykan"><h2>这一{UD}讲什么</h2><p><b class="anlab">一孔之见：</b>{quotes(yk)}</p></section>' if yk else ""
+        yk_ps = "</p><p>".join(quotes(x.strip()) for x in re.split(r"\n\s*\n", yk.strip()))  # 稿里空一行＝另起一段（“原页可以对”那一段）
+        yk_html = f'<section class="gist ykan" id="ykan"><h2>这一{UD}讲什么</h2><p><b class="anlab">一孔之见：</b>{yk_ps}</p></section>' if yk else ""
+        zp = dn.get("总评"); zp_html = ""  # 古文观止：篇末选家总评，单独一节
+        if zp: zp_html = f'<section class="sec sec-评"><h2><i>评</i>{esc(W.get("总评题", "吴楚材、吴调侯怎么评这一篇"))}</h2><p><span lang="{"zh-Hant" if hant else "zh-Hans"}">{esc(Y(zp["bd"]))}</span> <small class="pgref">（{cz(zp["出处"])}）</small></p></section>'
         # 争议读法：本段句子上的
         zyl = [z for z in (B["zy"].get(p["篇号"]) or []) if z.get("句") in {s["id"] for s in ss}]
         zy_html = ""
@@ -564,7 +580,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
                 yj = Y("".join(z["bd"] for z in ss[x["ju"] - 1:x.get("至ju", x["ju"])])) if not x.get("注家") else Y(x["q"])
                 nm = MYM.get(x["对书"] + " " + x["c"], x["c"])
                 return (f'<li><p>{(esc(Y(x["注家"])) + "注引：") if x.get("注家") else ""}{esc(yj)}</p><p><b>《{x["对书"]}》{esc(nm)}</b>：{esc(Y("".join(x["对方原话"])))}<small>（{x["引法"]}{esc("；" + nt) if nt else ""}）</small> <a href="{wz}">对着原页看 ›</a></p></li>')
-            yw_html += f'<section class="sec sec-引"><h2><i>引</i>这一{UD}引了哪本书</h2><ul class="ywl">{"".join(my_li(x) for x in myl)}</ul></section>'
+            yw_html += f'<section class="sec sec-引"><h2><i>引</i>{esc(W.get("引题") or f"这一{UD}引了哪本书")}</h2><ul class="ywl">{"".join(my_li(x) for x in myl)}</ul></section>'
         hj = HJ.get(dn["id"])
         if hj and any(t2s(s["bd"]) != t2s(y["本"]) for y in hj["异"] for s in ss if s["id"] == y["句"]): print("互见连线过期，这一首先不出，要重跑 hujian.py：", bk, dn["id"]); hj = None
         if hj:
@@ -572,7 +588,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
             yw_html += (f'<section class="sec sec-互"><h2><i>互</i>《{hj["对书"]}》也收了这{UD}</h2><p>' + ("" if hj["题同"] else f"那本题作《{esc(Y(hj['对题']))}》。") + esc(yj) + "</p>"
                 + (('<ul class="ywl">' + "".join(f'<li><p><b>《{esc(bk)}》</b>：{esc(Y(y["本"]))}</p><p><b>《{hj["对书"]}》</b>：{esc(Y(y["对"]))}' + (f'<small>（{esc(y["附"])}）</small>' if y.get("附") else "") + "</p></li>" for y in hj["异"]) + "</ul>") if hj["异"] else "")
                 + f'<p><a href="/{P.strip("/") + "/" if P.strip("/") else ""}{hj["对网址"].strip("/")}/" target="_top">去《{hj["对书"]}》看这{UD} ›</a></p></section>')
-        deep = BM.ZJ.zy_section(dkey(dn), sents, zy_, [{"bh": s.get("bh", "")} for s in ss], esc, "读音照今音为准，注家音注与今字典不合的按今音。") if zy_ else ""
+        deep = BM.ZJ.zy_section(dkey(dn), [Y(s["bd"]) for s in ss] if hant and W.get("姓护字") else sents, zy_, [{"bh": s.get("bh", "")} for s in ss], esc, "读音照今音为准，注家音注与今字典不合的按今音。") if zy_ else ""
         zhu_all = ""
         for s, t in zip(ss, sents):
             if not s.get("注"): continue
@@ -585,14 +601,14 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         side = "".join(f'<li class="{"cur" if x is dn else ""}"><a href="{P}{rel_d(x)}"><em>{x["id"].split(".")[-1]}</em>{esc(ttl(x))}</a></li>' for x in p["段"])
         body = f"""<div class="chhead bk"><div class="wrap">{cover_s}
 <p class="crumb"><a href="{P}shumu/">{L.t("nav_books")}</a> › <a href="{P}{slug}/">{bk}</a> › <a href="{P}{rel_p(p)}">{esc(pnm(p))}</a></p>
-<h1><span class="no">{bk} {dn["id"]} · {esc(pnm(p))}第 {dno(p, dn)} {UD}{esc(" · " + Y(dn.get("作者") or dn["章句"][len(dn["题"]):]) if shi and (dn.get("作者") or dn.get("章句")) else "")}</span>{esc(ttl(dn))}</h1>
+<h1><span class="no">{bk} {dn["id"]} · {esc(pnm(p))}第 {dno(p, dn)} {UD}{esc(" · " + Y(dn.get("作者") or dn["章句"][len(dn["题"]):]) if shi and (dn.get("作者") or (dn.get("章句") or dn["题"]) != dn["题"]) else "")}</span>{esc(ttl(dn))}</h1>
 {kw_tag(kwl, P) if kwl else ""}</div></div>
 <main class="wrap chapter">
 <article>
 {fig}
 {yk_html}
 {bh_html}
-{zy_html}{yw_html}{kw_sec(kwl, KWA, sent_txt={s["id"]: (Y(s["bd"]) if hant else t2s(s["bd"])) for s in ss}, P=P, esc=esc) if kwl else ""}
+{zp_html}{zy_html}{yw_html}{kw_sec(kwl, KWA, sent_txt={s["id"]: (Y(s["bd"]) if hant else t2s(s["bd"])) for s in ss}, P=P, esc=esc) if kwl else ""}
 <div class="chacts">{BM.done_html(L, key)}</div>
 {"" if not nxt else f'<a class="nextread" href="{P}{rel_d(nxt)}">接着读下一{UD}：{nxt["id"]}　{esc(ttl(nxt))} ›</a>'}
 <div class="deep"><div class="deephead"><h2>{L.t("ch_deep")}</h2><button type="button" class="foldall" data-o="{L.t("ch_open_all")}" data-c="{L.t("ch_close_all")}">{L.t("ch_open_all")}</button></div><p class="note">{L.t("ch_deep_note")}</p>{fold(deep)}</div>
@@ -605,7 +621,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         hd = ttl(dn)
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"{bk} {dn['id']} {hd}", "inLanguage": L.hreflang, "url": url,
               "author": {"@type": "Organization", "name": "一孔录", "url": BM.DOMAIN}, "about": {"@type": "Book", "name": bk}, "isBasedOn": {"@type": "Book", "name": W.get("依据", bk)}}
-        write(rel + "index.html", page(L, f"{hd}｜《{bk}·{pnm(p)}》原文与白话｜一孔录", f"{text_s[:60]}……《{bk}·{t2s(p['篇'])}》第 {dno(p, dn)} {UD}原文、白话{'' if W.get('无见') else '、一孔之见'}与{ftm(W.get('注说', ZM))}。", rel, body + js, ld, "pg-chapter pg-wj", head_extra=NOIDX, codes=CODES))
+        write(rel + "index.html", page(L, f"{hd}｜《{bk}·{pnm(p)}》原文与白话｜一孔录", f"{text_s[:60]}……《{bk}·{t2s(p['篇'])}》第 {dno(p, dn)} {UD}原文、白话{'' if W.get('无见') or (W.get('文') and not yk) else '、一孔之见'}与{ftm(W.get('注说', ZM))}。", rel, body + js, ld, "pg-chapter pg-wj", head_extra=NOIDX, codes=CODES))
         if is_open: urls.append(url)
         if is_open and S_IDX is not None: S_IDX.append({"c": f"{bk} {dn['id']}", "t": tj_ming(hd) if bk == "资治通鉴" else hd, "u": P + rel, "y": text_s, "x": tj_ming(bh) if bk == "资治通鉴" else bh})
     return urls

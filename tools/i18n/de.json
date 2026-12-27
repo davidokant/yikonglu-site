@@ -380,6 +380,8 @@
   "bk_sub_chuci": "Kommentar von Zhu Xi · 8 Juan",
   "bk_tangshi": "Dreihundert Tang-Gedichte",
   "bk_sub_tangshi": "hg. von Hengtang Tuishi",
+  "bk_baijiaxing": "Die Hundert Familiennamen",
+  "bk_sub_baijiaxing": "mit Anmerkungen von Wang Xiang",
   "bk_guwen": "Das Beste der alten Prosa",
   "bk_sub_guwen": "hg. von Wu Chucai und Wu Diaohou · 12 Juan",
   "bk_xixiang": "Das Westzimmer",
@@ -442,7 +444,7 @@
    "<b>Erst alles lesen</b>: Bevor ein Buch beginnt, lesen wir die Kommentare, die ausgegrabenen Handschriften und die Textvarianten durch, legen ein Arbeitsheft Kapitel für Kapitel an und legen erst dann Form und Text fest. Wir beginnen nie mit nur einem Grundtext und nutzen keine Netztexte unbekannter Herkunft.",
    "<b>Gespräche</b>: Text und Kommentar des Zhu Xi folgen der Sibu-Beiyao-Ausgabe des Lunyu Jizhu. Ältere Kommentare stammen aus gemeinfreien Holzdrucken, etwa Huang Kans Lunyu Yishu in der Zhibuzu-Zhai-Ausgabe und einem japanischen Druck von 1750. Moderne, noch geschützte Kommentare (Yang Bojun, Qian Mu) werden nur kurz mit Seitenangabe zitiert.",
    "<b>Daodejing</b>: Grundlage ist Wang Bis Kommentar in der Ausgabe des Siku Quanshu, Kapitel für Kapitel gelesen neben Heshang Gong, den Seidenhandschriften A und B aus Mawangdui, den Bambusstreifen aus Guodian, den Han-Streifen der Peking-Universität sowie Yan Zun, Kaiser Xuanzong, Su Zhe und den in Jiao Hongs Laozi Yi gesammelten Kommentatoren.",
-   "<b>Drei-Zeichen-Klassiker</b>: Der Text folgt den Vorlesungsnotizen des Vaters von Yikonglu und wird Gruppe für Gruppe mit Wang Xiangs Sanzijing xungu (japanischer Nachdruck 1831) abgeglichen. Gruppen, die bei Wang Xiang fehlen oder anders lauten, sind auf der Seite vermerkt. Weitere Ausgaben, etwa He Xingsis Sanzijing zhujie beiyao und Zhang Taiyans überarbeiteter Sanzijing, werden nach und nach verglichen.",
+   "<b>Drei-Zeichen-Klassiker</b>: Grundlage ist Wang Xiangs Sanzijing xungu (japanischer Nachdruck 1831); der Text wird Gruppe für Gruppe damit abgeglichen. Gruppen, die bei Wang Xiang fehlen oder anders lauten, sind auf der Seite vermerkt. Weitere Ausgaben, etwa He Xingsis Sanzijing zhujie beiyao und Zhang Taiyans überarbeiteter Sanzijing, werden nach und nach verglichen.",
    "Herkunft der Ausgaben: <a href=\"{p}banben/\">Ausgaben und Lizenzen</a>."
   ],
   "s2h": "2. Wie jedes Kapitel entsteht",

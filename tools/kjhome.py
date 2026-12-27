@@ -4,7 +4,7 @@
 build.py 先把各语种首页挂起，全站章页写完后再调 items() 取数、填首页。"""
 import os, re, json, hashlib, html
 
-PUNCT = set('，。：；？！、“”‘’「」『』《》（）—…·〔〕[]')
+PUNCT = set('【】○，。：；？！、“”‘’「」『』《》（）—…·〔〕[]')
 # 示例句（样张 data.js 那十句；每条限一页原页之内）。n＝章页里的句号；xinjing 用 find 找段
 BOOKS = [
     ("lunyu", "论语", "lunyu/xue-er/1.html", [1, 2, 3]),
@@ -20,6 +20,8 @@ BOOKS = [
     ("sanzijing", "三字经", "sanzijing/1.html", [1]),
     ("tangshi", "唐诗三百首", "tangshi300/234/index.html", [1]),
     ("qianjiashi", "千家诗", "qianjiashi/012/index.html", [1]),
+    ("guwen", "古文观止", "guwenguanzhi/117/index.html", [1]),
+    ("baijiaxing", "百家姓", "baijiaxing/001/index.html", [1, 2]),
 ]
 # 章页逐句没有“意思”的三句，白话在这里写（句文对不上就不用，构建打警告，免得首页留旧话）
 YI_HAND = {  # 书：(简体句文, 白话)；繁体页只认书，白话转繁

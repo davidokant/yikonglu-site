@@ -9,7 +9,7 @@
    "<b>先通读，再开讲</b>：每本书开讲之前，先把诸家注本、出土本、异文通读一遍，逐章做成底册，再定体例、再写稿。不凭单一底本开工，也不用来历不明的网络文本做底本。",
    "<b>《论语》</b>：经文与朱熹注用《四部备要》本《论语集注》。古注用公版古刻本，比如皇侃《论语义疏》用清知不足斋丛书本和日本宽延三年和刻本。版权期内的现代注本，杨伯峻《论语译注》、钱穆《论语新解》，只短引对照，注明页码。",
    "<b>《道德经》</b>：录文据《四库全书》本王弼注，原页用武英殿聚珍版（日本国立公文书馆藏），两本经文只差一字。逐章对读河上公注、马王堆帛书甲乙本、郭店楚简、北大汉简，以及严遵、唐玄宗、苏辙，还有焦竑《老子翼》所集诸家。",
-   "<b>《三字经》</b>：原文据一孔录《三字经·父亲讲义》，逐组对照王相《三字经训诂》（1831 年和刻本）。王相本没有的组、字句不同的组，都在页上标明。贺兴思《三字经注解备要》、章太炎《重订三字经》等本子陆续对读。",
+   "<b>《三字经》</b>：底本是王相《三字经训诂》（1831 年和刻本），原文逐组核对。王相本没有的组据后出通行本补，补的组和字句不同的组，都在页上标明。贺兴思《三字经注解备要》、章太炎《重订三字经》等本子陆续对读。",
    "各本的来历见<a href=\"{p}banben/\">版本与许可</a>。"
   ],
   "s2h": "二、每一章怎么出",
@@ -134,7 +134,7 @@
    "<b>Read everything first</b>: before a book begins, we read through the commentaries, excavated manuscripts and textual variants, build a chapter-by-chapter workbook, and only then fix the format and write. We never start from a single base text, and never use web texts of unknown origin as a base.",
    "<b>Analects</b>: the text and Zhu Xi's commentary follow the Sibu Beiyao edition of the Lunyu Jizhu. Older commentaries use public-domain woodblock editions, e.g. Huang Kan's Lunyu Yishu in the Zhibuzu Zhai edition and a 1750 Japanese edition. Modern commentaries still in copyright (Yang Bojun, Qian Mu) are quoted only briefly, with page numbers.",
    "<b>Daodejing</b>: the text follows Wang Bi's commentary in the Siku Quanshu edition; the page images are from the Wuyingdian Juzhen edition (National Archives of Japan), whose main text differs in only one character. It is read chapter by chapter against Heshang Gong, the Mawangdui silk manuscripts A and B, the Guodian bamboo slips, the Peking University Han slips, and Yan Zun, Emperor Xuanzong, Su Zhe and the commentators collected in Jiao Hong's Laozi Yi.",
-   "<b>Three Character Classic</b>: the text follows Yikonglu's Father's Lecture Notes, checked group by group against Wang Xiang's Sanzijing xungu (1831 Japanese reprint). Groups missing from Wang Xiang's text, and groups worded differently, are marked on the page. Other editions, such as He Xingsi's Sanzijing zhujie beiyao and Zhang Taiyan's revised Sanzijing, are being read in turn.",
+   "<b>Three Character Classic</b>: the base edition is Wang Xiang's Sanzijing xungu (1831 Japanese reprint), and the text is checked against it group by group. Groups missing from Wang Xiang's text, and groups worded differently, are marked on the page. Other editions, such as He Xingsi's Sanzijing zhujie beiyao and Zhang Taiyan's revised Sanzijing, are being read in turn.",
    "Where each edition comes from: <a href=\"{p}banben/\">Editions & licenses</a>."
   ],
   "s2h": "2. How each chapter is made",
@@ -264,7 +264,7 @@
    "<b>まず通読、それから講読</b>：一冊を始める前に、諸家の注釈書・出土本・異文を通読し、章ごとの台帳を作ってから体裁を決め、原稿を書きます。一つの底本だけで始めることはせず、出所の分からないネット上のテキストも底本にしません。",
    "<b>『論語』</b>：本文と朱熹注は『四部備要』本『論語集注』によります。古注は公有の古版本を用い、たとえば皇侃『論語義疏』は清の知不足斎叢書本と寛延三年の和刻本です。著作権の残る現代の注釈書（楊伯峻『論語訳注』、銭穆『論語新解』）は短く引いて対照するのみで、頁を明記します。",
    "<b>『道徳経』</b>：底本は『四庫全書』本の王弼注です。章ごとに河上公注、馬王堆帛書甲乙本、郭店楚簡、北京大学蔵漢簡、さらに厳遵・唐玄宗・蘇轍、焦竑『老子翼』が集めた諸家と読み合わせます。",
-   "<b>『三字経』</b>：本文は一孔録『三字経・父の講義』により、王相『三字経訓詁』（1831 年和刻本）と組ごとに照合します。王相本にない組、字句の異なる組はページに明記します。賀興思『三字経注解備要』、章太炎『重訂三字経』なども順次読み合わせます。",
+   "<b>『三字経』</b>：底本は王相『三字経訓詁』（1831 年和刻本）で、本文を組ごとに照合します。王相本にない組、字句の異なる組はページに明記します。賀興思『三字経注解備要』、章太炎『重訂三字経』なども順次読み合わせます。",
    "各本の来歴は<a href=\"{p}banben/\">版本とライセンス</a>をご覧ください。"
   ],
   "s2h": "二、各章のつくり方",
@@ -394,7 +394,7 @@
    "<b>먼저 통독, 그다음 강독</b>: 한 책을 시작하기 전에 여러 주석서와 출토본, 이문을 통독하고 장별 대장을 만든 뒤에 체제를 정하고 원고를 씁니다. 저본 하나만으로 시작하지 않으며, 출처를 알 수 없는 인터넷 텍스트를 저본으로 쓰지 않습니다.",
    "<b>『논어』</b>: 경문과 주희 주는 『사부비요』본 『논어집주』를 따릅니다. 옛 주석은 공유 고판본을 쓰는데, 예컨대 황간 『논어의소』는 청나라 지부족재총서본과 일본 간엔 3년 화각본입니다. 저작권이 남은 현대 주석서(양보쥔 『논어역주』, 첸무 『논어신해』)는 짧게 인용해 대조만 하고 쪽수를 밝힙니다.",
    "<b>『도덕경』</b>: 본문은 『사고전서』본 왕필 주를 따르고, 원본 면은 무영전 취진판(일본 국립공문서관 소장)을 씁니다. 두 판본의 경문은 한 글자만 다릅니다. 장마다 하상공 주, 마왕퇴 백서 갑·을본, 곽점 초간, 북경대 소장 한간, 그리고 엄준·당 현종·소철과 초횡 『노자익』에 모인 제가를 대조해 읽습니다.",
-   "<b>『삼자경』</b>: 원문은 일공록 『삼자경·아버지의 강의』를 따르고, 왕상 『삼자경훈고』(1831년 화각본)와 조별로 대조합니다. 왕상본에 없는 조와 자구가 다른 조는 페이지에 밝혀 둡니다. 하흥사 『삼자경주해비요』, 장타이옌 『중정삼자경』 등도 차례로 대조합니다.",
+   "<b>『삼자경』</b>: 저본은 왕상 『삼자경훈고』(1831년 화각본)이며, 원문을 조별로 대조합니다. 왕상본에 없는 조와 자구가 다른 조는 페이지에 밝혀 둡니다. 하흥사 『삼자경주해비요』, 장타이옌 『중정삼자경』 등도 차례로 대조합니다.",
    "각 판본의 내력은 <a href=\"{p}banben/\">판본과 라이선스</a>를 보십시오."
   ],
   "s2h": "2. 한 장은 이렇게 나옵니다",
@@ -524,7 +524,7 @@
    "<b>Tout lire d’abord</b> : avant d’ouvrir un livre, nous lisons les commentaires, les manuscrits exhumés et les variantes, nous en tirons un cahier chapitre par chapitre, et seulement ensuite nous fixons la forme et écrivons. Nous ne partons jamais d’un seul texte de base, ni d’un texte en ligne d’origine inconnue.",
    "<b>Entretiens</b> : le texte et le commentaire de Zhu Xi suivent l’édition Sibu Beiyao du Lunyu Jizhu. Les commentaires anciens viennent d’éditions xylographiques du domaine public, par exemple le Lunyu Yishu de Huang Kan dans l’édition Zhibuzu Zhai et une édition japonaise de 1750. Les commentaires modernes encore protégés (Yang Bojun, Qian Mu) ne sont cités que brièvement, avec la page.",
    "<b>Daodejing</b> : le texte suit le commentaire de Wang Bi dans l’édition du Siku Quanshu ; les images de pages viennent de l’édition Wuyingdian Juzhen (Archives nationales du Japon), dont le texte ne diffère que d’un caractère. Lecture chapitre par chapitre avec Heshang Gong, les manuscrits sur soie A et B de Mawangdui, les fiches de bambou de Guodian, les fiches Han de l’université de Pékin, ainsi que Yan Zun, l’empereur Xuanzong, Su Zhe et les commentateurs réunis dans le Laozi Yi de Jiao Hong.",
-   "<b>Classique des trois caractères</b> : le texte suit les Notes de cours du père de Yikonglu, vérifiées groupe par groupe sur le Sanzijing xungu de Wang Xiang (réimpression japonaise de 1831). Les groupes absents chez Wang Xiang et ceux dont le libellé diffère sont signalés sur la page. D’autres éditions, comme le Sanzijing zhujie beiyao de He Xingsi et le Sanzijing révisé de Zhang Taiyan, sont lues à leur tour.",
+   "<b>Classique des trois caractères</b> : l’édition de base est le Sanzijing xungu de Wang Xiang (réimpression japonaise de 1831), et le texte est vérifié groupe par groupe sur elle. Les groupes absents chez Wang Xiang et ceux dont le libellé diffère sont signalés sur la page. D’autres éditions, comme le Sanzijing zhujie beiyao de He Xingsi et le Sanzijing révisé de Zhang Taiyan, sont lues à leur tour.",
    "Provenance de chaque édition : <a href=\"{p}banben/\">Éditions et licences</a>."
   ],
   "s2h": "2. Comment chaque chapitre est fait",
@@ -654,7 +654,7 @@
    "<b>Primero leerlo todo</b>: antes de empezar un libro leemos los comentarios, los manuscritos excavados y las variantes, hacemos un cuaderno capítulo por capítulo y solo entonces fijamos la forma y escribimos. Nunca partimos de un único texto base, ni de textos de internet de origen desconocido.",
    "<b>Analectas</b>: el texto y el comentario de Zhu Xi siguen la edición Sibu Beiyao del Lunyu Jizhu. Los comentarios antiguos usan xilografías de dominio público, por ejemplo el Lunyu Yishu de Huang Kan en la edición Zhibuzu Zhai y una edición japonesa de 1750. Los comentarios modernos aún protegidos (Yang Bojun, Qian Mu) solo se citan brevemente, con página.",
    "<b>Daodejing</b>: el texto sigue el comentario de Wang Bi en la edición del Siku Quanshu; las imágenes de página son de la edición Wuyingdian Juzhen (Archivos Nacionales de Japón), cuyo texto difiere en un solo carácter. Se lee capítulo a capítulo junto a Heshang Gong, los manuscritos en seda A y B de Mawangdui, las tablillas de bambú de Guodian, las tablillas Han de la Universidad de Pekín, y Yan Zun, el emperador Xuanzong, Su Zhe y los comentaristas reunidos en el Laozi Yi de Jiao Hong.",
-   "<b>Clásico de los tres caracteres</b>: el texto sigue las Notas de clase del padre de Yikonglu, cotejadas grupo por grupo con el Sanzijing xungu de Wang Xiang (reimpresión japonesa de 1831). Los grupos que faltan en Wang Xiang y los que difieren en la redacción se señalan en la página. Otras ediciones, como el Sanzijing zhujie beiyao de He Xingsi y el Sanzijing revisado de Zhang Taiyan, se van cotejando.",
+   "<b>Clásico de los tres caracteres</b>: la edición base es el Sanzijing xungu de Wang Xiang (reimpresión japonesa de 1831), y el texto se coteja con ella grupo por grupo. Los grupos que faltan en Wang Xiang y los que difieren en la redacción se señalan en la página. Otras ediciones, como el Sanzijing zhujie beiyao de He Xingsi y el Sanzijing revisado de Zhang Taiyan, se van cotejando.",
    "Procedencia de cada edición: <a href=\"{p}banben/\">Ediciones y licencias</a>."
   ],
   "s2h": "2. Cómo se hace cada capítulo",

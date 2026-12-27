@@ -38,7 +38,7 @@ def key_of(rel, pian):
     if m and m.group(1) in ZY_ZHUAN: return ("zhouyi", f"{ZY_ZHUAN[m.group(1)]}-{m.group(2)}")
     m = re.fullmatch(r"([a-z]+)/(\d{2,3}-\d{2})/(?:index\.html)?", rel)  # 12-03 起通用章单的书段页（一段一页）
     if m and m.group(1) in ZD: return (m.group(1), m.group(2))
-    m = re.fullmatch(r"(shijing|tangshi300|qianjiashi)/(\d{3})/(?:index\.html)?", rel)  # 诗经：一篇一页，三位篇序
+    m = re.fullmatch(r"(shijing|tangshi300|qianjiashi|guwenguanzhi|baijiaxing)/(\d{3})/(?:index\.html)?", rel)  # 诗经：一篇一页，三位篇序
     if m: return (m.group(1), m.group(2))
     m = re.fullmatch(r"(mengzi|daxue|zhongyong|daodejing|sanzijing|zhouyi)/([\d.]+)\.html", rel)
     return (m.group(1), m.group(2)) if m else None
@@ -74,7 +74,7 @@ def pages(top, cid):
     k = (top, cid)
     if k in _pages: return _pages[k]
     d = DIRS[top]; out = ""
-    if top in ("shijing", "tangshi300", "qianjiashi"):  # 本篇首句到末句所在的真叶号，附扫描页
+    if top in ("shijing", "tangshi300", "qianjiashi", "guwenguanzhi", "baijiaxing"):  # 本篇首句到末句所在的真叶号，附扫描页
         for f in glob.glob(os.path.join(W, d, "章", "*.json")):
             ss = [s for s in json.load(open(f, encoding="utf-8"))["句"] if s["id"].startswith(cid + ".")]
             if ss:
@@ -82,8 +82,8 @@ def pages(top, cid):
                 a, es = ss[0]["出处"]["起"], [z["出处"][k] for s in ss for z in [s] + s["注"] for k in ("起", "止")]
                 bu = [z for z in es if "善成堂" in (z.get("卷名") or "")] if "善成堂" not in (a.get("卷名") or "") else []; es = [z for z in es if z not in bu]
                 b = max(es, key=o); tu = [x for x in es if x["图"]]; c, h = min(tu, key=o), max(tu, key=o)  # 图号 0＝扫描本缺的半叶
-                e = "" if (a["卷"], a["叶"]) == (b["卷"], b["叶"]) else "至" + ((b.get("卷名") if top == "qianjiashi" else f'卷{_cn(b["卷"])}') if a["卷"] != b["卷"] else "") + f'第{_cn(b["叶"])}叶'
-                g = ("第" if top == "qianjiashi" else f'第 {c["册"]} 册第') + f' {c["图"]}' + ("" if c["图"] == h["图"] and c["册"] == h["册"] else f'—{h["图"]}' if c["册"] == h["册"] else f' 页至第 {h["册"]} 册第 {h["图"]}')
+                e = "" if (a["卷"], a["叶"]) == (b["卷"], b["叶"]) else "至" + ((b.get("卷名") if top in ("qianjiashi", "baijiaxing") else f'卷{_cn(b["卷"])}') if a["卷"] != b["卷"] else "") + f'第{_cn(b["叶"])}叶'
+                g = ("第" if top in ("qianjiashi", "baijiaxing") else f'第 {c["册"]} 册第') + f' {c["图"]}' + ("" if c["图"] == h["图"] and c["册"] == h["册"] else f'—{h["图"]}' if c["册"] == h["册"] else f' 页至第 {h["册"]} 册第 {h["图"]}')
                 out = f'{a.get("卷名") or "卷" + _cn(a["卷"])}第{_cn(a["叶"])}叶{e}（扫描{g} 页{"" if len(tu) == len(es) else "，所缺半叶用国图藏同版宋刻补"}）'
                 if bu: out += f'，末段用{bu[0]["卷名"]}第{_cn(bu[0]["叶"])}叶（扫描第 {bu[0]["册"]} 册第 {bu[0]["图"]} 页）补'
         _raw[k] = None; _pages[k] = out
