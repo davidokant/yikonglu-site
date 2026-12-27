@@ -254,7 +254,7 @@ def chuchu(o, short=False, main=None):
         yp = lambda x: f'{x.get("卷名") or "卷" + cn_num(x["卷"])}第{cn_num(x["叶"])}叶{x["面"]}'
         if "善成堂" in (b.get("卷名") or "") and "善成堂" not in (a.get("卷名") or ""):
             return f'{yp(a)}第 {a["行"]} 行起，扫描第 {a["册"]} 册第 {a["图"]} 页起；末段用{yp(b)}补，到第 {b["行"]} 行，扫描第 {b["册"]} 册第 {b["图"]} 页'
-        t = f'第 {a["册"]} 册第 {a["图"]}' + (f'—{b["图"]}' if a["图"] != b["图"] and a["册"] == b["册"] else "") + " 页" + (f'至第 {b["册"]} 册第 {b["图"]} 页' if a["册"] != b["册"] else "")
+        t = ("第" if a.get("卷名") in ("卷上", "卷下") else f'第 {a["册"]} 册第') + f' {a["图"]}' + (f'—{b["图"]}' if a["图"] != b["图"] and a["册"] == b["册"] else "") + " 页" + (f'至第 {b["册"]} 册第 {b["图"]} 页' if a["册"] != b["册"] else "")
         if yp(a) == yp(b): h = yp(a) + f'第 {a["行"]}' + (f'—{b["行"]}' if a["行"] != b["行"] else "") + " 行"
         else: h = yp(a) + f'第 {a["行"]} 行至' + (yp(b) if a["卷"] != b["卷"] else "第" + yp(b).split("第", 1)[1]) + f'第 {b["行"]} 行'
         if not (a["图"] and b["图"]):  # 12-26 诗经：扫描本缺的半叶（卷五第十四叶下、第十五叶上）图号记 0，“补”写拿什么补的
@@ -474,7 +474,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         return toc + f'<section class="sec sec-白"><h2><i>白</i>全篇白话</h2>{bh}<p class="note">由各{UD}逐句白话连成，{esc(meta["白话依据"]["值"])}。</p></section>' + note
     items = [(p["篇号"], pnm(p), f'{len(p["段"])} {UD} · {len(p["句"])} 句', pian_body(p), "") for p in pians]
     def bk_page(sl, nm, body):
-        write(f"{slug}/{sl}/index.html", page(L, f"《{t2s(bk)}·{nm}》原文、白话与{ZM}｜一孔录", f"《{bk}·{nm}》分{UD}原文、白话、一孔之见与{ftm(W.get('注说', ZM))}。", f"{slug}/{sl}/", body, None, "pg-book", head_extra=NOIDX, codes=CODES))
+        write(f"{slug}/{sl}/index.html", page(L, f"《{t2s(bk)}·{nm}》原文、白话与{ZM}｜一孔录", f"《{bk}·{nm}》分{UD}原文、白话{'' if W.get('无见') else '、一孔之见'}与{ftm(W.get('注说', ZM))}。", f"{slug}/{sl}/", body, None, "pg-book", head_extra=NOIDX, codes=CODES))
         if is_open: urls.append(f"{BM.DOMAIN}/{L.prefix}{slug}/{sl}/")
     groups = BM.pian_layer(L, P, write, urls, slug, bk, items, f"{P}{rel_d(allduan[0][1])}", bk_page, cover)
     if c.get("词", {}).get("诗"): groups = groups.replace("从第一章读起", f"从第一{UD}读起", 1)
@@ -495,7 +495,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         ss = duan_sents(B, dn); key = f"{c.get('键', 'sz')}.{dn['id']}"; rel = rel_d(dn); url = f"{BM.DOMAIN}/{L.prefix}{rel}"
         sents = [t2s(s["bd"]) for s in ss]
         zy_ = BM.ZJ.zhuyin_book(c["dir"][1:], dkey(dn), sents)
-        rows = [{"zhu": [[Y(z.get("bd") or z["原话"]), cz(z.get("出处"))] for z in s.get("注", [])], "hj": [],
+        rows = [{"zhu": [[Y(z.get("bd") or z["原话"]), cz(z.get("出处"))] for z in s.get("注", [])] or ([[r["读法"], r["类"]] for r in YW.get(s["id"]) or []] if W.get("校记入栏") else []), "hj": [],
                  "kw": [[f'{r[2]}：原来“{r[3]}”', f'{r[0]} 改为“{r[4]}”'] for r in sorted(KWZ.get(s["id"], []), key=lambda r: r[0], reverse=True)]} for s in ss]
         reads = []
         if shi:  # 诗：朱传一章只注在章末句下，点本章别的句子也带出来；读音栏列本篇难字
@@ -590,7 +590,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         hd = ttl(dn)
         ld = {"@context": "https://schema.org", "@type": "Article", "headline": f"{bk} {dn['id']} {hd}", "inLanguage": L.hreflang, "url": url,
               "author": {"@type": "Organization", "name": "一孔录", "url": BM.DOMAIN}, "about": {"@type": "Book", "name": bk}, "isBasedOn": {"@type": "Book", "name": W.get("依据", bk)}}
-        write(rel + "index.html", page(L, f"{hd}｜《{bk}·{pnm(p)}》原文与白话｜一孔录", f"{text_s[:60]}……《{bk}·{t2s(p['篇'])}》第 {dno(p, dn)} {UD}原文、白话、一孔之见与{ftm(W.get('注说', ZM))}。", rel, body + js, ld, "pg-chapter pg-wj", head_extra=NOIDX, codes=CODES))
+        write(rel + "index.html", page(L, f"{hd}｜《{bk}·{pnm(p)}》原文与白话｜一孔录", f"{text_s[:60]}……《{bk}·{t2s(p['篇'])}》第 {dno(p, dn)} {UD}原文、白话{'' if W.get('无见') else '、一孔之见'}与{ftm(W.get('注说', ZM))}。", rel, body + js, ld, "pg-chapter pg-wj", head_extra=NOIDX, codes=CODES))
         if is_open: urls.append(url)
         if is_open and S_IDX is not None: S_IDX.append({"c": f"{bk} {dn['id']}", "t": tj_ming(hd) if bk == "资治通鉴" else hd, "u": P + rel, "y": text_s, "x": tj_ming(bh) if bk == "资治通鉴" else bh})
     return urls
