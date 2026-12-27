@@ -50,7 +50,7 @@
       [
         "《资治通鉴》",
         "tongjian/",
-        "原文、白话与胡注读音，卷一至卷七十九（周纪、秦纪、汉纪、魏纪全部，接晋纪一）"
+        "原文、白话与胡注读音，卷一至卷八十一（周纪、秦纪、汉纪、魏纪全部，接晋纪一至三）"
       ],
       [
         "《诗经》",
@@ -65,7 +65,7 @@
       [
         "《千家诗》",
         "qianjiashi/",
-        "七言 123 首，原文、白话与校记"
+        "七言、五言 207 首，原文、白话与校记"
       ]
     ],
     "接口": [
@@ -147,7 +147,7 @@
       [
         "Zizhi tongjian",
         "tongjian/",
-        "text, plain reading and Hu Sanxing's sound glosses; juan 1–79, all Zhou, Qin, Han and Wei annals and Jin 1 (Chinese pages)",
+        "text, plain reading and Hu Sanxing's sound glosses; juan 1–81, all Zhou, Qin, Han and Wei annals and Jin 1–3 (Chinese pages)",
         false
       ]
     ],

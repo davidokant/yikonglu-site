@@ -143,6 +143,8 @@ def cn2n(t): return _CNUM[t] if len(t) == 1 else (10 + _CNUM.get(t[1], 0) if t[0
 def diben(top, cid=None):
     s = shudan(top)
     if s and cid in (s.get("补本") or {}) and not s["补本"][cid].get("只补"): return s["补本"][cid]
+    for x in ((s or {}).get("分底本") or []) if cid else []:  # 12-27 千家诗：七言、五言两个底本，按篇号取
+        if x["起"] <= cid <= x["止"]: return x
     return s["底本"] if s else None
 
 
