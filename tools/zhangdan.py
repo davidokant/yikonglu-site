@@ -62,9 +62,13 @@ def tj_ming(s):
     return re.sub(r"徐幹(?!謂)", "徐干", s)  # 046.32 异文引的是繁体原文“徐幹謂超曰”，不动
 
 
+JIAN = {}  # 12-27 千家诗：刻本异体在简体栏的正字，按书配（zhangdan.json 的“简补”），load 时换；繁体栏照底本字形
+
+
 def t2s(s):
     s0 = zheng(s); s = FJ.t2s(s0)  # 12-04 补挑错：走 fanjian（閒默认作间、乾方等护字），不再直接 OpenCC
     for a, b in HANS_FIX: s = s.replace(a, b)
+    if JIAN: s = "".join(JIAN.get(x, x) for x in s)
     if len(s) == len(s0):  # 12-05 通鉴卷二：简化成扩展区字（如 緤→𫄬）字库多半没有、逐字框也对不上字数，一律留原字
         s = "".join(b if ord(a) > 0xFFFF and ord(b) <= 0xFFFF else a for a, b in zip(s, s0))
     return s
@@ -72,7 +76,7 @@ def t2s(s):
 
 def load(name, c=None):
     """读一本书：返回 {meta, pian: [篇json], sent: {句id: 句}, duan: [(篇, 段)], zy: {句id: [...]}}。没有书单就 None。"""
-    c = c or cfg()[name]; d = os.path.join(SRC, c["dir"])
+    c = c or cfg()[name]; d = os.path.join(SRC, c["dir"]); JIAN.clear(); JIAN.update(c.get("简补", {}))
     if not os.path.exists(os.path.join(d, "书单.json")): return None
     meta = _j(os.path.join(d, "书单.json"))
     for p in meta["篇章表"]:  # 12-04 通鉴：章单按“卷”（卷号、纪），统一成篇号、篇
@@ -490,14 +494,15 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     _myp = os.path.join(SRC, c["dir"], "明引连线-v1.json"); MY = {}
     for x in (_j(_myp)["条"] if os.path.exists(_myp) else []): MY.setdefault(x["zhang"], []).append(x)
     MYM = _j(os.path.join(HERE, "mingyin_ming.json")) if MY else {}
+    _hjp = os.path.join(SRC, c["dir"], "互见连线-v1.json"); HJ = {x["章"]: x for x in (_j(_hjp)["条"] if os.path.exists(_hjp) else [])}  # 12-27 千家诗、唐诗同收的诗互相指路（hujian.py 出）
     # 段页
     W0, src0 = W, src
     for k, (p, dn) in enumerate(allduan):
-        W = {**W0, **(c.get("词篇") or {}).get(p["篇号"], {})}; src = W.get("src", src0)  # 12-27 千家诗：七言、五言两个底本，按组换说法
+        W = {**W0, **(c.get("词篇") or {}).get(p["篇号"], {})}; src = W.get("src", src0); ZM = W.get("注名", "注")  # 12-27 千家诗：七言、五言两个底本，按组换说法
         ss = duan_sents(B, dn); key = f"{c.get('键', 'sz')}.{dn['id']}"; rel = rel_d(dn); url = f"{BM.DOMAIN}/{L.prefix}{rel}"
         sents = [t2s(s["bd"]) for s in ss]
         zy_ = BM.ZJ.zhuyin_book(c["dir"][1:], dkey(dn), sents)
-        rows = [{"zhu": [[Y(z.get("bd") or z["原话"]), cz(z.get("出处"))] for z in s.get("注", [])] or ([[r["读法"], r["类"]] for r in YW.get(s["id"]) or []] if W.get("校记入栏") else []), "hj": [],
+        rows = [{"zhu": [[Y(z.get("bd") or z["原话"]), cz(z.get("出处"))] for z in s.get("注", [])] + ([[r["读法"], r["类"]] for r in YW.get(s["id"]) or []] if W.get("校记入栏") else []), "hj": [],
                  "kw": [[f'{r[2]}：原来“{r[3]}”', f'{r[0]} 改为“{r[4]}”'] for r in sorted(KWZ.get(s["id"], []), key=lambda r: r[0], reverse=True)]} for s in ss]
         reads = []
         if shi:  # 诗：朱传一章只注在章末句下，点本章别的句子也带出来；读音栏列本篇难字
@@ -560,6 +565,13 @@ def build_book(BM, B, L, write, P, S_IDX=None):
                 nm = MYM.get(x["对书"] + " " + x["c"], x["c"])
                 return (f'<li><p>{(esc(Y(x["注家"])) + "注引：") if x.get("注家") else ""}{esc(yj)}</p><p><b>《{x["对书"]}》{esc(nm)}</b>：{esc(Y("".join(x["对方原话"])))}<small>（{x["引法"]}{esc("；" + nt) if nt else ""}）</small> <a href="{wz}">对着原页看 ›</a></p></li>')
             yw_html += f'<section class="sec sec-引"><h2><i>引</i>这一{UD}引了哪本书</h2><ul class="ywl">{"".join(my_li(x) for x in myl)}</ul></section>'
+        hj = HJ.get(dn["id"])
+        if hj and any(t2s(s["bd"]) != t2s(y["本"]) for y in hj["异"] for s in ss if s["id"] == y["句"]): print("互见连线过期，这一首先不出，要重跑 hujian.py：", bk, dn["id"]); hj = None
+        if hj:
+            yj = "两本正文一样" + ("，只有个别字写法不同。" if hj["字形不同"] else "。") if not hj["异"] else f"两本各照各的底本，有 {len(hj['异'])} 句不同："
+            yw_html += (f'<section class="sec sec-互"><h2><i>互</i>《{hj["对书"]}》也收了这{UD}</h2><p>' + ("" if hj["题同"] else f"那本题作《{esc(Y(hj['对题']))}》。") + esc(yj) + "</p>"
+                + (('<ul class="ywl">' + "".join(f'<li><p><b>《{esc(bk)}》</b>：{esc(Y(y["本"]))}</p><p><b>《{hj["对书"]}》</b>：{esc(Y(y["对"]))}' + (f'<small>（{esc(y["附"])}）</small>' if y.get("附") else "") + "</p></li>" for y in hj["异"]) + "</ul>") if hj["异"] else "")
+                + f'<p><a href="/{P.strip("/") + "/" if P.strip("/") else ""}{hj["对网址"].strip("/")}/" target="_top">去《{hj["对书"]}》看这{UD} ›</a></p></section>')
         deep = BM.ZJ.zy_section(dkey(dn), sents, zy_, [{"bh": s.get("bh", "")} for s in ss], esc, "读音照今音为准，注家音注与今字典不合的按今音。") if zy_ else ""
         zhu_all = ""
         for s, t in zip(ss, sents):

@@ -2438,6 +2438,7 @@
       const library=create('div','fy-library-links');
       library.append(toMore,viewOriginal);
       panes[2].append(library);
+      move($('.sec-互',article),panes[2]);  // 两书同收的诗：指路和异文放在注家栏末尾，不收进“更多”
 
       // 新页复用预排书目，旧查证台才读取同站首页补齐书目。
       const addresses=create('div','fy-addresses'), imageName=create('span'), focusLabel=create('span','fy-active');
