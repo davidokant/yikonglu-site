@@ -287,6 +287,7 @@ def hy_parse(k):  # 半叶键 → (册, 页, 右左)
 def hy_ord(k): c, n, s = hy_parse(k); return (c, n, 0 if s == "R" else 1)  # 一叶先右半叶后左半叶
 CN_NUM = "〇一二三四五六七八九十"
 def cn_num(n):  # 12-10 第十一册起超过十
+    if n >= 100: return CN_NUM[n // 100] + "百" + ("" if n % 100 == 0 else ("零" if n % 100 < 10 else "一" if n % 100 < 20 else "") + cn_num(n % 100))
     return CN_NUM[n] if n <= 10 else ("" if n < 20 else CN_NUM[n // 10]) + "十" + (CN_NUM[n % 10] if n % 10 else "")
 
 

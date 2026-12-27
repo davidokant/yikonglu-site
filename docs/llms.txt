@@ -20,7 +20,7 @@
 - [《三字经》](https://yikonglu.com/sanzijing/)：全文、白话与朗读
 - [《孙子兵法》](https://yikonglu.com/sunzi/)：原文、白话与十一家注
 - [《心经》](https://yikonglu.com/xinjing/)：原文、白话与法藏《略疏》
-- [《资治通鉴》](https://yikonglu.com/tongjian/)：原文、白话与胡注读音，卷一至卷九十九（周纪、秦纪、汉纪、魏纪全部，接晋纪一至二十一）
+- [《资治通鉴》](https://yikonglu.com/tongjian/)：原文、白话与胡注读音，卷一至卷一百零四（周纪、秦纪、汉纪、魏纪全部，接晋纪一至二十六）
 - [《诗经》](https://yikonglu.com/shijing/)：全书 305 篇，原文、白话与朱熹《诗集传》全注
 - [《唐诗三百首》](https://yikonglu.com/tangshi300/)：六卷 321 首，原文、白话与章燮注摘录
 - [《千家诗》](https://yikonglu.com/qianjiashi/)：七言、五言 207 首，原文、白话与校记
