@@ -1,0 +1,1 @@
+document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest(".vcov[data-g]");if(!c)return;var f=document.createElement("iframe"),u=c.dataset.yt;f.src=u+(u.indexOf("?")<0?"?":"&")+"autoplay=1";f.title=c.dataset.ti;f.allowFullscreen=true;f.setAttribute("allow","autoplay; fullscreen; picture-in-picture");c.parentNode.replaceChild(f,c)})

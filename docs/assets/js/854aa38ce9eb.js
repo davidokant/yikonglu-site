@@ -1,0 +1,3 @@
+(function(){var h=location.hostname;if(!h||/(^|\.)yikonglu\.com$|^localhost$|^127\.|\.translate\.goog$|archive\.(org|ph|today|is)$|googleusercontent\.com$|bingj\.com$/.test(h))return;
+try{var u='';if(u&&navigator.sendBeacon)navigator.sendBeacon(u+'/mi'+'rror',JSON.stringify({h:h.slice(0,100),p:location.pathname.slice(0,200),y:document.documentElement.getAttribute('data-yk')||''}))}catch(e){}
+var b=document.createElement('div');b.className='langbar';b.innerHTML='<span>이 페이지는 일공록 yikonglu.com에 처음 실렸습니다. 최신판과 정정은 원래 사이트에서 보십시오.</span><a href="https://yikonglu.com'+location.pathname+'">원래 사이트로 →</a>';document.body.insertBefore(b,document.body.firstChild)})();

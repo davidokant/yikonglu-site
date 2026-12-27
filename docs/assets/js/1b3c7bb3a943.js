@@ -1,0 +1,3 @@
+(function(){var h=location.hostname;if(!h||/(^|\.)yikonglu\.com$|^localhost$|^127\.|\.translate\.goog$|archive\.(org|ph|today|is)$|googleusercontent\.com$|bingj\.com$/.test(h))return;
+try{var u='';if(u&&navigator.sendBeacon)navigator.sendBeacon(u+'/mi'+'rror',JSON.stringify({h:h.slice(0,100),p:location.pathname.slice(0,200),y:document.documentElement.getAttribute('data-yk')||''}))}catch(e){}
+var b=document.createElement('div');b.className='langbar';b.innerHTML='<span>Esta página se publicó primero en Yikonglu (yikonglu.com). Vea el original para la versión más reciente y las correcciones.</span><a href="https://yikonglu.com'+location.pathname+'">Ir al original →</a>';document.body.insertBefore(b,document.body.firstChild)})();

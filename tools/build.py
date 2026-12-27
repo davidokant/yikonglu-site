@@ -6124,6 +6124,7 @@ def main(zdir, outdir, kanwu=None):
     except Exception as _e: print("视频落地页没出：", _e)
     __import__("fy_index").run(outdir)  # 12-14 主人“风格应用到整站”：翻读索引 /data/fy/<书>.json（放最后：章页原页面板此时才定型）
     fy_post(outdir)  # 12-14 全站翻读与外壳（放最后，视频落地页等也带上）
+    __import__("subprocess").run([sys.executable, os.path.join(HERE, "chou_js.py"), outdir, "330"], check=True)  # 12-27 发布站上限 1GB：外壳加完再抽一遍 330 字节以上的
     rc = __import__("subprocess").run([sys.executable, os.path.join(HERE, "check.py"), outdir]).returncode  # 发版前检查，不过别推
     if rc: sys.exit("检查没过，先别推。")
     __import__("subprocess").run([sys.executable, os.path.join(HERE, "shangxian.py"), outdir, os.path.join(os.path.dirname(os.path.abspath(zdir)), "数据", "网站素材")])

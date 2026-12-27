@@ -6,7 +6,7 @@ import os, re, sys, hashlib, collections
 MIN_SIZE, MIN_PAGES = 800, 10
 PAT = re.compile(r"<script>(.*?)</script>", re.S)  # 只抽不带任何属性的内嵌脚本；JSON、结构化数据、外链脚本都带属性，不动
 
-def main(outdir):
+def main(outdir, min_size=MIN_SIZE):
     files = []
     for root, _, fs in os.walk(outdir):
         files += [os.path.join(root, f) for f in fs if f.endswith(".html")]
@@ -14,7 +14,7 @@ def main(outdir):
     for f in files:
         for m in PAT.finditer(open(f, encoding="utf-8").read()):
             b = m.group(1)
-            if len(b.encode()) >= MIN_SIZE and "currentScript" not in b: cnt[b] += 1
+            if len(b.encode()) >= min_size and "currentScript" not in b and "yk_theme" not in b: cnt[b] += 1  # yk_theme＝定日夜那段，要在首帧前跑，永远留在页里
     keep = {b: hashlib.sha1(b.encode()).hexdigest()[:12] for b, n in cnt.items() if n >= MIN_PAGES}
     jd = os.path.join(outdir, "assets", "js"); os.makedirs(jd, exist_ok=True)
     for b, h in keep.items():
@@ -28,4 +28,4 @@ def main(outdir):
     print(f"抽出公用脚本 {len(keep)} 个；页面合计 {before/1e6:.0f}MB → {after/1e6:.0f}MB")
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else MIN_SIZE)

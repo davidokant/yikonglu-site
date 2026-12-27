@@ -1,0 +1,12 @@
+(function(){
+var d=new Date();document.querySelector('.spd').textContent=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+try{var S=JSON.parse(localStorage.getItem('yk_xd')||'{}'),b=S.b&&S.b.lunyu,L=b&&(b.cur||b.last);if(L&&L.p){var a=document.createElement('a');a.className='btn';a.href=L.p;a.textContent='接着读 '+(L.c||'')+' '+(L.ti||'')+' →';document.getElementById('spxd').appendChild(a)}}catch(e){}
+var V=document.querySelector('#kan .vcov');
+function useBl(){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var cn=/^Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$|^PRC$/.test(z),k='';try{k=localStorage.getItem('yk_vp')||''}catch(e){}return k?k==='bl':cn}
+function src(base,bl,t){var u=base.replace(/([?&])(start|t|autoplay)=[^&]*/g,'$1').replace(/[?&]+$/,'').replace(/\?&/,'?');return u+(u.indexOf('?')<0?'?':'&')+(bl?'autoplay=1&t=':'autoplay=1&start=')+(t||0)}
+function play(t,pl){var f=document.getElementById('vplayer');if(f){var bl=pl?pl==='bl'&&!!f.dataset.bl:/bilibili/.test(f.src);f.src=src(bl?f.dataset.bl:f.dataset.yt,bl,t);return}if(!V)return;var bl2=!!V.dataset.bl&&(pl?pl==='bl':useBl());f=document.createElement('iframe');f.id='vplayer';f.allowFullscreen=true;f.setAttribute('allow','autoplay; fullscreen');f.dataset.yt=V.dataset.yt||'';f.dataset.bl=V.dataset.bl||'';f.src=src(bl2?f.dataset.bl:f.dataset.yt,bl2,t);V.replaceWith(f);V=null}
+if(V)V.addEventListener('click',function(){play(0)});
+var W=document.getElementById('vswap');if(W){if(useBl())W.textContent='播放不了？换 YouTube';W.addEventListener('click',function(){var nb=!useBl();try{localStorage.setItem('yk_vp',nb?'bl':'yt')}catch(e){}W.textContent=nb?'播放不了？换 YouTube':'播放不了？换哔哩哔哩';var f=document.getElementById('vplayer');if(f)f.src=src(nb?f.dataset.bl:f.dataset.yt,nb,0);if(window.ykSpMk)window.ykSpMk()})}
+function mk(){var b=useBl();window.ykSpMk=mk;document.querySelectorAll('a.spt').forEach(function(a){a.classList.toggle('cur',(a.dataset.p==='bl')===b)})}mk();
+document.querySelectorAll('a.spt').forEach(function(a){a.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();try{localStorage.setItem('yk_vp',a.dataset.p)}catch(x){}mk();if(W)W.textContent=a.dataset.p==='bl'?'播放不了？换 YouTube':'播放不了？换哔哩哔哩';document.getElementById('kan').scrollIntoView({behavior:'smooth'});play(+a.dataset.t,a.dataset.p)})})
+})();
