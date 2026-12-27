@@ -53,6 +53,15 @@ def cc(k):
     return _cc[k]
 
 
+TJ_MING = [("徵侧", "征侧"), ("徵贰", "征贰"), ("於除鞬", "于除鞬"), ("钜鹿", "巨鹿"), ("钜野", "巨野"), ("刘彊", "刘强"), ("辟彊", "辟强"), ("无彊", "无强"), ("丙彊", "丙强")]
+
+
+def tj_ming(s):
+    """12-27 补挑错：通鉴简体页，原文转简体是“徐干、征侧、巨鹿”，白话却留着“徐幹、徵侧、钜鹿”。只在出简体页时统一，数据不动，繁体页照原字。"""
+    for a, b in TJ_MING: s = s.replace(a, b)
+    return re.sub(r"徐幹(?!謂)", "徐干", s)  # 046.32 异文引的是繁体原文“徐幹謂超曰”，不动
+
+
 def t2s(s):
     s0 = zheng(s); s = FJ.t2s(s0)  # 12-04 补挑错：走 fanjian（閒默认作间、乾方等护字），不再直接 OpenCC
     for a, b in HANS_FIX: s = s.replace(a, b)
@@ -403,6 +412,9 @@ def build_book(BM, B, L, write, P, S_IDX=None):
     if hant:
         _w = write
         def write(rel, text): _w(rel, text.replace("</main>", HANT_MARK + "</main>", 1))
+    elif bk == "资治通鉴":
+        _w = write
+        def write(rel, text): _w(rel, tj_ming(text))  # 12-27 补挑错：简体页白话里的人名地名，统一成原文的简体写法
     urls = []
     src = c.get("src") or meta["底本"]["名"].split("，")[0]
     pians = B["pian"]; allduan = [(p, dn) for p in pians for dn in p["段"]]
@@ -563,7 +575,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
               "author": {"@type": "Organization", "name": "一孔录", "url": BM.DOMAIN}, "about": {"@type": "Book", "name": bk}, "isBasedOn": {"@type": "Book", "name": W.get("依据", bk)}}
         write(rel + "index.html", page(L, f"{hd}｜《{bk}·{pnm(p)}》原文与白话｜一孔录", f"{text_s[:60]}……《{bk}·{t2s(p['篇'])}》第 {dno(p, dn)} {UD}原文、白话、一孔之见与{ftm(W.get('注说', ZM))}。", rel, body + js, ld, "pg-chapter pg-wj", head_extra=NOIDX, codes=CODES))
         if is_open: urls.append(url)
-        if is_open and S_IDX is not None: S_IDX.append({"c": f"{bk} {dn['id']}", "t": hd, "u": P + rel, "y": text_s, "x": bh})
+        if is_open and S_IDX is not None: S_IDX.append({"c": f"{bk} {dn['id']}", "t": tj_ming(hd) if bk == "资治通鉴" else hd, "u": P + rel, "y": text_s, "x": tj_ming(bh) if bk == "资治通鉴" else bh})
     return urls
 
 
