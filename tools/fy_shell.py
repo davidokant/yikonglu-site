@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "docs" if (HERE.parent / "docs").is_dir() else HERE.parent
-BOOKS = frozenset("lunyu mengzi daodejing sanzijing daxue zhongyong sunzi xinjing tongjian shijing tangshi300 qianjiashi".split())
+BOOKS = frozenset("lunyu mengzi daodejing sanzijing daxue zhongyong sunzi xinjing tongjian shijing tangshi300 qianjiashi guwenguanzhi baijiaxing".split())
 SKIP = frozenset("zh-hant en ja ko fr es de vi id ru fanyue data assets oauth fonts".split())
 START = "/lunyu/xue-er/1.html"
 TOP = '<header class="top"><div class="wrap">'
@@ -188,7 +188,7 @@ def transcript(s, title):
 def chapter_title(s, name, book):
     no = plain(re.search(r'<span class="no">(.*?)</span>', s)[1])
     num = re.search(r'\d+(?:\.\d+)?', no)[0]
-    if book in ("tangshi300", "qianjiashi"):  # 作者加诗题：李白 夜思
+    if book in ("tangshi300", "qianjiashi", "guwenguanzhi"):  # 作者加诗题：李白 夜思
         return no.split("·")[-1].strip() + " " + plain(re.search(r'<h1>.*?</span>(.*?)</h1>', s, re.S)[1])
     if book == "shijing":  # 组名加篇名：周南 关雎
         return no.split("·")[1].split("第")[0].strip() + " " + plain(re.search(r'<h1>.*?</span>(.*?)</h1>', s, re.S)[1])

@@ -380,6 +380,8 @@
   "bk_sub_chuci": "komentar Zhu Xi · 8 juan",
   "bk_tangshi": "Tiga Ratus Puisi Tang",
   "bk_sub_tangshi": "disusun Hengtang Tuishi",
+  "bk_baijiaxing": "Seratus Nama Keluarga",
+  "bk_sub_baijiaxing": "dengan catatan Wang Xiang",
   "bk_guwen": "Prosa Klasik Terbaik",
   "bk_sub_guwen": "disusun Wu Chucai dan Wu Diaohou · 12 juan",
   "bk_xixiang": "Kisah Paviliun Barat",
@@ -442,7 +444,7 @@
    "<b>Baca semuanya dulu</b>: sebelum sebuah kitab dimulai, kami membaca tuntas komentar-komentar, naskah hasil galian, dan varian teks, menyusun buku kerja per bab, baru kemudian menetapkan format dan menulis. Kami tidak pernah memulai dari satu teks dasar saja, dan tidak memakai teks internet yang asal-usulnya tidak jelas.",
    "<b>Analek</b>: teks dan komentar Zhu Xi mengikuti edisi Sibu Beiyao dari Lunyu Jizhu. Komentar lama memakai cetakan kayu domain publik, misalnya Lunyu Yishu karya Huang Kan dalam edisi Zhibuzu Zhai dan edisi Jepang tahun 1750. Komentar modern yang masih berhak cipta (Yang Bojun, Qian Mu) hanya dikutip singkat dengan nomor halaman.",
    "<b>Daodejing</b>: dasarnya komentar Wang Bi dalam edisi Siku Quanshu, dibaca per bab bersama Heshang Gong, naskah sutra A dan B dari Mawangdui, bilah bambu Guodian, bilah Han milik Universitas Peking, serta Yan Zun, Kaisar Xuanzong, Su Zhe, dan para penafsir yang dihimpun dalam Laozi Yi karya Jiao Hong.",
-   "<b>Kitab Tiga Aksara</b>: teksnya mengikuti Catatan Kuliah Ayah dari Yikonglu, dicocokkan per kelompok dengan Sanzijing xungu karya Wang Xiang (cetak ulang Jepang 1831). Kelompok yang tidak ada pada Wang Xiang dan yang bunyinya berbeda ditandai di halaman. Edisi lain, seperti Sanzijing zhujie beiyao karya He Xingsi dan Sanzijing revisi Zhang Taiyan, dibandingkan bertahap.",
+   "<b>Kitab Tiga Aksara</b>: edisi dasarnya adalah Sanzijing xungu karya Wang Xiang (cetak ulang Jepang 1831), dan teksnya dicocokkan per kelompok dengan edisi itu. Kelompok yang tidak ada pada Wang Xiang dan yang bunyinya berbeda ditandai di halaman. Edisi lain, seperti Sanzijing zhujie beiyao karya He Xingsi dan Sanzijing revisi Zhang Taiyan, dibandingkan bertahap.",
    "Asal-usul tiap edisi: <a href=\"{p}banben/\">Edisi dan lisensi</a>."
   ],
   "s2h": "2. Bagaimana setiap bab dibuat",

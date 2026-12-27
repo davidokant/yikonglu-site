@@ -61,8 +61,8 @@ except Exception as e:
     pass
 # 12-26 逐句闸：章单出的书（孙子、心经、通鉴）每段的每一句都要有逐句拼音和逐句白话；卷四十四上站时漏跑 zhangdan.py zhuyin，67 段都没有
 _zy = {}
-for f in glob.glob(os.path.join(out, "**", "*-*", "index.html"), recursive=True) + [x for b in ("shijing", "tangshi300", "qianjiashi") for x in glob.glob(os.path.join(out, "**", b, "[0-9]*", "index.html"), recursive=True)]:
-    m = re.search(r"/(tongjian|sunzi|xinjing)/(\d+)-\d+/index\.html$", f.replace(os.sep, "/")) or re.search(r"/(shijing|tangshi300|qianjiashi)/(\d{3})/index\.html$", f.replace(os.sep, "/"))
+for f in glob.glob(os.path.join(out, "**", "*-*", "index.html"), recursive=True) + [x for b in ("shijing", "tangshi300", "qianjiashi", "guwenguanzhi", "baijiaxing") for x in glob.glob(os.path.join(out, "**", b, "[0-9]*", "index.html"), recursive=True)]:
+    m = re.search(r"/(tongjian|sunzi|xinjing)/(\d+)-\d+/index\.html$", f.replace(os.sep, "/")) or re.search(r"/(shijing|tangshi300|qianjiashi|guwenguanzhi|baijiaxing)/(\d{3})/index\.html$", f.replace(os.sep, "/"))
     if not m: continue
     t = open(f, encoding="utf-8").read()
     k = len(re.findall(r'<span [^>]*\bid="s\d+" data-n', t))

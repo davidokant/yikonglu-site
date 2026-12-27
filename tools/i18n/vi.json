@@ -380,6 +380,8 @@
   "bk_sub_chuci": "Chu Hy tập chú · 8 quyển",
   "bk_tangshi": "Đường thi tam bách thủ",
   "bk_sub_tangshi": "Hành Đường thoái sĩ biên",
+  "bk_baijiaxing": "Bách gia tính",
+  "bk_sub_baijiaxing": "Vương Tướng chú",
   "bk_guwen": "Cổ văn quan chỉ",
   "bk_sub_guwen": "Ngô Sở Tài, Ngô Điệu Hầu biên · 12 quyển",
   "bk_xixiang": "Tây sương ký",
@@ -442,7 +444,7 @@
    "<b>Đọc hết trước đã</b>: trước khi bắt đầu một cuốn sách, chúng tôi đọc qua các bản chú giải, các bản khai quật và dị bản, lập sổ tay từng chương, rồi mới định thể lệ và viết bài. Chúng tôi không bao giờ bắt đầu chỉ từ một bản gốc, cũng không dùng văn bản trên mạng không rõ nguồn gốc làm bản gốc.",
    "<b>Luận ngữ</b>: nguyên văn và lời chú của Chu Hy theo bản Tứ bộ bị yếu của Luận ngữ tập chú. Chú giải cổ dùng bản khắc gỗ thuộc phạm vi công cộng, ví dụ Luận ngữ nghĩa sớ của Hoàng Khản theo bản Tri bất túc trai và bản khắc Nhật năm 1750. Chú giải hiện đại còn bản quyền (Dương Bá Tuấn, Tiền Mục) chỉ trích ngắn để đối chiếu, có ghi số trang.",
    "<b>Đạo đức kinh</b>: bản gốc là chú của Vương Bật trong Tứ khố toàn thư, đọc từng chương cùng chú Hà Thượng Công, bạch thư Mã Vương Đôi bản Giáp và Ất, thẻ tre Quách Điếm, thẻ tre Hán của Đại học Bắc Kinh, cùng Nghiêm Tuân, Đường Huyền Tông, Tô Triệt và các nhà được tập hợp trong Lão Tử dực của Tiêu Hoành.",
-   "<b>Tam tự kinh</b>: nguyên văn theo Bài giảng của cha của Yikonglu, đối chiếu từng nhóm với Tam tự kinh huấn hỗ của Vương Tương (bản in lại tại Nhật năm 1831). Những nhóm không có trong bản Vương Tương và những nhóm khác chữ đều được ghi trên trang. Các bản khác như Tam tự kinh chú giải bị yếu của Hạ Hưng Tư và Tam tự kinh trùng đính của Chương Thái Viêm sẽ lần lượt được đối chiếu.",
+   "<b>Tam tự kinh</b>: bản nền là Tam tự kinh huấn hỗ của Vương Tương (bản in lại tại Nhật năm 1831), nguyên văn được đối chiếu từng nhóm với bản này. Những nhóm không có trong bản Vương Tương và những nhóm khác chữ đều được ghi trên trang. Các bản khác như Tam tự kinh chú giải bị yếu của Hạ Hưng Tư và Tam tự kinh trùng đính của Chương Thái Viêm sẽ lần lượt được đối chiếu.",
    "Nguồn gốc từng bản: <a href=\"{p}banben/\">Phiên bản và giấy phép</a>."
   ],
   "s2h": "2. Mỗi chương được làm thế nào",

@@ -189,7 +189,7 @@
     const no=$('.chhead .no',doc)?.textContent.trim() || '';
     const prog=$('.dztools .prog',doc)?.textContent || '';
     const num=no.match(/\d+(?:\.\d+)?/)?.[0];
-    if (/^\d{3}$/.test(c.id) && /^\/(tangshi300|qianjiashi)\//.test(c.url)) return no.split('·').pop().trim()+' '+$('.chhead h1',doc).lastChild.textContent.trim();
+    if (/^\d{3}$/.test(c.id) && /^\/(tangshi300|qianjiashi|guwenguanzhi)\//.test(c.url)) return no.split('·').pop().trim()+' '+$('.chhead h1',doc).lastChild.textContent.trim();
     if (/^\d{3}$/.test(c.id)) return no.split('·')[1].split('第')[0].trim()+' '+$('.chhead h1',doc).lastChild.textContent.trim();
     if (c.id.includes('/')) {
       const part=no.split('·')[1]?.trim() || prog.split('第')[0].trim() || volume.name;
