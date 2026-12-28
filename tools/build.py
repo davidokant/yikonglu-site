@@ -6027,7 +6027,7 @@ def main(zdir, outdir, kanwu=None):
                 t = t.replace(mk_, "")
         for i, w in enumerate(KEEP): t = t.replace(f"\ue002{i}\ue003", w)
         t = re.sub("\ue012(\\d+)\ue013", lambda m: DK[int(m.group(1))], t)
-        t = re.sub(r'(href|action|src)="/(?!zh-hant/)([^"]*)"', lambda m: m.group(0) if m.group(2).startswith(("assets/", "yuanye/", "style.css", "data/", "og/", "gushi/img/", "duben/", "youxi/", "jinyue/")) else f'{m.group(1)}="/zh-hant/{m.group(2)}"', t)
+        t = re.sub(r'(href|action|src)="/(?!zh-hant/)([^"]*)"', lambda m: m.group(0) if m.group(2).startswith(("assets/", "yuanye/", "style.css", "data/", "og/", "gushi/img/", "duben/", "youxi/", "jinyue/")) or re.search(r"\.(pdf|jpg|png)$|^kanwu\.xml$", m.group(2)) else f'{m.group(1)}="/zh-hant/{m.group(2)}"', t)
         t = t.replace("fetch('/search.json')", "fetch('/zh-hant/search.json')").replace("&quot;/lunyu/", "&quot;/zh-hant/lunyu/").replace("&quot;/daodejing/", "&quot;/zh-hant/daodejing/")
         t = t.replace('"u": "/lunyu', '"u": "/zh-hant/lunyu')
         def _tri(m):  # 分享卡三语数据是 ascii 转义的，整页转换碰不到；繁体页只把标题、原文、节气物候转繁，英日不动（11-09 主人）

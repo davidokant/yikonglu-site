@@ -174,7 +174,7 @@
    "@type": "Dataset",
    "@id": "https://yikonglu.com/kaifang.html#daodejing",
    "name": "一孔录《道德经》逐章开放数据 Yikonglu Daodejing Open Data",
-   "description": "《道德经》81 章，逐章对齐王弼《老子道德经注》（《四库全书》本），含原文、分句、白话、注家引文及其底本页码、原页图地址。The 81 chapters of the Daodejing aligned with Wang Bi's commentary (Siku quanshu edition): text, sentences, modern Chinese rendering, commentary quotations with source page numbers, and page-scan URLs.",
+   "description": "《道德经》81 章，逐章对齐王弼注《老子道德经》（武英殿聚珍版；录文据《钦定四库全书》本），含原文、分句、白话、注家引文及其底本页码、原页图地址。The 81 chapters of the Daodejing aligned with Wang Bi's commentary (Wuyingdian movable-type edition; text transcribed from the Siku quanshu copy): text, sentences, modern Chinese rendering, commentary quotations with source page numbers, and page-scan URLs.",
    "url": "https://yikonglu.com/kaifang.html",
    "identifier": "https://doi.org/10.5281/zenodo.24993831",
    "sameAs": [
@@ -207,7 +207,7 @@
     "url": "https://yikonglu.com/"
    },
    "datePublished": "2026-12-09",
-   "isBasedOn": "王弼《老子道德经注》，《四库全书》本"
+   "isBasedOn": "王弼注《老子道德经》（武英殿聚珍版；录文据《钦定四库全书》本）"
   },
   {
    "@type": "Dataset",
