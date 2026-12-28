@@ -310,7 +310,7 @@ ZH_UI.update(EXTRA_UI["zh-Hans"])
 # 第三批：版本说明（/banben/）。内容是中文底账，外文页照中文显示。
 BANBEN = [
  ("zhuxi", "朱熹《论语集注》（宋）", [
-   ("bb_base", "《四部备要》本《论语集注》。本站原文与注的底本，视频里的朱注原页也用这一本。"),
+   ("bb_base", "朱熹《论语集注》（《四部备要》本）。本站原文与注的底本，视频里的朱注原页也用这一本。"),
    ("bb_img", "Wikimedia Commons 上的公版影印扫描；本站“底本原页”是同一扫描压缩后的图。"),
    ("bb_page", "“原页 N”是扫描文件的第 N 页（从 1 起算），不是原书叶码。"),
    ("bb_lic", "原书是公版。原页图只作核对展示。"),
@@ -1066,7 +1066,7 @@ SG.forEach(function(g,k){var k2=g.im.naturalWidth/g.pw,gw=(g.x1-g.x0)*sc,gh=(g.y
 c.strokeStyle='rgba(176,58,46,.85)';c.lineWidth=3;g.hl.forEach(function(r){c.strokeRect(x+(r[0]-g.x0)*sc,yS+(r[1]-g.y0)*sc,r[2]*sc,r[3]*sc)});
 if(k<SG.length-1){x-=GAP*sc;c.fillStyle='#F2F1EA';c.fillRect(x,yS-10,GAP*sc,sh+20)}});
 c.strokeStyle='rgba(35,80,63,.35)';c.lineWidth=1;c.strokeRect((W-sw)/2-10,yS-10,sw+20,sh+20);
-var ps=SG.map(function(g){return g.p}),pl=ps[0]+(ps.length>1?'—'+ps[ps.length-1]:'');c.fillStyle='#6E6A60';c.font='400 22px '+F;c.textAlign='center';c.fillText((D.src2||'朱熹《论语集注》（四部备要本）')+'原页 '+pl+(ps.length>1?' · 自右向左接读':''),W/2,yS+sh+44);c.textAlign='left'}
+var ps=SG.map(function(g){return g.p}),pl=ps[0]+(ps.length>1?'—'+ps[ps.length-1]:'');c.fillStyle='#6E6A60';c.font='400 22px '+F;c.textAlign='center';c.fillText((D.src2||'朱熹《论语集注》（《四部备要》本）')+'原页 '+pl+(ps.length>1?' · 自右向左接读':''),W/2,yS+sh+44);c.textAlign='left'}
 var q=qrcode(0,'M');q.addData(D.u);q.make();var n=q.getModuleCount(),cs=Math.floor(190/n),qs=cs*n,qx=W-96-qs,qy=H-96-qs;c.fillStyle='#fff';c.fillRect(qx-12,qy-12,qs+24,qs+24);c.fillStyle='#1E2A25';for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(qx+k*cs,qy+r*cs,cs,cs);
 c.fillStyle='#23503F';c.font='700 30px '+F;c.fillText('扫码读懂这一章',96,H-150);c.fillStyle='#6E6A60';c.font='400 24px '+F;c.fillText(D.u.replace(/^https:\\/\\//,'').replace(/\\.html$/,''),96,H-108);
 show(cv)}}}
@@ -1709,8 +1709,11 @@ def diben_block(rel, pre=""):
     s = YY.shudan(k[0]); b = (s or {}).get("底本")
     if not b: return ""
     nm = b.get("名") or f'{b.get("作者", "")}《{b.get("书名", "")}》，{b.get("版本", "")}' + (f'（{b["出版"]}）' if b.get("出版") else "")
-    row = next((r for r in CHUCHU if r["书"] == k[1] and r["用途"] == "主底本"), None)
-    cg = row["藏馆"] if row and "藏" not in nm and not any(w in row["藏馆"] for w in ("未列", "同上", "同论语")) and row["藏馆"] != "—" else ""
+    rows = [r for r in CHUCHU if r["书"] == k[1] and r["用途"] == "主底本"]
+    # 12-28 主人问“都是同一个意思，为啥句式格式不统一”：一律“注者《书名》（版本）”，只从出处表取，不再用书单里各写各的“名”
+    if k[1] == "大学、中庸": nm = f'朱熹《{b["书名"]}》（《四部备要》本）'
+    elif rows: nm = "；".join(r["版本"] for r in rows)
+    cg = "；".join(r["藏馆"] for r in rows if not any(w in r["藏馆"] for w in ("未列", "同上", "同论语")) and r["藏馆"] != "—")
     return (f'<section class="diben"><h2>这部底本</h2><p>{esc(nm)}</p><p class="note">' + (f'藏馆：{esc(cg)}。' if cg else "")
             + '原页从哪里来、许可标记是什么，见<a href="/' + pre + 'yuanye-chuchu.html">原页出处与许可</a>。</p></section>')
 # 12-13 功能第一批：带 #sN 进章页，句子落在顶栏与原页窗等遮挡层下方 12px，朱底闪 1.5 秒；电脑端左右方向键翻上下章
@@ -2381,7 +2384,7 @@ def ddj_jd_html(jd, Y=lambda x: x):
     out = ""
     if jd.get("字眼"): out += sec("注", "王弼注里的关键字", f"<p>{pg(jd['字眼'])}</p>")
     if jd.get("别本"):
-        out += sec("本", "别本怎么写", '<p class="note">底本是四库全书本王弼注；对照河上公本与马王堆帛书、郭店楚简、北大汉简三种出土本。</p><table class="bbt"><tbody>'
+        out += sec("本", "别本怎么写", '<p class="note">底本是王弼注《老子道德经》（《钦定四库全书》本）；对照河上公本与马王堆帛书、郭店楚简、北大汉简三种出土本。</p><table class="bbt"><tbody>'
                    + "".join(f'<tr><th>{esc(b["处"])}</th><td>{esc(b["说"])}{f"<br><b>意思：</b>{esc(b[chr(21464)])}" if b.get("变") else ""}</td></tr>' for b in jd["别本"]) + "</tbody></table>")
     if jd.get("诸家"):  # 一家一段：按“朝代＋人名：”切开
         zj = [x for x in re.split(r"(?<=。)(?=(?:三国|旧题|西汉|东汉|汉代|战国|唐|北宋|南宋|宋代|元代|明代|清代|近人|民国)[^：。]{0,16}：)", jd["诸家"]) if x.strip()]
@@ -2443,7 +2446,7 @@ def build_ddj(L, D, write, P, S_IDX=None):
         if c not in rt_of: return ""
         return (f'<section class="sec rtsec"><h2><i>{"路" if not F else "⇢"}</i>{esc(RU["h"])}</h2><ul class="rtin">' + "".join(
             f'<li><a href="{P}zhuanti/ddj-{r["slug"]}.html"><b>{esc(RN(r))}</b><small>{RU["stop"].format(k=k_, n=len(r["cs"]))}</small></a></li>' for r, k_ in rt_of[c]) + "</ul></section>")
-    DDJ_SH = {"bk": "道德经", "tot": 81, "src": "王弼注《老子道德经》四库全书本", "src2": "王弼注《老子道德经》（四库全书本）", "pf": "ddj."}  # 分享图按书：书名、章数、底本、读过记录分书
+    DDJ_SH = {"bk": "道德经", "tot": 81, "src": "王弼注《老子道德经》（武英殿聚珍版）", "src2": "王弼注《老子道德经》（武英殿聚珍版）", "pf": "ddj."}  # 分享图按书：书名、章数、底本、读过记录分书
     for k, c in enumerate(cs):
         q = qw[c]; text = q["text"]; url = f"{DOMAIN}/{L.prefix}{rel_of(c)}"; pt = part(c)
         bk_share_x("ddj." + c, k + 1, 0, int(c))
@@ -2930,7 +2933,7 @@ MZ_FU = {"en": {"book": "Mencius", "pt": {"梁惠王上": "King Hui of Liang I",
               "juan": "巻{n}・{m} 章", "ch": "孟子 {c}", "lead": "『孟子』七篇十四巻を、朱熹『孟子集注』の分章に従い {n} 章に分けて掲載します。各章、原文と底本（四部備要本）の原頁を並べ、朱熹の読みに沿った一孔録の日本語訳を付けます。原文の一句をタップすると、原頁のその句が枠で示されます。",
               "bt": "『孟子』原文と日本語訳｜一孔録", "bd": "『孟子』を一章ずつ：原文と底本の原頁を並べ、朱熹の読みに沿った一孔録の日本語訳を付す。",
               "cap": "原文は四部備要本朱熹『孟子集注』に拠る。底本 {p} 頁。一句をタップすると原頁に枠が出ます。", "tr": "一孔録訳。朱熹の読みに従う。", "trh": "日本語訳", "no": "『孟子』・全 {n} 章"}}
-MZ_SH = {"bk": "孟子", "tot": 260, "src": "朱熹《孟子集注》四部备要本", "src2": "朱熹《孟子集注》（四部备要本）", "pf": "mz."}
+MZ_SH = {"bk": "孟子", "tot": 260, "src": "朱熹《孟子集注》（《四部备要》本）", "src2": "朱熹《孟子集注》（《四部备要》本）", "pf": "mz."}
 MZ_SLUG = {"梁惠王上": "liang-hui-wang-shang", "梁惠王下": "liang-hui-wang-xia", "公孫丑上": "gong-sun-chou-shang", "公孫丑下": "gong-sun-chou-xia", "滕文公上": "teng-wen-gong-shang", "滕文公下": "teng-wen-gong-xia",
            "離婁上": "li-lou-shang", "離婁下": "li-lou-xia", "萬章上": "wan-zhang-shang", "萬章下": "wan-zhang-xia", "告子上": "gao-zi-shang", "告子下": "gao-zi-xia", "盡心上": "jin-xin-shang", "盡心下": "jin-xin-xia"}
 MZ_JUAN = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四"]
@@ -2964,7 +2967,7 @@ def mz_jd_html(jd, T):
     out = ""
     if jd.get("字眼"): out += sec("注", "朱注里的关键字", f"<p>{esc(T(jd['字眼']))}</p>")
     if jd.get("别本"):
-        out += sec("本", "别本怎么写", '<p class="note">底本是《四部备要》本朱熹《孟子集注》；对照赵岐注《孟子注疏》等通行本。</p><table class="bbt"><tbody>'
+        out += sec("本", "别本怎么写", '<p class="note">底本是朱熹《孟子集注》（《四部备要》本）；对照赵岐注《孟子注疏》等通行本。</p><table class="bbt"><tbody>'
                    + "".join(f'<tr><th>{esc(T(b["处"]))}</th><td>{esc(T(b["说"]))}{f"<br><b>意思：</b>{esc(T(b[chr(21464)]))}" if b.get("变") else ""}</td></tr>' for b in jd["别本"]) + "</tbody></table>")
     if jd.get("诸家"):
         zj = [x for x in re.split(r"(?<=。)(?=(?:旧题|东汉|西汉|北宋|南宋|宋代|元代|明代|清代|近人|民国)[^：。]{0,20}：)", jd["诸家"]) if x.strip()]
@@ -3088,7 +3091,7 @@ def build_mengzi(L, write, P, S_IDX=None):
         cite_src = f"孟子 {c} · 一孔录"
         bq = f'<blockquote lang="{"zh-Hant" if hant else "zh-Hans"}" data-src="{esc(cite_src)}" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
         ju_html = "".join(f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(Y(x))}</span>' + (f'<span class="yi" hidden>{esc(_bhs[j-1])}</span>' if _bhs[j-1] else "") for j, x in enumerate(sents, 1))
-        cap = f'原文据《四部备要》本朱熹《孟子集注》' + (f'，底本第 {"、".join(str(x) for x in pgs)} 页' if pgs else "") + "。点一句，原页上框出这一句，下面看朱注。"
+        cap = f'原文据朱熹《孟子集注》（《四部备要》本）' + (f'，底本第 {"、".join(str(x) for x in pgs)} 页' if pgs else "") + "。点一句，原页上框出这一句，下面看朱注。"
         fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(Y(pt))} · 第 {c} 章</span>{YIBTN if any(_bhs) else ""}{langdu_btn(L.code, c, "mengzi")}</div>'
                f'<div class="dzgrid"><div>{bq}{ju_html}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
                f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{zy_tag(zy_)}{mz_kj_tag(MZ["jz"].get(c), sents) if pane else ""}</figure>')
@@ -3112,7 +3115,7 @@ def build_mengzi(L, write, P, S_IDX=None):
 <section class="video soon"><h2><i>看</i>{L.t("video")}</h2><p class="vlinks">{L.t("wj_vid")}<a href="https://www.youtube.com/@yikonglu" target="_blank" rel="noopener">YouTube</a><a href="https://space.bilibili.com/18385461" target="_blank" rel="noopener">哔哩哔哩</a></p></section>
 <div class="chacts">{done_html(L, "mz." + c)}{share_html(L, "mz." + c, url, f"孟子 {c}", Y(ttl_of(c)), Y(text), "", "", MZ_SH)}</div>
 {"" if (jd or not MZ["yw"].get(c)) else '<section class="sec"><h2><i>异</i>异文</h2>' + "".join(f"<p>{esc(Y(x))}</p>" for x in MZ["yw"][c]) + "</section>"}
-{"" if not MZ["zy"].get(c) else '<section class="sec mzzy"><h2><i>议</i>争议读法</h2>' + "".join(f'<h3>{esc(ZY(z["t"]))}</h3><ul>' + "".join(f'<li><b>{esc(ZY(x["k"]))} · {esc(ZY(x["who"]))}</b> {esc(ZY(x["t"]))}</li>' for x in z["r"]) + "</ul>" + (f'<p>{esc(ZY("分别：" + z["fb"]))}</p>' if z.get("fb") else "") + f'<p class="note">{esc(ZY(z["v"]))}</p>' for z in MZ["zy"][c]) + '<p class="note">甲乙丙只是排列次序。赵注据《孟子注疏》，朱注据《四部备要》本《孟子集注》。</p></section>'}
+{"" if not MZ["zy"].get(c) else '<section class="sec mzzy"><h2><i>议</i>争议读法</h2>' + "".join(f'<h3>{esc(ZY(z["t"]))}</h3><ul>' + "".join(f'<li><b>{esc(ZY(x["k"]))} · {esc(ZY(x["who"]))}</b> {esc(ZY(x["t"]))}</li>' for x in z["r"]) + "</ul>" + (f'<p>{esc(ZY("分别：" + z["fb"]))}</p>' if z.get("fb") else "") + f'<p class="note">{esc(ZY(z["v"]))}</p>' for z in MZ["zy"][c]) + '<p class="note">甲乙丙只是排列次序。赵注据《孟子注疏》，朱注据朱熹《孟子集注》（《四部备要》本）。</p></section>'}
 {"" if not next_c else f'<a class="nextread" href="{P}{rel_of(next_c)}">接着读下一章：{next_c}　{esc(Y(ttl_of(next_c)))} ›</a>'}
 {lyhj_html([dict(r, note=ZY(r.get("note", "")), q=ZY(r.get("q", ""))) for r in MZ["lyhj"] if str(r.get("zhang")) == c], P, "mz")}
 {f'<div class="deep"><div class="deephead"><h2>{L.t("ch_deep")}</h2><button type="button" class="foldall" data-o="{L.t("ch_open_all")}" data-c="{L.t("ch_close_all")}">{L.t("ch_open_all")}</button></div><p class="note">{L.t("ch_deep_note")}</p>' + fold(deep) + "</div>" if deep else ""}
@@ -3182,7 +3185,7 @@ def build_dxzy(L, write, P, S_IDX, slug):
     CODES = ["zh-Hans", "zh-Hant"]
     cs = sorted(qw, key=int)
     pian_of = {c: p for p in M["pians"] for c in cs if p[2] <= int(c) <= p[3]}
-    SH = {"bk": bk, "tot": len(cs), "src": f"{M['src']}四部备要本", "src2": f"{M['src']}（四部备要本）", "pf": pf}
+    SH = {"bk": bk, "tot": len(cs), "src": f"{M['src']}四部备要本", "src2": f"{M['src']}（《四部备要》本）", "pf": pf}
     rel_of = lambda c: f"{slug}/{c}.html"
     zm_name = lambda c: Y(qw[c].get("章名", "")).replace("　", " · ")
     def ttl_of(c):
@@ -3242,7 +3245,7 @@ def build_dxzy(L, write, P, S_IDX, slug):
         body = f"""<div class="chhead bk"><div class="wrap">{cover_s}<p class="crumb"><a href="{P}shumu/">{L.t("nav_books")}</a> › <a href="{P}{slug}/">{bk}</a></p>
 <h1><span class="no">朱熹 · {esc(xu_t)}</span>{esc(xu_t)}</h1></div></div>
 <main class="wrap narrow">{"".join(f'<p lang="zh-Hant">{esc(PZ(p_))}</p>' for p_ in paras)}<p class="note" style="text-align:right">{esc(PZ(x.get("落款", "")))}</p>
-<p class="note">原文据《四部备要》本{M["src"]}，见{"、".join(pgl(int(n)) for n in xp)}。</p><p class="pgo"><a class="go" href="{P}{rel_of(cs[0])}">读正文第一章 ›</a></p></main>"""
+<p class="note">原文据{M["src"]}（《四部备要》本），见{"、".join(pgl(int(n)) for n in xp)}。</p><p class="pgo"><a class="go" href="{P}{rel_of(cs[0])}">读正文第一章 ›</a></p></main>"""
         write(f"{slug}/xu.html", page(L, f"朱熹《{xu_t}》原文｜一孔录", f"朱熹《{xu_t}》全文，对得上《四部备要》本原页。", f"{slug}/xu.html", body, None, "pg-book", head_extra=NOIDX, codes=CODES))
         if is_open: urls.append(f"{DOMAIN}/{L.prefix}{slug}/xu.html")
     fu_zm, fu_bz = B["fu"].get("章末") or {}, B["fu"].get("补传") or {}
@@ -3268,7 +3271,7 @@ def build_dxzy(L, write, P, S_IDX, slug):
         TRI_TXT[key] = {"h": hd, "y": Y(text), "en": "", "ja": ""}
         bq = f'<blockquote lang="{"zh-Hant" if hant else "zh-Hans"}" data-src="{esc(bk + " " + c + " · 一孔录")}" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
         ju_html = "".join(f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{esc(Y(x))}</span>' + (f'<span class="yi" hidden>{esc(_bhs[j-1])}</span>' if _bhs[j-1] else "") for j, x in enumerate(sents, 1))
-        cap = f'原文据《四部备要》本{M["src"]}' + (f'，底本第 {"、".join(str(x) for x in pgs)} 页' if pgs else "") + "。点一句，原页上框出这一句，下面看朱注。"
+        cap = f'原文据{M["src"]}（《四部备要》本）' + (f'，底本第 {"、".join(str(x) for x in pgs)} 页' if pgs else "") + "。点一句，原页上框出这一句，下面看朱注。"
         fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(zm_name(c))}</span>{YIBTN if any(_bhs) else ""}</div>'
                f'<div class="dzgrid"><div>{bq}{ju_html}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
                f'<script type="application/json" class="zjdata">{json.dumps(rows, ensure_ascii=False).replace("</", "<\\/")}</script>{zy_tag(zy_)}{mz_kj_tag(B["jz"].get(c), sents) if pane else ""}</figure>')
@@ -3333,7 +3336,7 @@ ZY_OPEN = bool(ZYC.get("open")) and os.path.isdir(ZY_DIR)
 ZY_CODES = ["zh-Hans", "zh-Hant", "en", "ja"]  # 11-22 英日版（主人 11-21 点卡“明天做英日版”）
 ZY_SLUG = {"上经": "shang-jing", "下经": "xia-jing", "系辞上传": "xici-shang", "系辞下传": "xici-xia", "说卦传": "shuogua", "序卦传": "xugua", "杂卦传": "zagua"}
 ZY_PROG = {"zh-Hans": "64 卦 · 系辞以下 37 章 · 宋本原页对读", "zh-Hant": "64 卦 · 繫辭以下 37 章 · 宋本原頁對讀", "en": "64 hexagrams · 37 chapters of commentary", "ja": "六十四卦・繋辞以下 37 章"}
-ZY_SH = {"bk": "周易", "tot": 101, "src": "朱熹《周易本义》宋咸淳吴革刻本", "src2": "朱熹《周易本义》（宋咸淳吴革刻本）", "pf": "zy."}
+ZY_SH = {"bk": "周易", "tot": 101, "src": "朱熹《周易本义》（宋咸淳元年吴革刻本）", "src2": "朱熹《周易本义》（宋咸淳元年吴革刻本）", "pf": "zy."}
 ZY_HANT_MARK = '<i id="zyhant" hidden></i>'
 MZ_HANT_MARK = '<i id="mzhant" hidden></i>'; DDJ_HANT_MARK = '<i id="ddjhant" hidden></i>'
 # 11-22 孟子、道德经繁体页回正（主人 11-21 点卡“明天跟英日版一起修”）：整页 s2twp 把白话里的字、词按台湾习惯转错（凶成兇、占成佔、士兵成計程車兵、运行成執行、循环成迴圈等），只在本书页回正；底本录文与引文已护住，不受影响
@@ -3555,7 +3558,7 @@ def _zhouyi_one(L, write, P, gua, gs, QW, qw, zj, jd, bh, jl, hb, zyq, ywl, hj):
     pane = "".join(f'<a class="yyp" href="{ZYX['img']}{h}.webp" target="_blank" data-p="{h}"><svg viewBox="0 0 {hb[h]["W"]} {hb[h]["H"]}" role="img" aria-label="{esc(hb[h]["name"])}"><image href="{ZYX['img']}{h}.webp" width="{hb[h]["W"]}" height="{hb[h]["H"]}"/>{hl(h)}</svg><span>{esc(hb[h]["name"])}</span></a>' for h in used if h in hb) if len(jl) == len(sents) else ""
     rows = [{**({"bh": x["bh"]} if x.get("bh") else {}), "zhu": [[z[0], z[1]] for z in (x.get("zhu") or [])], "hj": []} for x in zj]
     zy_ = ZJ.zhuyin_book("周易", c, sents)
-    cap = "原文据宋咸淳元年吴革刻本朱熹《周易本义》（中华再造善本）。点一句，原页上框出这一句，下面看本义注。"
+    cap = "原文据朱熹《周易本义》（宋咸淳元年吴革刻本，中华再造善本）。点一句，原页上框出这一句，下面看本义注。"
     bq = f'<blockquote lang="zh-Hant" data-src="周易 · {esc(name)}卦 · 一孔录" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
     fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pt)} · 第 {c} 卦 · {esc(qw["上下"])}</span>{YIBTN}</div>'
            f'<div class="dzgrid"><div>{bq}{ju_html}</blockquote><figcaption>{esc(cap)}</figcaption></div>' + (f'<div class="yypane">{pane}</div>' if pane else "") + '</div>'
@@ -3565,7 +3568,7 @@ def _zhouyi_one(L, write, P, gua, gs, QW, qw, zj, jd, bh, jl, hb, zyq, ywl, hj):
     # 讲读：一孔之见上提“这一卦讲什么”，别本、诸家进查证区
     sec = lambda mark, h, inner: f'<section class="sec sec-{mark}"><h2><i>{mark}</i>{h}</h2>{inner}</section>'
     jd_h = ""
-    if ywl: jd_h += sec("本", "别本怎么写", '<p class="note">底本是宋咸淳吴革刻本朱熹《周易本义》；对照王弼注本、程颐《伊川易传》。</p>' + "".join(f"<p>{quotes(esc(x))}</p>" for x in ywl))
+    if ywl: jd_h += sec("本", "别本怎么写", '<p class="note">底本是朱熹《周易本义》（宋咸淳元年吴革刻本）；对照王弼注本、程颐《伊川易传》。</p>' + "".join(f"<p>{quotes(esc(x))}</p>" for x in ywl))
     if jd.get("诸家"):
         jd_h += sec("说", "诸家怎么说", "".join(f'<h3>{esc(g["t"])}</h3>' + "".join(f'<p class="zj1"><b>{esc(w)}：</b>{quotes(esc(t))}<small class="pgref">（{esc(s)}）</small></p>' for w, t, s in g["r"]) + (f'<p class="note">{esc(g["note"])}</p>' if g.get("note") else "") for g in jd["诸家"]))
     if jd.get("一孔之见"): jd_h += sec("读", "一孔之见", "".join(f"<p>{quotes(esc(p_))}</p>" for p_ in jd["一孔之见"].split("\n") if p_.strip()))
@@ -3650,7 +3653,7 @@ def _zhouyi_zhuan(L, write, P, c, zs, QW, zj, jd, bh, jl, hb, zyq, ywl, hj):
     pane = "".join(f'<a class="yyp" href="{ZYX['img']}{h}.webp" target="_blank" data-p="{h}"><svg viewBox="0 0 {hb[h]["W"]} {hb[h]["H"]}" role="img" aria-label="{esc(hb[h]["name"])}"><image href="{ZYX['img']}{h}.webp" width="{hb[h]["W"]}" height="{hb[h]["H"]}"/>{hl(h)}</svg><span>{esc(hb[h]["name"])}</span></a>' for h in used if h in hb) if len(jl) == len(zj) else ""
     rows = [{**({"bh": x["bh"]} if x.get("bh") else {}), "zhu": [[z[0], z[1]] for z in (x.get("zhu") or [])] or ([[x["yw"], "朱熹章旨"]] if x["kind"] == "章旨" else []), "hj": []} for x in zj]
     zy_ = ZJ.zhuyin_book("周易", c, sents)
-    cap = "原文据宋咸淳元年吴革刻本朱熹《周易本义》（中华再造善本）。点一句，原页上框出这一句，下面看本义注。"
+    cap = "原文据朱熹《周易本义》（宋咸淳元年吴革刻本，中华再造善本）。点一句，原页上框出这一句，下面看本义注。"
     tz = qw.get("篇题注", "") if c.endswith("-1") else ""
     bq = f'<blockquote lang="zh-Hant" data-src="周易 · {esc(pt)}{esc(zh)} · 一孔录" data-url="{url}" data-short="" data-sep="，" data-reads="[]" data-rl="" data-hj="{{}}">'
     fig = (f'<figure class="yuanwen dz{"" if pane else " nopane"}"><div class="dztools"><span class="prog">{esc(pt)} · {esc(zh)}</span>{YIBTN}</div>'
@@ -3660,7 +3663,7 @@ def _zhouyi_zhuan(L, write, P, c, zs, QW, zj, jd, bh, jl, hb, zyq, ywl, hj):
     bh_html = (f'<section class="sec sec-白"><h2><i>白</i>{L.t("baihua")}：{esc(pt)}{esc(zh)}是什么意思</h2><p lang="zh-Hans">{esc(b)}</p><p class="note">按朱熹《周易本义》的读法讲；逐句白话点原文看，也见下面“逐句拼音、注音与意思”。</p></section>') if b else ""
     sec = lambda mark, h, inner: f'<section class="sec sec-{mark}"><h2><i>{mark}</i>{h}</h2>{inner}</section>'
     jd_h = ""
-    if ywl: jd_h += sec("本", "别本怎么写", '<p class="note">底本是宋咸淳吴革刻本朱熹《周易本义》。</p>' + "".join(f"<p>{quotes(esc(x))}</p>" for x in ywl))
+    if ywl: jd_h += sec("本", "别本怎么写", '<p class="note">底本是朱熹《周易本义》（宋咸淳元年吴革刻本）。</p>' + "".join(f"<p>{quotes(esc(x))}</p>" for x in ywl))
     if jd.get("诸家"):
         jd_h += sec("说", "诸家怎么说", "".join(f'<h3>{esc(g["t"])}</h3>' + "".join(f'<p class="zj1"><b>{esc(w)}：</b>{quotes(esc(t))}<small class="pgref">（{esc(s)}）</small></p>' for w, t, s in g["r"]) + (f'<p class="note">{esc(g["note"])}</p>' if g.get("note") else "") for g in jd["诸家"]))
     if jd.get("一孔之见"): jd_h += sec("读", "一孔之见", "".join(f"<p>{quotes(esc(p_))}</p>" for p_ in jd["一孔之见"].split("\n") if p_.strip()))
@@ -3970,7 +3973,7 @@ def build_szj(L, write, P, S_IDX=None):
 <main class="wrap narrow"><p class="lead">{lead}</p>{groups}</main>"""
     ld = {"@context": "https://schema.org", "@type": "Book", "name": bname, "url": f"{DOMAIN}/{L.prefix}sanzijing/", "inLanguage": L.hreflang}
     write("sanzijing/index.html", page(L, SU["bt"] if F else "《三字经》全文、白话与朗读｜三十九讲｜一孔录", SU["bd"] if F else "《三字经》全文分三十九讲，底本王相《三字经训诂》（1831 年和刻本），逐组白话直译，附底本原页与原文朗读。", "sanzijing/", body, ld, "pg-book", codes=SZJ_CODES)); urls.append(f"{DOMAIN}/{L.prefix}sanzijing/")
-    SH = {"bk": "三字经", "tot": len(JS), "src": "王相《三字经训诂》1831 年和刻本", "src2": "王相《三字经训诂》（1831 年和刻本）", "pf": "szj."}
+    SH = {"bk": "三字经", "tot": len(JS), "src": "王相《三字经训诂》（1831 年和刻本）", "src2": "王相《三字经训诂》（1831 年和刻本）", "pf": "szj."}
     for k, j in enumerate(JS):
         n = j["n"]; url = f"{DOMAIN}/{L.prefix}{rel_of(n)}"; gs = j["groups"]; text = "".join(g[1] for g in gs)
         jd = {} if F else SZJ_JD.get(int(n), {})
@@ -4238,7 +4241,7 @@ def build_lang(L, D, write):
             extra += (f'<section class="sec reads"><h2><i>音</i>{L.t("reads")}</h2><table><thead><tr><th>{L.t("th_zi")}</th><th>{L.t("th_pos")}</th><th>{L.t("th_du")}</th></tr></thead><tbody>'
                       + "".join(f'<tr><td class="zi">{esc(x["zi"])}</td><td>{esc(x["pos"])}</td><td>{esc(x["du"])}{f'<small class="jin">（朱注音，今多读 {esc(x["jin"])}）</small>' if x.get("jin") and L.code.startswith("zh") else ""}{zhuy_cell(L, c, x, pg)}</td></tr>' for x in g["reads"]) + "</tbody></table></section>")
         allpages = sorted({x for r in g["cites"] for x in r["pages"]} | set(g.get("qw_pages", [])), key=int)
-        imgs = "".join(f'<a href="/yuanye/p{int(x):03d}.jpg" target="_blank"><img loading="lazy" src="/yuanye/p{int(x):03d}.jpg" alt="{f"论语 {c} 朱熹集注原页：四部备要本第 {x} 页" if L.code.startswith("zh") else L.t("pg", n=x)}"><span>{L.t("pg", n=x)}</span></a>' for x in allpages if x in pages_avail)
+        imgs = "".join(f'<a href="/yuanye/p{int(x):03d}.jpg" target="_blank"><img loading="lazy" src="/yuanye/p{int(x):03d}.jpg" alt="{f"论语 {c} 朱熹集注原页：《四部备要》本第 {x} 页" if L.code.startswith("zh") else L.t("pg", n=x)}"><span>{L.t("pg", n=x)}</span></a>' for x in allpages if x in pages_avail)
         # 11-17 主人：上层已有原页小窗，查证区“底本原页”一栏去掉；本章涉及的全部原页（含朱注接续页）改列在原文下的出处行里，可点开大图
         pg_line = ("　" + L.t("shots") + "：" + " ".join(f'<a class="pg" href="/yuanye/p{int(x):03d}.jpg" target="_blank">{L.t("pg", n=x)}</a>' for x in allpages if x in pages_avail)) if imgs else ""
         mine = [r for r in kw if r[2] == c]
@@ -4300,7 +4303,7 @@ def build_lang(L, D, write):
             ju_html = "".join(f'<span class="ju" id="s{j}" data-n="{j}" tabindex="0">{zx(L.code, c, j, x)}</span><span class="yi" hidden>{esc(zrows[j-1].get("bh", ""))}</span>' for j, x in enumerate(sents, 1))
             fig_html = (f'<figure class="yuanwen dz"><div class="dztools"><span class="prog">{pfull} · 本篇第 {cnum}/{PIAN[pnum][3]} 章</span><button type="button" class="yibtn" aria-pressed="false" title="每句下面显示白话">译</button>{langdu_btn(L.code, c)}</div>'
                         f'<div class="dzgrid"><div><blockquote lang="zh-Hans" data-src="{esc(cite_src)}" data-url="{url}" data-short="{f'yikonglu.com/lunyu/{c}' if L.code.startswith('zh') else ''}" data-sep="，" data-reads="{esc(json.dumps([[x["zi"], x["pos"], x["du"] + (f"（朱注音，今多读 {x['jin']}）" if x.get("jin") else "")] for x in g["reads"]], ensure_ascii=False))}" data-rl="{esc(L.t("ju_reads"))}">{ju_html}</blockquote><figcaption>{L.t("source_line")}</figcaption>{rend_html}</div>'
-                        f'<div class="yypane">{ZJ.page_pane(c, zpages, zper, "原页", ZJ.YDIR, f"论语 {c} 原文原页：朱熹《论语集注》四部备要本第 {{n}} 页")}</div></div>'
+                        f'<div class="yypane">{ZJ.page_pane(c, zpages, zper, "原页", ZJ.YDIR, f"论语 {c} 原文原页：朱熹《论语集注》《四部备要》本第 {{n}} 页")}</div></div>'
                         f'<script type="application/json" class="zjdata">{json.dumps(zrows, ensure_ascii=False).replace("</", "<\\/")}</script>{ZJ.kj_tag(c, sents, ZJD, ZJ.YDIR)}{f'<script type="application/json" class="zjzy">{json.dumps(zy_, separators=(",", ":"))}</script>' if zy_ else ""}</figure>')
         else:
             fig_html = None
@@ -4448,7 +4451,7 @@ def build_lang(L, D, write):
                     with contextlib.redirect_stdout(_buf): zp_, zr_ = ZJ.spans_of(c, sents, ZJD)
                     if zp_ and not _buf.getvalue() and all(p_ in WJ_PAGES for p_ in zp_): zpages, zper = zp_, zr_
                 pp = f"p{int(pgn):03d}" if pgn else ""
-                palt = f"论语 {c} 原文原页：朱熹《论语集注》四部备要本第 {{n}} 页" if zhL else L.t("pg", n="{n}")
+                palt = f"论语 {c} 原文原页：朱熹《论语集注》《四部备要》本第 {{n}} 页" if zhL else L.t("pg", n="{n}")
                 pane = (ZJ.page_pane(c, zpages, zper, L.t("wj_pane"), ZJ.YDIR, palt) if zpages
                         else ZJ.page_pane(c, {pp: WJ_PAGES[pp]}, [], L.t("wj_pane"), ZJ.YDIR, palt) if pp in WJ_PAGES else "")
                 zs = (ZJ.card_data(c, ZJD, len(sents)) or []) if zhL else []

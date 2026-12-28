@@ -150,7 +150,8 @@ def lobby(s):
     covers = rows = ""
     for href, key, name, count in books:
         edition = library(ROOT).get(key, {}).get("s", "").rsplit("，", 1)[0]
-        if key == "qianjiashi": edition = "七言：绿荫堂刊《千家詩音釋》；五言：同德堂刊《新鐫五言千家詩箋註》"  # 两个底本，首页取的那一首只带得出一个
+        edition = re.sub(r"，[^，（）]*(?:藏(?:，CC BY 4\.0)?|中华再造善本)）$", "）", edition)  # 首页只写“注者《书名》（版本）”，藏馆与许可在各书首页和出处页
+        if key == "qianjiashi": edition = "七言：《千家诗音释》（绿荫堂刊本）；五言：王相《新镌五言千家诗笺注》（清道光十五年同德堂刊本）"  # 两个底本，首页取的那一首只带得出一个
         covers += f'<a href="{href}" class="fy-cover"><b>{name}</b><small>{count}</small></a>'
         rows += (f'<tr><th scope="row"><a href="{href}">{name}</a></th><td>{count}</td>'
                  f'<td>{escape(edition)}</td><td><a href="{href}">开始读</a></td></tr>')

@@ -293,7 +293,7 @@
    "@type": "Dataset",
    "@id": "https://yikonglu.com/kaifang.html#zhouyi",
    "name": "一孔录《周易》逐章开放数据 Yikonglu Book of Changes Open Data",
-   "description": "《周易》64 卦与系辞以下 37 章，逐章对齐朱熹《周易本义》（宋咸淳吴革刻本），含原文、分句、白话、注家引文及其底本页码、原页图地址。The 64 hexagrams and 37 chapters of the Ten Wings aligned with Zhu Xi's Zhouyi benyi (Song Xianchun edition): text, sentences, modern Chinese rendering, commentary quotations with source page numbers, and page-scan URLs.",
+   "description": "《周易》64 卦与系辞以下 37 章，逐章对齐朱熹《周易本义》（宋咸淳元年吴革刻本），含原文、分句、白话、注家引文及其底本页码、原页图地址。The 64 hexagrams and 37 chapters of the Ten Wings aligned with Zhu Xi's Zhouyi benyi (Song Xianchun edition): text, sentences, modern Chinese rendering, commentary quotations with source page numbers, and page-scan URLs.",
    "url": "https://yikonglu.com/kaifang.html",
    "identifier": "https://doi.org/10.5281/zenodo.24993841",
    "sameAs": [
@@ -329,7 +329,7 @@
     "url": "https://yikonglu.com/"
    },
    "datePublished": "2026-12-09",
-   "isBasedOn": "朱熹《周易本义》，宋咸淳吴革刻本"
+   "isBasedOn": "朱熹《周易本义》（宋咸淳元年吴革刻本）"
   }
  ]
 }

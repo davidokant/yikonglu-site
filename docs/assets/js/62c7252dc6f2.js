@@ -51,7 +51,7 @@ SG.forEach(function(g,k){var k2=g.im.naturalWidth/g.pw,gw=(g.x1-g.x0)*sc,gh=(g.y
 c.strokeStyle='rgba(176,58,46,.85)';c.lineWidth=3;g.hl.forEach(function(r){c.strokeRect(x+(r[0]-g.x0)*sc,yS+(r[1]-g.y0)*sc,r[2]*sc,r[3]*sc)});
 if(k<SG.length-1){x-=GAP*sc;c.fillStyle='#F2F1EA';c.fillRect(x,yS-10,GAP*sc,sh+20)}});
 c.strokeStyle='rgba(35,80,63,.35)';c.lineWidth=1;c.strokeRect((W-sw)/2-10,yS-10,sw+20,sh+20);
-var ps=SG.map(function(g){return g.p}),pl=ps[0]+(ps.length>1?'—'+ps[ps.length-1]:'');c.fillStyle='#6E6A60';c.font='400 22px '+F;c.textAlign='center';c.fillText((D.src2||'朱熹《論語集註》（四部備要本）')+'原頁 '+pl+(ps.length>1?' · 自右向左接讀':''),W/2,yS+sh+44);c.textAlign='left'}
+var ps=SG.map(function(g){return g.p}),pl=ps[0]+(ps.length>1?'—'+ps[ps.length-1]:'');c.fillStyle='#6E6A60';c.font='400 22px '+F;c.textAlign='center';c.fillText((D.src2||'朱熹《論語集註》（《四部備要》本）')+'原頁 '+pl+(ps.length>1?' · 自右向左接讀':''),W/2,yS+sh+44);c.textAlign='left'}
 var q=qrcode(0,'M');q.addData(D.u);q.make();var n=q.getModuleCount(),cs=Math.floor(190/n),qs=cs*n,qx=W-96-qs,qy=H-96-qs;c.fillStyle='#fff';c.fillRect(qx-12,qy-12,qs+24,qs+24);c.fillStyle='#1E2A25';for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(qx+k*cs,qy+r*cs,cs,cs);
 c.fillStyle='#23503F';c.font='700 30px '+F;c.fillText('掃碼讀懂這一章',96,H-150);c.fillStyle='#6E6A60';c.font='400 24px '+F;c.fillText(D.u.replace(/^https:\/\//,'').replace(/\.html$/,''),96,H-108);
 show(cv)}}}
@@ -123,7 +123,7 @@ function prep(extra){return Promise.all([fonts(D.h+LBL()+extra+'一孔錄從《�
 function bfit(c,t,w,sizes,maxH,lh,weight){var r=fit(c,t,w,sizes,maxH,lh,weight);if(r.L.length>1){c.font=(weight||700)+' '+r.s+'px '+F;var n=r.L.length,tw=c.measureText(QQ(t)).width,w2=Math.min(w,tw/n*1.04);for(var i=0;i<12;i++){var L=wrap(c,t,w2);if(L.length<=n){r.L=L;break}w2+=r.s*0.5;if(w2>w)break}}return r}
 function canvas(){var cv=document.createElement('canvas');cv.width=W;cv.height=H;return cv}
 
-// 一、原頁卡：底本原頁占滿畫面，紅框標出這一句
+// 一、原頁卡：底本原頁佔滿畫面，紅框標出這一句
 function yy(){var kn=keyIdx(),key=keyTxt(),G=cols(kn),g=G[0],TRL=myTr(),YS=ZH||PF?SRC:I.src;
   Promise.all([prep(key+YS+'原頁第頁'+TRL+(ZH?'':I.yy_h+I.yy_pg)),g?img(g.src):null]).then(function(a){var seal=a[0],im=a[1],cv=canvas(),c=cv.getContext('2d');
     var bg=c.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#1B2621');bg.addColorStop(1,'#111815');c.fillStyle=bg;c.fillRect(0,0,W,H);
@@ -157,7 +157,7 @@ function rw(){var who=(X4.who||[]).slice(0,1),key=keyTxt(),bh=ZH?keyBh(keyIdx())
     if(bh){y+=26;c.fillStyle='rgba(242,241,234,.78)';c.font='400 26px '+F;(ZH?wrap(c,bh,370):wrapL(c,bh,400)).slice(0,ZH?4:5).forEach(function(l){c.fillText(l,84,y+26);y+=44})}
     c.fillStyle='rgba(18,40,32,.9)';c.fillRect(0,H-212,W,212);foot4(c,seal,true,'rw');show(cv)})}
 
-// 三、多語卡：一句原文居中，像石子落水一圈圈盪開，六種外語各占一格（11-14 改：備齊六種外語，重做版式）
+// 三、多語卡：一句原文居中，像石子落水一圈圈盪開，六種外語各佔一格（11-14 改：備齊六種外語，重做版式）
 var LGS=[['en','English','London · New York','A'],['ja','日本語','東京','あ'],['ko','한국어','서울','한'],['fr','Français','Paris','É'],['es','Español','Madrid · Ciudad de México','Ñ'],['ru','Русский','Москва','Я']];
 function jaPick(t,key){var P=(t||'').match(/[^。？！]+[。？！]+」?/g);if(!P||P.length<2)return '';var K={};key.replace(/[一-鿿]/g,function(ch){K[ch]=1});var bi=-1,bs=0;P.forEach(function(x,i){var sc=0,seen={};x.replace(/[一-鿿]/g,function(ch){if(K[ch]&&!seen[ch]){seen[ch]=1;sc++}});if(sc>bs){bs=sc;bi=i}});if(bs<2)return '';var r=P[bi].trim();if(/「[^」]*$/.test(r))r=r.replace(/。$/,'')+'」';return r}
 function pickSent(t,n,N){var P=(t||'').match(/[^.?!。？！]+[.?!。？！]+["”」』]?\s*/g);if(P&&N>1&&P.length===N+1)P=[P[0]+P[1]].concat(P.slice(2));if(P&&N>1&&P.length===N&&P[n-1])return P[n-1].trim();
