@@ -1830,6 +1830,8 @@ def page(L, title, desc, rel, body, jsonld=None, cls="", alts=None, og_img=None,
     if rel.startswith("renwu/"): codes = ["zh-Hans", "zh-Hant"] + [k for k in GX.langs() if k in LANGS]  # 人物卡：简繁＋已译的外文（11-14）
     elif rel.startswith(("gushi/", "zhuanti/lu-")) or (rel.startswith("shuyuan/") and rel != "shuyuan/ruyuan.html") or rel in ("zhuanti/keben.html", "jihua/bairi.html"): codes = ["zh-Hans", "zh-Hant"]  # 课本专题只有简繁（11-09 谷歌报外文版 404）
     if re.fullmatch(r"lunyu/[a-z-]+/\d+\.html", rel): codes = [k for k in codes if k not in FL_NOIDX_L]  # 11-19 七小语种章页 noindex，互指里也去掉
+    if rel in ("gaidong.html", "zhanghao/", "lunyu/zhanghao/"): codes = ["zh-Hans", "zh-Hant"]  # 12-28 只有简繁两版，语种菜单不再指向没有的外文页
+    elif rel == "lunyu/xingtu/": codes = [k for k in codes if k not in FL_NOIDX_L]  # 12-28 星图只有简繁英日
     if rel == "404.html": codes = ["zh-Hans"]  # 404 页只有一份，不指向不存在的外文 404
     acodes = codes if jl_noidx(L.code, rel) else [k for k in codes if not jl_noidx(k, rel)]  # 12-03 减量：可收的页不再互指 noindex 页
     alt_links = "".join(f'<link rel="alternate" hreflang="{LANGS[k][2]}" href="{DOMAIN}/{LANGS[k][0]}{rel}">' for k in acodes)
@@ -4908,7 +4910,7 @@ def build_lang(L, D, write):
             s = r[1] + " " + r[2]; bk = kw_book(r); out = []; c = None
             m = re.search(r"(?<![\d.])(\d{1,2})\.(\d{1,2})(?![\d.])", r[2])
             if m and bk == "论语" and m.group(1) in PIAN: c = f"{m.group(1)}.{m.group(2)}"; out.append(f'<a href="{P}{rel_of(c)}">看这一章 ›</a>')
-            elif m and bk == "孟子": out.append(f'<a href="{P}mengzi/{m.group(1)}.{m.group(2)}.html">看这一章 ›</a>')
+            elif m and bk == "孟子" and L.code not in FL_NOIDX_L: out.append(f'<a href="{P}mengzi/{m.group(1)}.{m.group(2)}.html">看这一章 ›</a>')
             tm = re.search(r"(?:视频\s*)?(\d{1,2}):(\d{2})", r[2]) if r[1].startswith("视频") else None
             if tm:
                 sec = int(tm.group(1)) * 60 + int(tm.group(2)); pn = r[1].split()[-1]
