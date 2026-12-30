@@ -3973,7 +3973,7 @@ def build_szj(L, write, P, S_IDX=None):
     bname = SU["book"] if F else "三字经"
     body = f"""<div class="chhead bk"><div class="wrap">{mcv(P, "", True, "sanzijing", "三字经")}<p class="crumb"><a href="{P}shumu/">{L.t("nav_books")}</a></p>
 <h1><span class="no">{SZJ_PROG.get(L.code, SZJ_PROG["en"]).format(n=len(JS)) if F else "《三字经》 · 六卷三十九讲 · 一百零一组"}</span>{esc(bname)}</h1></div></div>
-<main class="wrap narrow"><p class="lead">{lead}</p>{"" if F else XCX.block()}{groups}</main>"""
+<main class="wrap narrow"><p class="lead">{lead}</p>{"" if F else XCX.line(P)}{groups}</main>"""
     ld = {"@context": "https://schema.org", "@type": "Book", "name": bname, "url": f"{DOMAIN}/{L.prefix}sanzijing/", "inLanguage": L.hreflang}
     write("sanzijing/index.html", page(L, SU["bt"] if F else "《三字经》全文、白话与朗读｜三十九讲｜一孔录", SU["bd"] if F else "《三字经》全文分三十九讲，底本王相《三字经训诂》（1831 年和刻本），逐组白话直译，附底本原页与原文朗读。", "sanzijing/", body, ld, "pg-book", codes=SZJ_CODES)); urls.append(f"{DOMAIN}/{L.prefix}sanzijing/")
     SH = {"bk": "三字经", "tot": len(JS), "src": "王相《三字经训诂》（1831 年和刻本）", "src2": "王相《三字经训诂》（1831 年和刻本）", "pf": "szj."}
@@ -4850,7 +4850,7 @@ def build_lang(L, D, write):
         _cnt = {k: _T(v) for k, v in _cnt.items()} if zhL else {}
         _names = {sl: _T(zh) for _, bs in BOOK_GROUPS for sl, zh in bs} if zhL else {"lunyu": L.t("lunyu")}
         _burl = {sl: f"{P}{ZD_URL.get(sl, sl)}/" for _, bs in BOOK_GROUPS for sl, _ in bs}
-        KV = KJ_BELOW.get(L.code, KJ_BELOW["en"])
+        KV = KJ_BELOW["zh-Hans"] if zhL else KJ_BELOW.get(L.code, KJ_BELOW["en"])  # 12-30 繁体首页这一块原先露英文
         _vid = (f'<section class="kjvid{" noimg" if RW_SHOU else ""}">' + ("" if RW_SHOU else f'<picture><source media="(max-width:700px)" type="image/webp" srcset="/assets/hero-m.webp?v={HERO_V}" width="1080" height="745"><source type="image/webp" srcset="/assets/hero-w.webp?v={HERO_V}" width="1920" height="790">'
                 f'<img src="/assets/hero-w.jpg?v={HERO_V}" alt="{"一孔录原创角色同坐长桌读《论语》" if zhL else esc(L.t("hero_alt"))}" width="1920" height="790" loading="lazy"></picture>') +
                 f'<div><h2 class="kjh2">{_T(KV["vh"])}</h2><p class="n">{_ne}<small>{_T(KV["vn"])}</small></p><p>{_T(KV["vp"])}</p>'
@@ -4858,7 +4858,7 @@ def build_lang(L, D, write):
         _more = ([("/nianli/lunyu-nianli.pdf", "《论语》年历 PDF")] if zhL and os.path.exists(os.path.join(HERE, "root", "nianli", "lunyu-nianli.pdf")) else []) + [(f"{P}duben.html", "读本与原页书房" if zhL else NAV_DB.get(L.code, L.t("db_link"))), (f"{P}kaifang.html", L.t("dt_link"))] + ([(f"{P}jieru/", "接入智器")] if zhL else []) \
                 + [(f"{P}about.html#wen", lang_tab(WEN, L.code)["link"])] + ([(f"{P}lunyu/xingtu/", XT_PAGE_H1.get(L.code, XT_PAGE_H1["en"]))] if _hxt else []) + [(f"{P}fangfa.html", lang_tab(FANGFA, L.code)["link"])]
         _lyjr = f'{meiri_html}{meiri_js}{MEIRI_Q_JS if meiri_html else ""}'  # 12-12 主人：今日《论语》不放首页，挪进《论语》目录页
-        _below = (f'<div class="kjbelow"><div class="wrap">{"" if zhL else _lyjr}</div>{_vid}'
+        _below = ((f'<div class="wrap">{XCX.block()}</div>' if zhL else "") + f'<div class="kjbelow"><div class="wrap">{"" if zhL else _lyjr}</div>{_vid}'
                   f'<div class="wrap">' + ("" if zhL else f'<div class="kjsr"><form action="{P}search.html" role="search"><input name="q" placeholder="{esc(L.t("search_ph"))}" aria-label="{esc(L.t("nav_search"))}"><button>{L.t("nav_search")}</button></form><a href="{P}zhuanti/">{L.t("zt_title")} →</a></div>'
                   f'<ul class="kjhy"><li><b>{L.t("p1t")}</b><span>{L.t("p1")}</span></li><li><b>{L.t("p2t")}</b><span>{L.t("p2")}</span></li><li><b>{L.t("p3t")}</b><span>{L.t("p3")}</span></li></ul>') +
                   f'<p class="kjmore">' + "".join(f'<a href="{u}">{esc(t)}</a>' for u, t in _more if t) + '</p></div></div>')
@@ -4866,7 +4866,7 @@ def build_lang(L, D, write):
         HOME_DEFER.append({"L": L, "write": write, "title": (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), "desc": _hp[2], "ld": _hld, "names": _names, "counts": _cnt, "burl": _burl, "P": P,
                            "soon": (_T(f"{n_soon} 部筹备中") if zhL else LU["soon"].format(n=n_soon).rstrip(" ›")), "shelf": f"{P}shumu/",
                            "today": (f"{P}lunyu/" if zhL and D["lx"]["nl"] else f"{P}{rel_of(lc)}"), "latest": (f"{P}{rel_of(lc)}", lc, title_of(lc)),
-                           "kwl": (kw_line(kw, P) if kw else "") + XCX.line(P) if zhL else "", "top": _top, "below": _below, "lyjr": _lyjr if zhL else ""})
+                           "kwl": kw_line(kw, P) if zhL and kw else "", "top": _top, "below": _below, "lyjr": _lyjr if zhL else ""})
     else:
         write("index.html", page(L, (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), _hp[2], "", home, _hld, "pg-home"))
     urls.insert(0, f"{DOMAIN}/{L.prefix}")
