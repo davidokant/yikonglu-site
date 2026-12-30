@@ -9,6 +9,7 @@
 """
 import json, re, sys, html, os, shutil, datetime, glob, csv, io, contextlib, urllib.parse
 import og as OG
+import xcx as XCX
 import gushi as GS
 import renwu as RW
 import zhuju as ZJ
@@ -3972,7 +3973,7 @@ def build_szj(L, write, P, S_IDX=None):
     bname = SU["book"] if F else "三字经"
     body = f"""<div class="chhead bk"><div class="wrap">{mcv(P, "", True, "sanzijing", "三字经")}<p class="crumb"><a href="{P}shumu/">{L.t("nav_books")}</a></p>
 <h1><span class="no">{SZJ_PROG.get(L.code, SZJ_PROG["en"]).format(n=len(JS)) if F else "《三字经》 · 六卷三十九讲 · 一百零一组"}</span>{esc(bname)}</h1></div></div>
-<main class="wrap narrow"><p class="lead">{lead}</p>{groups}</main>"""
+<main class="wrap narrow"><p class="lead">{lead}</p>{"" if F or not XCX.on() else XCX.block()}{groups}</main>"""
     ld = {"@context": "https://schema.org", "@type": "Book", "name": bname, "url": f"{DOMAIN}/{L.prefix}sanzijing/", "inLanguage": L.hreflang}
     write("sanzijing/index.html", page(L, SU["bt"] if F else "《三字经》全文、白话与朗读｜三十九讲｜一孔录", SU["bd"] if F else "《三字经》全文分三十九讲，底本王相《三字经训诂》（1831 年和刻本），逐组白话直译，附底本原页与原文朗读。", "sanzijing/", body, ld, "pg-book", codes=SZJ_CODES)); urls.append(f"{DOMAIN}/{L.prefix}sanzijing/")
     SH = {"bk": "三字经", "tot": len(JS), "src": "王相《三字经训诂》（1831 年和刻本）", "src2": "王相《三字经训诂》（1831 年和刻本）", "pf": "szj."}
@@ -4865,7 +4866,7 @@ def build_lang(L, D, write):
         HOME_DEFER.append({"L": L, "write": write, "title": (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), "desc": _hp[2], "ld": _hld, "names": _names, "counts": _cnt, "burl": _burl, "P": P,
                            "soon": (_T(f"{n_soon} 部筹备中") if zhL else LU["soon"].format(n=n_soon).rstrip(" ›")), "shelf": f"{P}shumu/",
                            "today": (f"{P}lunyu/" if zhL and D["lx"]["nl"] else f"{P}{rel_of(lc)}"), "latest": (f"{P}{rel_of(lc)}", lc, title_of(lc)),
-                           "kwl": kw_line(kw, P) if zhL and kw else "", "top": _top, "below": _below, "lyjr": _lyjr if zhL else ""})
+                           "kwl": (kw_line(kw, P) if kw else "") + XCX.line(P) if zhL else "", "top": _top, "below": _below, "lyjr": _lyjr if zhL else ""})
     else:
         write("index.html", page(L, (_hp[1] or f"一孔录 Yikonglu | {_hp[0]}"), _hp[2], "", home, _hld, "pg-home"))
     urls.insert(0, f"{DOMAIN}/{L.prefix}")
@@ -6008,7 +6009,7 @@ def main(zdir, outdir, kanwu=None):
     # 古文与人名里不能按今字转的（简繁同形或 OpenCC 会转错），先护住再转
     PROTECT = ["范祖禹", "范氏", "游酢", "游氏", "坐如尸", "尸", "咸", "丑", "干禄", "云：", "云，", "子云", "诗云", "余力", "余，", "余者", "托看"]
     # 皇疏录文本来就是原刻字形，不再转一遍（长的先护，免得被短的拆开）
-    KEEP = sorted({x for z in D["zhuben"].values() if "huang" in z for x in (z["huang"]["text"], esc(z["huang"]["text"]))}, key=len, reverse=True)
+    KEEP = sorted({x for z in D["zhuben"].values() if "huang" in z for x in (z["huang"]["text"], esc(z["huang"]["text"]))} | {XCX.NAME}, key=len, reverse=True)
     def to_hant(text):
         DK = []  # 道德经底本字形：\ue010…\ue011 里的原样留着
         def _dk(m): DK.append(m.group(1)); return f"\ue012{len(DK) - 1}\ue013"

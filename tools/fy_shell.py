@@ -134,6 +134,8 @@ def lobby(s):
     s, daily = take(s, r'<a id="kjtd".*?</a>')
     s, talk = take(s, r'<a [^>]*>最近公开讲读.*?</a>')
     s, errors = take(s, r'<p class="kwline">.*?</p>')
+    xcx = ""
+    if 'class="kwline xcxl"' in s: s, xcx = take(s, r'<p class="kwline xcxl">.*?</p>')
     config = json.loads(re.search(r'id="kjd">(.+?)</script>', s, re.S)[1])["d"]
     books = re.findall(r'<a href="(/[\w-]+/)" data-i="([\w-]+)"[^>]*><b>([^<]+)</b><small>([^<]+)</small></a>', s)
     if not books or not config["g"].startswith("/assets/"):
@@ -163,6 +165,7 @@ def lobby(s):
              f'</tr></thead><tbody>{rows}</tbody></table></section>'
              f'<section class="fy-bulletin" aria-label="最近公开讲读">{talk}</section>'
              f'<section class="fy-bulletin" aria-label="勘误">{errors}</section>'
+             + (f'<section class="fy-bulletin" style="grid-column:1/-1" aria-label="微信小程序">{xcx}</section>' if xcx else "") +
              '<details class="fy-fold"><summary>开卷试读</summary>')
     i = s.index('<nav class="kjshu"')
     j = s.index('<section class="kjhero"', i)
