@@ -19,12 +19,12 @@ def line(P):
 
 def block(img=None, scheme=None):
     img = img or ("/" + IMG if has_img() else "")
-    pic = f'<img src="{img}" alt="微信小程序“{NAME}”的小程序码" width="112" height="112">' if img else ""
+    pic = f'<img src="{img}" alt="微信小程序“{NAME}”的小程序码" width="160" height="160">' if img else ""
     btn = f'<a class="btn xb" href="{URL}" hidden>用微信打开</a>' if (SCHEME if scheme is None else scheme) else ""
     return ('<style>.xcx{display:flex;gap:18px;align-items:center;margin:22px 0;padding:16px 18px;border:1px solid var(--line);border-radius:10px;scroll-margin-top:80px}'
-            '.xcx img{flex:none;width:112px;height:112px;padding:6px;background:#fff;border-radius:8px}.xcx p{margin:0}.xcx .xs{font-size:1.06em;font-weight:600}'
+            '.xcx img{flex:none;width:160px;height:160px;box-sizing:border-box;padding:4px;background:#fff;border-radius:8px}.xcx p{margin:0}.xcx .xs{font-size:1.06em;font-weight:600}'
             '.xcx .xn{margin-top:6px;color:var(--mute);font-size:14px;line-height:1.7}.xcx .xb{margin-top:10px;display:inline-block}.xcx .xb[hidden]{display:none}'
-            '@media (max-width:480px){.xcx{gap:14px;padding:14px}.xcx img{width:96px;height:96px}}</style>'
+            '@media (max-width:480px){.xcx{gap:14px;padding:14px}.xcx img{width:132px;height:132px;padding:2px}}</style>'
             f'<section class="xcx" id="xcx" aria-label="微信小程序">{pic}'
             f'<div><p class="xs">{SAY}</p><p class="xn">《三字经》，照着念就行。' + ('<span class="xh">微信扫码，或在</span>' if img else "") + f'微信搜“{NAME}”。</p>{btn}</div></section>'
             + ('<script>(function(){var u=navigator.userAgent,h=document.querySelector(".xcx .xh"),b=document.querySelector(".xcx .xb");'
