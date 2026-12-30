@@ -258,7 +258,7 @@ def chuchu(o, short=False, main=None):
         yp = lambda x: f'{x.get("卷名") or "卷" + cn_num(x["卷"])}第{cn_num(x["叶"])}叶{x["面"]}'
         if "善成堂" in (b.get("卷名") or "") and "善成堂" not in (a.get("卷名") or ""):
             return f'{yp(a)}第 {a["行"]} 行起，扫描第 {a["册"]} 册第 {a["图"]} 页起；末段用{yp(b)}补，到第 {b["行"]} 行，扫描第 {b["册"]} 册第 {b["图"]} 页'
-        t = ("第" if a.get("卷名") in ("卷上", "卷下", "百家姓考略") else f'第 {a["册"]} 册第') + f' {a["图"]}' + (f'—{b["图"]}' if a["图"] != b["图"] and a["册"] == b["册"] else "") + " 页" + (f'至第 {b["册"]} 册第 {b["图"]} 页' if a["册"] != b["册"] else "")
+        t = ("第" if a.get("卷名") in ("卷上", "卷下", "百家姓考略", "千字文註") else f'第 {a["册"]} 册第') + f' {a["图"]}' + (f'—{b["图"]}' if a["图"] != b["图"] and a["册"] == b["册"] else "") + " 页" + (f'至第 {b["册"]} 册第 {b["图"]} 页' if a["册"] != b["册"] else "")
         if yp(a) == yp(b): h = yp(a) + f'第 {a["行"]}' + (f'—{b["行"]}' if a["行"] != b["行"] else "") + " 行"
         else: h = yp(a) + f'第 {a["行"]} 行至' + (yp(b) if a["卷"] != b["卷"] else "第" + yp(b).split("第", 1)[1]) + f'第 {b["行"]} 行'
         if not (a["图"] and b["图"]):  # 12-26 诗经：扫描本缺的半叶（卷五第十四叶下、第十五叶上）图号记 0，“补”写拿什么补的
@@ -532,7 +532,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         bq = f'<blockquote lang="{"zh-Hant" if hant else "zh-Hans"}" data-src="{esc(bk + " " + dn["id"] + " · 一孔录")}" data-url="{url}" data-short="" data-sep="，" data-reads="{esc(json.dumps(reads, ensure_ascii=False)) if reads else "[]"}" data-rl="" data-hj="{{}}">'
         kwl = sorted([r for s in ss for r in KWZ.get(s["id"], [])] + KWZ.get(dn["id"], []), key=lambda r: r[0], reverse=True)
         zf = lambda j, s: (("" if j == 1 else '<span class="zhj" aria-hidden="true"></span>') if shi and (j == 1 or s.get("章") != ss[j - 2].get("章")) else "")  # 诗分章处空一行
-        ju = "".join(zf(j, s) + f'<span class="ju{" kwj" if s["id"] in KWZ else ""}" id="s{j}" data-n="{j}" data-id="{s["id"]}" tabindex="0">{esc(Y(s["bd"]) if hant else sents[j - 1])}</span>' for j, s in enumerate(ss, 1))
+        ju = "".join(zf(j, s) + f'<span class="ju{" kwj" if s["id"] in KWZ else ""}{" da" if s.get("大") else ""}"{' style="font-size:1.3em;line-height:1.9"' if s.get("大") else ""} id="s{j}" data-n="{j}" data-id="{s["id"]}" tabindex="0">{esc(Y(s["bd"]) if hant else sents[j - 1])}</span>' for j, s in enumerate(ss, 1))
         cc_ = {"起": ss[0]["出处"]["起"], "止": ss[-1]["出处"]["止"]}
         pane = yuanye_pane(ss, KU, img, esc, ZK)  # 12-03 影宋本半叶图（img 空或框表没有就不出）
         cap = f"原文据{src}，底本{chuchu(cc_)}。点一句，" + ("右边原页框出这一句，" if pane else "") + f"下面看这一句的{W.get('点句看', ZM)}。"

@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "docs" if (HERE.parent / "docs").is_dir() else HERE.parent
-BOOKS = frozenset("lunyu mengzi daodejing sanzijing daxue zhongyong sunzi xinjing tongjian shijing tangshi300 qianjiashi guwenguanzhi baijiaxing".split())
+BOOKS = frozenset("lunyu mengzi daodejing sanzijing daxue zhongyong sunzi xinjing tongjian shijing tangshi300 qianjiashi guwenguanzhi baijiaxing qianziwen".split())
 SKIP = frozenset("zh-hant en ja ko fr es de vi id ru fanyue data assets oauth fonts".split())
 START = "/lunyu/xue-er/1.html"
 TOP = '<header class="top"><div class="wrap">'

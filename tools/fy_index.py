@@ -5,7 +5,7 @@ seq 按章序首次出现排，两张 pNNN 之间缺的号若图仓里有图（�
 import os, re, json, sys
 
 BOOKS = {"lunyu": "论语", "mengzi": "孟子", "daodejing": "道德经", "sanzijing": "三字经", "daxue": "大学", "zhongyong": "中庸",
-         "sunzi": "孙子兵法", "xinjing": "心经", "tongjian": "资治通鉴", "shijing": "诗经", "tangshi300": "唐诗三百首", "qianjiashi": "千家诗", "guwenguanzhi": "古文观止", "baijiaxing": "百家姓"}
+         "sunzi": "孙子兵法", "xinjing": "心经", "tongjian": "资治通鉴", "shijing": "诗经", "tangshi300": "唐诗三百首", "qianjiashi": "千家诗", "guwenguanzhi": "古文观止", "baijiaxing": "百家姓", "qianziwen": "千字文"}
 IMGROOT = os.environ.get("YK_IMG_DIR", "/home/user/yikonglu-img")
 YYP = re.compile(r'<a class="yyp"[^>]*?data-p="([^"]+)"[^>]*><svg viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*><image href="https://img\.yikonglu\.com/([^"?]+)(\?[^"]*)?"')
 
