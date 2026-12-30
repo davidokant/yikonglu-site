@@ -532,7 +532,7 @@ def build_book(BM, B, L, write, P, S_IDX=None):
         bq = f'<blockquote lang="{"zh-Hant" if hant else "zh-Hans"}" data-src="{esc(bk + " " + dn["id"] + " · 一孔录")}" data-url="{url}" data-short="" data-sep="，" data-reads="{esc(json.dumps(reads, ensure_ascii=False)) if reads else "[]"}" data-rl="" data-hj="{{}}">'
         kwl = sorted([r for s in ss for r in KWZ.get(s["id"], [])] + KWZ.get(dn["id"], []), key=lambda r: r[0], reverse=True)
         zf = lambda j, s: (("" if j == 1 else '<span class="zhj" aria-hidden="true"></span>') if shi and (j == 1 or s.get("章") != ss[j - 2].get("章")) else "")  # 诗分章处空一行
-        ju = "".join(zf(j, s) + f'<span class="ju{" kwj" if s["id"] in KWZ else ""}{" da" if s.get("大") else ""}"{' style="font-size:1.3em;line-height:1.9"' if s.get("大") else ""} id="s{j}" data-n="{j}" data-id="{s["id"]}" tabindex="0">{esc(Y(s["bd"]) if hant else sents[j - 1])}</span>' for j, s in enumerate(ss, 1))
+        ju = "".join(zf(j, s) + f'<span class="ju{" kwj" if s["id"] in KWZ else ""}{" da" if s.get("大") else ""}" id="s{j}" data-n="{j}" data-id="{s["id"]}" tabindex="0"{' style="font-size:1.3em;line-height:1.9"' if s.get("大") else ""}>{esc(Y(s["bd"]) if hant else sents[j - 1])}</span>' for j, s in enumerate(ss, 1))
         cc_ = {"起": ss[0]["出处"]["起"], "止": ss[-1]["出处"]["止"]}
         pane = yuanye_pane(ss, KU, img, esc, ZK)  # 12-03 影宋本半叶图（img 空或框表没有就不出）
         cap = f"原文据{src}，底本{chuchu(cc_)}。点一句，" + ("右边原页框出这一句，" if pane else "") + f"下面看这一句的{W.get('点句看', ZM)}。"
