@@ -3973,7 +3973,7 @@ def build_szj(L, write, P, S_IDX=None):
     bname = SU["book"] if F else "三字经"
     body = f"""<div class="chhead bk"><div class="wrap">{mcv(P, "", True, "sanzijing", "三字经")}<p class="crumb"><a href="{P}shumu/">{L.t("nav_books")}</a></p>
 <h1><span class="no">{SZJ_PROG.get(L.code, SZJ_PROG["en"]).format(n=len(JS)) if F else "《三字经》 · 六卷三十九讲 · 一百零一组"}</span>{esc(bname)}</h1></div></div>
-<main class="wrap narrow"><p class="lead">{lead}</p>{"" if F or not XCX.on() else XCX.block()}{groups}</main>"""
+<main class="wrap narrow"><p class="lead">{lead}</p>{"" if F else XCX.block()}{groups}</main>"""
     ld = {"@context": "https://schema.org", "@type": "Book", "name": bname, "url": f"{DOMAIN}/{L.prefix}sanzijing/", "inLanguage": L.hreflang}
     write("sanzijing/index.html", page(L, SU["bt"] if F else "《三字经》全文、白话与朗读｜三十九讲｜一孔录", SU["bd"] if F else "《三字经》全文分三十九讲，底本王相《三字经训诂》（1831 年和刻本），逐组白话直译，附底本原页与原文朗读。", "sanzijing/", body, ld, "pg-book", codes=SZJ_CODES)); urls.append(f"{DOMAIN}/{L.prefix}sanzijing/")
     SH = {"bk": "三字经", "tot": len(JS), "src": "王相《三字经训诂》（1831 年和刻本）", "src2": "王相《三字经训诂》（1831 年和刻本）", "pf": "szj."}
