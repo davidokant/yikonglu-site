@@ -11,7 +11,7 @@
    "identifier": "https://huggingface.co/datasets/yikonglu/lunyu",
    "sameAs": [
     "https://huggingface.co/datasets/yikonglu/lunyu",
-    "https://doi.org/10.5281/zenodo.24993807"
+    "https://doi.org/10.5281/zenodo.24993806"
    ],
    "license": "https://creativecommons.org/licenses/by/4.0/",
    "isAccessibleForFree": true,
@@ -136,9 +136,9 @@
    "name": "一孔录《孟子》逐章开放数据 Yikonglu Mencius Open Data",
    "description": "《孟子》260 章，逐章对齐朱熹《孟子集注》（《四部备要》本）并引赵岐注，含原文、分句、白话、注家引文及其底本页码、原页图地址。The 260 chapters of the Mencius aligned with Zhu Xi's Mengzi jizhu (Sibu beiyao edition), with Zhao Qi's commentary: text, sentences, modern Chinese rendering, commentary quotations with source page numbers, and page-scan URLs.",
    "url": "https://yikonglu.com/kaifang.html",
-   "identifier": "https://doi.org/10.5281/zenodo.24993815",
+   "identifier": "https://doi.org/10.5281/zenodo.24993814",
    "sameAs": [
-    "https://doi.org/10.5281/zenodo.24993815",
+    "https://doi.org/10.5281/zenodo.24993814",
     "https://huggingface.co/datasets/yikonglu/mengzi"
    ],
    "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -168,6 +168,7 @@
     "url": "https://yikonglu.com/"
    },
    "datePublished": "2026-12-09",
+   "dateModified": "2026-12-31",
    "isBasedOn": "朱熹《孟子集注》，《四部备要》本"
   },
   {
@@ -176,9 +177,9 @@
    "name": "一孔录《道德经》逐章开放数据 Yikonglu Daodejing Open Data",
    "description": "《道德经》81 章，逐章对齐王弼注《老子道德经》（武英殿聚珍版；录文据《钦定四库全书》本），含原文、分句、白话、注家引文及其底本页码、原页图地址。The 81 chapters of the Daodejing aligned with Wang Bi's commentary (Wuyingdian movable-type edition; text transcribed from the Siku quanshu copy): text, sentences, modern Chinese rendering, commentary quotations with source page numbers, and page-scan URLs.",
    "url": "https://yikonglu.com/kaifang.html",
-   "identifier": "https://doi.org/10.5281/zenodo.24993831",
+   "identifier": "https://doi.org/10.5281/zenodo.24993830",
    "sameAs": [
-    "https://doi.org/10.5281/zenodo.24993831",
+    "https://doi.org/10.5281/zenodo.24993830",
     "https://huggingface.co/datasets/yikonglu/daodejing"
    ],
    "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -207,6 +208,7 @@
     "url": "https://yikonglu.com/"
    },
    "datePublished": "2026-12-09",
+   "dateModified": "2026-12-31",
    "isBasedOn": "王弼注《老子道德经》（武英殿聚珍版；录文据《钦定四库全书》本）"
   },
   {
@@ -215,9 +217,9 @@
    "name": "一孔录《三字经》逐章开放数据 Yikonglu Three Character Classic Open Data",
    "description": "《三字经》38 讲，对校王相《三字经训诂》（1831 年和刻本），含原文、分句、白话、注家引文及其底本页码、原页图地址。The Three Character Classic in 38 lessons, collated with Wang Xiang's Sanzijing xungu (1831 Japanese reprint): text, sentences, modern Chinese rendering, commentary quotations with source page numbers, and page-scan URLs.",
    "url": "https://yikonglu.com/kaifang.html",
-   "identifier": "https://doi.org/10.5281/zenodo.24993801",
+   "identifier": "https://doi.org/10.5281/zenodo.24993800",
    "sameAs": [
-    "https://doi.org/10.5281/zenodo.24993801",
+    "https://doi.org/10.5281/zenodo.24993800",
     "https://huggingface.co/datasets/yikonglu/sanzijing"
    ],
    "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -246,6 +248,7 @@
     "url": "https://yikonglu.com/"
    },
    "datePublished": "2026-12-09",
+   "dateModified": "2026-12-31",
    "isBasedOn": "王相《三字经训诂》，1831 年和刻本"
   },
   {
@@ -254,9 +257,9 @@
    "name": "一孔录《大学中庸》逐章开放数据 Yikonglu Great Learning and Doctrine of the Mean Open Data",
    "description": "《大学》11 章、《中庸》33 章，逐章对齐朱熹《大学章句》《中庸章句》（《四部备要》本），含原文、分句、白话、注家引文及其底本页码、原页图地址。The Great Learning (11 chapters) and the Doctrine of the Mean (33 chapters) aligned with Zhu Xi's commentaries (Sibu beiyao edition): text, sentences, modern Chinese rendering, commentary quotations with source page numbers, and page-scan URLs.",
    "url": "https://yikonglu.com/kaifang.html",
-   "identifier": "https://doi.org/10.5281/zenodo.24993835",
+   "identifier": "https://doi.org/10.5281/zenodo.24993834",
    "sameAs": [
-    "https://doi.org/10.5281/zenodo.24993835",
+    "https://doi.org/10.5281/zenodo.24993834",
     "https://huggingface.co/datasets/yikonglu/daxue-zhongyong"
    ],
    "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -287,6 +290,7 @@
     "url": "https://yikonglu.com/"
    },
    "datePublished": "2026-12-09",
+   "dateModified": "2026-12-31",
    "isBasedOn": "朱熹《大学章句》《中庸章句》，《四部备要》本"
   },
   {
@@ -295,9 +299,9 @@
    "name": "一孔录《周易》逐章开放数据 Yikonglu Book of Changes Open Data",
    "description": "《周易》64 卦与系辞以下 37 章，逐章对齐朱熹《周易本义》（宋咸淳元年吴革刻本），含原文、分句、白话、注家引文及其底本页码、原页图地址。The 64 hexagrams and 37 chapters of the Ten Wings aligned with Zhu Xi's Zhouyi benyi (Song Xianchun edition): text, sentences, modern Chinese rendering, commentary quotations with source page numbers, and page-scan URLs.",
    "url": "https://yikonglu.com/kaifang.html",
-   "identifier": "https://doi.org/10.5281/zenodo.24993841",
+   "identifier": "https://doi.org/10.5281/zenodo.24993840",
    "sameAs": [
-    "https://doi.org/10.5281/zenodo.24993841",
+    "https://doi.org/10.5281/zenodo.24993840",
     "https://huggingface.co/datasets/yikonglu/zhouyi"
    ],
    "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -329,6 +333,7 @@
     "url": "https://yikonglu.com/"
    },
    "datePublished": "2026-12-09",
+   "dateModified": "2026-12-31",
    "isBasedOn": "朱熹《周易本义》（宋咸淳元年吴革刻本）"
   }
  ]
