@@ -223,6 +223,7 @@ def zhuyin_text(text_s, sid, rules):
     return out
 
 
+YI_CUO = {"似shì", "都dōu", "勒lēi", "子zi", "阙quē"}
 def zhuyin(name):
     c = cfg()[name]; B = load(name, c); d = B["dir"]
     rules, bad = duyin_rules(d)
@@ -243,6 +244,8 @@ def zhuyin(name):
                 rep += [f"{dn['id']}\t{s['id']}\t{r[0]}\t{r[1]}\t{r[4] or '默认（pypinyin）'}" for r in rows if r[3]]
             json.dump({"x": "".join(t2s(s["bd"]) for s in duan_sents(B, dn)), "段": dn["id"], "zi": zi}, open(os.path.join(od, dkey(dn) + ".json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(od, "多音字核对表.tsv"), "w", encoding="utf-8").write("\n".join(rep) + "\n")
+    xy = [r for r in rep[1:] if r.split("\t")[4].startswith("默认") and r.split("\t")[2] + r.split("\t")[3] in YI_CUO]  # 12-31 默认音常错的字，没进读音库就提醒
+    if xy: print(f"  默认音可疑 {len(xy)} 处，逐处看过、补进读音库：", " ".join(sorted({x.split("\t")[1] + x.split("\t")[2] + x.split("\t")[3] for x in xy})[:60]))
     print(f"{name} 注音：{sum(len(p['段']) for p in B['pian'])} 段；多音字处 {len(rep) - 1}；读音库读不懂 {len(bad)} 行")
     for b in bad: print("  读不懂：", b)
 
