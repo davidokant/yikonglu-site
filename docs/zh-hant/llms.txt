@@ -26,6 +26,7 @@
 - [《千家詩》](https://yikonglu.com/qianjiashi/)：七言、五言 207 首，原文、白話與校記
 - [《古文觀止》](https://yikonglu.com/guwenguanzhi/)：十二卷 222 篇，原文、白話與吳楚材、吳調侯夾註總評全錄
 - [《百家姓》](https://yikonglu.com/baijiaxing/)：438 姓，八姓一頁共 59 頁，原文、白話與王相註文全錄
+- [《千字文》](https://yikonglu.com/qianziwen/)：一千字，照原書一節一頁共 71 節，原文、白話與汪嘯尹、孫謙益注全錄
 
 ## 開放資料和查詢介面
 - 開放資料（JSON、CSV，CC BY 4.0）：https://yikonglu.com/kaifang.html
