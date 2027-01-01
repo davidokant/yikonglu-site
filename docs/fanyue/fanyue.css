@@ -659,11 +659,23 @@ body.fy.fy-stream{
 .fy-stream .fy-card-body small{display:block;font:14px/1.6 var(--fy-ui);color:var(--fy-sub)}
 .fy-stream .fy-card-body .fy-ref{min-height:46px;font:15px var(--fy-ui);margin-right:14px;text-decoration:underline;text-underline-offset:4px}
 .fy-stream .fy-note-card .fy-card-tabs{border-block:1px solid var(--fy-line);padding:0 8px}
-.fy-stream .fy-card-tabs button{flex:1;min-height:48px;white-space:nowrap;border-bottom:2px solid transparent}
+.fy-stream .fy-card-tabs button{flex:1 1 auto;padding:0 2px;min-height:48px;white-space:nowrap;border-bottom:2px solid transparent}
 .fy-stream .fy-card-tabs button[aria-pressed=true]{font-weight:700;border-bottom-color:var(--fy-ink)}
 .fy-stream .fy-card-actions{min-height:52px;padding:0 10px}
 .fy-stream .fy-card-actions button{flex:1}
 .fy-stream .fy-card-actions .fy-speak-line{font-weight:700}
+/* 释读卡“分享”一栏：左边是做好的图，右边一句话和按钮 */
+.fy-stream .fy-share{display:flex;gap:18px;align-items:flex-start;height:100%}
+.fy-stream .fy-note-card .fy-share-shot{flex:none;height:100%;aspect-ratio:3/4;min-height:0;padding:0;background:var(--fy-pale);border:1px solid var(--fy-line);overflow:hidden}
+.fy-stream .fy-share-shot img{display:block;width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default}
+.fy-stream .fy-share-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.fy-stream .fy-card-body .fy-share-say{font:15px/1.5 var(--fy-ui);color:var(--fy-sub)}
+.fy-stream .fy-note-card .fy-share-side button{min-height:44px;font:15px var(--fy-ui);border:1px solid var(--fy-edge);width:100%}
+.fy-stream .fy-note-card .fy-share-side .fy-share-go{background:var(--fy-ink);color:var(--fy-bg);border-color:var(--fy-ink);font-weight:700}
+.fy-share-big{border:0;padding:0;margin:auto;max-width:94vw;max-height:94dvh;background:transparent;text-align:center}
+.fy-share-big::backdrop{background:#171610d9}
+.fy-share-big img{display:block;max-width:94vw;max-height:calc(94dvh - 60px);width:auto;height:auto;margin:auto;-webkit-touch-callout:default}
+.fy-share-big button{min-height:48px;padding:0 28px;margin-top:10px;color:#f2f1ea;font:16px var(--fy-ui);background:none;border:0}
 .fy-stream .fy-paper.fy-fit{transition:transform .22s ease}
 .fy-stream .fy-reading-panel{
   position:fixed;inset:0;z-index:9;background:var(--fy-bg);padding-top:var(--safe-top);padding-bottom:var(--safe-bottom);

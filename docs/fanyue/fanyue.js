@@ -1690,10 +1690,80 @@
         return a && b && (a.includes(b) || b.includes(a) || (a.length>=5 && b.startsWith(a.slice(0,5))));
       }
       function notesFor(l) {return [...(l.info?.zhu||[]),...(l.info?.jj||[])];}
+      // “分享”一栏：当前这一句连原页画成一张图，二维码指回这一句。画图的脚本用到才取。
+      let shareJob, shared={};
+      function shareImage(line) {
+        const book=current, key=book.ch+'.'+line.n;
+        if (shared.key===key) return shared.job;
+        const scans=book.scans.filter(s=>s.src && s.parts.some(q=>q.n===line.n));
+        const area=s=>s.parts.filter(q=>q.n===line.n).reduce((a,q)=>a+q.w*q.h,0);
+        const here=scans.find(s=>s.num===page), scan=here || scans.sort((a,b)=>area(b)-area(a))[0];
+        // 出处取“引用”一栏同一句话里的底本部分，不另写
+        const source=book.citation.match(/：据(.+?)\s*\[EB\/OL\]/s)?.[1] || book.edition || '';
+        shareJob ||= new Promise((ok,no)=>{
+          const s=create('script');
+          s.src='/fanyue/fxt.js'+(new URL($('script[src*="/fanyue/fanyue.js"]')?.src || location.origin).search);
+          s.onload=ok;s.onerror=()=>{shareJob=null;s.remove();no(Error());};
+          d.head.append(s);
+        });
+        const job=shareJob.then(()=>window.ykShareImage({text:line.text,py:line.py,label:'《'+name+'》'+(book.label.startsWith(name) ? book.label.slice(name.length).trim() : book.label),
+          source:source?'底本：'+source:'',url:new URL(book.canonical,location.href).href+'?f=fx#s'+line.n,
+          scan:scan && {src:scan.src,w:scan.w,h:scan.h,boxes:scan.parts.filter(q=>q.n===line.n).map(q=>[q.x,q.y,q.w,q.h])}
+        })).then(cv=>new Promise((ok,no)=>cv.toBlob(blob=>{
+          if (!blob) {no(Error());return;}
+          const name='一孔录-'+book.label.replace(/[\s\/\\:*?"<>|]+/g,'')+'-'+line.n+'.jpg';
+          ok({blob,name,data:cv.toDataURL('image/jpeg',.9),w:cv.width,h:cv.height});
+        },'image/jpeg',.9)));
+        shared={key,job};
+        job.catch(()=>{if (shared.job===job) shared={};});
+        return job;
+      }
+      function shareTab(content,line) {
+        const box=create('div','fy-share'), side=create('div','fy-share-side');
+        const shot=button('fy-share-shot','',null), say=create('p','fy-share-say','正在把这一句连原页做成图……');
+        shot.setAttribute('aria-label','看大图');
+        shot.disabled=true;
+        box.append(shot,side);side.append(say);content.append(box);
+        const key=current.ch+'.'+line.n;
+        const live=()=>selected && !disposed && box.isConnected && current.ch+'.'+line.n===key;
+        shareImage(line).then(({blob,name,data,w,h})=>{
+          if (!live()) return;
+          const img=new Image();
+          img.src=data;img.width=w;img.height=h;img.alt=current.label+' 第 '+line.n+' 句分享图';
+          shot.append(img);shot.disabled=false;
+          shot.onclick=()=>{
+            const big=create('dialog','fy-share-big'), copy=img.cloneNode();
+            big.append(copy,button('','关闭',()=>big.close()));
+            big.onclick=e=>{if (e.target===big) big.close();};
+            big.onclose=()=>big.remove();
+            root.append(big);big.showModal();
+          };
+          // 微信、微博这类应用里的网页存不了文件，也调不出系统分享，只能长按图片
+          const inApp=/MicroMessenger|Weibo|QQ\/|xhs|discover|DingTalk|AlipayClient|aweme/i.test(navigator.userAgent);
+          let file;
+          try {file=new File([blob],name,{type:blob.type});} catch {}
+          const canSend=!inApp && file && navigator.canShare?.({files:[file]});
+          say.textContent=inApp?'长按图片，发给朋友或存到手机。':'请朋友扫码，来读这一页原书。';
+          if (canSend) side.append(button('fy-share-go','发给朋友',()=>navigator.share({files:[file]}).catch(()=>{})));
+          if (!inApp) side.append(button('fy-share-save','存图',()=>{
+            const url=URL.createObjectURL(blob), a=link('',url);
+            a.download=name;d.body.append(a);a.click();a.remove();
+            setTimeout(()=>URL.revokeObjectURL(url),60000);
+          }));
+          side.append(button('fy-share-link','复制链接',async()=>{
+            const url=new URL(current.canonical,location.href).href+'#s'+line.n;
+            try {await navigator.clipboard.writeText(url);notice('已复制');}
+            catch {window.prompt('请复制',url);}
+          }));
+        },()=>{if (live()) {
+          say.textContent='图没做成，可能是网络断了。';
+          side.append(button('fy-share-go','再试一次',()=>fillCard()));
+        }});
+      }
       function fillCard() {
         const {ch,n,tab}=selected, line=current.lines[n-1];
         const caption=create('div','fy-card-head');
-        const full=button('fy-open-text','全章释读',()=>openPanel(['录文','白话','注家','引用'][tab]));
+        const full=button('fy-open-text','全章释读',()=>openPanel(['录文','白话','注家','引用','录文'][tab]));
         const close=button('fy-card-close','',closeCard,'close');
         close.setAttribute('aria-label','关闭解释');
         caption.append(create('small','',current.label+' · 第 '+n+' 句'),full,close);
@@ -1766,7 +1836,8 @@
           content.append(create('p','',current.citation),button('fy-ref','复制出处',()=>copy(current.citation)),
             button('fy-ref','复制本句与出处',()=>copy(line.text+'\n'+current.citation)));
         }
-        const buttons=['录文与读音','白话','注家','引用'].map((label,i)=>{
+        if (tab===4) shareTab(content,line);
+        const buttons=['录文与读音','白话','注家','引用','分享'].map((label,i)=>{
           const b=button('',label,()=>{
             selected.tab=i;fillCard();saveEntry();
             $('.fy-card-tabs',card).children[i].focus({preventScroll:true});
