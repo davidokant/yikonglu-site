@@ -2,7 +2,6 @@
 (() => {
   'use strict';
   const W=1080, PAD=76, INK='#22231f', SUB='#5b5c53', RED='#a8311c', PAPER='#f2f1ea', BAND='#dedbd0';
-  const has=s=>typeof s==='string' && s.trim();
   const script=src=>new Promise((ok,no)=>{
     const s=document.createElement('script');
     s.src=src;s.onload=ok;s.onerror=no;document.head.append(s);
@@ -69,7 +68,7 @@
   window.ykShareImage=async function(o) {
     const css=getComputedStyle(document.body), family=css.getPropertyValue('--yk-serif').trim() || 'serif';
     const sans=css.getPropertyValue('--yk-sans').trim() || 'sans-serif';
-    const words=o.text+(o.bh||'')+o.label+o.source+'一孔录扫码翻到这一页原书点一句看白话与注从《论语》开始对着原页读经典白话·、';
+    const words=o.text+o.label+o.source+'一孔录扫码翻到这一页原书点一句看白话与注从《论语》开始对着原页读经典白话·、';
     const [im,seal]=await Promise.all([
       o.scan ? scanImage(o.scan.src) : null,
       picture('/assets/seal-180.png').catch(()=>null),
@@ -87,12 +86,21 @@
       if (main.length<=(size>50?2:size>40?4:6)) break;
     }
     const step=size*(pinyin?1.95:1.5);
-    const small=30, sub=has(o.bh)?rows(probe,cellsOf(probe,o.bh.trim(),small,family),inner):[];
-    const bandH=o.scan?820:0;
+    // 取景：框住整句，四边留出邻行；至少取页宽的六成，看得出是一页书。句子占满一列的，原页就排高些，尽量铺满图宽
+    let view, bandH=0;
+    if (im) {
+      const {w,h,boxes}=o.scan;
+      const x0=Math.min(...boxes.map(b=>b[0])), x1=Math.max(...boxes.map(b=>b[0]+b[2]));
+      const y0=Math.min(...boxes.map(b=>b[1])), y1=Math.max(...boxes.map(b=>b[1]+b[3]));
+      let vw=Math.min(w,Math.max((x1-x0)*1.5,w*.6)), need=Math.min(h,(y1-y0)*1.1);
+      bandH=Math.round(Math.max(1000,Math.min(1280,need*W/vw)));
+      let vh=Math.max(need,vw*bandH/W);
+      if (vh>h) vh=h;
+      vw=Math.min(w,vh*W/bandH);
+      view={vw,vh,vx:Math.max(0,Math.min(w-vw,(x0+x1-vw)/2)),vy:Math.max(0,Math.min(h-vh,(y0+y1-vh)/2))};
+    }
     const textY=bandH+(o.scan?56:90), headH=44;
-    const bhY=textY+headH+main.length*step+18;
-    const footY=bhY+(sub.length?sub.length*small*1.6+22:0)+10;
-    const H=Math.max(o.scan?1440:1080,Math.ceil(footY+250));
+    const H=Math.max(o.scan?1440:1080,Math.ceil(textY+headH+main.length*step+30+250));
     const cv=document.createElement('canvas');
     cv.width=W;cv.height=H;
     const c=cv.getContext('2d');
@@ -101,14 +109,7 @@
 
     if (im) {
       const {w,h,boxes}=o.scan, k=im.naturalWidth/w, ky=im.naturalHeight/h;
-      const x0=Math.min(...boxes.map(b=>b[0])), x1=Math.max(...boxes.map(b=>b[0]+b[2]));
-      const y0=Math.min(...boxes.map(b=>b[1])), y1=Math.max(...boxes.map(b=>b[1]+b[3]));
-      // 取景：框住整句，四边留出邻行；至少取页宽的六成，看得出是一页书
-      let vw=Math.max((x1-x0)*1.5,w*.6), vh=vw*bandH/W;
-      if (vh<(y1-y0)*1.1) {vh=(y1-y0)*1.1;vw=vh*W/bandH;}
-      if (vh>h) {vh=h;vw=vh*W/bandH;}
-      if (vw>w) vw=w;
-      const vx=Math.max(0,Math.min(w-vw,(x0+x1-vw)/2)), vy=Math.max(0,Math.min(h-vh,(y0+y1-vh)/2));
+      const {vw,vh,vx,vy}=view;
       const s=Math.min(W/vw,bandH/vh), dw=vw*s, dh=vh*s, dx=(W-dw)/2, dy=(bandH-dh)/2;
       c.fillStyle=BAND;c.fillRect(0,0,W,bandH);
       c.save();
@@ -136,7 +137,6 @@
       }
     };
     main.forEach((line,i)=>draw(line,y+i*step+size*(pinyin?1.5:1.05),size,700,INK));
-    sub.forEach((line,i)=>draw(line,bhY+20+(i+.8)*small*1.6,small,400,SUB));
 
     // 页脚：左边一孔印与来读的话，右边二维码，最下一行写底本
     const fy=H-226;

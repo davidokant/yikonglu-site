@@ -1706,8 +1706,7 @@
           s.onload=ok;s.onerror=()=>{shareJob=null;s.remove();no(Error());};
           d.head.append(s);
         });
-        const job=shareJob.then(()=>window.ykShareImage({text:line.text,py:line.py,bh:line.info.bh,
-          label:'《'+name+'》'+(book.label.startsWith(name) ? book.label.slice(name.length).trim() : book.label),
+        const job=shareJob.then(()=>window.ykShareImage({text:line.text,py:line.py,label:'《'+name+'》'+(book.label.startsWith(name) ? book.label.slice(name.length).trim() : book.label),
           source:source?'底本：'+source:'',url:new URL(book.canonical,location.href).href+'?f=fx#s'+line.n,
           scan:scan && {src:scan.src,w:scan.w,h:scan.h,boxes:scan.parts.filter(q=>q.n===line.n).map(q=>[q.x,q.y,q.w,q.h])}
         })).then(cv=>new Promise((ok,no)=>cv.toBlob(blob=>{
