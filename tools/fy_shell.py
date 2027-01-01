@@ -17,7 +17,7 @@ START = "/lunyu/xue-er/1.html"
 TOP = '<header class="top"><div class="wrap">'
 ASSETS = ("fanyue.css", "desk.css", "fanyue.js")
 ASSET_DIR = HERE if (HERE / "fanyue.js").is_file() else HERE / "root" / "fanyue"
-VERSION = hashlib.md5(b"".join((ASSET_DIR / x).read_bytes() for x in ASSETS)).hexdigest()[:8]
+VERSION = hashlib.md5(b"".join((ASSET_DIR / x).read_bytes() for x in ASSETS + ("fxt.js",))).hexdigest()[:8]
 ICONS = {
     "books": "M3 3h5v18H3z M8 6h5v15H8z M14 5l4-1 4 16-4 1z",
     "search": "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
