@@ -116,7 +116,7 @@
   .fy.fy-scan.fy-shell:not(:where(.fy-embedded *))>.top .wrap{max-width:none;width:100%;min-height:55px;flex-wrap:nowrap;gap:12px}
   .fy.fy-scan.fy-shell:not(:where(.fy-embedded *))>.top nav{order:3;flex-wrap:nowrap}
   .fy.fy-scan.fy-shell:not(:where(.fy-embedded *))>.top .fy-login{order:4}
-  .fy.fy-scan.fy-shell:not(:where(.fy-embedded *))>.top nav>a:not(.nvbk,[href="/kaifang.html"]){display:none}
+  .fy.fy-scan.fy-shell:not(:where(.fy-embedded *))>.top nav>a:not(.nvbk,.nvsp,[href="/kaifang.html"]){display:none}
   .fy.fy-scan.fy-shell:not(:where(.fy-embedded *)) .fy-wide:is(.fy-addresses,.fy-work-title,.fy-pages){display:flex}
   .fy.fy-scan.fy-shell:not(:where(.fy-embedded *)) .fy-pages{height:38px;align-items:center;border-bottom:1px solid var(--fy-ink)}
   .fy.fy-scan.fy-shell:not(:where(.fy-embedded *)) .fy-pages button{padding:0 6px;background:none;color:inherit}
@@ -206,3 +206,8 @@ body.fy-desk.fy-read .fy-preview{display:none!important}
 .fy-books .fy-allbooks>summary b{display:block;font-weight:400}
 .fy-books .fy-allbooks>div{position:absolute;z-index:30;top:100%;left:0;display:grid;gap:4px;padding:6px;background:var(--fy-bg,#f6f1e6);border:1px solid var(--fy-line)}
 .fy-books .fy-allbooks>div a{display:block!important}
+
+/* 章题右边的视频键，点开在左栏放（01-02） */
+.fy-work-title .fy-go{min-height:30px;padding:0 14px;font-size:14px;margin:2px -.4vw 2px 0}
+.fy-work-title>b{flex:1}.fy-chapter-title .fy-go{min-height:36px;padding:0 14px;font-size:14px;margin-left:auto}
+.fy article>.fy-vbox{order:-2}

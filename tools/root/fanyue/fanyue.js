@@ -44,7 +44,7 @@
   const body = d.body, path = location.pathname;
   if (!body) return;
   const html=d.documentElement, stamped=body.hasAttribute('data-fy-shell'), bound=body.matches('.fy-bound');
-  const home = body.matches('.pg-home.kjsy') && $('#kjshu');
+  const home = body.matches('.pg-home') && $('.fy-lobby');
   if (window.self!==window.top || !body || !$('.top .wrap') ||
       (d.documentElement.lang && !/^zh(?:-Hans|-CN)?$/i.test(d.documentElement.lang)) ||
       /^\/(?:[a-z]{2}(?:-[a-z]+)?\/|404(?:\.html|\/)|offline\.html)/i.test(path) ||
@@ -384,7 +384,7 @@
     const old=Object.values(get('yk_xd').b||{}).flatMap(x=>[x?.cur,x?.last]);
     const progress=Object.values(records()).map(x=>({p:x?.last,ts:x?.at}));
     return [...progress,...old].filter(x=>valid(x?.p)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]?.p ||
-      json($('#kjd'),{})?.d?.u || '/shumu/';
+      '/lunyu/xue-er/1.html';
   }
   function prime() {
     const sw = navigator.serviceWorker;
@@ -399,6 +399,43 @@
     if (el.textContent===value) return;
     if (el.firstChild && el.firstChild===el.lastChild && el.firstChild.nodeType===3) el.firstChild.data=value;
     else el.textContent=value;
+  }
+  // 章页的讲读视频：地址从章页视频块取。大陆时区放哔哩哔哩，别处放 YouTube，换过一次就记住（与章页视频块同一个键）。
+  function film(main) {
+    const v=main && $('.vcov[data-yt]',main), box=v?.closest('.video');
+    if (!v || Date.parse(box?.dataset.pub || 0)>Date.now()) return null;
+    let bl=v.dataset.bl || '';
+    const m=!bl && $('a[href*="bilibili.com/video/"]',box)?.getAttribute('href').match(/\/video\/(BV\w+)(?:\/?\?t=(\d+))?/);
+    if (m) bl='https://player.bilibili.com/player.html?bvid='+m[1]+'&page=1&high_quality=1&danmaku=0&autoplay=0'+(m[2]?'&t='+m[2]:'');
+    return {yt:v.dataset.only==='bl'?'':v.dataset.yt,bl,title:v.dataset.t || v.dataset.ti || '讲读视频'};
+  }
+  function player(f,close) {
+    let pref='', zone='';
+    try {pref=localStorage.getItem('yk_vp') || '';} catch {}
+    try {zone=Intl.DateTimeFormat().resolvedOptions().timeZone || '';} catch {}
+    const cn=/^Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)$|^PRC$/.test(zone);
+    let bl=!!f.bl && (!f.yt || (pref?pref==='bl':cn));
+    const box=create('section','fy-vbox'), view=create('iframe'), bar=create('div','fy-vbar');
+    box.setAttribute('aria-label','讲读视频');
+    view.title=f.title;
+    view.allowFullscreen=true;
+    view.setAttribute('allow','autoplay; fullscreen; picture-in-picture');
+    view.setAttribute('scrolling','no');
+    const swap=create('button','fy-vswap'), shut=create('button','fy-vclose','收起视频');
+    const load=()=>{
+      view.src=bl?f.bl.replace('autoplay=0','autoplay=1'):f.yt+(f.yt.includes('?')?'&':'?')+'autoplay=1&playsinline=1';
+      swap.textContent=bl?'换 YouTube':'换哔哩哔哩';
+    };
+    swap.type=shut.type='button';
+    swap.title='放不出来就换一家';
+    swap.onclick=()=>{bl=!bl;try {localStorage.setItem('yk_vp',bl?'bl':'yt');} catch {} load();};
+    shut.onclick=close;
+    bar.append(create('span','',f.title));
+    if (f.yt && f.bl) bar.append(swap);
+    bar.append(shut);
+    box.append(view,bar);
+    load();
+    return box;
   }
   let stop, syncParallel;
   function mount() {
@@ -458,7 +495,7 @@
     if (more && !desk && read && !streaming) d.querySelectorAll('.top nav > a:not(.nvss)').forEach(a => move(a,more));
     const login = home ? '/zhanghao/' : '/zhanghao/?r=' + encodeURIComponent(path);
     const {account,me,status,marks,nav}=stamped ? {
-      account:$('.fy-login',top),me:$('dialog.fy-me'),status:$('.fy-me a'),
+      account:$('.fy-login',top),me:$('dialog.fy-me'),status:$('.fy-me .fy-status') || $('.fy-me a'),
       marks:$('.fy-marks'),nav:$('body > .fy-nav')
     } : legacyMenu();
     on($('button',me),'click',()=>me.close());
@@ -477,7 +514,7 @@
       extra.push(install);
       // 语言：阅读页的“全章释读”下拉不再列语言，入口收在这里。点了就去点顶栏里原来那条链接（它带着记语言、带锚点的逻辑）；
       // 翻读层原地换过章的，先把链接里的旧章路径换成眼下这一章。
-      const tongues=all('.top .lang:not(.more) a[href]');
+      const tongues=all('.top .lang:not(.more) a[href],.fy-legal .lang a[href]');
       if (tongues.length>1) {
         const box=create('div','fy-langs');
         let shown=path;
@@ -503,7 +540,8 @@
         }
         extra.push(create('h3','','语言'),box);
       }
-      me.append(...extra);
+      const rest=$('.fy-more',me);
+      if (rest) rest.before(...extra); else me.append(...extra);
       undo.push(()=>{for (const el of extra) el.remove();});
     }
     theme.apply();
@@ -511,9 +549,10 @@
       const data = get('yk_fy_marks');
       marks.replaceChildren();
       if (candidate && toggleable) {
-        const toggle = create('button','',data[path] ? '移除本章书签' : '收藏本章');
+        const key = streaming ? location.pathname : path;  // 翻读层会原地换章
+        const toggle = create('button','',data[key] ? '移除本章书签' : '收藏本章');
         toggle.onclick = () => {
-          if (data[path]) delete data[path]; else data[path] = d.title;
+          if (data[key]) delete data[key]; else data[key] = d.title;
           if (put('yk_fy_marks',data)) bookmarks();
           else toggle.textContent = '未能保存书签';
         };
@@ -521,20 +560,23 @@
       }
       const keys = Object.keys(data).filter(valid);
       if (!keys.length) marks.append(create('p','','暂无书签'));
-      keys.reverse().forEach(k => marks.append(link(String(data[k]),k)));
+      keys.reverse().forEach(k => {
+        // 存的是整页标题“句子｜说明｜论语 1.1 · 学而｜一孔录”，只留句子和章名
+        const t=String(data[k]).split('｜');
+        marks.append(link(t.length>3 ? t[t.length-2]+'　'+t[0] : t[0],k));
+      });
     }
     function session() {
       fetch('/api/zh/me',{credentials:'same-origin',cache:'no-store'})
         .then(r => r.json()).then(j => {
           const back = home ? login : '/zhanghao/?r=' + encodeURIComponent(location.pathname);
-          for (const a of [account,status]) {
-            text(a,j.ok ? '已登录' : '登录');
-            a.href = j.ok ? '/zhanghao/' : back;
-          }
-        }).catch(() => { text(account,'账号'); text(status,'账号'); });
+          // 顶栏一律写“我的”，登没登录进去再说（主人 01-02）
+          text(status,j.ok ? '已登录，看我的批注' : '登录，写批注');
+          for (const a of [account,status]) a.href = j.ok ? '/zhanghao/' : back;
+        }).catch(() => {});
     }
     function legacyMenu() {
-      const account = add(link('登录',login), top);
+      const account = add(link('我的',login), top);
       account.className = 'fy-login';
       const me = add(create('dialog','fy-me'));
       me.setAttribute('aria-label','我的');
@@ -546,9 +588,9 @@
       const nav = add(create('nav','fy-nav'));
       nav.setAttribute('aria-label','主菜单');
       const keep = link('接着读',resume()), mine = create('button','','我的');
-      nav.append(link('书架','/shumu/'),link('检索','/search.html'),keep,mine);
+      nav.append(link('书架','/shumu/'),link('视频','/shipin/'),keep,mine);
       const paths = ['M3 3h5v18H3z M8 6h5v15H8z M14 5l4-1 4 16-4 1z',
-        'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6',
+        'M3 5h18v14H3z M10 9l5 3-5 3z',
         'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14',
         'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21a8 7 0 0 1 16 0'];
       Array.from(nav.children).forEach((a,i) => {
@@ -562,13 +604,21 @@
         a.prepend(svg);
       });
       if (home || path==='/shumu/') nav.firstChild.setAttribute('aria-current','page');
-      else if (path==='/search.html') nav.children[1].setAttribute('aria-current','page');
+      else if (path==='/shipin/') nav.children[1].setAttribute('aria-current','page');
       else if (path.startsWith('/zhanghao/')) mine.setAttribute('aria-current','page');
       return {account,me,status,marks,nav};
     }
     const keep=nav.children[2], mine=nav.children[3];
-    keep.href=resume();
-    on(window,'storage',()=>{keep.href=resume();});
+    const goon=$('.fy-goon',me);
+    const follow=()=>{
+      const to=resume(), rec=records()[baseOf(to)];
+      keep.href=to;
+      if (!goon) return;
+      goon.href=to;
+      text(goon,'接着读'+(rec?.last===to && rec.title?' · '+rec.title:''));
+    };
+    follow();
+    on(window,'storage',follow);
     on(mine,'click',e=>{
       if (!me.showModal) return;
       e.preventDefault();
@@ -581,269 +631,74 @@
         if (!me.showModal) {location.assign(to);return;}
         // 翻读层原地换过章的，登录后回到眼下这一章（已登录时链接是 /zhanghao/，不动）
         if (status.getAttribute('href') !== '/zhanghao/') status.href = to;
-        bookmarks(false);
+        bookmarks();
         session();
         me.showModal();
       }});
       return;
     }
-    on(window,'pageshow',e => { if (e.persisted) { session(); keep.href = resume(); } });
+    on(window,'pageshow',e => { if (e.persisted) { session(); follow(); } });
     if (home) lobby();
     else if (read) reader();
     if (!candidate || read || (stamped && !bound)) session();
     else on(mine,'click',session);
 
+    // 首页静态写好了建站那天的一课，这里换成读者当天（北京时间）的。
     function lobby() {
-      const shell = stamped ? $('.fy-lobby') : add(create('main','fy-lobby'));
-      const first = stamped ? $('.fy-resume',shell) : create('section','fy-resume');
-      const today = stamped ? $('.fy-lesson',shell) : create('section','fy-lesson');
-      const shelf = stamped ? $('.fy-shelf',shell) : create('section','fy-shelf');
-      const sample = stamped ? $('.fy-fold',shell) : create('details','fy-fold');
-      if (!stamped) {
-        home.before(shell);
-        const moreTools = create('details','fy-fold');
-        shell.append(first,today,shelf,sample,moreTools);
-        sample.append(create('summary','','开卷试读'));
-        moreTools.append(create('summary','','更多工具与站点信息'));
-        const tools = create('div','fy-tools');
-        moreTools.append(tools);
-        const search = $('.top nav .nvss'), menu = $('.top nav'), form = $('#kj .kjqm');
-        move(search,top);
-        const glyph = add(icon('search'),search);
-        attr(search,'aria-label','检索');
-        glyph.setAttribute('aria-hidden','true');
-        move(form,top);
-        move(menu,tools);
-        move(home,sample);
-        move($('#kj'),sample);
-        for (const s of ['.kjhero','#kjriver','.kjbelow','.follow','footer']) move($('body > '+s),moreTools);
-      }
-      on(window,'hashchange',reveal);
-      function reveal() {
-        const el = d.getElementById(location.hash.slice(1));
-        const fold = el?.closest('.fy-fold');
-        if (fold) fold.open = true;
-      }
-      reveal();
-
-      // 首次使用开卷原有的预载图。只有进度与图属同一章时才使用记录中的图。
-      const data = JSON.parse($('#kjd').textContent).d;
-      const books = all('a[data-i]',home);
-      const updateReading = stamped || desk ? desktopShelf() : null;
-      function progress() {
-        const recent = updateReading?.();
-        const last=resume(), url=recent?.p || (last==='/shumu/' ? data.u : last);
-        const saved = records()[baseOf(url)]||{}, current = saved.last === url ? saved : {};
-        const record = Object.values(get('yk_xd').b || {}).flatMap(b => [b?.cur,b?.last]).find(r => r?.p === url);
-        const book = books.find(a => url.startsWith(a.pathname));
-        const initial = data.u === url;
-        const original = initial ? data.s : '';
-        const edition = original.match(/（《([^》]+)》本）/)?.[1];
-        const title = current.book || original.match(/《([^》]+)》/)?.[1] || (book && $('b',book).textContent);
-        const page = current.page || original.match(/第\s*(\d+)\s*页/)?.[1];
-        const chapter = current.title || recent?.title || record?.no || (initial ? data.r.replace(/^.+ \d+\.1 · (.+)$/,'$1第一章') : record?.ti || url);
-        const src = scanURL(current.image) ? current.image : initial ? data.g : '';
-        if (stamped) {
-          const [info,preview]=first.children, img=$('img',preview), cover=$('.fy-cover',preview);
-          const fresh=initial && !current.last && !record && !recent;
-          text($('small',info),fresh?'从这里读起':current.edition || (edition ? edition+'本' : '接着读'));
-          text($('h1',info),fresh?'论语':title || record?.ti || '继续阅读');
-          text($('p',info),fresh?'学而第一章':[chapter,page && (/^\d+$/.test(page)?'第 '+page+' 页':page)].filter(Boolean).join(' · '));
-          $('a',info).href=preview.href=url;
-          {const a=$('a',info), t=[...a.childNodes].find(x=>x.nodeType===3), no=(record?.no||'').match(/\d+\.\d+/)?.[0]; if (t) t.data=fresh?'从第一章读':'接着读'+(no?' · '+no:'');}  // 12-18 访客走查
-          img.hidden=!src;
-          cover.hidden=!!src;
-          if (src) {
-            img.alt=fresh?'论语 学而第一章':[title,chapter].join(' ');
-            if (img.getAttribute('src')!==src) img.src=src;
-          } else {
-            text($('b',cover),title || '续读');
-            text($('small',cover),book ? $('small',book).textContent : '接着读');
-          }
-          return;
+      const today=$('.fy-today',home);
+      on($('.fy-openme',home),'click',e=>{if (!me.showModal) return;e.preventDefault();bookmarks();me.showModal();});
+      function draw(svg,row,view) {
+        const image=$('image',svg);
+        if (image.getAttribute('href')!==row.g) image.setAttribute('href',row.g);
+        image.setAttribute('width',row.w);image.setAttribute('height',row.h);
+        svg.setAttribute('viewBox',view.join(' '));
+        for (const r of all('rect',svg)) r.remove();
+        for (const [x0,y0,x1,y1] of row.r) {
+          const r=d.createElementNS(svg.namespaceURI,'rect');
+          for (const [k,v] of Object.entries({x:x0,y:y0,width:x1-x0,height:y1-y0})) r.setAttribute(k,v);
+          svg.append(r);
         }
-        const info = create('div'), go = link('接着读',url);
-        go.append(icon('arrow'));
-        info.append(create('small','',current.edition || (edition ? edition+'本' : '接着读')),
-          create('h1','',title || record?.ti || '继续阅读'),
-          create('p','',[chapter,page && (/^\d+$/.test(page)?'第 '+page+' 页':page)].filter(Boolean).join(' · ')), go);
-        first.replaceChildren(info);
-        if (src) {
-          const preview = link('',url), img = create('img');
-          img.alt = [title,chapter].join(' ');
-          img.loading = 'lazy';
-          img.src = src;
-          preview.append(img);
-          first.append(preview);
-        } else if (book) first.append(cover(book));
       }
-      progress();
-      on(window,'pageshow',e => { if (e.persisted) progress(); });
-
-      // kj.js 仍负责 #kjtd 的链接和章号；从同一份年历取其摘句，不拼造日课正文。
-      const daily = $('#kjtd');
-      const date = stamped ? $('time',today) : create('time');
-      const excerpt = stamped ? $('.fy-verse a',today) : link('查看年历',daily.href);
-      const play = stamped ? $('.fy-verse button',today) : create('button');
-      const status = stamped ? $('.fy-audio-status',today) : create('span','fy-audio-status');
-      const now = new Date(Date.now()+28800000), month = now.getUTCMonth()+1, day = now.getUTCDate();
-      date.dateTime = now.toISOString().slice(0,10);
-      if (stamped) {
-        text(date.children[0],month);
-        text(date.children[1],day);
-      } else {
-        const heading = create('div','fy-row'), line = create('div','fy-verse');
-        status.setAttribute('role','status');
-        heading.append(create('h2','','今日一课'),date);
-        line.append(excerpt,play);
-        today.append(heading,line);
-        move(daily,today);
-        today.append(status);
-        date.append(create('b','',String(month)),' 月 ',create('b','',String(day)),' 日');
-        play.hidden = true;
-        playing(false);
+      function paint(row,key) {
+        const [month,day]=key.split('-');
+        today.dataset.d=key;
+        for (const t of all('time',today)) text(t,month+' 月 '+day+' 日');
+        draw($('.fy-hero svg',today),row,row.a);
+        draw($('.fy-leafpic svg',today),row,[0,0,row.w,row.h]);
+        for (const a of all('.fy-hero,.fy-leafpic,.fy-btn',today)) a.href=row.u;
+        text($('.fy-where b',today),row.t);
+        text($('.fy-yan',today),row.y);
+        const go=$('.fy-go',today), side=$('.fy-tr',today), v=row.s;
+        go.hidden=!v;
+        today.classList.toggle('fy-nolesson',!v);
+        go.href=row.u+'#kan';
+        side.replaceChildren($('template',today).content.cloneNode(true));
+        if (!v) return;
+        text($('h2',side),'这一课的讲读');
+        const a=$('.fy-big',side), svg=$('.fy-hero svg',today).cloneNode(true), title=$('b',a);
+        svg.removeAttribute('role');svg.removeAttribute('aria-label');svg.setAttribute('aria-hidden','true');
+        draw(svg,row,row.v);
+        $('.fy-cov img',a).replaceWith(svg);
+        a.href=row.u+'#kan';
+        text($('.fy-cov i',a),v.a);
+        text(title,v.t);
+        title.className=v.t[0]==='“'?'fy-qt':'';
+        text($('small',a),v.k);
       }
-      function playing(active) {
-        play.setAttribute('aria-label',active ? '暂停朗读' : '朗读今日首章');
-        play.setAttribute('aria-pressed',String(active));
-        play.replaceChildren(active ? 'Ⅱ' : icon('play'));
-      }
-      fetch('/data/nianli-zh-Hans.json',{cache:'force-cache'}).then(r => r.json()).then(rows => {
-        const lesson = rows[month+'-'+day];
-        if (!lesson?.[3] || !valid(lesson[2]) || !today.isConnected) return;
-        excerpt.href = lesson[2];
-        text(excerpt,lesson[3]);
-        if (stamped) {
-          excerpt.dataset.long=String(lesson[3].length>18);
-          play.disabled=false;
-        } else {
-          excerpt.classList.toggle('fy-long',lesson[3].length>18);
-          play.hidden=false;
-        }
-      }).catch(() => {});
-      // 按需从当日章页读取已有朗读地址，template 保持惰性，避免解析时拉取原页。
-      let audio;
-      play.onclick = async () => {
-        if (audio && !audio.paused) { audio.pause(); return; }
-        status.textContent = '';
-        play.disabled = true;
+      let busy;
+      async function refresh() {
+        const now=new Date(Date.now()+28800000), month=now.getUTCMonth()+1, day=now.getUTCDate(), key=month+'-'+day;
+        if (today.dataset.d===key || busy) return;
+        busy=true;
         try {
-          if (!audio) {
-            const response = await fetch(excerpt.href);
-            if (!response.ok) throw Error();
-            const template = create('template');
-            template.innerHTML = await response.text();
-            const src = $('.ldbtn[data-src]',template.content)?.dataset.src;
-            if (!src || !today.isConnected) throw Error();
-            audio = new Audio(src);
-            audio.onplaying = () => playing(true);
-            audio.onpause = audio.onended = () => playing(false);
-          }
-          await audio.play();
-        } catch {
-          playing(false);
-          status.textContent = '暂时无法朗读';
-        } finally { play.disabled = false; }
-      };
-      on(window,'pagehide',() => audio?.pause());
-      on($('#kjplay'),'click',() => audio?.pause(),true);
-      undo.push(() => audio?.pause());
-
-      function cover(a) {
-        const dest = link('',a.href);
-        dest.className = 'fy-cover';
-        dest.append(create('b','',$('b',a).textContent),create('small','',$('small',a).textContent));
-        return dest;
+          const rows=await fetch('/data/jinri-'+month+'.json',{cache:'no-cache'}).then(r=>r.json());
+          const row=rows[day];
+          if (row && valid(row.u) && scanURL(row.g) && today.isConnected) paint(row,key);
+        } catch {} finally {busy=false;}
       }
-      // 桌面保留开卷试读的书目和事件委托，另外从原链接取出表格各列。
-      function desktopShelf() {
-        let entries;
-        if (stamped) {
-          const rows=all('.fy-index tbody tr',shelf);
-          entries=books.map((a,i)=>({a,label:$('b',a).textContent,go:$('td a',rows[i])}));
-        } else {
-          const bar = create('div','fy-index-head'), heading = create('h2','','书目');
-          const table = create('table','fy-index'), head = create('thead'), rows = create('tbody');
-          const columns = create('tr');
-          heading.id = 'fy-index-title';
-          table.setAttribute('aria-labelledby',heading.id);
-          bar.append(heading);
-          move($('.kjsj',home),bar);
-          for (const title of ['书名','章数','底本','在读入口']) {
-            const th = create('th','',title);
-            th.scope = 'col';
-            columns.append(th);
-          }
-          head.append(columns);
-          table.append(head,rows);
-          shelf.append(bar,table);
-          shell.prepend(shelf);
-          entries = books.map(a => {
-            const tr = create('tr'), name = create('th'), count = create('td','',$('small',a).textContent);
-            const edition = create('td'), readCell = create('td'), go = link('开始读',a.href);
-            const label = $('b',a).textContent;
-            name.scope = 'row';
-            name.append(link(label,a.href));
-            readCell.append(go);
-            tr.append(name,count,edition,readCell);
-            rows.append(tr);
-            return {a,label,edition,go};
-          });
-  
-          // 版本参数来自本页开卷配置。底本数据不可用时，书名与在读链接照常可用。
-          const url = JSON.parse($('#kjd').textContent).j;
-          if (url) fetch(url).then(r => r.ok ? r.json() : null).then(data => {
-            if (!table.isConnected || !Array.isArray(data)) return;
-            for (const {a,edition} of entries) {
-              const source = data.find(item => item?.i === a.dataset.i)?.s;
-              if (typeof source !== 'string') continue;
-              const comma = source.lastIndexOf('，');
-              edition.textContent = comma < 0 ? source : source.slice(0,comma);
-            }
-          }).catch(() => {});
-  
-          const talk = create('section','fy-bulletin'), corrections = create('section','fy-bulletin');
-          sample.before(talk,corrections);
-          talk.setAttribute('aria-label','最近公开讲读');
-          corrections.setAttribute('aria-label','勘误');
-          move($('.kjjr a:not(#kjtd):not(#kjxd):not(.kjrc)',sample),talk);
-          move($('.kwline',sample),corrections);
-  
-        }
-        // xudu.js 按路径首段存书名键，例如 /tongjian/ 的书目编号却是 zizhi。
-        // 同时支持 /mengzi/12.15.html 和 /sunzi/01-01/，不把默认试读当作进度。
-        return function updateReading() {
-          const progress = records(), xd = get('yk_xd').b || {};
-          let newest;
-          for (const {a,label,go} of entries) {
-            const root = a.pathname, fy=progress[baseOf(root)]||{};
-            const belongs = p => typeof p === 'string' && p.startsWith(root) && p !== root &&
-              /^\/(?:[\w-]+\/)+(?:[\w-]+(?:\.[\w-]+)*\.html)?$/.test(p);
-            const book = xd[root.split('/')[1]] || xd[a.dataset.i];
-            let record = [book?.cur,book?.last].filter(r=>belongs(r?.p)).sort((a,b)=>b.ts-a.ts)[0];
-            if (belongs(fy.last) && (!record || Number(fy.at) >= (Number(record.ts) || 0))) {
-              const title = fy.title || (record?.p === fy.last && (record.no || record.ti || record.c));
-              record = {p:fy.last,no:title,ts:fy.at};
-            }
-            const position = record && (record.no || record.c || record.ti ||
-              record.p.slice(root.length).replace(/(?:\.html|\/)$/,'').split('/').pop());
-            text(go,position || '开始读');
-            go.href = record ? record.p : a.href;
-            go.setAttribute('aria-label',label+' · '+go.textContent);
-            if (record && (!newest || Number(record.ts) > (Number(newest.ts) || 0))) {
-              newest = {p:record.p,title:position,ts:record.ts};
-            }
-          }
-          return newest;
-        };
-      }
-      if (stamped || desk) return;
-      const row = create('div','fy-row'), list = create('div','fy-covers');
-      const allBooks = link('全部',$('.kjsj',home).href);
-      allBooks.append(icon('next'));
-      row.append(create('h2','','书架'),allBooks);
-      list.append(...books.map(cover));
-      shelf.append(row,list);
+      refresh();
+      on(window,'pageshow',e=>{if (e.persisted) refresh();});
+      on(d,'visibilitychange',()=>{if (!d.hidden) refresh();});
     }
     // 只用一个音频元素。每次换章或停止都会使旧的加载、播放回调与定时器失效。
     function recital({load,paint,status,notice,exclusive}) {
@@ -1211,11 +1066,55 @@
       const list=bind('fy-list','目录',()=>openPanel('目录'),'list');
       const explanation=bind('fy-text','释读',()=>openPanel('录文'),'note');
       if (!stage) dock.append(list,play,explanation,expand);
+      // 上一章、看讲读、下一章：拇指够得到的一行。放视频时这一行和底栏让位，原页缩到上面看得全。
+      const bar=$('.fy-chbar',root) || create('div','fy-chbar');
+      if (!bar.children.length) {
+        const kan=create('button','fy-go fy-kan','看讲读');
+        kan.type='button';
+        const [a,b]=[link('上一章',''),link('下一章','')];
+        a.className='fy-chprev';b.className='fy-chnext';
+        bar.append(a,kan,b);
+      }
+      const [chPrev,kan,chNext]=bar.children;
+      let reel=null;
+      function closeFilm() {
+        if (!reel) return;
+        reel.remove();
+        reel=null;
+        root.classList.remove('fy-playing');
+        if (!disposed) align();
+      }
+      function openFilm() {
+        const f=film(current?.main);
+        if (!f || reel) return;
+        voice.pause();
+        closePanel();
+        closeCard();
+        tip.hidden=true;
+        reel=player(f,()=>{closeFilm();kan.focus({preventScroll:true});});
+        root.append(reel);
+        root.classList.add('fy-playing');
+        align();
+      }
+      function jump(e,ch) {
+        if (!chapters[ch] || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        if (!panel.hidden) return;
+        voice.manual();
+        closeCard();
+        ++revision;
+        commit(cached(ch) || pageOnly(ch),chapters[ch].leaves[0].pos,null);
+      }
+      on(chPrev,'click',e=>jump(e,current.ch-1));
+      on(chNext,'click',e=>jump(e,current.ch+1));
+      on(kan,'click',openFilm);
+      undo.push(closeFilm);
       const panel=create('section','fy-reading-panel');
       panel.setAttribute('aria-label','全章释读');
       card.setAttribute('aria-label','句子释读');
       for (const el of [card,toast,tip,reset,follow,panel]) el.hidden=true;
-      if (!stage) root.append(top,strip,label,dock);
+      if (!stage) root.append(top,strip,label,bar,dock);
+      else if (!bar.isConnected) dock.before(bar);
       for (const el of [recite,reset,follow,tip,toast,card,panel,context,machine]) add(el,root);
       function previousLine(p) {
         // 相邻空叶可多于两张。用已解析章内的句末，跨章时只取相邻章。
@@ -1524,6 +1423,11 @@
         root.dataset.ch=ch;
         mark.setAttribute('aria-pressed',String(!!get('yk_fy_marks')[chapterURL(ch)]));
         text(pageButton,book.label.startsWith(name+' ') ? book.label.slice(name.length+1) : book.label);
+        for (const [a,to] of [[chPrev,ch-1],[chNext,ch+1]]) {
+          a.hidden=!chapters[to];
+          if (chapters[to]) a.href=chapterURL(to);
+        }
+        kan.hidden=!film(book.main);
         // 首章保持静态 SVG 就地。真正跨章时才抽出阅读器，避免两个 main 和重复 id。
         if (stage && first.main.contains(stage) && book!==first) {
           move(stage,body);
@@ -1881,6 +1785,7 @@
         returnFocus=null;
       }
       // “我的”里的“本章批注”原是页内锚点；竖屏下章页藏着，改成打开面板的批注一栏
+      if (mine) on(mine.me,'close',()=>mark.setAttribute('aria-pressed',String(!!get('yk_fy_marks')[chapterURL(current.ch)])));
       if (mine) on(mine.me,'click',e=>{
         if (!e.target.closest('a[href="#pizhu"]')) return;
         e.preventDefault();
@@ -1986,6 +1891,7 @@
       undo.push(()=>{parallelFrame?.remove();syncParallel=null;});
       function exclusive() {
         closePanel();
+        closeFilm();
         for (const a of all('audio,video',original)) a.pause?.();
         for (const b of all('.ldbtn',first.main)) b.ykA?.pause();
         for (const v of all('video,audio',first.main)) v.pause?.();
@@ -2084,7 +1990,7 @@
       on(root,'click',e=>{
         const now=performance.now();
         if (e.detail && now<ignoreUntil) {e.preventDefault();e.stopImmediatePropagation();return;}
-        if (e.target.closest('.fy-note-card,.fy-reading-panel,.fy-stream-nav,.fy-stream-top,.fy-recite,.fy-whole,.fy-follow-audio,.fy-page-link')) {
+        if (e.target.closest('.fy-note-card,.fy-reading-panel,.fy-stream-nav,.fy-stream-top,.fy-chbar,.fy-vbox,.fy-recite,.fy-whole,.fy-follow-audio,.fy-page-link')) {
           lastTap=null;return;
         }
         if (!e.target.closest('.fy-strip,.fy-stream-tip,.fy-chapter-number')) return;
@@ -2137,6 +2043,7 @@
         const hash=location.hash.slice(1), search=new URLSearchParams(location.search);
         const term=search.get('k');
         if (/^s\d+$/.test(hash) && book.lines[+hash.slice(1)-1]) return {n:+hash.slice(1),tab:0};
+        if (hash==='kan') return {n:1,tab:0,soft:true,kan:true};
         if (hash) return {section:hash==='pizhu'?'批注':'锚点',param:hash};
         // 12-18 访客走查：没带句锚进章，默认框本章第一句；本机从没读过（首访）就直接弹出第一句的卡，停在白话栏
         if (!term) return Object.keys(get('yk_xd').b||{}).length || get('yk_fy_first')===1 ? {n:1,tab:0,soft:true} : {n:1,tab:1,first:true};
@@ -2170,6 +2077,7 @@
           if (line.first) put('yk_fy_first',1);
           commit(book,pos,line.n&&!line.soft?{ch,n:line.n,tab:line.tab}:null,back?'back':'first');
           if (dest.section) openPanel(dest.section,dest.param);
+          if (dest.kan && !back) openFilm();
         };
         const job=load(ch);
         if (!job.then) start(job);
@@ -2210,7 +2118,7 @@
       const side=()=>desk || landscape.matches;
       const ch=volume.urls.get(path), chapter=volume.chapters[ch], sourceBook=readChapter(ch,d);
       const main = $('main.chapter'), article = $('article',main);
-      const figure = $('figure.yuanwen'), quote = figure && $('blockquote',figure);
+      const figure = $('figure.yuanwen'), quote = figure && $('blockquote',figure), reelInfo = film(main);
       if (!chapter.pages.length || !quote) {
         // 无图讲义在横屏也保留原文和所有控件，不生成空的查证图栏。
         body.classList.add('fy-shell');
@@ -2483,6 +2391,24 @@
       for (const s of ['#zipop','#ywk']) move($(s),body);
       const tabletTitle=add(create('div','fy-chapter-title'),article);
       tabletTitle.append(create('strong','',title),create('small','',[edition,scrollName].filter(Boolean).join(' · ')));
+      // 视频键在章题右边，点开在左栏放，右边原页不动
+      function filmKey(title,label) {
+        if (!reelInfo) return;
+        let reel=null;
+        const key=tool(label,'fy-go fy-kan',()=>{
+          if (reel) return;
+          for (const b of all('.ldbtn')) b.ykA?.pause();
+          reel=player(reelInfo,()=>{reel.remove();reel=null;key.hidden=false;key.focus({preventScroll:true});});
+          title.after(reel);
+          key.hidden=true;
+          article.scrollTop=0;
+        });
+        key.type='button';
+        title.append(key);
+        undo.push(()=>reel?.remove());
+        if (location.hash==='#kan') key.click();
+      }
+      if (!desk) filmKey(tabletTitle,'看讲读');
       const duplicate=tool('复制出处','fy-tablet-copy',()=>copy('source'));
       duplicate.prepend(icon('copy'));
       controls.append(duplicate);
@@ -2554,10 +2480,11 @@
             if (box.children.length) shelf.append(rest);
           }).catch(()=>{});
         }
-        for (const a of all('nav > a:not(.nvbk):not([href="/kaifang.html"])',top)) move(a,more);
+        for (const a of all('nav > a:not(.nvbk,.nvsp):not([href="/kaifang.html"])',top)) move(a,more);
         const group=add(create('div','fy-work-title'),article);
         const chName=(()=>{const h=document.querySelector('h1');if(!h)return '';const c=h.cloneNode(true);const no=c.querySelector('.no');if(no)no.remove();return c.textContent.trim().replace(/^[\u4dc0-\u4dff] /,'')})();
         group.append(create('b','','引文核对 · '+title+(chName&&title.indexOf(chName)<0?'　'+chName:'')),create('span','',where));
+        filmKey(group,'看这一章的讲读');
         add(addresses,article);
         controls.prepend(imageName,focusLabel,originalLink);
       }

@@ -27,6 +27,7 @@ ICONS = {
     "play": "M7 4l12 8-12 8Z", "list": "M3 5h.5M3 12h.5M3 19h.5M7 5h14M7 12h14M7 19h14",
     "speaker": "M2 9h4l5-5v16l-5-5H2zM15 8q4 4 0 8M18 5q7 7 0 14",
     "mark": "M5 3h14v19l-7-5-7 5z", "note": "M3 3h18v18H3zM7 8h10M7 12h10M7 16h6",
+    "video": "M3 5h18v14H3z M10 9l5 3-5 3z",
     "expand": "M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
     "moon": "M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z",
     "sun": ("M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2"
@@ -50,6 +51,7 @@ BOOT = """<script data-fy-boot>(function(h){if(self!==top)return h.add('fy-embed
 FUSE = """<script data-fy-fuse>setTimeout(function(){if(!document.body.hasAttribute('data-fy-ready'))document.documentElement.classList.remove('fy-js','fy-jump')},12000)</script>"""
 
 
+KAN = '<button type="button" class="fy-go fy-kan">看这一章的讲读</button>'
 HAN = re.compile("[\u2e80-\u2fdf\u3007\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0003ffff]")
 
 
@@ -103,17 +105,24 @@ def reason(t, rel):
         return "未知"
 
 
+MORE = (("读本", "/duben.html"), ("一孔札记", "/zhaji/"), ("数据与接口", "/kaifang.html"), ("接入智器", "/jieru/"),
+        ("核验方法", "/fangfa.html"), ("勘误", "/kanwu.html"), ("支持一孔录", "/zhichi.html"), ("关于", "/about.html"))
+
+
 def menu(path, home, notes):
     login = "/zhanghao/" if home else "/zhanghao/?r=" + quote(path, safe="")
-    account = f'<a class="fy-login" href="{login}">登录</a>'
+    account = f'<a class="fy-login" href="{login}">我的</a>'
+    # “我的”：手机上是一整屏，电脑上是对话框。书签、语言、日夜由脚本填进来。
     me = ('<dialog class="fy-me" aria-label="我的"><button type="button">关闭</button>'
-          f'<h2>我的</h2><a href="{login}">登录</a><a href="/zhanghao/#zhanghao">全部批注</a>'
+          f'<h2>我的</h2><a class="fy-status" href="{login}">登录，写批注</a><a class="fy-goon" href="{START}">接着读</a>'
+          '<a href="/zhanghao/#zhanghao">全部批注</a>'
           + ('<a href="#pizhu">本章批注</a>' if notes else '') +
-          '<h3>本机书签</h3><div class="fy-marks"></div></dialog>')
+          '<h3>本机书签</h3><div class="fy-marks"></div><div class="fy-more">'
+          + "".join(f'<a href="{u}">{t}</a>' for t, u in MORE) + '</div></dialog>')
     nav = '<nav class="fy-nav" aria-label="主菜单">'
     for key, title, href, current in (
         ("books", "书架", "/shumu/", home or path == "/shumu/"),
-        ("search", "检索", "/search.html", path == "/search.html"),
+        ("video", "视频", "/shipin/", path == "/shipin/"),
         ("keep", "接着读", START, False),
         ("mine", "我的", "/zhanghao/", path.startswith("/zhanghao/"))
     ):
@@ -127,54 +136,68 @@ def library(root):
     return {row["i"]: row for row in data(root, "kj-zh-Hans.json") or []}
 
 
+def scan(row, view, boxes=True, alt=""):
+    """原页一块：同一张原页图，用 viewBox 裁。"""
+    b = "".join(f'<rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}"/>' for x0, y0, x1, y1 in row["r"]) if boxes else ""
+    a = f'role="img" aria-label="{escape(alt)}"' if alt else 'aria-hidden="true"'
+    return (f'<svg viewBox="{" ".join(map(str, view))}" {a} preserveAspectRatio="xMidYMid slice">'
+            f'<image href="{escape(row["g"])}" width="{row["w"]}" height="{row["h"]}"/>{b}</svg>')
+
+
 def lobby(s):
-    # 开卷的原链接和委托容器成组保留，书架与宽屏表格只取列值。
+    """首页（2027-01-02 主人点卡“照样张全做”）：今日一课与同章讲读并排、新讲读、书目、小程序与页脚。只取旧首页里的书目、小程序码和语种菜单。"""
+    import datetime
+    import shipinye
     s, nav = take(s, r'<nav>.*?</nav>')
-    nav, search = take(nav, r'<a [^>]*class="nvss"[^>]*>.*?</a>')
-    search = search.replace(">", ' aria-label="检索">' + icon("search"), 1)
-    s, form = take(s, r'<form class="kjq0 kjqm".*?</form>')
-    s = s.replace('</div></header>', search + form + '</div></header>', 1)
-    s, daily = take(s, r'<a id="kjtd".*?</a>')
-    s, talk = take(s, r'<a [^>]*>最近公开讲读.*?</a>')
-    s, errors = take(s, r'<p class="kwline">.*?</p>')
-    xcx = ""
-    if '<section class="xcx"' in s: s, xcx = take(s, r'<section class="xcx".*?</section>')
-    config = json.loads(re.search(r'id="kjd">(.+?)</script>', s, re.S)[1])["d"]
+    lang = re.search(r'<details class="lang">.*?</details>', nav, re.S)[0]
     books = re.findall(r'<a href="(/[\w-]+/)" data-i="([\w-]+)"[^>]*><b>([^<]+)</b><small>([^<]+)</small></a>', s)
-    if not books or not config["g"].startswith("/assets/"):
-        raise ValueError("开卷")
-    head = '<main class="fy-lobby"><p class="fy-lede">点古书原页上的句子，看原文、读音、白话和出处。</p>'  # 12-18 访客走查：首页一句话说明
-    head += (f'<section class="fy-resume"><div><small>从这里读起</small><h1>论语</h1>'
-             f'<p>学而第一章</p><a href="{START}">从第一章读{icon("arrow")}</a></div>'
-             f'<a href="{START}"><img alt="论语 学而第一章" src="{escape(config["g"])}" width="110" height="160">'
-             '<span class="fy-cover" hidden><b> </b><small> </small></span></a></section>'
-             '<section class="fy-lesson"><div class="fy-row"><h2>今日一课</h2><time><b> </b> 月 <b> </b> 日</time></div>'
-             '<div class="fy-verse"><a href="/nianli/lunyu-nianli.pdf">查看论语年历</a>'
-             f'<button type="button" disabled aria-label="朗读今日首章" aria-pressed="false">{icon("play")}</button></div>'
-             + daily + '<span class="fy-audio-status" role="status"></span></section>')
-    covers = rows = ""
+    eps = data(ROOT, "shipin.json")
+    now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
+    day = (data(ROOT, f"jinri-{now.month}.json") or {})[str(now.day)]
+    if not books or not eps:
+        raise ValueError("首页")
+    xcx = re.search(r'<section class="xcx".*?<img src="([^"]+)" alt="([^"]+)"', s, re.S)
+    copy = re.search(r'<p class="fcopy">(.*?)</p>', s, re.S)[1].split("·")[0].strip()
+    nav = ('<form class="fy-q" action="/search.html" role="search"><input name="q" placeholder="输入一句话、一个字、成语或章号" aria-label="检索" autocomplete="off"><button>查</button></form>'
+           '<nav class="fy-hnav" aria-label="栏目"><a href="/shumu/">书目</a><a href="/shipin/">视频</a></nav>'
+           f'<a href="/search.html" class="nvss" aria-label="检索">{icon("search")}</a>')
+    s = s.replace('</div></header>', nav + '</div></header>', 1)
+    v, new = day.get("s"), shipinye.pick(eps)
+    def side(t, view, u, x, tag):
+        return (f'<div class="fy-row"><h2>{t}</h2></div><a class="fy-big" href="{u}#kan"><span class="fy-cov">{view}<i>{tag}</i></span>'
+                f'<b{shipinye.qt(x["t"])}>{escape(x["t"])}</b><small>{x["k"]}</small></a>')
+    x = new[0]
+    newest = side("最新一集", f'<img src="/assets/shipin/{x["k"]}.webp" alt="" width="560" height="315">', x["u"], dict(t=x["t"], k=shipinye.label(x)), f'{x["m"]} 分钟' if x["m"] else "看讲读")
+    right = side("这一课的讲读", scan(day, day["v"]), day["u"], v, v["a"]) if v else newest
+    head = (f'<main class="fy-lobby"><section class="fy-today{"" if v else " fy-nolesson"}" data-d="{now.month}-{now.day}">'
+            f'<a class="fy-hero" href="{day["u"]}">{scan(day, day["a"], alt="今日一课的原页，框出的是这一句")}</a>'
+            f'<div class="fy-tl"><div class="fy-row"><h2>今日一课</h2><time>{now.month} 月 {now.day} 日</time></div><div class="fy-tp">'
+            f'<a class="fy-leafpic" href="{day["u"]}" tabindex="-1">{scan(day, [0, 0, day["w"], day["h"]])}</a>'
+            f'<div><p class="fy-where"><span>今日一课 · <time>{now.month} 月 {now.day} 日</time> · </span><b>{day["t"]}</b></p><p class="fy-yan">{day["y"]}</p>'
+            f'<div class="fy-two"><a class="fy-btn" href="{day["u"]}">读原页</a><a class="fy-go" href="{day["u"]}#kan"{"" if v else " hidden"}>看讲读</a></div>'
+            '<p class="fy-hint">点古书原页上的句子，看原文、读音、白话和出处。</p></div></div></div>'
+            f'<div class="fy-tr">{right}</div><template>{newest}</template></section>'
+            f'<section class="fy-new"><div class="fy-row"><h2><span class="fy-d">讲读视频</span><span class="fy-m">新讲读</span></h2><span class="fy-d">{len(eps)} 集，对着原页讲</span>'
+            f'<a href="/shipin/"><span class="fy-d">全部视频 →</span><span class="fy-m">全部 {len(eps)} 集 →</span></a></div><div class="fy-jilist">'
+            + "".join(shipinye.card(x) for x in new) + '</div></section>'
+            f'<section class="fy-shelf"><div class="fy-row"><h2><span class="fy-d">书目</span><span class="fy-m">书架</span></h2><span class="fy-d">{len(books)} 部，都能翻到原页</span>'
+            '<a href="/shumu/"><span class="fy-d">全部书目 →</span><span class="fy-m">全部 →</span></a></div><div class="fy-books4">')
     for href, key, name, count in books:
-        edition = library(ROOT).get(key, {}).get("s", "").rsplit("，", 1)[0]
-        edition = re.sub(r"，[^，（）]*(?:藏(?:，CC BY 4\.0)?|中华再造善本)）$", "）", edition)  # 首页只写“注者《书名》（版本）”，藏馆与许可在各书首页和出处页
-        if key == "qianjiashi": edition = "七言：《千家诗音释》（绿荫堂刊本）；五言：王相《新镌五言千家诗笺注》（清道光十五年同德堂刊本）"  # 两个底本，首页取的那一首只带得出一个
-        covers += f'<a href="{href}" class="fy-cover"><b>{name}</b><small>{count}</small></a>'
-        rows += (f'<tr><th scope="row"><a href="{href}">{name}</a></th><td>{count}</td>'
-                 f'<td>{escape(edition)}</td><td><a href="{href}">开始读</a></td></tr>')
-    head += ('<section class="fy-shelf"><div class="fy-row"><h2>书架</h2>'
-             f'<a href="/shumu/">全部{icon("next")}</a></div><div class="fy-covers">{covers}</div>'
-             '<div class="fy-index-head"><h2 id="fy-index-title">书目</h2><a href="/shumu/">全部书目 →</a></div>'
-             '<table class="fy-index" aria-labelledby="fy-index-title"><thead><tr>'
-             + ''.join(f'<th scope="col">{x}</th>' for x in ('书名', '章数', '底本', '在读入口')) +
-             f'</tr></thead><tbody>{rows}</tbody></table></section>'
-             + xcx +
-             f'<section class="fy-bulletin" aria-label="最近公开讲读">{talk}</section>'
-             f'<section class="fy-bulletin" aria-label="勘误">{errors}</section>'
-             '<details class="fy-fold"><summary>开卷试读</summary>')
-    i = s.index('<nav class="kjshu"')
-    j = s.index('<section class="kjhero"', i)
-    k = s.index('</footer>', j) + len('</footer>')
-    return (s[:i] + head + s[i:j] + '</details><details class="fy-fold"><summary>更多工具与站点信息</summary>'
-            '<div class="fy-tools">' + nav + '</div>' + s[j:k] + '</details></main>' + s[k:])
+        n = sum(x["b"] == name for x in eps)
+        head += f'<a href="{href}" data-i="{key}"><b>{name}</b><small{" class=fy-d" if n else ""}>{count}</small>' + (f'<em>{n} 集视频</em>' if n else '') + '</a>'
+    links = "".join(f'<a href="{u}">{t}</a>' for t, u in (("勘误", "/kanwu.html"), *[x for x in MORE if x[0] != "勘误"], ("隐私", "/yinsi.html"), ("订阅更新", "/feed.xml")))
+    pic = f'<img src="{xcx[1]}" alt="{xcx[2]}" width="160" height="160">' if xcx else ""
+    head += ('</div></section><section class="fy-foot" id="xcx">' + pic +
+             '<div><p><b>不用报班，今晚您自己就能给孩子讲一段。</b></p>'
+             '<p class="fy-sub"><span class="fy-d">微信扫码，或搜“一孔录国学亲子共读”。</span><span class="fy-m">微信小程序“一孔录国学亲子共读”</span></p></div>'
+             f'<nav class="fy-links fy-d" aria-label="站点信息">{links}</nav></section>'
+             '<nav class="fy-links fy-m" aria-label="站点信息"><a href="/kanwu.html">勘误</a><a href="/fangfa.html">核验方法</a><a href="/about.html">关于</a><a href="/zhanghao/" class="fy-openme">更多</a></nav>'
+             f'<footer class="fy-legal">{lang}<p>{copy} · 原文与古注为公版；一孔录写的文字按 <a href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans" rel="license noopener" target="_blank">CC BY 4.0</a> 许可，署名并附原链接即可转载 · <a href="/about.html#zhuanzai">转载说明</a></p></footer></main>')
+    i = s.index('</header>') + len('</header>')
+    k = s.index('</footer>', i) + len('</footer>')
+    rest = re.sub(r'<script src="/assets/kj\.js[^>]*></script>', "", s[k:])
+    jump = re.search(r'<script>if\(location\.hash=="#xt"\).*?</script>', s[i:k])
+    return s[:i] + (jump[0] if jump else "") + head + rest
 
 
 def transcript(s, title):
@@ -257,6 +280,12 @@ def chapter_title(s, name, book):
     return name + " 第 " + num + (" 讲" if book == "sanzijing" else " 章")
 
 
+def watchable(s):
+    """这一章现在就有放得出来的视频。"""
+    m = re.search(r'<section class="video"([^>]*)>.*?</section>', s, re.S)
+    return bool(m and "hidden" not in m[1] and 'class="vcov' in m[0])
+
+
 def button(cls, glyph, label, text=""):
     return f'<button type="button" class="{cls}" aria-label="{label}">{icon(glyph)}{text}</button>'
 
@@ -286,7 +315,7 @@ def workbench(s, path, title, src, w, h, pid):
     _h1 = re.search(r'<h1>(?:<span class="no">.*?</span>)?(.*?)</h1>', s, re.S)
     chname = ('　' + escape(plain(_h1[1]))) if _h1 and plain(_h1[1]) and re.sub(r'^[\u4dc0-\u4dff] ', '', plain(_h1[1])) not in title else ''  # 12-18 访客走查：顶部写章句名
     heading = (f'<div class="fy-wide fy-addresses"><a href="{url}">URL: {url}</a><a href="{src}">IMG: {src}</a></div>'
-               f'<div class="fy-wide fy-work-title"><b>引文核对 · {title}{chname}</b><span>{escape(where[0]) if where else ""}</span></div>'
+               f'<div class="fy-wide fy-work-title"><b>引文核对 · {title}{chname}</b><span>{escape(where[0]) if where else ""}</span>{KAN if watchable(s) else ""}</div>'
                f'<div class="fy-wide fy-chapter-title"><strong>{title}</strong></div>')
     s = s.replace("<article>", "<article>" + heading, 1)
     figure = re.search(r'<figure class="yuanwen[^>]+>.*?</figure>', s, re.S)
@@ -361,6 +390,12 @@ def chapter(s, path, book):
     voice = button("fy-voice", "speaker", speech, "动读" if audio else "暂无朗读")
     if not audio:
         voice = voice.replace('<button ', '<button disabled ')
+    # 上一章、看讲读、下一章。没视频的章不出中间那个键
+    line = [c["url"] for p in index.get("pians", []) for c in p["chapters"]]
+    at = line.index(path) if path in line else -1
+    near = lambda i, cls, t: f'<a class="{cls}" href="{line[i]}">{t}</a>' if 0 <= i < len(line) and at >= 0 else f'<a class="{cls}" hidden>{t}</a>'
+    bar = ('<div class="fy-chbar">' + near(at - 1, "fy-chprev", "上一章")
+           + f'<button type="button" class="fy-go fy-kan"{"" if watchable(s) else " hidden"}>看讲读</button>' + near(at + 1, "fy-chnext", "下一章") + '</div>')
     where = title[len(name) + 1:] if title.startswith(name + " ") else title  # 书名已在左边，章名里不再重复
     root = ('<div class="fy-stage fy-stream"><div class="fy-volume">'
             # 顶栏中间是章名（点它开目录），页号是次要信息、放左下角小标签；两个节点沿用旧类名，脚本和旧缓存页才对得上
@@ -369,7 +404,7 @@ def chapter(s, path, book):
             f'{button("fy-next","next","下一页")}{button("fy-mark","mark","本章书签")}{THEME}</div>'
             f'<div class="fy-strip" role="region" aria-label="{name}原页">{sheets}</div>'
             f'<span class="fy-chapter-number" aria-live="polite" data-ch="{title}">{label}</span>'
-            '<nav class="fy-stream-nav" aria-label="阅读工具">'
+            + bar + '<nav class="fy-stream-nav" aria-label="阅读工具">'
             f'{button("fy-list","list","目录","目录")}{voice}{button("fy-text","note","释读","释读")}'
             f'{button("fy-full","expand","全屏","全屏")}</nav></div></div>')
     if not match:
@@ -397,8 +432,11 @@ def transform(html, rel):
             return html
         classes = (tag[1] or "").split()
         home = "pg-home" in classes and "kjsy" in classes
+        body = body.replace('class="nvbk">书目</a>', 'class="nvbk">书目</a><a href="/shipin/" class="nvsp">视频</a>', 1)
+        body = body.replace('class="nvss">检索</a>', f'class="nvss" aria-label="检索">{icon("search")}<span>检索</span></a>', 1)
         if home:
             body = lobby(body)
+            head = re.sub(r'<link rel="preload" as="image" href="/assets/kj/[^>]*>|<link rel="stylesheet" href="/assets/kj\.css[^>]*>', "", head)
         elif not re.search(r"<main\b", body) or "</main>" not in body:
             return html
         book = rel.split("/")[0]
@@ -417,7 +455,7 @@ def transform(html, rel):
             if 'class="yypane"' in body:
                 classes.append("fy-scan")
         classes.extend(("fy", "fy-home" if home else "fy-shell"))
-        if rel in ("shumu/index.html", "search.html"): classes.append("fy-clean")  # 12-18 访客走查：书架、检索去旧顶栏（手机）与今日条
+        if rel in ("shumu/index.html", "search.html", "shipin/index.html"): classes.append("fy-clean")  # 12-18 访客走查：书架、检索去旧顶栏（手机）与今日条
         body = body.replace(tag[0], f'<body class="{" ".join(classes)}" data-fy-shell="1">', 1)
         notes = 'id="pizhu"' in body or ('class="yuanwen' in body and '<nav class="pn"' in body)
         account, nav = menu(path, home, notes)

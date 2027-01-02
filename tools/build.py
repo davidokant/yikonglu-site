@@ -2149,7 +2149,7 @@ PRIVACY = {
    "读书不用注册：章页、原页、读音、年历、检索都不用登录，也不设留言区。只有写批注要登录。",
    "登录只用邮箱验证码，不设密码。账号只存三样：一个随机编号、你的邮箱、注册日期；不存姓名、手机号、IP。验证码只存加密后的摘要，10 分钟失效，输错 5 次作废；为了防止有人乱发验证码，会按天数一数同一网络发了几次，记的是打乱后的网络标识，两天后删掉。登录后你的浏览器里存一个只给账号接口用的 cookie，180 天有效，退出登录即删。",
    "批注只给你自己看，不公开，不做评论区。每改写一次都另存一条，旧的留着；删除是真删。账号和批注存在 Cloudflare 的 D1 数据库里（服务器在境外）；验证码信由 Cloudflare 的发信服务从 noreply@yikonglu.com 发出。不给任何第三方，不做行为分析，不发推送，邮箱不拿来发广告。",
-   "随时可以在“我的账号”页把全部批注导出成 Markdown 或 JSON，导出的 JSON 能再导回来。注销账号会立刻删掉账号和全部批注；数据库自带的时间回溯备份最多留 30 天，过后彻底清除。万一一孔录不做了，会提前 90 天在站上公告，这段时间照常开放导出。",
+   "随时可以在“我的”页把全部批注导出成 Markdown 或 JSON，导出的 JSON 能再导回来。注销账号会立刻删掉账号和全部批注；数据库自带的时间回溯备份最多留 30 天，过后彻底清除。万一一孔录不做了，会提前 90 天在站上公告，这段时间照常开放导出。",
    "访问统计用 Cloudflare Web Analytics：不设 cookie，不认人，只计页面访问量、来路和国家或地区。简体中文页另装百度统计，它会设 cookie，用来计访问量和来路；繁体和外文页不装。",
    "首页那行“此刻在读 / 读者来过”的人数，由我们自己在 Cloudflare 上的一个小程序计：你的浏览器本地存一个随机编号，每分钟告诉它一声“还在读”，它只记这个编号和时间，用来数人数，不存 IP，也不记别的。",
    "章节页里的视频：简体中文页在中国大陆时区的设备上嵌哔哩哔哩播放器（player.bilibili.com），它可能设 cookie，按哔哩哔哩的隐私政策处理；其他情况用 YouTube 的隐私增强模式（youtube-nocookie.com）嵌入，点播放之后才由 YouTube 按它的隐私政策处理。选哪个只看你设备的时区设置，不上传；你手动切换后，选择记在本地。",
@@ -4889,7 +4889,7 @@ def build_lang(L, D, write):
     write("yinsi.html", page(L, f"{ys_t}｜一孔录", ys_sub, "yinsi.html", body)); urls.append(f"{DOMAIN}/{L.prefix}yinsi.html")
     if L.code.startswith("zh"):  # 12-13 登录第一期（主人点卡“破例做登录”）：账号页，只简繁；noindex、不进站点地图
         _zh = L.code == "zh-Hant"
-        _zt = "我的帳號" if _zh else "我的账号"
+        _zt = "我的"  # 2027-01-02 主人：“账号”改名“我的”
         _zi = ("讀書不用登入。登入只為一件事：把你在各章寫下的批註長期保住，換手機、換電腦都在。只用郵箱驗證碼，不設密碼；批註只給你自己看。" if _zh else "读书不用登录。登录只为一件事：把你在各章写下的批注长期保住，换手机、换电脑都在。只用邮箱验证码，不设密码；批注只给你自己看。")
         body = (f'<div class="chhead"><div class="wrap"><h1><span class="no">{"批註只給自己看" if _zh else "批注只给自己看"}</span>{_zt}</h1></div></div>'
                 f'<main class="wrap narrow prose zhpage"><p>{_zi}<a href="{P}yinsi.html">{"隱私說明" if _zh else "隐私说明"} ›</a></p>'
@@ -6075,6 +6075,7 @@ def main(zdir, outdir, kanwu=None):
         for code, v in sorted(LANGS.items(), key=lambda kv: -len(kv[1][0])):
             if v[0] and k.startswith(v[0]): return code, k[len(v[0]):]
         return "zh-Hans", k
+    urls.append(f"{DOMAIN}/shipin/")  # 视频总页由 shipinye.py 在最后写出，只有简体
     _n0 = len(urls); urls = [u for u in urls if not misc_noidx(*_code_rel(u))]
     print(f"  站点地图：外文杂页 noindex 移出 {_n0 - len(urls)} 条")
     _n0 = len(urls); urls = [u for u in urls if not jl_noidx(*_code_rel(u))]  # 12-03 减量，先滤再算互指，站点地图里也不指向 noindex 页
@@ -6132,6 +6133,7 @@ def main(zdir, outdir, kanwu=None):
         for _nn, _miss in __import__("shipin").build_all(outdir): print(f"视频落地页 {_nn:02d}" + ("；缺：" + "；".join(_miss) if _miss else ""))
     except Exception as _e: print("视频落地页没出：", _e)
     __import__("fy_index").run(outdir)  # 12-14 主人“风格应用到整站”：翻读索引 /data/fy/<书>.json（放最后：章页原页面板此时才定型）
+    __import__("shipinye").run(outdir, IMG_DIR)  # 01-02 主人点卡“照样张全做”：视频总页、首页当日一课、原页封面；放不出来的视频从章页拿掉
     fy_post(outdir)  # 12-14 全站翻读与外壳（放最后，视频落地页等也带上）
     __import__("subprocess").run([sys.executable, os.path.join(HERE, "chou_js.py"), outdir, "330"], check=True)  # 12-27 发布站上限 1GB：外壳加完再抽一遍 330 字节以上的
     rc = __import__("subprocess").run([sys.executable, os.path.join(HERE, "check.py"), outdir]).returncode  # 发版前检查，不过别推
