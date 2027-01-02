@@ -124,7 +124,14 @@
   const baseOf=url=>url.split('/')[1];
   const json=(el,fallback)=>el ? JSON.parse(el.textContent) : fallback;
   const leafNames={};
-  const sheetLabel=pid=>/^p\d+$/.test(pid)?'第 '+Number(pid.slice(1))+' 页':leafNames[pid]||pid;
+  // 图号不给人看：p013 是第 13 页，cw34_43R 是第 43 页右半叶，1-05b 是第 5 叶后半
+  const sheetLabel=pid=>{
+    if (leafNames[pid]) return leafNames[pid];
+    const m=/^(?:p|[a-z]+\d*_|\d+-)?(\d+)([RLab]?)$/.exec(pid);
+    if (!m) return pid;
+    const n=Number(m[1]), side={R:' 页右半叶',L:' 页左半叶',a:' 叶前半',b:' 叶后半'}[m[2]];
+    return '第 '+n+(side || ' 页');
+  };
   function catalogue(data) {
     const {book,name,pians,seq,scans}=data;
     if (book!==bookKey || !name || typeof name!=='string' || !Array.isArray(pians) ||
@@ -576,7 +583,7 @@
       fetch('/api/zh/me',{credentials:'same-origin',cache:'no-store'})
         .then(r => r.json()).then(j => {
           const back = home ? login : '/zhanghao/?r=' + encodeURIComponent(location.pathname);
-          // 顶栏一律写“我的”，登没登录进去再说（主人 01-02）
+          // 顶栏一律写“我的”，登没登录进去再说
           text(status,j.ok ? '已登录，看我的批注' : '登录，写批注');
           for (const a of [account,status]) a.href = j.ok ? '/zhanghao/' : back;
         }).catch(() => {});

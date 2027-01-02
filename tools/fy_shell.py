@@ -280,6 +280,12 @@ def chapter_title(s, name, book):
     return name + " 第 " + num + (" 讲" if book == "sanzijing" else " 章")
 
 
+def leaf_name(pid):
+    """图号不给人看，和 fanyue.js 的 sheetLabel 同一套写法。"""
+    m = re.fullmatch(r"(?:p|[a-z]+\d*_|\d+-)?(\d+)([RLab]?)", pid)
+    return f"第 {int(m[1])}" + {"R": " 页右半叶", "L": " 页左半叶", "a": " 叶前半", "b": " 叶后半"}.get(m[2], " 页") if m else pid
+
+
 def watchable(s):
     """这一章现在就有放得出来的视频。"""
     m = re.search(r'<section class="video"([^>]*)>.*?</section>', s, re.S)
@@ -369,9 +375,9 @@ def chapter(s, path, book):
             _, _, w, h = map(float, view.split())
             w, h = scan.get("w", w), scan.get("h", h)
             if entry.start() == 0:
-                label = f"第 {int(pid[1:])} 页" if re.fullmatch(r"p\d+", pid) else scan.get("lb") or pid
+                label = scan.get("lb") or leaf_name(pid)
                 lead = (src, w, h, label)
-            sheets += (f'<div class="fy-sheet" data-page="{key}" style="--ratio:{w/h}" aria-label="原页 {pid}">'
+            sheets += (f'<div class="fy-sheet" data-page="{key}" style="--ratio:{w/h}" aria-label="原页 {scan.get("lb") or leaf_name(pid)}">'
                        f'<div class="fy-paper">{a}</div></div>')
         if not offset:
             raise ValueError("原页缺失")

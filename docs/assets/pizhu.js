@@ -2,8 +2,8 @@
    接口在 /api/zh/*（账号 Worker），登录凭 HttpOnly cookie；批注只给自己看，每改一次另存一条。 */
 (function () {
   var A = "/api/zh", HZ = /hant/i.test(document.documentElement.lang), PX = HZ ? "/zh-hant" : "";
-  var T = HZ ? { h: "我的批註", out: "登入後可以在這一章寫批註，只有你自己看得到。", login: "登入 ›", ph: "寫下你這一次的理解……", save: "存下", saving: "存著……", edit: "改寫", del: "刪除", delq: "再點一次刪除", his: "歷次", acct: "我的帳號 ›", err: "沒存上，請稍後再試。", none: "這一章還沒寫過。", cancel: "不改了", newer: "改寫後舊的會留著，在“歷次”裡看得到。" }
-    : { h: "我的批注", out: "登录后可以在这一章写批注，只有你自己看得到。", login: "登录 ›", ph: "写下你这一次的理解……", save: "存下", saving: "存着……", edit: "改写", del: "删除", delq: "再点一次删除", his: "历次", acct: "我的账号 ›", err: "没存上，请稍后再试。", none: "这一章还没写过。", cancel: "不改了", newer: "改写后旧的会留着，在“历次”里看得到。" };
+  var T = HZ ? { h: "我的批註", out: "登入後可以在這一章寫批註，只有你自己看得到。", login: "登入 ›", ph: "寫下你這一次的理解……", save: "存下", saving: "存著……", edit: "改寫", del: "刪除", delq: "再點一次刪除", his: "歷次", acct: "我的 ›", err: "沒存上，請稍後再試。", none: "這一章還沒寫過。", cancel: "不改了", newer: "改寫後舊的會留著，在“歷次”裡看得到。" }
+    : { h: "我的批注", out: "登录后可以在这一章写批注，只有你自己看得到。", login: "登录 ›", ph: "写下你这一次的理解……", save: "存下", saving: "存着……", edit: "改写", del: "删除", delq: "再点一次删除", his: "历次", acct: "我的 ›", err: "没存上，请稍后再试。", none: "这一章还没写过。", cancel: "不改了", newer: "改写后旧的会留着，在“历次”里看得到。" };
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   function api(p, o) { o = o || {}; if (o.body) { o.method = o.method || "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(o.body); } o.credentials = "same-origin"; return fetch(A + p, o).then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (j) { j._st = r.status; return j; }); }); }
   function d10(s) { return String(s || "").slice(0, 10); }
