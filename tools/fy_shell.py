@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent / "docs" if (HERE.parent / "docs").is_dir() else HERE.parent
-BOOKS = frozenset("lunyu mengzi daodejing sanzijing daxue zhongyong sunzi xinjing tongjian shijing tangshi300 qianjiashi guwenguanzhi baijiaxing qianziwen".split())
+BOOKS = frozenset("lunyu mengzi daodejing sanzijing daxue zhongyong sunzi xinjing tongjian shijing tangshi300 qianjiashi guwenguanzhi baijiaxing qianziwen zhouyi".split())
 SKIP = frozenset("zh-hant en ja ko fr es de vi id ru fanyue data assets oauth fonts".split())
 START = "/lunyu/xue-er/1.html"
 TOP = '<header class="top"><div class="wrap">'
@@ -48,6 +48,9 @@ SCRIPT = re.compile(r'<script defer src="/fanyue/fanyue\.js(?:\?[^"]*)?"></scrip
 BOOT = """<script data-fy-boot>(function(h){if(self!==top)return h.add('fy-embedded');if(self.CSS&&!CSS.supports('width','1cqh'))return;h.add('fy-js');if(location.hash||/[?&]k=/.test(location.search))return h.add('fy-jump');try{var p=location.pathname,s=JSON.parse(localStorage.getItem('yk_fy')||'{}');if(s.pages&&s.pages[p]||s.keys&&s.keys[p])h.add('fy-jump')}catch(e){}})(document.documentElement.classList)</script>"""
 # 即使 defer 下载挂起或根本没有执行，也不能把读者困在第一叶。
 FUSE = """<script data-fy-fuse>setTimeout(function(){if(!document.body.hasAttribute('data-fy-ready'))document.documentElement.classList.remove('fy-js','fy-jump')},12000)</script>"""
+
+
+HAN = re.compile("[\u2e80-\u2fdf\u3007\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\U00020000-\U0003ffff]")
 
 
 @lru_cache(None)
@@ -189,7 +192,54 @@ def transcript(s, title):
     return out
 
 
+def sentence_chars(s):
+    """周易逐字框按句分开：{(页号, 句号): [(x, y, w, h)…]}。对不上数就不给。"""
+    m = re.search(r'class="zjkj">(.*?)</script>', s, re.S)
+    z, out, i = json.loads(m[1]).get("z", []) if m else [], {}, 0
+    for n, t in re.findall(r'<span class="ju" id="s\d+" data-n="(\d+)"[^>]*>(.*?)</span>', s, re.S):
+        k = len(HAN.findall(plain(t)))
+        for q in z[i:i + k]:
+            if q:
+                out.setdefault((q[0], n), []).append(q[1:])
+        i += k
+    return out if i == len(z) else {}
+
+
+def columns(a, pid, chars):
+    """周易的句框是跨栏多边形，连句下小注一起框；书页只认一栏一框，也只框经文：按竖边切成栏，每栏收到本句的字。"""
+    def rects(m):
+        n, pts = m[1], [tuple(map(float, q.split(","))) for q in m[2].split()]
+        cuts = []
+        for x in sorted(x for x, _ in pts):
+            if cuts and x - cuts[-1][-1] < 40: cuts[-1].append(x)
+            else: cuts.append([x])
+        cuts = [sum(c) / len(c) for c in cuts]
+        out = []
+        for l, r in zip(cuts, cuts[1:]):
+            mid = (l + r) / 2
+            ys = sorted(y0 + (y1 - y0) * (mid - x0) / (x1 - x0) for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]) if (x0 <= mid) != (x1 <= mid))
+            out += [(l, t, r - l, b - t) for t, b in zip(ys[::2], ys[1::2])]
+        mine = chars.get((pid, n), [])
+        if mine:
+            tight = []
+            for l, t, w, h in out:
+                c = [q for q in mine if l <= q[0] + q[2] / 2 < l + w and t - 20 <= q[1] + q[3] / 2 <= t + h + 20]
+                cols = []
+                for q in sorted(c, key=lambda q: q[0] + q[2] / 2):  # 几栏同高会并成一大块，按字再分栏
+                    if cols and q[0] + q[2] / 2 - cols[-1][-1][0] - cols[-1][-1][2] / 2 < 60: cols[-1].append(q)
+                    else: cols.append([q])
+                for c in cols:
+                    top, bot = min(q[1] for q in c) - 6, max(q[1] + q[3] for q in c) + 6
+                    x0, x1 = (l, l + w) if w < 190 else (max(l, min(q[0] for q in c) - 8), min(l + w, max(q[0] + q[2] for q in c) + 8))
+                    tight.append((x0, top, x1 - x0, bot - top))
+            out = tight or out
+        return "".join(f'<rect class="hl" data-s="{n}" x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}"/>' for x, y, w, h in reversed(out))
+    return re.sub(r'<polygon class="hl" data-s="(\w+)" points="([^"]+)"/>', rects, a)
+
+
 def chapter_title(s, name, book):
+    if book == "zhouyi":  # 周易 屯卦；周易 系辞上传第二章；周易 序卦传
+        return re.sub(r"（.*|全篇", "", plain(re.search(r"<title>(.*?)[｜|]", s)[1]))
     no = plain(re.search(r'<span class="no">(.*?)</span>', s)[1])
     num = re.search(r'\d+(?:\.\d+)?', no)[0]
     if book in ("tangshi300", "qianjiashi", "guwenguanzhi"):  # 作者加诗题：李白 夜思
@@ -234,7 +284,7 @@ def workbench(s, path, title, src, w, h, pid):
     citation = plain(code[1]) if code else ""
     where = re.search(r"卷(?:[〇一二三四五六七八九十]+[上下]?|[上下])第[^[]+(?=\[)", citation) or re.search(r"卷[^[]+(?=\[)", citation)  # 诗经有篇名叫“卷耳”
     _h1 = re.search(r'<h1>(?:<span class="no">.*?</span>)?(.*?)</h1>', s, re.S)
-    chname = ('　' + escape(plain(_h1[1]))) if _h1 and plain(_h1[1]) and plain(_h1[1]) not in title else ''  # 12-18 访客走查：顶部写章句名
+    chname = ('　' + escape(plain(_h1[1]))) if _h1 and plain(_h1[1]) and re.sub(r'^[\u4dc0-\u4dff] ', '', plain(_h1[1])) not in title else ''  # 12-18 访客走查：顶部写章句名
     heading = (f'<div class="fy-wide fy-addresses"><a href="{url}">URL: {url}</a><a href="{src}">IMG: {src}</a></div>'
                f'<div class="fy-wide fy-work-title"><b>引文核对 · {title}{chname}</b><span>{escape(where[0]) if where else ""}</span></div>'
                f'<div class="fy-wide fy-chapter-title"><strong>{title}</strong></div>')
@@ -271,6 +321,9 @@ def chapter(s, path, book):
     title = escape(chapter_title(s, name, book))
     match = re.search(r'<div class="yypane">((?:<a class="yyp".*?</a>\s*)+)</div>', s, re.S)
     sheets = ""
+    # 周易一叶可在几卦里各出现一次，索引里的键带“@卦号”，照本章索引取
+    keys = {k.split("@")[0]: k for p in index.get("pians", []) for c in p["chapters"] if c["url"] == path for k in c["pages"]} if book == "zhouyi" else {}
+    chars = sentence_chars(s) if book == "zhouyi" else {}
     if match:
         offset = 0
         for entry in re.finditer(
@@ -278,14 +331,16 @@ def chapter(s, path, book):
             match[1], re.S
         ):
             a, src, pid, view = entry.groups()
+            a = columns(a, pid, chars) if book == "zhouyi" else a
             sheets += match[1][offset:entry.start()]
             offset = entry.end()
             key = src.split("com/")[1].rsplit(".", 1)[0]
+            key = keys.get(key, key)
             scan = index.get("scans", {}).get(key, {})
             _, _, w, h = map(float, view.split())
             w, h = scan.get("w", w), scan.get("h", h)
             if entry.start() == 0:
-                label = f"第 {int(pid[1:])} 页" if re.fullmatch(r"p\d+", pid) else pid
+                label = f"第 {int(pid[1:])} 页" if re.fullmatch(r"p\d+", pid) else scan.get("lb") or pid
                 lead = (src, w, h, label)
             sheets += (f'<div class="fy-sheet" data-page="{key}" style="--ratio:{w/h}" aria-label="原页 {pid}">'
                        f'<div class="fy-paper">{a}</div></div>')

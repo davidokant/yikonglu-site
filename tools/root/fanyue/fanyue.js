@@ -123,7 +123,8 @@
   const scanURL=s=>typeof s==='string' && /^https:\/\/img\.yikonglu\.com\/[\w./-]+(?:\?v=[\da-f]+)?$/i.test(s);
   const baseOf=url=>url.split('/')[1];
   const json=(el,fallback)=>el ? JSON.parse(el.textContent) : fallback;
-  const sheetLabel=pid=>/^p\d+$/.test(pid)?'第 '+Number(pid.slice(1))+' 页':pid;
+  const leafNames={};
+  const sheetLabel=pid=>/^p\d+$/.test(pid)?'第 '+Number(pid.slice(1))+' 页':leafNames[pid]||pid;
   function catalogue(data) {
     const {book,name,pians,seq,scans}=data;
     if (book!==bookKey || !name || typeof name!=='string' || !Array.isArray(pians) ||
@@ -135,7 +136,9 @@
       const s=scans[key];
       if (!s || byKey.has(key) || !scanURL(s.src) || !s.pid || typeof s.pid!=='string' ||
           !Number.isFinite(s.w) || !Number.isFinite(s.h) || s.w<=0 || s.h<=0 ||
-          new URL(s.src).pathname.replace(/^\//,'').replace(/\.\w+$/,'')!==key) throw Error();
+          new URL(s.src).pathname.replace(/^\//,'').replace(/\.\w+$/,'')!==key.split('@')[0]) throw Error();
+      // 周易一叶可在两卦各出现一次，键作“图址@卦号”；叶名随索引给。
+      if (typeof s.lb==='string') leafNames[s.pid]=s.lb;
       byKey.set(key,{...s,key,order:byKey.size,group:[]});
     }
     const ids=new Set();
@@ -189,6 +192,7 @@
     const no=$('.chhead .no',doc)?.textContent.trim() || '';
     const prog=$('.dztools .prog',doc)?.textContent || '';
     const num=no.match(/\d+(?:\.\d+)?/)?.[0];
+    if (/^\/zhouyi\//.test(c.url)) return c.title.replace(/（.*|全篇/g,'');
     if (/^\d{3}$/.test(c.id) && /^\/(tangshi300|qianjiashi|guwenguanzhi)\//.test(c.url)) return no.split('·').pop().trim()+' '+$('.chhead h1',doc).lastChild.textContent.trim();
     if (/^\d{3}$/.test(c.id)) return no.split('·')[1].split('第')[0].trim()+' '+$('.chhead h1',doc).lastChild.textContent.trim();
     if (c.id.includes('/')) {
@@ -1808,7 +1812,7 @@
           if (!entries.length) {
             content.append(create('p','','本句未收注家原话，可展开全文查证。'));
             for (const scan of current.scans) if (scan.parts.some(q=>q.n===n)) {
-              scanLink(content,scan,'看原页 '+scan.pid);
+              scanLink(content,scan,'看原页 '+sheetLabel(scan.pid));
             }
           }
           for (const [words,source,more] of entries) {
@@ -2552,7 +2556,7 @@
         }
         for (const a of all('nav > a:not(.nvbk):not([href="/kaifang.html"])',top)) move(a,more);
         const group=add(create('div','fy-work-title'),article);
-        const chName=(()=>{const h=document.querySelector('h1');if(!h)return '';const c=h.cloneNode(true);const no=c.querySelector('.no');if(no)no.remove();return c.textContent.trim()})();
+        const chName=(()=>{const h=document.querySelector('h1');if(!h)return '';const c=h.cloneNode(true);const no=c.querySelector('.no');if(no)no.remove();return c.textContent.trim().replace(/^[\u4dc0-\u4dff] /,'')})();
         group.append(create('b','','引文核对 · '+title+(chName&&title.indexOf(chName)<0?'　'+chName:'')),create('span','',where));
         add(addresses,article);
         controls.prepend(imageName,focusLabel,originalLink);

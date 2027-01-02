@@ -5,9 +5,18 @@ seq 按章序首次出现排，两张 pNNN 之间缺的号若图仓里有图（�
 import os, re, json, sys
 
 BOOKS = {"lunyu": "论语", "mengzi": "孟子", "daodejing": "道德经", "sanzijing": "三字经", "daxue": "大学", "zhongyong": "中庸",
-         "sunzi": "孙子兵法", "xinjing": "心经", "tongjian": "资治通鉴", "shijing": "诗经", "tangshi300": "唐诗三百首", "qianjiashi": "千家诗", "guwenguanzhi": "古文观止", "baijiaxing": "百家姓", "qianziwen": "千字文"}
+         "sunzi": "孙子兵法", "xinjing": "心经", "tongjian": "资治通鉴", "shijing": "诗经", "tangshi300": "唐诗三百首", "qianjiashi": "千家诗", "guwenguanzhi": "古文观止", "baijiaxing": "百家姓", "qianziwen": "千字文", "zhouyi": "周易"}
 IMGROOT = os.environ.get("YK_IMG_DIR", "/home/user/yikonglu-img")
 YYP = re.compile(r'<a class="yyp"[^>]*?data-p="([^"]+)"[^>]*><svg viewBox="0 0 ([\d.]+) ([\d.]+)"[^>]*><image href="https://img\.yikonglu\.com/([^"?]+)(\?[^"]*)?"')
+
+
+def S(t):
+    global _CC
+    if _CC is None: _CC = __import__("opencc").OpenCC("t2s")
+    return _CC.convert(t)
+
+
+_CC = None
 
 
 def key_of(path): return os.path.splitext(path)[0]
@@ -22,6 +31,9 @@ def chapter(path):
         k = key_of(p)
         if k not in pages: pages.append(k)
         scans[k] = {"src": "https://img.yikonglu.com/" + p + (q or "").replace("&amp;", "&"), "w": float(w), "h": float(hh), "pid": pid}
+        if not re.fullmatch(r"p\d+", pid):  # 宋本《周易》页号是“9R”“t133L”，读者看不懂：带上“上经第七叶前半”这样的叶名
+            m2 = re.search(re.escape(f'data-p="{pid}"') + r'><svg[^>]*? aria-label="([^"《]+叶[^"《]*|[^"《]+葉[^"《]*)"', h)
+            if m2 and "/zhouyi/" in "/" + p: scans[k]["lb"] = S(m2.group(1))
     ti = re.search(r"<title>(.*?)[｜|]", h)
     return {"pages": pages, "z": bool(d.get("z")), "t": "t" in d, "title": ti.group(1) if ti else ""}, scans
 
@@ -32,6 +44,11 @@ def listing(b, bd):
     sub = []
     for s in re.findall(rf'href="/{b}/([a-z][a-z0-9-]*)/"', idx):
         if s not in sub and os.path.exists(os.path.join(bd, s, "1.html")): sub.append(s)
+    if b == "zhouyi":  # 2027-01-02 周易：64 卦在根目录（/zhouyi/N.html），按上经、下经分；系辞以下一传一个子目录
+        gua = {"shang-jing": range(1, 31), "xia-jing": range(31, 65)}
+        return [(s, f"/{b}/{s}/", [(str(n), os.path.join(bd, f"{n}.html"), f"/{b}/{n}.html") for n in r]) for s, r in gua.items()] + [
+            (s, f"/{b}/{s}/", [(f"{s}/{k}", os.path.join(bd, s, f"{k}.html"), f"/{b}/{s}/{k}.html")
+                               for k in sorted(int(f[:-5]) for f in os.listdir(os.path.join(bd, s)) if re.fullmatch(r"\d+\.html", f))]) for s in sub]
     if sub:  # 论语式：/书/篇/N.html
         return [(s, f"/{b}/{s}/", [(f"{s}/{k}", os.path.join(bd, s, f"{k}.html"), f"/{b}/{s}/{k}.html")
                                    for k in sorted(int(f[:-5]) for f in os.listdir(os.path.join(bd, s)) if re.fullmatch(r"\d+\.html", f))]) for s in sub]
@@ -90,6 +107,10 @@ def run(outdir):
             cl = []
             for cid, f, url in chs:
                 info, scans = chapter(f)
+                if b == "zhouyi" and "/" not in cid:  # 宋本经、传分开印，一卦的页在几处之间来回：每卦各排各的页，键加“@卦号”，同一叶可在两卦各出现一次
+                    to = {k: f"{k}@{cid}" for k in info["pages"]}
+                    if cl and info["pages"] and cl[-1]["pages"][-1].split("@")[0] == info["pages"][0]: to[info["pages"][0]] = cl[-1]["pages"][-1]  # 上一卦末叶就是这一卦首叶，共用一张，不连翻两遍
+                    info["pages"] = list(to.values()); scans = {to[k]: v for k, v in scans.items()}
                 out["scans"].update(scans); nch += 1; nz += info["z"]
                 for k in info["pages"]:
                     if k not in out["seq"]: out["seq"].append(k)
