@@ -432,6 +432,12 @@
     shut.onclick=close;
     bar.append(create('span','',f.title));
     if (f.yt && f.bl) bar.append(swap);
+    if (!f.yt) {  // 只有哔哩哔哩的集，海外嵌不出来，留一条去原站的路
+      const out=create('a','','去哔哩哔哩看');
+      out.href='https://www.bilibili.com/video/'+(f.bl.match(/bvid=(BV\w+)/)||[])[1];
+      out.target='_blank';out.rel='noopener';
+      bar.append(out);
+    }
     bar.append(shut);
     box.append(view,bar);
     load();

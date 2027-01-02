@@ -502,6 +502,7 @@ body:has(>.fy-shipin)>.top .wrap{max-width:1354px;padding-inline:20px}
 .fy-vbox iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
 .fy-vbar{display:flex;align-items:center;gap:16px;min-height:48px;padding:0 20px;font:15px/1.4 var(--fy-ui)}
 .fy-vbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fy-sub)}
+.fy .fy-vbar a{flex:none;text-decoration:underline;text-underline-offset:4px}
 .fy .fy-vbar button{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--fy-ink);font:inherit;text-decoration:underline;text-underline-offset:4px}
 .fy-stream .fy-vbox{grid-row:3/5;grid-column:1;border:0;border-top:1px solid var(--fy-ink);min-width:0}
 .fy-stream .fy-vbox iframe{max-height:44dvh}

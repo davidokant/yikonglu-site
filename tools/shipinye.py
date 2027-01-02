@@ -82,8 +82,9 @@ def chapters(out):
     return idx
 
 
-def strip_dead(out, dead):
-    """各语种章页：放不出来的集，没有哔哩哔哩号就拿掉整个视频块，有就只留哔哩哔哩。"""
+def strip_dead(out, dead, ji):
+    """各语种章页：放不出来的集，没有哔哩哔哩号就拿掉整个视频块，有就只留哔哩哔哩。
+    章页没写哔哩哔哩号的，简体页从 shipin_ji.json 补（外文、繁体读者多在海外，嵌进去也放不出来，照旧拿掉）。"""
     n = k = 0
     for root in os.listdir(out):
         for b, _ in BOOKS:
@@ -100,6 +101,10 @@ def strip_dead(out, dead):
                         y = re.search(r"/embed/([\w-]{11})", m[0])
                         if not y or y[1] not in dead: return m[0]
                         bl = re.search(r'data-bl="([^"]+)"', m[0])
+                        bv = (ji.get(y[1]) or {}).get("bv")
+                        if not bl and bv and root == b:
+                            m = re.search(r".*", re.sub(r'(<p class="vlinks">.*?)</p>', rf'\1<a href="https://www.bilibili.com/video/{bv}">哔哩哔哩</a></p>', m[0].replace('data-bl=""', f'data-bl="https://player.bilibili.com/player.html?bvid={bv}&amp;page=1&amp;high_quality=1&amp;danmaku=0&amp;autoplay=0"'), count=1, flags=re.S), re.S)
+                            bl = re.search(r'data-bl="([^"]+)"', m[0])
                         if not bl or not bl[1]: n += 1; return ""
                         k += 1
                         v = re.sub(r'data-yt="[^"]*"', f'data-yt="{bl[1]}" data-only="bl"', m[0], count=1)
@@ -236,7 +241,7 @@ def page(out, eps):
           "B.forEach(function(x){x.onclick=function(){pick(x.dataset.b)}});addEventListener('hashchange',byhash);byhash();"
           "if('IntersectionObserver' in window){var o=new IntersectionObserver(function(r){r.forEach(function(x){if(!x.isIntersecting)return;q('.fy-pian a').forEach(function(a){var on=a.hash==='#'+x.target.id;"
           "a.toggleAttribute('aria-current',on);if(on){var n=a.parentNode;n.scrollLeft=a.offsetLeft-n.offsetLeft-20}})})},{rootMargin:'-130px 0px -70% 0px'});q('.fy-jis section').forEach(function(x){o.observe(x)})}})()</script>")
-    main = (f'<main class="fy-shipin"><div class="fy-sphead"><h1>讲读视频</h1><p>{n} 集，每集都对着原页讲；封面就是这一集讲的那一行。</p></div>'
+    main = (f'<main class="fy-shipin"><div class="fy-sphead"><h1>讲读视频</h1><p>{n} 集，每集都对着原页讲，点开就在那一章的原页旁边看。</p></div>'
             f'<div class="fy-stick"><div class="fy-seg">{seg}</div>{navs}</div>{lists}{js}</main>')
     a, b = t.find('<div class="chhead'), t.find("</main>") + 7
     if a < 0 or b < 7: raise SystemExit("视频总页：借不到壳")
@@ -253,7 +258,7 @@ def pick(eps, n=5):
 
 def run(out, img, warn=print):
     J = json.load(open(JI, encoding="utf-8"))
-    n, k = strip_dead(out, set(J["打不开"]))
+    n, k = strip_dead(out, set(J["打不开"]), J["集"])
     idx = chapters(out)
     for y, j in J["集"].items(): j.setdefault("bv", "")
     eps, seen = episodes(out, idx, J, warn)
