@@ -30,9 +30,9 @@ def locate(s, phrase):
     """在章页逐字框里找一句话，回 (页号, 图址, 宽, 高, [每栏的框 x0,y0,x1,y1], 字高, 找准没有)。找不着就用开头六个字。"""
     m, h = re.search(r'class="zjkj">(.*?)</script>', s, re.S), re.search(r'class="shdata">(.*?)</script>', s, re.S)
     if not m or not h: return None
-    z, txt = json.loads(m[1]).get("z"), "".join(HAN.findall(json.loads(h[1])["y"]))
+    z, txt = json.loads(m[1]).get("z"), "".join(HAN.findall(json.loads(h[1])["y"])).replace("脩", "修")
     if not z: return None
-    p = "".join(HAN.findall(phrase))
+    p = "".join(HAN.findall(phrase)).replace("脩", "修")
     at, hit = -1, False
     for k in (len(p), 12, 6):
         if p and len(txt) == len(z):
@@ -152,7 +152,7 @@ def covers(out, img, eps):
     od = os.path.join(out, "assets", "shipin")
     os.makedirs(od, exist_ok=True)
     def one(x):
-        ph = (re.findall(r"“(.+?)”", x["t"]) or [x["t"].split("，")[0]])[0]
+        ph = x.get("p") or (re.findall(r"“(.+?)”", x["t"]) or [x["t"].split("，")[0]])[0]
         best = None
         for c in x["u_"]:
             r = locate(open(os.path.join(out, c[1:]), encoding="utf-8").read(), ph)
@@ -269,7 +269,7 @@ def run(out, img, warn=print):
     miss = daily(out, seen, eps)
     lst = [x for x in lst if "k" in x]
     page(out, lst)
-    json.dump([{k: v for k, v in x.items() if k != "u_"} for x in lst], open(os.path.join(out, "data", "shipin.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump([{k: v for k, v in x.items() if k not in ("u_", "p")} for x in lst], open(os.path.join(out, "data", "shipin.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     warn(f"  视频总页 {len(lst)} 集（" + "，".join(f"{b} {sum(x['b'] == b for x in lst)}" for _, b in BOOKS) + f"）；放不出来：拿掉视频块 {n} 页，只留哔哩哔哩 {k} 页"
          + (f"；封面：{bad}" if bad else "") + (f"；当日一课：{miss}" if miss else ""))
     return lst
